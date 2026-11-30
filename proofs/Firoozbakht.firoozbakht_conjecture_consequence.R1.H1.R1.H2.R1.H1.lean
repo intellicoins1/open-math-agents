@@ -220,7 +220,6 @@ private theorem crop (width word : ℕ) :
 
 private def octet (word : ℕ) : ℕ := (0x8776766576656554766565546554544376656554655454436554544354434332766565546554544365545443544343326554544354434332544343324332322176656554655454436554544354434332655454435443433254434332433232216554544354434332544343324332322154434332433232214332322132212110 >>> (4*(word%256)))%16
 
-set_option maxRecDepth 30000 in
 private theorem octet_table : ∀ i : Fin 256, octet i.val = population 8 i.val := by decide +kernel
 
 private theorem octet_exact (word : ℕ) : octet word = population 8 word := by
@@ -526,8 +525,6 @@ open OMA.PrimePopulation OMA.PrimeProgression
 private def basePrimes : List ℕ :=
   [3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757, 761, 769, 773, 787, 797, 809, 811, 821, 823, 827, 829, 839, 853, 857, 859, 863, 877, 881, 883, 887, 907, 911, 919, 929, 937, 941, 947, 953, 967, 971, 977, 983, 991, 997, 1009, 1013, 1019, 1021, 1031, 1033, 1039, 1049, 1051, 1061, 1063, 1069, 1087, 1091, 1093, 1097, 1103, 1109, 1117, 1123, 1129, 1151, 1153, 1163, 1171, 1181, 1187, 1193, 1201, 1213, 1217, 1223, 1229, 1231, 1237, 1249, 1259, 1277, 1279, 1283, 1289, 1291, 1297, 1301, 1303, 1307, 1319, 1321, 1327, 1361, 1367, 1373, 1381, 1399, 1409, 1423, 1427, 1429, 1433, 1439, 1447, 1451, 1453, 1459, 1471, 1481, 1483, 1487, 1489, 1493, 1499, 1511, 1523, 1531, 1543, 1549, 1553, 1559, 1567, 1571, 1579, 1583, 1597, 1601, 1607, 1609, 1613, 1619, 1621, 1627, 1637, 1657, 1663, 1667, 1669, 1693, 1697, 1699, 1709, 1721, 1723, 1733, 1741, 1747, 1753, 1759, 1777, 1783, 1787, 1789, 1801, 1811, 1823, 1831, 1847, 1861, 1867, 1871, 1873, 1877, 1879, 1889, 1901, 1907, 1913, 1931, 1933, 1949, 1951, 1973, 1979, 1987, 1993, 1997, 1999, 2003, 2011, 2017, 2027, 2029, 2039, 2053, 2063, 2069, 2081, 2083, 2087, 2089, 2099, 2111, 2113, 2129, 2131, 2137, 2141, 2143, 2153, 2161, 2179, 2203, 2207, 2213, 2221, 2237, 2239, 2243, 2251, 2267, 2269, 2273, 2281, 2287, 2293, 2297, 2309, 2311, 2333, 2339, 2341, 2347, 2351, 2357, 2371, 2377, 2381, 2383, 2389, 2393, 2399, 2411, 2417, 2423, 2437, 2441, 2447, 2459, 2467, 2473, 2477, 2503, 2521, 2531, 2539, 2543, 2549, 2551, 2557, 2579, 2591, 2593, 2609, 2617, 2621, 2633, 2647, 2657, 2659, 2663, 2671, 2677, 2683, 2687, 2689, 2693, 2699]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def rosterEquality : PLift (OMA.PrimeRoster.smallPrimes 2702 = basePrimes) :=
   ⟨by decide +kernel⟩
 
@@ -543,8 +540,6 @@ private theorem bounds_from_counts {rows : List Row}
   have hrow := h row hr
   exact hrow.2.trans (oddCount_le_primeCounting hrow.1 (le_refl _))
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem dispatchLower
     (check00 : ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk000_data), row.2.2.1 ≤ row.1.primeCounting)
     (check01 : ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk001_data), row.2.2.1 ≤ row.1.primeCounting)
@@ -585,224 +580,160 @@ private theorem dispatchLower
   rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.lowerRows_data]
   exact List.forall_mem_append.mpr ⟨check00,List.forall_mem_append.mpr ⟨check01,List.forall_mem_append.mpr ⟨check02,List.forall_mem_append.mpr ⟨check03,List.forall_mem_append.mpr ⟨check04,List.forall_mem_append.mpr ⟨check05,List.forall_mem_append.mpr ⟨check06,List.forall_mem_append.mpr ⟨check07,List.forall_mem_append.mpr ⟨check08,List.forall_mem_append.mpr ⟨check09,List.forall_mem_append.mpr ⟨check10,List.forall_mem_append.mpr ⟨check11,List.forall_mem_append.mpr ⟨check12,List.forall_mem_append.mpr ⟨check13,List.forall_mem_append.mpr ⟨check14,List.forall_mem_append.mpr ⟨check15,List.forall_mem_append.mpr ⟨check16,List.forall_mem_append.mpr ⟨check17,List.forall_mem_append.mpr ⟨check18,List.forall_mem_append.mpr ⟨check19,List.forall_mem_append.mpr ⟨check20,List.forall_mem_append.mpr ⟨check21,List.forall_mem_append.mpr ⟨check22,List.forall_mem_append.mpr ⟨check23,List.forall_mem_append.mpr ⟨check24,List.forall_mem_append.mpr ⟨check25,List.forall_mem_append.mpr ⟨check26,List.forall_mem_append.mpr ⟨check27,List.forall_mem_append.mpr ⟨check28,List.forall_mem_append.mpr ⟨check29,List.forall_mem_append.mpr ⟨check30,List.forall_mem_append.mpr ⟨check31,List.forall_mem_append.mpr ⟨check32,List.forall_mem_append.mpr ⟨check33,check34⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate00 : PLift (checkedSegment basePrimes 18 11 0 65536 = 12250) :=
   ⟨by
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state00 : 12250 ≤ oddCount 65536 := by
   have h := checkedSegment_add baseComplete (markDepth := 18) (popDepth := 11)
     (base := 0) (width := 65536) (current := 0) (by decide) (by decide) (by decide) (Nat.zero_le (oddCount 0))
   rw [gate00.down] at h
   exact h
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate01 : PLift (checkedSegment basePrimes 18 11 65536 65536 = 10749) :=
   ⟨by
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state01 : 22999 ≤ oddCount 131072 := by
   have h := checkedSegment_add baseComplete (markDepth := 18) (popDepth := 11)
     (base := 65536) (width := 65536) (current := 12250) (by decide) (by decide) (by decide) state00
   rw [gate01.down] at h
   exact h
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate02 : PLift (checkedSegment basePrimes 18 11 131072 65536 = 10335) :=
   ⟨by
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state02 : 33334 ≤ oddCount 196608 := by
   have h := checkedSegment_add baseComplete (markDepth := 18) (popDepth := 11)
     (base := 131072) (width := 65536) (current := 22999) (by decide) (by decide) (by decide) state01
   rw [gate02.down] at h
   exact h
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate03 : PLift (checkedSegment basePrimes 18 11 196608 65536 = 10055) :=
   ⟨by
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state03 : 43389 ≤ oddCount 262144 := by
   have h := checkedSegment_add baseComplete (markDepth := 18) (popDepth := 11)
     (base := 196608) (width := 65536) (current := 33334) (by decide) (by decide) (by decide) state02
   rw [gate03.down] at h
   exact h
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate04 : PLift (checkedSegment basePrimes 18 11 262144 65536 = 9838) :=
   ⟨by
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state04 : 53227 ≤ oddCount 327680 := by
   have h := checkedSegment_add baseComplete (markDepth := 18) (popDepth := 11)
     (base := 262144) (width := 65536) (current := 43389) (by decide) (by decide) (by decide) state03
   rw [gate04.down] at h
   exact h
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate05 : PLift (checkedSegment basePrimes 18 11 327680 65536 = 9718) :=
   ⟨by
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state05 : 62945 ≤ oddCount 393216 := by
   have h := checkedSegment_add baseComplete (markDepth := 18) (popDepth := 11)
     (base := 327680) (width := 65536) (current := 53227) (by decide) (by decide) (by decide) state04
   rw [gate05.down] at h
   exact h
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate06 : PLift (checkedSegment basePrimes 18 11 393216 65536 = 9601) :=
   ⟨by
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state06 : 72546 ≤ oddCount 458752 := by
   have h := checkedSegment_add baseComplete (markDepth := 18) (popDepth := 11)
     (base := 393216) (width := 65536) (current := 62945) (by decide) (by decide) (by decide) state05
   rw [gate06.down] at h
   exact h
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate07 : PLift (checkedSegment basePrimes 18 11 458752 65536 = 9478) :=
   ⟨by
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state07 : 82024 ≤ oddCount 524288 := by
   have h := checkedSegment_add baseComplete (markDepth := 18) (popDepth := 11)
     (base := 458752) (width := 65536) (current := 72546) (by decide) (by decide) (by decide) state06
   rw [gate07.down] at h
   exact h
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate08 : PLift (checkedSegment basePrimes 18 11 524288 65536 = 9440) :=
   ⟨by
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state08 : 91464 ≤ oddCount 589824 := by
   have h := checkedSegment_add baseComplete (markDepth := 18) (popDepth := 11)
     (base := 524288) (width := 65536) (current := 82024) (by decide) (by decide) (by decide) state07
   rw [gate08.down] at h
   exact h
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate09 : PLift (checkedSegment basePrimes 18 11 589824 65536 = 9321) :=
   ⟨by
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state09 : 100785 ≤ oddCount 655360 := by
   have h := checkedSegment_add baseComplete (markDepth := 18) (popDepth := 11)
     (base := 589824) (width := 65536) (current := 91464) (by decide) (by decide) (by decide) state08
   rw [gate09.down] at h
   exact h
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate10 : PLift (checkedSegment basePrimes 18 11 655360 65536 = 9270) :=
   ⟨by
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state10 : 110055 ≤ oddCount 720896 := by
   have h := checkedSegment_add baseComplete (markDepth := 18) (popDepth := 11)
     (base := 655360) (width := 65536) (current := 100785) (by decide) (by decide) (by decide) state09
   rw [gate10.down] at h
   exact h
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate11 : PLift (checkedSegment basePrimes 18 11 720896 65536 = 9212) :=
   ⟨by
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state11 : 119267 ≤ oddCount 786432 := by
   have h := checkedSegment_add baseComplete (markDepth := 18) (popDepth := 11)
     (base := 720896) (width := 65536) (current := 110055) (by decide) (by decide) (by decide) state10
   rw [gate11.down] at h
   exact h
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate12 : PLift (checkedSegment basePrimes 18 11 786432 65536 = 9145) :=
   ⟨by
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state12 : 128412 ≤ oddCount 851968 := by
   have h := checkedSegment_add baseComplete (markDepth := 18) (popDepth := 11)
     (base := 786432) (width := 65536) (current := 119267) (by decide) (by decide) (by decide) state11
   rw [gate12.down] at h
   exact h
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate13 : PLift (checkedSegment basePrimes 18 11 851968 34132 = 4701) :=
   ⟨by
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state13 : 133113 ≤ oddCount 886100 := by
   have h := checkedSegment_add baseComplete (markDepth := 18) (popDepth := 11)
     (base := 851968) (width := 34132) (current := 128412) (by decide) (by decide) (by decide) state12
   rw [gate13.down] at h
   exact h
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate14 : PLift (checkRows 886100 23326 (composite basePrimes 18 886100 23326) 0 133113 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk000_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk000_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts00 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk000_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 886100) (width := 23326)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk000_data) (left := 0) (count := 133113) state13 gate14.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked00 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk000_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts00
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state14 : 136373 ≤ oddCount 909426 := by
   let row : Row := (1818852, 1819665, 136374, 5323)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk000_data) := by
@@ -814,28 +745,20 @@ private theorem state14 : 136373 ≤ oddCount 909426 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate15 : PLift (checkRows 909426 31947 (composite basePrimes 18 909426 31947) 0 136373 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk001_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk001_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts01 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk001_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 909426) (width := 31947)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk001_data) (left := 0) (count := 136373) state14 gate15.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked01 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk001_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts01
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state15 : 140836 ≤ oddCount 941373 := by
   let row : Row := (1882745, 1884197, 140837, 5336)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk001_data) := by
@@ -847,28 +770,20 @@ private theorem state15 : 140836 ≤ oddCount 941373 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate16 : PLift (checkRows 941373 45915 (composite basePrimes 18 941373 45915) 0 140836 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk002_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk002_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts02 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk002_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 941373) (width := 45915)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk002_data) (left := 0) (count := 140836) state15 gate16.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked02 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk002_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts02
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state16 : 147157 ≤ oddCount 987288 := by
   let row : Row := (1974576, 1975569, 147158, 5353)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk002_data) := by
@@ -880,28 +795,20 @@ private theorem state16 : 147157 ≤ oddCount 987288 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate17 : PLift (checkRows 987288 47075 (composite basePrimes 18 987288 47075) 0 147157 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk003_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk003_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts03 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk003_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 987288) (width := 47075)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk003_data) (left := 0) (count := 147157) state16 gate17.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked03 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk003_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts03
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state17 : 153676 ≤ oddCount 1034363 := by
   let row : Row := (2068725, 2070192, 153677, 5370)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk003_data) := by
@@ -913,28 +820,20 @@ private theorem state17 : 153676 ≤ oddCount 1034363 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate18 : PLift (checkRows 1034363 51059 (composite basePrimes 18 1034363 51059) 0 153676 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk004_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk004_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts04 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk004_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 1034363) (width := 51059)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk004_data) (left := 0) (count := 153676) state17 gate18.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked04 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk004_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts04
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state18 : 160690 ≤ oddCount 1085422 := by
   let row : Row := (2170844, 2172547, 160691, 5388)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk004_data) := by
@@ -946,28 +845,20 @@ private theorem state18 : 160690 ≤ oddCount 1085422 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate19 : PLift (checkRows 1085422 51344 (composite basePrimes 18 1085422 51344) 0 160690 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk005_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk005_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts05 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk005_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 1085422) (width := 51344)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk005_data) (left := 0) (count := 160690) state18 gate19.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked05 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk005_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts05
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state19 : 167729 ≤ oddCount 1136766 := by
   let row : Row := (2273532, 2275471, 167730, 5405)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk005_data) := by
@@ -979,28 +870,20 @@ private theorem state19 : 167729 ≤ oddCount 1136766 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate20 : PLift (checkRows 1136766 48689 (composite basePrimes 18 1136766 48689) 0 167729 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk006_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk006_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts06 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk006_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 1136766) (width := 48689)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk006_data) (left := 0) (count := 167729) state19 gate20.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked06 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk006_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts06
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state20 : 174313 ≤ oddCount 1185455 := by
   let row : Row := (2370909, 2372378, 174314, 5421)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk006_data) := by
@@ -1012,28 +895,20 @@ private theorem state20 : 174313 ≤ oddCount 1185455 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate21 : PLift (checkRows 1185455 40926 (composite basePrimes 18 1185455 40926) 0 174313 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk007_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk007_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts07 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk007_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 1185455) (width := 40926)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk007_data) (left := 0) (count := 174313) state20 gate21.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked07 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk007_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts07
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state21 : 179873 ≤ oddCount 1226381 := by
   let row : Row := (2452761, 2453920, 179874, 5433)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk007_data) := by
@@ -1045,28 +920,20 @@ private theorem state21 : 179873 ≤ oddCount 1226381 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate22 : PLift (checkRows 1226381 40055 (composite basePrimes 18 1226381 40055) 0 179873 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk008_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk008_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts08 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk008_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 1226381) (width := 40055)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk008_data) (left := 0) (count := 179873) state21 gate22.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked08 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk008_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts08
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state22 : 185322 ≤ oddCount 1266436 := by
   let row : Row := (2532872, 2534307, 185323, 5445)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk008_data) := by
@@ -1078,28 +945,20 @@ private theorem state22 : 185322 ≤ oddCount 1266436 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate23 : PLift (checkRows 1266436 45051 (composite basePrimes 18 1266436 45051) 0 185322 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk009_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk009_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts09 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk009_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 1266436) (width := 45051)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk009_data) (left := 0) (count := 185322) state22 gate23.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked09 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk009_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts09
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state23 : 191411 ≤ oddCount 1311487 := by
   let row : Row := (2622973, 2624343, 191412, 5458)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk009_data) := by
@@ -1111,28 +970,20 @@ private theorem state23 : 191411 ≤ oddCount 1311487 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate24 : PLift (checkRows 1311487 55181 (composite basePrimes 18 1311487 55181) 0 191411 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk010_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk010_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts10 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk010_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 1311487) (width := 55181)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk010_data) (left := 0) (count := 191411) state23 gate24.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked10 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk010_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts10
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state24 : 198889 ≤ oddCount 1366668 := by
   let row : Row := (2733335, 2734984, 198890, 5473)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk010_data) := by
@@ -1144,28 +995,20 @@ private theorem state24 : 198889 ≤ oddCount 1366668 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate25 : PLift (checkRows 1366668 55106 (composite basePrimes 18 1366668 55106) 0 198889 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk011_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk011_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts11 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk011_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 1366668) (width := 55106)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk011_data) (left := 0) (count := 198889) state24 gate25.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked11 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk011_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts11
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state25 : 206357 ≤ oddCount 1421774 := by
   let row : Row := (2843547, 2846098, 206358, 5488)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk011_data) := by
@@ -1177,28 +1020,20 @@ private theorem state25 : 206357 ≤ oddCount 1421774 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate26 : PLift (checkRows 1421774 64643 (composite basePrimes 18 1421774 64643) 0 206357 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk012_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk012_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts12 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk012_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 1421774) (width := 64643)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk012_data) (left := 0) (count := 206357) state25 gate26.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked12 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk012_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts12
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state26 : 214980 ≤ oddCount 1486417 := by
   let row : Row := (2972833, 2974382, 214981, 5504)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk012_data) := by
@@ -1210,28 +1045,20 @@ private theorem state26 : 214980 ≤ oddCount 1486417 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate27 : PLift (checkRows 1486417 55104 (composite basePrimes 18 1486417 55104) 0 214980 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk013_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk013_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts13 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk013_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 1486417) (width := 55104)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk013_data) (left := 0) (count := 214980) state26 gate27.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked13 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk013_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts13
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state27 : 222357 ≤ oddCount 1541521 := by
   let row : Row := (3083041, 3084913, 222358, 5518)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk013_data) := by
@@ -1243,28 +1070,20 @@ private theorem state27 : 222357 ≤ oddCount 1541521 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate28 : PLift (checkRows 1541521 61790 (composite basePrimes 18 1541521 61790) 0 222357 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk014_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk014_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts14 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk014_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 1541521) (width := 61790)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk014_data) (left := 0) (count := 222357) state27 gate28.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked14 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk014_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts14
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state28 : 230657 ≤ oddCount 1603311 := by
   let row : Row := (3206622, 3208847, 230658, 5532)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk014_data) := by
@@ -1276,28 +1095,20 @@ private theorem state28 : 230657 ≤ oddCount 1603311 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate29 : PLift (checkRows 1603311 87384 (composite basePrimes 18 1603311 87384) 0 230657 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk015_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk015_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts15 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk015_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 1603311) (width := 87384)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk015_data) (left := 0) (count := 230657) state28 gate29.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked15 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk015_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts15
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state29 : 242296 ≤ oddCount 1690695 := by
   let row : Row := (3381390, 3383945, 242297, 5552)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk015_data) := by
@@ -1309,28 +1120,20 @@ private theorem state29 : 242296 ≤ oddCount 1690695 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate30 : PLift (checkRows 1690695 79589 (composite basePrimes 18 1690695 79589) 0 242296 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk016_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk016_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts16 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk016_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 1690695) (width := 79589)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk016_data) (left := 0) (count := 242296) state29 gate30.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked16 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk016_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts16
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state30 : 252794 ≤ oddCount 1770284 := by
   let row : Row := (3540567, 3542248, 252795, 5569)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk016_data) := by
@@ -1342,28 +1145,20 @@ private theorem state30 : 252794 ≤ oddCount 1770284 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate31 : PLift (checkRows 1770284 55118 (composite basePrimes 18 1770284 55118) 0 252794 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk017_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk017_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts17 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk017_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 1770284) (width := 55118)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk017_data) (left := 0) (count := 252794) state30 gate31.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked17 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk017_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts17
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state31 : 260119 ≤ oddCount 1825402 := by
   let row : Row := (3650803, 3652670, 260120, 5580)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk017_data) := by
@@ -1375,28 +1170,20 @@ private theorem state31 : 260119 ≤ oddCount 1825402 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate32 : PLift (checkRows 1825402 72675 (composite basePrimes 18 1825402 72675) 0 260119 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk018_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk018_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts18 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk018_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 1825402) (width := 72675)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk018_data) (left := 0) (count := 260119) state31 gate32.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked18 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk018_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts18
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state32 : 269717 ≤ oddCount 1898077 := by
   let row : Row := (3796154, 3798449, 269718, 5595)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk018_data) := by
@@ -1408,28 +1195,20 @@ private theorem state32 : 269717 ≤ oddCount 1898077 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate33 : PLift (checkRows 1898077 83292 (composite basePrimes 18 1898077 83292) 0 269717 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk019_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk019_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts19 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk019_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 1898077) (width := 83292)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk019_data) (left := 0) (count := 269717) state32 gate33.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked19 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk019_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts19
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state33 : 280735 ≤ oddCount 1981369 := by
   let row : Row := (3962738, 3965831, 280736, 5611)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk019_data) := by
@@ -1441,28 +1220,20 @@ private theorem state33 : 280735 ≤ oddCount 1981369 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate34 : PLift (checkRows 1981369 84117 (composite basePrimes 18 1981369 84117) 0 280735 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk020_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk020_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts20 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk020_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 1981369) (width := 84117)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk020_data) (left := 0) (count := 280735) state33 gate34.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked20 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk020_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts20
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state34 : 291778 ≤ oddCount 2065486 := by
   let row : Row := (4130971, 4133732, 291779, 5626)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk020_data) := by
@@ -1474,28 +1245,20 @@ private theorem state34 : 291778 ≤ oddCount 2065486 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate35 : PLift (checkRows 2065486 86059 (composite basePrimes 18 2065486 86059) 0 291778 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk021_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk021_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts21 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk021_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 2065486) (width := 86059)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk021_data) (left := 0) (count := 291778) state34 gate35.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked21 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk021_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts21
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state35 : 303031 ≤ oddCount 2151545 := by
   let row : Row := (4303089, 4305518, 303032, 5641)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk021_data) := by
@@ -1507,28 +1270,20 @@ private theorem state35 : 303031 ≤ oddCount 2151545 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate36 : PLift (checkRows 2151545 70662 (composite basePrimes 18 2151545 70662) 0 303031 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk022_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk022_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts22 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk022_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 2151545) (width := 70662)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk022_data) (left := 0) (count := 303031) state35 gate36.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked22 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk022_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts22
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state36 : 312296 ≤ oddCount 2222207 := by
   let row : Row := (4444414, 4447346, 312297, 5653)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk022_data) := by
@@ -1540,28 +1295,20 @@ private theorem state36 : 312296 ≤ oddCount 2222207 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate37 : PLift (checkRows 2222207 93746 (composite basePrimes 18 2222207 93746) 0 312296 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk023_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk023_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts23 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk023_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 2222207) (width := 93746)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk023_data) (left := 0) (count := 312296) state36 gate37.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked23 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk023_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts23
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state37 : 324529 ≤ oddCount 2315953 := by
   let row : Row := (4631906, 4634790, 324530, 5668)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk023_data) := by
@@ -1573,28 +1320,20 @@ private theorem state37 : 324529 ≤ oddCount 2315953 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate38 : PLift (checkRows 2315953 94912 (composite basePrimes 18 2315953 94912) 0 324529 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk024_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk024_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts24 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk024_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 2315953) (width := 94912)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk024_data) (left := 0) (count := 324529) state37 gate38.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked24 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk024_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts24
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state38 : 336857 ≤ oddCount 2410865 := by
   let row : Row := (4821729, 4824592, 336858, 5683)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk024_data) := by
@@ -1606,28 +1345,20 @@ private theorem state38 : 336857 ≤ oddCount 2410865 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate39 : PLift (checkRows 2410865 111080 (composite basePrimes 18 2410865 111080) 0 336857 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk025_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk025_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts25 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk025_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 2410865) (width := 111080)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk025_data) (left := 0) (count := 336857) state38 gate39.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked25 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk025_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts25
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state39 : 351340 ≤ oddCount 2521945 := by
   let row : Row := (5043889, 5048262, 351341, 5700)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk025_data) := by
@@ -1639,28 +1370,20 @@ private theorem state39 : 351340 ≤ oddCount 2521945 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate40 : PLift (checkRows 2521945 124400 (composite basePrimes 18 2521945 124400) 0 351340 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk026_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk026_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts26 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk026_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 2521945) (width := 124400)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk026_data) (left := 0) (count := 351340) state39 gate40.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked26 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk026_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts26
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state40 : 367431 ≤ oddCount 2646345 := by
   let row : Row := (5292689, 5296450, 367432, 5717)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk026_data) := by
@@ -1672,28 +1395,20 @@ private theorem state40 : 367431 ≤ oddCount 2646345 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate41 : PLift (checkRows 2646345 132194 (composite basePrimes 18 2646345 132194) 0 367431 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk027_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk027_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts27 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk027_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 2646345) (width := 132194)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk027_data) (left := 0) (count := 367431) state40 gate41.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked27 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk027_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts27
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state41 : 384421 ≤ oddCount 2778539 := by
   let row : Row := (5557077, 5560171, 384422, 5735)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk027_data) := by
@@ -1705,28 +1420,20 @@ private theorem state41 : 384421 ≤ oddCount 2778539 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate42 : PLift (checkRows 2778539 110751 (composite basePrimes 18 2778539 110751) 0 384421 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk028_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk028_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts28 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk028_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 2778539) (width := 110751)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk028_data) (left := 0) (count := 384421) state41 gate42.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked28 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk028_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts28
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state42 : 398630 ≤ oddCount 2889290 := by
   let row : Row := (5778579, 5781943, 398631, 5750)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk028_data) := by
@@ -1738,28 +1445,20 @@ private theorem state42 : 398630 ≤ oddCount 2889290 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate43 : PLift (checkRows 2889290 105977 (composite basePrimes 18 2889290 105977) 0 398630 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk029_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk029_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts29 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk029_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 2889290) (width := 105977)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk029_data) (left := 0) (count := 398630) state42 gate43.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked29 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk029_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts29
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state43 : 412257 ≤ oddCount 2995267 := by
   let row : Row := (5990533, 5994166, 412258, 5763)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk029_data) := by
@@ -1771,28 +1470,20 @@ private theorem state43 : 412257 ≤ oddCount 2995267 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate44 : PLift (checkRows 2995267 116898 (composite basePrimes 18 2995267 116898) 0 412257 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk030_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk030_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts30 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk030_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 2995267) (width := 116898)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk030_data) (left := 0) (count := 412257) state43 gate44.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked30 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk030_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts30
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state44 : 427179 ≤ oddCount 3112165 := by
   let row : Row := (6224329, 6227389, 427180, 5777)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk030_data) := by
@@ -1804,28 +1495,20 @@ private theorem state44 : 427179 ≤ oddCount 3112165 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate45 : PLift (checkRows 3112165 119565 (composite basePrimes 18 3112165 119565) 0 427179 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk031_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk031_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts31 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk031_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 3112165) (width := 119565)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk031_data) (left := 0) (count := 427179) state44 gate45.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked31 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk031_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts31
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state45 : 442432 ≤ oddCount 3231730 := by
   let row : Row := (6463459, 6466586, 442433, 5791)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk031_data) := by
@@ -1837,28 +1520,20 @@ private theorem state45 : 442432 ≤ oddCount 3231730 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate46 : PLift (checkRows 3231730 115384 (composite basePrimes 18 3231730 115384) 0 442432 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk032_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk032_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts32 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk032_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 3231730) (width := 115384)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk032_data) (left := 0) (count := 442432) state45 gate46.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked32 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk032_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts32
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state46 : 457125 ≤ oddCount 3347114 := by
   let row : Row := (6694227, 6697494, 457126, 5804)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk032_data) := by
@@ -1870,28 +1545,20 @@ private theorem state46 : 457125 ≤ oddCount 3347114 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate47 : PLift (checkRows 3347114 134568 (composite basePrimes 18 3347114 134568) 0 457125 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk033_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk033_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts33 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk033_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 3347114) (width := 134568)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk033_data) (left := 0) (count := 457125) state46 gate47.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked33 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk033_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts33
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state47 : 474324 ≤ oddCount 3481682 := by
   let row : Row := (6963363, 6968823, 474325, 5819)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk033_data) := by
@@ -1903,28 +1570,20 @@ private theorem state47 : 474324 ≤ oddCount 3481682 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def gate48 : PLift (checkRows 3481682 169696 (composite basePrimes 18 3481682 169696) 0 474324 (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk034_data) = true) :=
   ⟨by
     rw [Classical.choose_spec OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk034_data]
     decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem counts34 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk034_data), 2 ≤ row.1 ∧ row.2.2.1 ≤ 1+oddCount ((row.1+1)/2) :=
   checkRows_counts baseComplete (markDepth := 18) (base := 3481682) (width := 169696)
     (by decide) (by decide) (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk034_data) (left := 0) (count := 474324) state47 gate48.down
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem checked34 :
     ∀ row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk034_data), row.2.2.1 ≤ row.1.primeCounting :=
   bounds_from_counts counts34
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private theorem state48 : 495832 ≤ oddCount 3651378 := by
   let row : Row := (7302755, 7307735, 495833, 5836)
   have mem : row ∈ (Classical.choose OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.chunk034_data) := by
@@ -1936,7 +1595,5 @@ private theorem state48 : 495832 ≤ oddCount 3651378 := by
   rw [slot,value] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 theorem OMA.solution : OMA.R_Firoozbakht_firoozbakht_conjecture_consequence_R1_H1_R1_H2_R1.H1 :=
   dispatchLower checked00 checked01 checked02 checked03 checked04 checked05 checked06 checked07 checked08 checked09 checked10 checked11 checked12 checked13 checked14 checked15 checked16 checked17 checked18 checked19 checked20 checked21 checked22 checked23 checked24 checked25 checked26 checked27 checked28 checked29 checked30 checked31 checked32 checked33 checked34

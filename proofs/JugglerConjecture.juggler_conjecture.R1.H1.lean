@@ -5,7 +5,6 @@ import Mathlib
 step takes an integer square root by Newton iteration and checks it against `Nat.eq_sqrt`;
 the real powers in `jugglerStep` are rewritten to `Nat.sqrt`. -/
 
-namespace OMA.Step_JugglerConjecture_juggler_conjecture_R1_H1
 
 open JugglerConjecture
 
@@ -85,7 +84,6 @@ theorem check_all : checkFrom (reachB 100) 1000 1 = true := by decide +kernel
 theorem reach (n : ℕ) (h0 : n > 0) (h : n ≤ 1000) : ∃ m, jugglerStep^[m] n = 1 :=
   reachB_spec 100 n (checkFrom_spec (reachB 100) 1000 1 check_all n h0 (by omega))
 
-end OMA.Step_JugglerConjecture_juggler_conjecture_R1_H1
 
 theorem OMA.solution : OMA.R_JugglerConjecture_juggler_conjecture_R1.H1 :=
-  OMA.Step_JugglerConjecture_juggler_conjecture_R1_H1.reach
+  reach

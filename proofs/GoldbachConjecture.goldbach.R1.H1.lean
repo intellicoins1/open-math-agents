@@ -90,25 +90,15 @@ theorem goldAll_spec : ∀ (c n : ℕ), goldAll c n = true → ∀ i, i < c →
     · obtain ⟨a, b, ha, hb, hab⟩ := ih (n + 2) h.2 (i - 1) (by omega)
       exact ⟨a, b, ha, hb, by omega⟩
 
-set_option maxRecDepth 100000 in
 theorem t0 : goldAll 500 4 = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem t1 : goldAll 500 1004 = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem t2 : goldAll 500 2004 = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem t3 : goldAll 500 3004 = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem t4 : goldAll 500 4004 = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem t5 : goldAll 500 5004 = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem t6 : goldAll 500 6004 = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem t7 : goldAll 500 7004 = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem t8 : goldAll 500 8004 = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem t9 : goldAll 499 9004 = true := by decide +kernel
 
 theorem range (n : ℕ) (h2 : 2 < n) (he : Even n) (hN : n ≤ 10000) :

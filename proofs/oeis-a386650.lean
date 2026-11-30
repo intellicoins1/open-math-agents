@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a386650
-import Mathlib
 
 /-!
 # Proof of OEIS A386650 Conjecture
@@ -42,15 +41,7 @@ private lemma card_row_sum_eq_coeff :
         (if 3 ≤ s then (P ^ k).coeff (s - 3) else 0) := by
       rw [pow_succ]
       simp only [P, mul_add, mul_one, Polynomial.coeff_add, Polynomial.coeff_mul_X_pow']
-      cases s with
-      | zero => simp
-      | succ s =>
-        cases s with
-        | zero => simp
-        | succ s =>
-          cases s with
-          | zero => simp
-          | succ s => simp
+      rcases s with _ | _ | _ | s <;> simp
     rw [hcoeff]
     let e : (Fin (k + 1) → Fin 4) ≃ Fin 4 × (Fin k → Fin 4) :=
       { toFun := fun f => (f 0, fun j => f j.succ)
@@ -92,34 +83,17 @@ private lemma card_row_sum_eq_coeff :
         rcases hp1 with ⟨_, _, rfl⟩
         rcases hp2 with ⟨_, _, h⟩
         exact hne (congrArg Prod.fst h).symm
+    have hd : ∀ d, (Finset.univ.filter fun g : Fin k → Fin 4 => d + ∑ j : Fin k, (g j).1 = s).card =
+        if d ≤ s then (P ^ k).coeff (s - d) else 0 := by
+      intro d
+      split_ifs with hs
+      · rw [← ih (s - d)]
+        congr 1; ext g; simp only [Finset.mem_filter, Finset.mem_univ, true_and]; omega
+      · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+        intro g _; omega
     rw [hcard, Fin.sum_univ_four]
-    simp only [Fin.val_zero, zero_add, Fin.val_one, Fin.val_two]
-    have hv3 : ((3 : Fin 4) : ℕ) = 3 := rfl
-    rw [hv3]
-    have h0 : (Finset.univ.filter fun g : Fin k → Fin 4 => ∑ j : Fin k, (g j).1 = s).card =
-        (P ^ k).coeff s := ih s
-    have h1 : (Finset.univ.filter fun g : Fin k → Fin 4 => 1 + ∑ j : Fin k, (g j).1 = s).card =
-        if 1 ≤ s then (P ^ k).coeff (s - 1) else 0 := by
-      split_ifs with hs
-      · rw [← ih (s - 1)]
-        congr 1; ext g; simp only [Finset.mem_filter, Finset.mem_univ, true_and]; omega
-      · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-        intro g _; omega
-    have h2 : (Finset.univ.filter fun g : Fin k → Fin 4 => 2 + ∑ j : Fin k, (g j).1 = s).card =
-        if 2 ≤ s then (P ^ k).coeff (s - 2) else 0 := by
-      split_ifs with hs
-      · rw [← ih (s - 2)]
-        congr 1; ext g; simp only [Finset.mem_filter, Finset.mem_univ, true_and]; omega
-      · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-        intro g _; omega
-    have h3 : (Finset.univ.filter fun g : Fin k → Fin 4 => 3 + ∑ j : Fin k, (g j).1 = s).card =
-        if 3 ≤ s then (P ^ k).coeff (s - 3) else 0 := by
-      split_ifs with hs
-      · rw [← ih (s - 3)]
-        congr 1; ext g; simp only [Finset.mem_filter, Finset.mem_univ, true_and]; omega
-      · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-        intro g _; omega
-    rw [h0, h1, h2, h3]
+    simp only [Fin.val_zero, Fin.val_one, Fin.val_two, show ((3 : Fin 4) : ℕ) = 3 from rfl, hd]
+    simp
 
 private lemma card_row_sum_zero (k : ℕ) :
     (Finset.univ.filter fun row : Fin k → Fin 4 => ∑ j : Fin k, (row j).1 = 0).card = 1 := by

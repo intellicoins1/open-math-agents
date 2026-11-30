@@ -113,32 +113,19 @@ lemma W_succ (n : ℕ) (r : Row) :
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map, consEmb_apply]
     constructor
     · rintro ⟨hv, h0⟩
-      refine ⟨Fin.tail f, ?_, ?_⟩
-      · have hf : f = Fin.cons r (Fin.tail f) := by
-          rw [← h0]; exact (Fin.cons_self_tail f).symm
-        rw [hf, valid_cons] at hv
-        exact hv
-      · rw [← h0]; exact Fin.cons_self_tail f
+      refine ⟨Fin.tail f, (valid_cons _ _).mp ?_, ?_⟩
+      · rwa [← h0, Fin.cons_self_tail]
+      · rw [← h0, Fin.cons_self_tail]
     · rintro ⟨g, hg, rfl⟩
       exact ⟨(valid_cons r g).2 hg, by simp⟩
   unfold W
   rw [e, Finset.card_map]
   rw [Finset.card_eq_sum_card_fiberwise (f := fun g => g 0) (t := univ) (by simp)]
   refine Finset.sum_congr rfl (fun s _ => ?_)
-  split_ifs with hrs
-  · congr 1
+  split_ifs with hr <;> first | rw [card_eq_zero] | congr 1
+  all_goals
     ext g
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor
-    · rintro ⟨⟨_, hg⟩, h0⟩
-      exact ⟨hg, h0⟩
-    · rintro ⟨hg, h0⟩
-      exact ⟨⟨h0 ▸ hrs, hg⟩, h0⟩
-  · rw [Finset.card_eq_zero]
-    ext g
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]
-    rintro ⟨⟨hok, _⟩, h0⟩
-    exact hrs (h0 ▸ hok)
+    by_cases hg : g 0 = s <;> simp [hg, hr]
 
 /-! The median condition says each color occurs an even number of times.
 The three colors embed in the two-bit group, so successor rows differ by
@@ -278,21 +265,13 @@ private theorem palette_sum (s : Finset (Fin 3)) :
     ∑ t ∈ s.powerset, paletteCount t = s.card ^ 7 := by
   let R : Finset Row := univ.filter (fun r => ∀ j, r j ∈ s)
   have hCard : R.card = s.card ^ 7 := by
-    let e : {r : Row // ∀ j, r j ∈ s} ≃ (Fin 7 → ↥s) :=
-      { toFun := fun r j => ⟨r.1 j, r.2 j⟩
-        invFun := fun f => ⟨fun j => (f j).1, fun j => (f j).2⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
+    let e : {r : Row // ∀ j, r j ∈ s} ≃ (Fin 7 → ↥s) := Equiv.subtypePiEquivPi
     rw [show R.card = Fintype.card {r : Row // ∀ j, r j ∈ s} from
       (Fintype.card_subtype _).symm, Fintype.card_congr e]
     simp
-  have hMaps : (R : Set Row).MapsTo colors s.powerset := by
-    intro r hr
-    have hr' := (mem_filter.1 (show r ∈ R from hr)).2
-    apply mem_powerset.2
-    intro c hc
-    obtain ⟨j, _, rfl⟩ := mem_image.1 hc
-    exact hr' j
+  have supported (r : Row) : colors r ⊆ s ↔ ∀ j, r j ∈ s := by simp [colors, image_subset_iff]
+  have hMaps : (R : Set Row).MapsTo colors s.powerset := fun r hr =>
+    mem_powerset.mpr ((supported r).mpr (mem_filter.mp hr).2)
   rw [← hCard, card_eq_sum_card_fiberwise hMaps]
   apply sum_congr rfl
   intro t ht
@@ -300,11 +279,12 @@ private theorem palette_sum (s : Finset (Fin 3)) :
   congr 1
   ext r
   simp only [R, mem_filter, mem_univ, true_and]
-  refine ⟨fun he => ⟨?_, he⟩, And.right⟩
-  intro j
-  apply mem_powerset.1 ht
-  rw [← he]
-  exact mem_image_of_mem r (mem_univ j)
+  symm
+  apply and_iff_right_of_imp
+  intro he
+  apply (supported r).mp
+  rw [he]
+  exact mem_powerset.mp ht
 
 /-- Counts for an exact palette of zero, one, two, or three colors. -/
 private def expected : ℕ → ℕ
@@ -331,19 +311,15 @@ private theorem palette_formula (s : Finset (Fin 3)) : paletteCount s = expected
 
 private theorem palette_total (n : ℕ) :
     ∑ s : Finset (Fin 3), expected s.card * (4 - s.card) ^ n = 1806 + 378 * 2 ^ n + 3 * 3 ^ n := by
-  have h₁ : ∑ s : Finset (Fin 3), (if s.card = 3 then expected s.card else 0) = 1806 := by decide
-  have h₂ : ∑ s : Finset (Fin 3), (if s.card = 2 then expected s.card else 0) = 378 := by decide
-  have h₃ : ∑ s : Finset (Fin 3), (if s.card = 1 then expected s.card else 0) = 3 := by decide
-  calc
-    _ = ∑ s : Finset (Fin 3), ((if s.card = 3 then expected s.card else 0) * 1 ^ n +
-        (if s.card = 2 then expected s.card else 0) * 2 ^ n +
-        (if s.card = 1 then expected s.card else 0) * 3 ^ n) := by
-      apply sum_congr rfl
-      intro s _
-      have h : s.card ≤ 3 := by simpa using card_le_univ s
-      interval_cases he : s.card <;> simp [expected]
-    _ = _ := by rw [sum_add_distrib, sum_add_distrib, ← sum_mul, ← sum_mul, ← sum_mul,
-      h₁, h₂, h₃, one_pow, mul_one]
+  let size (s : Finset (Fin 3)) : Fin 4 := ⟨s.card, by simpa using Nat.lt_succ_of_le (card_le_univ s)⟩
+  have sizes : ∀ k : Fin 4, (univ.filter fun s : Finset (Fin 3) => s.card = k.val).card =
+      Nat.choose 3 k.val := by decide
+  change (∑ s : Finset (Fin 3), expected (size s).val * (4 - (size s).val) ^ n) = _
+  rw [← sum_fiberwise_of_maps_to' (g := size) (t := univ) (fun _ _ => mem_univ _)
+    (fun k => expected k.val * (4 - k.val) ^ n)]
+  simp only [sum_const, smul_eq_mul, Fin.ext_iff, size, sizes]
+  norm_num [Fin.sum_univ_succ, expected, Nat.choose]
+  ring
 
 private theorem a_formula (n : ℕ) : a n = 1806 + 378 * 2 ^ n + 3 * 3 ^ n := by
   rw [a_eq, cnt_sum]
@@ -374,11 +350,13 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) 
     ((1 - X) * (1 - 2 * X) * (1 - 3 * X)) =
       3 * X * (857 - 4027 * X + 4374 * X ^ 2) := by
   set A := PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) with hA
-  have e1 : A * ((1 - X) * (1 - 2 * X) * (1 - 3 * X)) = A - C (6 : ℚ) * (A * X ^ 1) + C (11 : ℚ) * (A * X ^ 2) - C (6 : ℚ) * (A * X ^ 3) := by
-    rw [show (C (6 : ℚ) : ℚ⟦X⟧) = 6 from map_ofNat C 6, show (C (11 : ℚ) : ℚ⟦X⟧) = 11 from map_ofNat C 11]
+  have e1 : A * ((1 - X) * (1 - 2 * X) * (1 - 3 * X)) =
+      A - C 6 * (A * X ^ 1) + C 11 * (A * X ^ 2) - C 6 * (A * X ^ 3) := by
+    simp only [map_ofNat]
     ring
-  have e2 : (3 * X * (857 - 4027 * X + 4374 * X ^ 2) : ℚ⟦X⟧) = C (2571 : ℚ) * X ^ 1 - C (12081 : ℚ) * X ^ 2 + C (13122 : ℚ) * X ^ 3 := by
-    rw [show (C (2571 : ℚ) : ℚ⟦X⟧) = 2571 from map_ofNat C 2571, show (C (12081 : ℚ) : ℚ⟦X⟧) = 12081 from map_ofNat C 12081, show (C (13122 : ℚ) : ℚ⟦X⟧) = 13122 from map_ofNat C 13122]
+  have e2 : (3 * X * (857 - 4027 * X + 4374 * X ^ 2) : ℚ⟦X⟧) =
+      C 2571 * X ^ 1 - C 12081 * X ^ 2 + C 13122 * X ^ 3 := by
+    simp only [map_ofNat]
     ring
   rw [e1, e2]
   ext n
@@ -387,9 +365,10 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) 
   rcases Nat.lt_or_ge n 4 with hn | hn
   · interval_cases n <;> norm_num only [a1, a2, a3, if_true, if_false]
   · obtain ⟨k, rfl⟩ : ∃ k, n = k + 4 := ⟨n - 4, by omega⟩
-    have h' := (show (a (k + 4) : ℚ) + 11 * (a (k + 2) : ℚ) = 6 * (a (k + 3) : ℚ) + 6 * (a (k + 1) : ℚ) by simpa only [Nat.add_assoc, Nat.reduceAdd] using a_rec (k + 1))
-    simp only [show k + 4 - 1 = k + 3 by omega, show k + 4 - 2 = k + 2 by omega, show k + 4 - 3 = k + 1 by omega, show ¬ (k + 4 = 0) by omega, show ¬ (k + 3 = 0) by omega, show ¬ (k + 2 = 0) by omega, show ¬ (k + 1 = 0) by omega, show 1 ≤ k + 4 by omega, show 2 ≤ k + 4 by omega, show 3 ≤ k + 4 by omega, show ¬ (k + 4 = 0) by omega, show ¬ (k + 4 = 1) by omega, show ¬ (k + 4 = 2) by omega, show ¬ (k + 4 = 3) by omega, if_true, if_false]
-    linear_combination h'
+    have h := a_rec (k + 1)
+    norm_num only [Nat.add_assoc, Nat.reduceAdd, Nat.add_zero] at h
+    simp (disch := omega) [Nat.add_sub_assoc]
+    linear_combination h
 
 /-- Controls: the entry's data. -/
 theorem controls : a 1 = 2571 ∧ a 2 = 3345 ∧ a 3 = 4911 ∧ a 4 = 8097 ∧ a 5 = 14631 ∧ a 6 = 28185 ∧ a 7 = 56751 ∧ a 8 = 118257 ∧ a 9 = 254391 ∧ a 10 = 566025 ∧ a 11 = 1307391 ∧ a 12 = 3144417 ∧ a 13 = 7881351 ∧ a 14 = 20543865 ∧ a 15 = 55434831 ∧ a 16 = 153914577 ∧ a 17 = 436967511 ∧ a 18 = 1261353705 ∧ a 19 = 3684967071 ∧ a 20 = 10856716737 ∧ a 21 = 32173784871 ∧ a 22 = 95728627545 ∧ a 23 = 285600432111 := by

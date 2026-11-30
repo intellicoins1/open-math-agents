@@ -177,165 +177,73 @@ theorem sum_cls (g : ℕ → ℕ) (P : R → Prop) [DecidablePred P] :
 /-- The lines, numbered by their base-2 digits. -/
 abbrev E : R ≃ Fin (2 ^ 8) := finFunctionFinEquiv
 
-theorem cntN_0 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 0 → ∀ c < 14,
+abbrev cntP (k : ℕ) : Prop := ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = k → ∀ c < 14,
     (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c
 
-theorem cntN_1 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 1 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_0 : cntP 0 := by decide +kernel
 
-theorem cntN_2 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 2 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_1 : cntP 1 := by decide +kernel
 
-theorem cntN_3 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 3 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_2 : cntP 2 := by decide +kernel
 
-theorem cntN_4 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 4 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_3 : cntP 3 := by decide +kernel
 
-theorem cntN_5 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 5 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_4 : cntP 4 := by decide +kernel
 
-theorem cntN_6 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 6 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_5 : cntP 5 := by decide +kernel
 
-theorem cntN_7 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 7 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_6 : cntP 6 := by decide +kernel
 
-theorem cntN_8 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 8 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_7 : cntP 7 := by decide +kernel
 
-theorem cntN_9 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 9 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_8 : cntP 8 := by decide +kernel
 
-theorem cntN_10 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 10 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_9 : cntP 9 := by decide +kernel
 
-theorem cntN_11 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 11 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_10 : cntP 10 := by decide +kernel
 
-theorem cntN_12 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 12 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_11 : cntP 11 := by decide +kernel
 
-theorem cntN_13 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 13 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_12 : cntP 12 := by decide +kernel
 
-theorem cntN_14 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 14 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_13 : cntP 13 := by decide +kernel
 
-theorem cntN_15 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 15 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_14 : cntP 14 := by decide +kernel
 
-theorem cntN_16 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 16 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_15 : cntP 15 := by decide +kernel
 
-theorem cntN_17 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 17 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_16 : cntP 16 := by decide +kernel
 
-theorem cntN_18 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 18 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_17 : cntP 17 := by decide +kernel
 
-theorem cntN_19 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 19 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_18 : cntP 18 := by decide +kernel
 
-theorem cntN_20 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 20 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_19 : cntP 19 := by decide +kernel
 
-theorem cntN_21 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 21 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_20 : cntP 20 := by decide +kernel
 
-theorem cntN_22 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 22 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_21 : cntP 21 := by decide +kernel
 
-theorem cntN_23 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 23 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_22 : cntP 22 := by decide +kernel
 
-theorem cntN_24 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 24 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_23 : cntP 23 := by decide +kernel
 
-theorem cntN_25 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 25 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_24 : cntP 24 := by decide +kernel
 
-theorem cntN_26 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 26 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_25 : cntP 25 := by decide +kernel
 
-theorem cntN_27 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 27 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_26 : cntP 26 := by decide +kernel
 
-theorem cntN_28 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 28 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_27 : cntP 27 := by decide +kernel
 
-theorem cntN_29 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 29 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_28 : cntP 28 := by decide +kernel
 
-theorem cntN_30 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 30 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_29 : cntP 29 := by decide +kernel
 
-theorem cntN_31 : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 = 31 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 8) => cls (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm x)))).card = Mt (cls (E.symm a)) c := by
-  decide +kernel
+theorem cntN_30 : cntP 30 := by decide +kernel
+
+theorem cntN_31 : cntP 31 := by decide +kernel
 
 theorem chunk_lt : ∀ a : Fin (2 ^ 8), (a : ℕ) / 8 < 32 := by decide +kernel
 

@@ -1,17 +1,12 @@
 import OMAStatements.S_oeis_a302864
-import Mathlib
 
 namespace OMA.A302864Proof
 
 open OMA.S_oeis_a302864
 
-/-- The last decimal digit of `2 ^ n` is not `0`, since `5` does not divide `2 ^ n`. -/
-theorem two_pow_mod_ten_ne_zero (n : ℕ) : 2 ^ n % 10 ≠ 0 := by
-  intro h
-  have h10 : 10 ∣ 2 ^ n := Nat.dvd_of_mod_eq_zero h
-  have h5 : 5 ∣ 2 ^ n := Nat.dvd_trans (by norm_num) h10
-  have h52 : 5 ∣ 2 := Nat.Prime.dvd_of_dvd_pow (by norm_num) h5
-  norm_num at h52
+theorem two_pow_mod_ten_ne_zero (n : ℕ) : 2 ^ n % 10 ≠ 0 := fun h => by
+  have := (Nat.prime_five.dvd_of_dvd_pow ((by norm_num : 5 ∣ 10).trans (Nat.dvd_of_mod_eq_zero h)))
+  omega
 
 /-- If `D` is a list of decimal digits whose first entry is nonzero, then the list
 `D ++ (k zeros) ++ D.reverse` is the digit list of its own value. -/
@@ -69,11 +64,6 @@ theorem exists_good (n : ℕ) : ∃ p, Good n p :=
     (Nat.digits_def' (by norm_num) (Nat.two_pow_pos n)) (two_pow_mod_ten_ne_zero n)
     (fun _ hx => Nat.digits_lt_base (by norm_num) hx) (Nat.ofDigits_digits 10 (2 ^ n))
 
-/-- `Nat.find` gives a `Good` number, hence a positive one, whatever the decidability instance. -/
-theorem find_pos' {n : ℕ} (h : ∃ p, Good n p) (inst : DecidablePred fun p => Good n p) :
-    0 < @Nat.find _ inst h :=
-  (@Nat.find_spec _ inst h).1
-
 end OMA.A302864Proof
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a302864.main := by
@@ -81,4 +71,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a302864.main := by
   have h := OMA.A302864Proof.exists_good n
   unfold OMA.S_oeis_a302864.a
   rw [dif_pos h]
-  exact OMA.A302864Proof.find_pos' h _
+  classical exact (Nat.find_spec h).1

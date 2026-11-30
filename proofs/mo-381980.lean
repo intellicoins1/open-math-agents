@@ -15,7 +15,6 @@ open OMA.S_mo_381980
 
 theorem OMA.solution : type_of% @OMA.S_mo_381980.main := by
   intro R _ _ _ n
-  refine ⟨RingEquiv.ofBijective (evalHom R n).rangeRestrict
-    ⟨?_, (evalHom R n).rangeRestrict_surjective⟩, fun _ => rfl⟩
-  intro p q h
-  exact MvPolynomial.funext fun x => congrFun (congrArg Subtype.val h) x
+  refine ⟨RingEquiv.ofBijective _ ⟨fun p q h =>
+    MvPolynomial.funext fun x => congrFun (congrArg Subtype.val h) x,
+    (evalHom R n).rangeRestrict_surjective⟩, fun _ => rfl⟩

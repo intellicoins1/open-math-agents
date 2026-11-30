@@ -483,171 +483,92 @@ private theorem explicit_witness (n m f : ℕ) (h : 0 < m ∧ n ∣ m ∧ m < 10
       exact hd (Nat.digits_lt_base (by decide) h)
     simp [List.count_eq_zero_of_not_mem l,List.count_eq_zero_of_not_mem r]
 set_option maxRecDepth 20000 in
+section
 set_option maxHeartbeats 3000000 in
+section
+
 private theorem witness_1 : Works 1 :=
   explicit_witness _ 1 1 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_2 : Works 2 :=
   explicit_witness _ 32 2 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_3 : Works 3 :=
   explicit_witness _ 564 3 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_4 : Works 4 :=
   explicit_witness _ 19708 5 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_5 : Works 5 :=
   explicit_witness _ 4111211135 10 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_6 : Works 6 :=
   explicit_witness _ 619271821110 12 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_7 : Works 7 :=
   explicit_witness _ 46222222328275 14 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_8 : Works 8 :=
   explicit_witness _ 2333639533034312 16 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_9 : Works 9 :=
   explicit_witness _ 384245434474340391 18 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_10 : Works 10 :=
   explicit_witness _ 51545448657235459540 20 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_11 : Works 11 :=
   explicit_witness _ 6668696545735056615266 22 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_12 : Works 12 :=
   explicit_witness _ 677467778930687771277576 24 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_13 : Works 13 :=
   explicit_witness _ 82858463898888089991778108 26 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_14 : Works 14 :=
   explicit_witness _ 1042506199199400319580129039197910 34 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_16 : Works 16 :=
   explicit_witness _ 148126223911436313112323123155131111271202121312 48 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_17 : Works 17 :=
   explicit_witness _ 114994311221541118130175741315614804313514514144411 51 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_19 : Works 19 :=
   explicit_witness _ 591171118811271777088167148126498311831017881811189787715 57 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_21 : Works 21 :=
   explicit_witness _ 217222298034251226312191251212122823422221022227222212612221322 63 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_23 : Works 23 :=
   explicit_witness _ 272222676222621232257525620276822206982276642547517225375662576692564 69 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_27 : Works 27 :=
   explicit_witness _ 675733664667355635065338360926943373833137333533355736373633752633374132867773355 81 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_29 : Works 29 :=
   explicit_witness _ 194444040802507563716422024114141144404322823444434374221434141354491941314244442234428 87 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_31 : Works 31 :=
   explicit_witness _ 444449847443941444486944352487987477508447979721756864964844087672476148849476690484483489444 93 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_33 : Works 33 :=
   explicit_witness _ 833554665555435307543254015555359436545334555159023555461532445251595587385555445059456553555557555 99 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_39 : Works 39 :=
   explicit_witness _ 749465777767775674777678779758777706774777571660653657075237774887575764774348926145517775577745777679720377766744277 117 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_41 : Works 41 :=
   explicit_witness _ 383888848423084879858428883280835821285281531189988884858070255688843278458389324138828368254683884568758834425456583248868 123 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_43 : Works 43 :=
   explicit_witness _ 999089909498312915613291994994643333351249903392229999971295961049941952999279199993500231297490994994329302111731998049662809499 129 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_49 : Works 49 :=
   explicit_witness _ 1917114211114221198212921918501180916121131114111116281112920911113110252192119972227112101221212161801414217122510911122171217111113100312012018111111282018113199088118217592818201102181689522171 196 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_61 : Works 61 :=
   explicit_witness _ 8185117881888046141618874187410516846118531371117411817088988858618267485180810184381159817514383112886379178881881897718328846881618181811583890841181831966818898848833861618248837518188811118118558167181211173885818284116346587854511513918188 244 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_63 : Works 63 :=
   explicit_witness _ 962106309819902899599119110912151217992564917121997106299117869954078691299739140112241909566819580799690859389002901409605919971211735111827941010991109901092702173181901112916166510199229091612835519206809916275199899077890101681940109179229119010891 252 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_67 : Works 67 :=
   explicit_witness _ 2216225242242422222242622242122772825321224592232525172237226623222243742754222172212522225202662222292222226227922733523926422242261225224022297316225125577626727222623222803222221022222226222222222221275122222222528828422562223423023282532816223027242222436122242229 268 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_73 : Works 73 :=
   explicit_witness _ 2641262322436266260660936729522626735280626628675232668267122682376325659246662028622315857226973266976696926622642662226454622667627262226232986966423656226043226925166166698322683423224646472594660629226926622964272666606266862362058272587276804740567685627226127966526669182329166286242568 292 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_77 : Works 77 :=
   explicit_witness _ 95182459992226592290259224989129422273292247074182999292997943967797090252949294837999596443650992129009229923989209566027639292988299799358594232632522294922467286549232929923922927269920277259725988928822999439992099693300929359686292299212499990239353092929081623872228722292349691229229822993929635292271 308 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_83 : Works 83 :=
   explicit_witness _ 34428148437846438734546333417353848433334834820443413444343433137043138741144642033333744439334352460663494343132334409324054742400441471323583433624149363442433533344553754345433650139343365533323632443334464633624354074733844446331343446331473675335459443324444419144434033944433444043244385333843247544430744410336823342173374867 332 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_87 : Works 87 :=
   explicit_witness _ 770432837384583238803307836837073638389418787300633276885989783273787835573837375032333733805777107433781234730737261778311976093737713483433837533533787762728333133176738835517077338443397738033753590817994787873620387739343337741737983138308998416283325870373397625733873276303731493363712855775877333119588392349363667375748436677677837237887723 348 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_89 : Works 89 :=
   explicit_witness _ 59304699529394599935493693923994304922933148391493893333309139393379035792337809506233399973387333933303399333133919909980820385443838333390445073504914669499914947969325964993992869339983994993933399923391753735933339594293999477396018430834899993559789523069729753569939876997332999926081630233943333893939399321381639033437309343369759603993239932396739 356 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_111 : Works 111 :=
   explicit_witness _ 161611630666111102166960616830546626719661516615262628116165715206266122167114661660181062166698662160949615616266001961137879181111606156356102256263165468336661666111566111676663141161151619961128626112451396117661344142061151315614812392772265901042663761487056116663946210663316661166116164127516916110711212646716962419016662157171210866616266108716211611161168666804643668303018626169014426161166681172668668191839161121651756746979861312 444 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_113 : Works 113 :=
   explicit_witness _ 83166416803660363446364934336636612124263424933334537360636261236592744643636066646366361133064256333644877643533373426369147194328223366664636533756644864434345466633413636646946963635086639684396937616524638975439746169666698716834333333646863983462333653429784533044444353135476608266343666266693562636374576743164466501634066634677860964633262330695453803269666135640766634361060160660414667626333833603409643660665766816636463038666946638333843164 452 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_123 : Works 123 :=
   explicit_witness _ 495578424755555777767696551707645755625637786767584067657622550775550677755567577567457257573777959670355670671655725216817775795285057549578767199817114751453085775576055097301937087067658754577532255655775717556570732987601257565777313751457760545776755074856771753775710796776677597284549915775278777559365711371478755776301257755085471551817701601552565537696272777777377579765856225537750776047724773775235552501704677578325752226757765175255777117575150957439678579016789627456346755857 492 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_137 : Works 137 :=
   explicit_witness _ 34623918309939449330479943498854144924934994993343999312139949346966335329949873443594910414995913313372909990999939439230929839066649341944119499033443290330482343190979234994403095999439993893353167889413295613539399343123946319976604903060339793340196949328339539931513844324943934994982694293999684583799293699232158493399439944223938934324395201729341938298649799930993349899473552793934959349483423274237439436995432325294419949477093499935494449379133499359459339555389533949708599993433363670197339929937498490694192939373394474965439389799 548 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_143 : Works 143 :=
   explicit_witness _ 2280691812213141019101412201528160410632121916611131215222123181037215211152648002118908201000960108022211160311012002200085201419112300812207003221021157005004137204109071241111182211121912126291721003921771081101191012087520221007510230027219127821604201011101970146001011820500080737211276111201101022112577660010000301024600617100805102106109110026911032001709862101806936812321080005082102920414021074221200516850126410782118111078409310162201091290021106501140002110010000011191115241110201802211101042152327406211122021001110013912011472691260181512507125105770258990321101240711246102407155500211121110106102010701078231812118221360100261609158062212097711009100122211112011811120905125210311111491365021215 715 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_147 : Works 147 :=
   explicit_witness _ 807680710718311721871877106122518051352707761181817196740111041880071932368080777777151013180777221117000404948101707850507008101610700568011001019508413776567084307715100104702377880170720500760136080827411608101101085303888781611701309801172707600418716181516172718187811370170068107054888407101702001141100411107897011007001218311188010995000077688537101818809059003108578713710801198108883988701018005614011678818100035002351810481876039014744707043474130581107401017181428795009019872711101830411907283517101160005578890078187268614030118882010060783818104810771705100746178381010016701687510080106005774810887912503111787104161071041882806608012041717701000318710810070160930071103418806970758141892808153405591017115921610811180 735 (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem witness_151 : Works 151 :=
   explicit_witness _ 14477111913123116113142171401123061561133153491816147131416131131111114141641345374311144311434141431114111110431311053111651111194315913142183194211711143081318211411349343134531845412011137111728189115196450813634111411641341411136481711332421001842311854111111114489414108061131114157335134526417125733383111101661101395101595141373341111551194318161361514940138109031141331161377111711164117375233111132321428541144181315313140114284411511111174971121144135361424417117346712118462481311143211911983431311164111130111113011126315331111143311461853111466714935645731113424141211933157461649644114119437161116418111111111711117411332481331131124319101414134131611145113111143961404113311311444413113701302111341351114114137171169441345134311111139144501 755 (by decide +kernel) (by decide +kernel)
 private def exceptions : List ℕ := [1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,17,19,21,23,27,29,31,33,39,41,43,49,61,63,67,73,77,83,87,89,111,113,123,137,143,147,151]
@@ -697,125 +618,45 @@ private theorem known_exception (n : ℕ) (h : n ∈ exceptions) : Works n := by
   · exact witness_147
   · exact witness_151
 private def covered (n : ℕ) := checkCert n || exceptions.contains n || n==0
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_0 : ∀ j : Fin 50, covered (0+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_1 : ∀ j : Fin 50, covered (50+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_2 : ∀ j : Fin 50, covered (100+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_3 : ∀ j : Fin 50, covered (150+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_4 : ∀ j : Fin 50, covered (200+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_5 : ∀ j : Fin 50, covered (250+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_6 : ∀ j : Fin 50, covered (300+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_7 : ∀ j : Fin 50, covered (350+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_8 : ∀ j : Fin 50, covered (400+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_9 : ∀ j : Fin 50, covered (450+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_10 : ∀ j : Fin 50, covered (500+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_11 : ∀ j : Fin 50, covered (550+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_12 : ∀ j : Fin 50, covered (600+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_13 : ∀ j : Fin 50, covered (650+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_14 : ∀ j : Fin 50, covered (700+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_15 : ∀ j : Fin 50, covered (750+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_16 : ∀ j : Fin 50, covered (800+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_17 : ∀ j : Fin 50, covered (850+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_18 : ∀ j : Fin 50, covered (900+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_19 : ∀ j : Fin 50, covered (950+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_20 : ∀ j : Fin 50, covered (1000+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_21 : ∀ j : Fin 50, covered (1050+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_22 : ∀ j : Fin 50, covered (1100+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_23 : ∀ j : Fin 50, covered (1150+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_24 : ∀ j : Fin 50, covered (1200+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_25 : ∀ j : Fin 50, covered (1250+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_26 : ∀ j : Fin 50, covered (1300+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_27 : ∀ j : Fin 50, covered (1350+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_28 : ∀ j : Fin 50, covered (1400+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_29 : ∀ j : Fin 50, covered (1450+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_30 : ∀ j : Fin 50, covered (1500+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_31 : ∀ j : Fin 50, covered (1550+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_32 : ∀ j : Fin 50, covered (1600+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_33 : ∀ j : Fin 50, covered (1650+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_34 : ∀ j : Fin 50, covered (1700+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_35 : ∀ j : Fin 50, covered (1750+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_36 : ∀ j : Fin 50, covered (1800+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_37 : ∀ j : Fin 50, covered (1850+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_38 : ∀ j : Fin 50, covered (1900+j.val) = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem batch_39 : ∀ j : Fin 50, covered (1950+j.val) = true := by decide +kernel
 theorem all_works (n : ℕ) (hn : 0 < n) : Works n := by
   by_cases big : 2000 ≤ n
@@ -910,6 +751,8 @@ theorem all_works (n : ℕ) (hn : 0 < n) : Works n := by
   · exact works_of_check h
   · exact known_exception _ h
   · omega
+end
+end
 end A76070
 
 namespace A76070

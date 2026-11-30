@@ -36,10 +36,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a181666.main := by
     refine ⟨3 * m, ⟨j + 2 * k, j, by omega, ?_⟩, by omega, dvd_mul_right .., by omega⟩
     rw [two_pow_sub, pow_mul, show (2 : ℕ)^2 = 4 by decide, ← h, mul_left_comm, Nat.mul_div_cancel' (four_mod k).dvd']
   · rintro ⟨x, ⟨i, j, hij, rfl⟩, hx, hd, hm⟩
+    refine ⟨by have := Nat.le_of_dvd hx hd; omega, ?_⟩
     obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hij
     rw [two_pow_sub] at hx hd hm
-    have hn : ¬ 3 ∣ 2 ^ j := fun h => (by decide : ¬ 3 ∣ (2 : ℕ)) (Nat.prime_three.dvd_of_dvd_pow h)
-    obtain ⟨k, rfl⟩ := exponent_even r ((Nat.prime_three.dvd_mul.mp hd).resolve_left hn)
+    obtain ⟨k, rfl⟩ := exponent_even r
+      (((by decide : Nat.Coprime 3 2).pow_right j).dvd_of_dvd_mul_left hd)
     rw [pow_mul, show (2 : ℕ)^2 = 4 by decide] at hx hm
     rw [Nat.mul_div_assoc _ (four_mod k).dvd'] at hm
     subst m
@@ -52,7 +53,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a181666.main := by
         rw [pow_succ, Nat.dvd_iff_mod_eq_zero] at h'
         have : 0 < 4 ^ t := by positivity
         omega
-    have hq : 0 < (4 ^ k - 1) / 3 :=
-      Nat.pos_of_ne_zero fun h => ho (h ▸ dvd_zero _)
-    refine ⟨Nat.mul_pos (by positivity) hq, k, ?_⟩
+    refine ⟨k, ?_⟩
     exact Nat.ordCompl_pow_mul_of_not_dvd j Nat.prime_two ho

@@ -11,6 +11,4 @@ import OMAStatements.S_oeis_a172505
 open OMA.S_oeis_a172505 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a172505.main) := by
   rintro ⟨-, n, -, h⟩
-  apply h
-  show ((C n : ℚ) + (C n : ℚ) / ((10 : ℚ) ^ L n - 1)).den = ((C n : ℚ) / ((10 : ℚ) ^ L n - 1)).den
-  exact Rat.natCast_add_den (C n) _
+  exact h (Rat.natCast_add_den (C n) _)

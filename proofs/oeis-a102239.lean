@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a102239
 
+-- Shorter proof: @midnitefox.
 open OMA.S_oeis_a102239
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a102239.main := by
@@ -12,4 +13,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a102239.main := by
       omega
   intro n
   simp only [a, hs]
-  rcases Nat.mod_two_eq_zero_or_one (s n) with h | h <;> omega
+  grind

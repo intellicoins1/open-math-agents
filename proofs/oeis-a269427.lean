@@ -9,7 +9,7 @@ import OMAStatements.S_oeis_a269427
 -- p_i and has n == a(p_i) (mod p_i), so all p_i are counted in a(n), and a(n) >= B+1.
 -- A solution of the recursion exists by well-founded recursion (WellFounded.fix).
 
-namespace H15A269427
+namespace X
 
 def F (n : ℕ) (g : ∀ m : ℕ, m < n → ℕ) : ℕ :=
   if n ≤ 1 then 1 else
@@ -17,18 +17,18 @@ def F (n : ℕ) (g : ∀ m : ℕ, m < n → ℕ) : ℕ :=
 
 noncomputable def f : ℕ → ℕ := WellFounded.fix (C := fun _ => ℕ) wellFounded_lt F
 
-theorem f_eq (n : ℕ) : f n = F n (fun m _ => f m) := by
+theorem fe (n : ℕ) : f n = F n (fun m _ => f m) := by
   unfold f
   exact WellFounded.fix_eq _ _ _
 
-theorem f_one : f 1 = 1 := by
-  rw [f_eq]
+theorem f1 : f 1 = 1 := by
+  rw [fe]
   unfold F
   rw [if_pos (le_refl 1)]
 
-theorem f_rec (n : ℕ) (hn : 2 ≤ n) :
+theorem fr (n : ℕ) (hn : 2 ≤ n) :
     f n = ((Finset.Ico 1 n).filter (fun m => n % m = f m % m)).card := by
-  rw [f_eq]
+  rw [fe]
   unfold F
   rw [if_neg (show ¬ n ≤ 1 by omega)]
   congr 1
@@ -37,34 +37,34 @@ theorem f_rec (n : ℕ) (hn : 2 ≤ n) :
   rw [Finset.mem_Ico] at hm
   rw [dif_pos hm.2]
 
-end H15A269427
+end X
 
 open OMA.S_oeis_a269427 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a269427.main := by
-  refine ⟨⟨H15A269427.f, ?_⟩, ?_⟩
+  refine ⟨⟨X.f, ?_⟩, ?_⟩
   · unfold IsA269427
-    exact ⟨H15A269427.f_one, H15A269427.f_rec⟩
+    exact ⟨X.f1, X.fr⟩
   · intro a ha B
     unfold IsA269427 at ha
     obtain ⟨_, hrec⟩ := ha
-    obtain ⟨s, hs_def⟩ : ∃ s : ℕ → ℕ, s = Nat.nth Nat.Prime := ⟨_, rfl⟩
-    have hsprime : ∀ i, Nat.Prime (s i) := by
+    obtain ⟨s, hd⟩ : ∃ s : ℕ → ℕ, s = Nat.nth Nat.Prime := ⟨_, rfl⟩
+    have hp : ∀ i, Nat.Prime (s i) := by
       intro i
-      rw [hs_def]
+      rw [hd]
       exact Nat.prime_nth_prime i
-    have hsinj : Function.Injective s := by
-      rw [hs_def]
+    have hi : Function.Injective s := by
+      rw [hd]
       exact Nat.nth_injective Nat.infinite_setOfPred_prime
-    have hs0 : ∀ i ∈ Finset.range (B + 1), s i ≠ 0 := fun i _ => (hsprime i).ne_zero
+    have hs0 : ∀ i ∈ Finset.range (B + 1), s i ≠ 0 := fun i _ => (hp i).ne_zero
     have pp : Set.Pairwise (↑(Finset.range (B + 1)) : Set ℕ) (Function.onFun Nat.Coprime s) := by
       intro i _ j _ hij
-      exact (Nat.coprime_primes (hsprime i) (hsprime j)).mpr (fun h => hij (hsinj h))
+      exact (Nat.coprime_primes (hp i) (hp j)).mpr (fun h => hij (hi h))
     obtain ⟨k, hk⟩ :=
       Nat.chineseRemainderOfFinset (fun i => a (s i)) s (Finset.range (B + 1)) hs0 pp
     obtain ⟨P, hP⟩ : ∃ P, P = ∏ i ∈ Finset.range (B + 1), s i := ⟨_, rfl⟩
     have hPpos : 0 < P := by
       rw [hP]
-      exact Finset.prod_pos (fun i _ => (hsprime i).pos)
+      exact Finset.prod_pos (fun i _ => (hp i).pos)
     have hsP : ∀ i ∈ Finset.range (B + 1), s i ∣ P := by
       intro i hi
       rw [hP]
@@ -87,12 +87,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269427.main := by
       rw [Finset.mem_image] at hx
       obtain ⟨i, hi, rfl⟩ := hx
       rw [Finset.mem_filter, Finset.mem_Ico]
-      have h2 := (hsprime i).two_le
+      have h2 := (hp i).two_le
       exact ⟨⟨by omega, hsn i hi⟩, hmod i hi⟩
-    have hcard : ((Finset.range (B + 1)).image s).card = B + 1 := by
-      rw [Finset.card_image_of_injective _ hsinj, Finset.card_range]
+    have c : ((Finset.range (B + 1)).image s).card = B + 1 := by
+      rw [Finset.card_image_of_injective _ hi, Finset.card_range]
     have hle := Finset.card_le_card hsub
     have hlt : B < ((Finset.range (B + 1)).image s).card := by
-      rw [hcard]
+      rw [c]
       omega
     exact lt_of_lt_of_le hlt hle

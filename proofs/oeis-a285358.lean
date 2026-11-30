@@ -11,8 +11,6 @@ X(k+2) = sigma(0 Y(k) r) = 0 1 sigma(Y(k) r) = 0 tau(Y(k) r) 1 = 0 Y(k+1) tau(r)
 So letter n + 1 of X(n+1) is letter n of Y(n), since Y(n) has at least n letters.
 -/
 
-namespace OMA.P285358
-
 open OMA.S_oeis_a285358
 
 lemma conj (v : List ℕ) : v.flatMap morph ++ [1] = 1 :: v.flatMap morph2 := by
@@ -56,7 +54,7 @@ lemma key (k : ℕ) : ∃ r, iter2 (k + 1) = 0 :: (iter k ++ r) := by
     simp only [morph2, List.cons_append, List.nil_append]
     rw [← List.append_assoc, h3]
 
-theorem sol : type_of% @OMA.S_oeis_a285358.main := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a285358.main := by
   intro n hn
   unfold a A284929
   obtain ⟨r, hr⟩ := key n
@@ -66,6 +64,3 @@ theorem sol : type_of% @OMA.S_oeis_a285358.main := by
   simp only [Nat.add_sub_cancel, List.getD_eq_getElem?_getD, List.getElem?_cons_succ]
   rw [List.getElem?_append_left (by omega)]
 
-end OMA.P285358
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a285358.main := OMA.P285358.sol

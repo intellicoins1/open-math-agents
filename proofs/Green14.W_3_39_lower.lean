@@ -74,12 +74,7 @@ theorem mixedMonoAPGuaranteeSet_nonempty (k r : ℕ) (_hk : 1 ≤ k) (_hr : 1 �
     let s := Finset.univ.image point
     have es : ({(z : ℕ) | z ∈ s} : Set ℕ)=Set.range value := by
       ext z
-      constructor
-      · rintro ⟨y,hy,rfl⟩
-        obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hy
-        exact ⟨i,(val i).symm⟩
-      · rintro ⟨i,rfl⟩
-        exact ⟨point i,Finset.mem_image.mpr ⟨i,Finset.mem_univ _,rfl⟩,val i⟩
+      simp [s, ← val, Set.mem_range]
     refine ⟨s,?_,?_⟩
     · rw [es]
       refine ⟨1+b,d,?_,?_⟩
@@ -156,10 +151,6 @@ lemma boolColor_injective : Function.Injective boolColor := by
 def certificateColoring (N : Nat) (coloring : Nat → Bool) : Icc 1 N → Fin 2 :=
   fun x => boolColor (coloring (x.1 - 1))
 
-private lemma mem_coe_finset_set_iff {N : Nat} {s : Finset (Icc 1 N)} {z : Nat} :
-    z ∈ ({(x : Nat) | x ∈ s} : Set Nat) ↔ ∃ x ∈ s, (x : Nat) = z := by
-  simp
-
 private lemma excludes_progression
     {N k mask : Nat} {coloring : Nat → Bool} {color : Bool}
     (hk : 2 ≤ k) (hcheck : clear N k mask = true)
@@ -176,36 +167,27 @@ private lemma excludes_progression
     refine ⟨i, ?_, ?_⟩
     · exact_mod_cast hi
     · simp
-  have start_mem : start ∈ T := by simpa using term_mem 0 (by omega)
-  have last_mem : start + (k - 1) * step ∈ T := term_mem (k - 1) (by omega)
-  rcases (mem_coe_finset_set_iff.mp start_mem) with ⟨x0, hx0s, hx0⟩
-  rcases (mem_coe_finset_set_iff.mp last_mem) with ⟨xlast, hxlasts, hxlast⟩
-  have hstart_lo : 1 ≤ start := by simpa [hx0] using x0.2.1
-  have hlast_hi : start + (k - 1) * step ≤ N := by simpa [hxlast] using xlast.2.2
+  have hstart_lo : 1 ≤ start := by
+    obtain ⟨x, _, hx⟩ := term_mem 0 (by omega)
+    simpa [hx] using x.2.1
+  have hlast_hi : start + (k - 1) * step ≤ N := by
+    obtain ⟨x, _, hx⟩ := term_mem (k - 1) (by omega)
+    simpa [hx] using x.2.2
   have hstep_pos : 0 < step := by
-    by_contra hnot
-    have hstep : step = 0 := Nat.eq_zero_of_not_pos hnot
-    have hTsingle : T = {start} := by
+    by_contra! h
+    have hs : T ⊆ {start} := by
       rw [hT.2]
-      ext z
-      constructor
-      · rintro ⟨i, hi, rfl⟩
-        simp [hstep]
-      · intro hz
-        have hz' : z = start := by simpa using hz
-        subst z
-        refine ⟨0, ?_, by simp [hstep]⟩
-        exact_mod_cast (show 0 < k by omega)
-    have hcard : (k : ℕ∞) = 1 := by
-      rw [← hT.1, hTsingle]
-      simp
-    have : k = 1 := by exact_mod_cast hcard
+      rintro z ⟨i, _, rfl⟩
+      simp [show step = 0 by omega]
+    have hc := Set.encard_le_encard hs
+    have hcard : T.encard = (k : ℕ∞) := hT.1
+    rw [hcard, Set.encard_singleton] at hc
+    norm_cast at hc
     omega
   have hend0 : start - 1 + (k - 1) * step < N := by omega
   obtain ⟨i, hi, hmismatch⟩ :=
     mismatch hk hcheck hstep_pos hend0
-  have hiterm : start + i * step ∈ T := term_mem i hi
-  rcases (mem_coe_finset_set_iff.mp hiterm) with ⟨x, hxs, hx⟩
+  obtain ⟨x, hxs, hx⟩ := term_mem i hi
   have hxindex : x.1 - 1 = start - 1 + i * step := by
     have hxval : x.1 = start + i * step := hx
     omega

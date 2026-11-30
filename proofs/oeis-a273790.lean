@@ -72,10 +72,7 @@ lemma exponential :
   have eqn : (4 : PowerSeries ℚ) + e * (PowerSeries.C (4/3 : ℚ)*X^3+8*X^2+9*X-3) =
       PowerSeries.C (4 : ℚ) + (e * X^3) * PowerSeries.C (4/3 : ℚ) +
         (e * X^2) * PowerSeries.C 8 + (e * X^1) * PowerSeries.C 9 - e * PowerSeries.C 3 := by
-    have cNat (k : ℕ) : PowerSeries.C (k : ℚ) = (k : PowerSeries ℚ) := map_natCast _ k
-    rw [show PowerSeries.C (4:ℚ) = 4 from cNat 4,
-      show PowerSeries.C (8:ℚ) = 8 from cNat 8, show PowerSeries.C (9:ℚ) = 9 from cNat 9,
-      show PowerSeries.C (3:ℚ) = 3 from cNat 3]
+    simp only [map_ofNat]
     ring
   change _ = 4 + e * _
   rw [eqn]
@@ -102,28 +99,20 @@ lemma series_of_recurrence (a : ℕ → ℤ)
     (v0 : a 0 = 1) (v1 : a 1 = 6) (v2 : a 2 = 31) (v3 : a 3 = 80) (v4 : a 4 = 161) :
     PowerSeries.mk a * ((1 - X) ^ 4) =
       (1 + 2 * X + 13 * X ^ 2 - 12 * X ^ 3 + 4 * X ^ 4 : PowerSeries ℤ) := by
-  suffices hs :
-      (1 : ℤ) • (PowerSeries.mk a * (X ^ 0 : PowerSeries ℤ)) +
-        (-4 : ℤ) • (PowerSeries.mk a * (X ^ 1 : PowerSeries ℤ)) +
-        (6 : ℤ) • (PowerSeries.mk a * (X ^ 2 : PowerSeries ℤ)) +
-        (-4 : ℤ) • (PowerSeries.mk a * (X ^ 3 : PowerSeries ℤ)) +
-        (1 : ℤ) • (PowerSeries.mk a * (X ^ 4 : PowerSeries ℤ)) =
-      (1 : ℤ) • (X ^ 0 : PowerSeries ℤ) +
-        (2 : ℤ) • (X ^ 1 : PowerSeries ℤ) +
-        (13 : ℤ) • (X ^ 2 : PowerSeries ℤ) +
-        (-12 : ℤ) • (X ^ 3 : PowerSeries ℤ) +
-        (4 : ℤ) • (X ^ 4 : PowerSeries ℤ) by
-    simp only [zsmul_eq_mul] at hs
-    linear_combination hs
+  have e : (1 - X : PowerSeries ℤ) ^ 4 = 1 - C 4 * X ^ 1 + C 6 * X ^ 2 - C 4 * X ^ 3 + X ^ 4 := by
+    simp only [map_ofNat]
+    ring
+  have f : (1 + 2 * X + 13 * X ^ 2 - 12 * X ^ 3 + 4 * X ^ 4 : PowerSeries ℤ) =
+      1 + C 2 * X ^ 1 + C 13 * X ^ 2 - C 12 * X ^ 3 + C 4 * X ^ 4 := by
+    simp only [map_ofNat]
+    ring
   ext n
-  simp only [map_add, map_zsmul, coeff_mul_X_pow', coeff_X_pow, coeff_mk]
+  simp only [e, f, mul_add, mul_sub, mul_one, mul_left_comm _ (C _), map_add, map_sub, coeff_C_mul,
+    coeff_mul_X_pow', coeff_mk, coeff_X_pow, coeff_one, coeff_C]
   by_cases hn : 4 < n
-  · have h := hr n (by omega)
-    simp [show 1 ≤ n by omega, show 2 ≤ n by omega, show 3 ≤ n by omega,
-      show 4 ≤ n by omega, show n ≠ 0 by omega, show n ≠ 1 by omega,
-      show n ≠ 2 by omega, show n ≠ 3 by omega, show n ≠ 4 by omega]
-    linarith only [h]
-  · interval_cases n <;> norm_num [zsmul_eq_mul, v0, v1, v2, v3, v4]
+  · simp (disch := omega) only [if_pos, if_neg, Nat.sub_eq_zero_iff_le, hr n hn]
+    omega
+  · interval_cases n <;> norm_num [v0, v1, v2, v3, v4]
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a273790.main := by
   refine ⟨closed_form, recurrence, series_of_recurrence a recurrence (by decide) ?_ ?_ ?_ ?_, exponential⟩

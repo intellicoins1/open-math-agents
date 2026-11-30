@@ -62,22 +62,15 @@ theorem part1 :
     coeff_C_mul, coeff_mul_X_pow', coeff_mk, coeff_C]
   rcases Nat.lt_or_ge n 13 with h | h
   · interval_cases n <;> norm_num [a, quad]
-  · simp only [show 4 ≤ n by omega, show 8 ≤ n by omega, show 12 ≤ n by omega,
-      show n - 1 ≠ 0 by omega, show n - 2 ≠ 0 by omega, show n - 3 ≠ 0 by omega,
-      show n - 4 ≠ 0 by omega, show n - 5 ≠ 0 by omega, show n - 6 ≠ 0 by omega,
-      show n - 7 ≠ 0 by omega, show n - 8 ≠ 0 by omega, show n - 9 ≠ 0 by omega,
-      show n - 10 ≠ 0 by omega,
-      show 1 ≤ n by omega, show 2 ≤ n by omega, show 3 ≤ n by omega, show 5 ≤ n by omega,
-      show 6 ≤ n by omega, show 7 ≤ n by omega, show 9 ≤ n by omega, show 10 ≤ n by omega,
-      ↓reduceIte]
-    obtain ⟨k, rfl⟩ : ∃ k, n = k + 13 := ⟨n - 13, by omega⟩
+  · simp (disch := omega) only [↓reduceIte, if_pos, if_neg]
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 13 ≤ n)
     rw [show k + 13 - 4 = k + 9 by omega, show k + 13 - 8 = k + 5 by omega,
       show k + 13 - 12 = k + 1 by omega, rec12]
     ring
 
 theorem part2 : ∀ n : ℕ, 12 < n → (a n : ℤ) = 3 * a (n - 4) - 3 * a (n - 8) + a (n - 12) := by
   intro n hn
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 13 := ⟨n - 13, by omega⟩
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 13 ≤ n)
   rw [show k + 13 - 4 = k + 9 by omega, show k + 13 - 8 = k + 5 by omega,
     show k + 13 - 12 = k + 1 by omega, rec12]
 

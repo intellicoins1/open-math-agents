@@ -1,7 +1,11 @@
 import FormalConjectures.ErdosProblems.«507»
 
-/-! The strip pigeonhole argument uses the three horizontal differences in
- the area determinant. Each multiplies an original vertical coordinate. -/
+/-!
+SPDX-License-Identifier: Apache-2.0
+Existing strip proof: Left to Solve contributors, most recently @jacklarmer.
+This revision: @science-prince (WZMStudio), with Codex.
+The complete pigeonhole and determinant argument is preserved.
+-/
 
 open Asymptotics Filter
 open scoped EuclideanGeometry
@@ -18,7 +22,7 @@ theorem OMA.solution : type_of% @Erdos507.erdos_507.variants.upper_trivial := by
   have hcoord (p) (hp : p ∈ S) (i : Fin 2) : |p i| ≤ 1 :=
     (Real.norm_eq_abs (p i) ▸ PiLp.norm_apply_le p i).trans
       (by simpa [Metric.mem_closedBall, dist_zero_right] using hball hp)
-  let k := (n - 3) / 2
+  let k := n / 3
   have hk : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
   let sc (p : ℝ²) : ℝ := (p 0 + 1) * k / 2
   have hsc {p} (hp : p ∈ S) : 0 ≤ sc p ∧ sc p ≤ k := by
@@ -32,25 +36,18 @@ theorem OMA.solution : type_of% @Erdos507.erdos_507.variants.upper_trivial := by
     (α := Fin 3) (s := S.filter (⌊sc ·⌋₊ = j)) (by simpa using Nat.succ_le_of_lt hj)
   have hpF (i : Fin 3) := Finset.mem_filter.mp (hp (Set.mem_range_self i))
   have hst (i : Fin 3) := (Nat.floor_eq_iff (hsc (hpF i).1).1).mp (hpF i).2
+  dsimp [sc] at hst
   have hx (i j : Fin 3) : |p i 0 - p j 0| ≤ 2 / k := by
-    have a := hst i; have b := hst j
     rw [abs_le, ← neg_div, div_le_iff₀ hk, le_div_iff₀ hk]
-    dsimp [sc] at a b
-    constructor <;> linarith
-  have hmin : Erdos507.minTriangleArea S ≤ |EuclideanGeometry.triangle_area (p 0) (p 1) (p 2)| :=
-    csInf_le ⟨0, by rintro _ ⟨_, _, _, rfl⟩; exact abs_nonneg _⟩ ⟨p, p.injective, fun i => (hpF i).1, rfl⟩
-  refine hmin.trans ?_
+    constructor <;> linarith [hst i, hst j]
+  refine (show Erdos507.minTriangleArea S ≤ _ from csInf_le ⟨0, by rintro _ ⟨_, _, _, rfl⟩; exact abs_nonneg _⟩ ⟨p, p.injective, fun i => (hpF i).1, rfl⟩).trans ?_
   rw [EuclideanGeometry.triangle_area_eq_det, Matrix.det_fin_three]
-  have h (i j l : Fin 3) : |(p i 0 - p j 0) * p l 1| ≤ 2 / k := by
-    simpa [abs_mul] using mul_le_mul (hx i j) (hcoord _ (hpF l).1 1) (abs_nonneg _) (by positivity)
-  calc
-    _ = |(p 0 0 - p 2 0) * p 1 1 + (p 1 0 - p 0 0) * p 2 1 +
-        (p 2 0 - p 1 0) * p 0 1| / 2 := by rw [abs_div, abs_two]; congr 2; simp; ring
-    _ ≤ (2 / k + 2 / k + 2 / k) / 2 := by
-      apply div_le_div_of_nonneg_right _ (by norm_num)
-      exact (abs_add_le _ _).trans (add_le_add
-        ((abs_add_le _ _).trans (add_le_add (h 0 2 1) (h 1 0 2))) (h 2 1 0))
-    _ = 3 / k := by ring
-    _ ≤ _ := by
-      rw [mul_one_div, div_le_div_iff₀ hk (by exact_mod_cast (show 0 < n by omega))]
-      exact_mod_cast (show 3 * n ≤ 12 * k by omega)
+  simp
+  have h (i j l : Fin 3) :=
+    mul_le_mul (hx i j) (hcoord _ (hpF l).1 1) (abs_nonneg _) (by positivity)
+  simp only [← abs_mul, mul_one, abs_le] at h
+  have : 2 / (k : ℝ) * 3 ≤ 2 * (12 * (n : ℝ)⁻¹) := by
+    field_simp
+    exact_mod_cast (show 3 * n ≤ k * 12 by omega)
+  rw [abs_le]
+  constructor <;> linarith [h 0 2 1, h 1 0 2, h 2 1 0]

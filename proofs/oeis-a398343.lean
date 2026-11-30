@@ -1,12 +1,5 @@
 import OMAStatements.S_oeis_a398343
-import Mathlib.NumberTheory.ArithmeticFunction.Misc
-import Mathlib.Order.WellQuasiOrder
-import Mathlib.Data.Set.Finite.Lattice
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
+import Mathlib
 
 namespace OMA.S_oeis_a398343
 
@@ -15,22 +8,21 @@ open Finset
 open ArithmeticFunction
 open scoped zeta
 
-lemma rad_apply {n : ℕ} (hn : n≠0) : rad n = ∏ p ∈ n.primeFactors,p := by
-  change (if n=0 then 0 else _) = _
-  rw [if_neg hn]
+lemma rad_eq {n : ℕ} (hn : n≠0) : rad n = ∏ p ∈ n.primeFactors,p := by
+  simp [rad, hn]
 
 lemma rad_mult : IsMultiplicative rad := by
   constructor
-  · simp [rad_apply]
+  · simp [rad_eq]
   · intro a b hc
     by_cases ha : a=0
     · simp [ha]
     by_cases hb : b=0
     · simp [hb]
-    rw [rad_apply (mul_ne_zero ha hb),rad_apply ha,rad_apply hb,Nat.primeFactors_mul ha hb,
+    rw [rad_eq (mul_ne_zero ha hb),rad_eq ha,rad_eq hb,Nat.primeFactors_mul ha hb,
       prod_union hc.disjoint_primeFactors]
 
-lemma sumrad_prod (n : ℕ) (hn : n≠0) :
+lemma sumrad (n : ℕ) (hn : n≠0) :
     (∑ d ∈ n.divisors, rad d) = ∏ p ∈ n.primeFactors,(n.factorization p*p+1) := by
   rw [← zeta_mul_apply,(isMultiplicative_zeta.mul rad_mult).multiplicative_factorization _ hn]
   apply prod_congr n.support_factorization
@@ -38,7 +30,7 @@ lemma sumrad_prod (n : ℕ) (hn : n≠0) :
   have hp' : p.Prime := Nat.prime_of_mem_primeFactors (by simpa using hp)
   change (ζ*rad) (p^(n.factorization p)) = _
   rw [zeta_mul_apply,Nat.sum_divisors_prime_pow hp',sum_range_succ']
-  simp [rad_apply, hp'.ne_zero, Nat.primeFactors_pow_succ,hp'.primeFactors]
+  simp [rad_eq, hp'.ne_zero, Nat.primeFactors_pow_succ,hp'.primeFactors]
 
 def ratio {r : ℕ} (e p : Fin r → ℕ) : ℚ :=
   ∏ i, ((e i:ℚ) + 1/(p i:ℚ))
@@ -159,7 +151,7 @@ theorem solution : ∀ m : ℕ,
   apply hU.subset
   intro n hn
   obtain ⟨hn,h⟩ := hn
-  rw [sumrad_prod n hn.ne',rad_apply hn.ne'] at h
+  rw [sumrad n hn.ne',rad_eq hn.ne'] at h
   obtain ⟨hc,he⟩ := divisor_bounds n m h
   let r : Fin (B+1) := ⟨n.primeFactors.card,by dsimp [B];omega⟩
   let eqv : Fin r.val ≃ n.primeFactors :=

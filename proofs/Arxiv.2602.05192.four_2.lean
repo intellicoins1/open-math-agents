@@ -40,19 +40,13 @@ theorem invPhi (a b : ℝ) : 1 / Φ ((X - C a) * (X - C b)) = ENNReal.ofReal ((a
 theorem quad_eq (a b : ℝ) : (X - C a) * (X - C b) = X ^ 2 - C (a + b) * X + C (a * b) := by
   simp only [C_add, C_mul]; ring
 
-theorem coeffs (s p : ℝ) : (X ^ 2 - C s * X + C p : ℝ[X]).coeff 2 = 1 ∧
-    (X ^ 2 - C s * X + C p : ℝ[X]).coeff 1 = -s ∧ (X ^ 2 - C s * X + C p : ℝ[X]).coeff 0 = p := by
-  refine ⟨?_, ?_, ?_⟩ <;> simp [coeff_X, coeff_C]
-
 theorem conv2 (s p t q : ℝ) :
     finiteAdditiveConvolution 2 (X ^ 2 - C s * X + C p : ℝ[X]) (X ^ 2 - C t * X + C q) =
       X ^ 2 - C (s + t) * X + C (p + q + s * t / 2) := by
-  obtain ⟨h2, h1, h0⟩ := coeffs s p
-  obtain ⟨g2, g1, g0⟩ := coeffs t q
   simp only [finiteAdditiveConvolution, Finset.sum_range_succ, Finset.sum_range_zero,
     Finset.Nat.antidiagonal_succ, Finset.Nat.antidiagonal_zero, Finset.sum_cons,
     Finset.sum_map, Finset.sum_singleton]
-  simp [h2, h1, h0, g2, g1, g0, Nat.factorial, smul_eq_C_mul]
+  simp [coeff_X, coeff_C, Nat.factorial, smul_eq_C_mul]
   rw [show s * t / 2 = 2⁻¹ * s * t by ring, C_mul, C_mul]
   ring
 

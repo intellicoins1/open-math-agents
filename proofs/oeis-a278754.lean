@@ -44,32 +44,32 @@ lemma bounds (k z : ℤ) : -9 ≤ foldCoord k z ∧ foldCoord k z ≤ 9 := by
   simp only [foldCoord, min_def, max_def]
   split_ifs <;> omega
 
-lemma small (k z d b : ℤ) (hd : -1 ≤ d ∧ d ≤ 1) (hb : 0 ≤ b ∧ b ≤ 1) :
+lemma small (k z d b : ℤ) (hd : -1 ≤ d ∧ d ≤ 1 := by decide) (hb : 0 ≤ b ∧ b ≤ 1 := by decide) :
     |z+d| ≤ b ↔ |foldCoord k z+d| ≤ b := by
   simp only [foldCoord, abs_le, min_def, max_def]
   split_ifs <;> omega
 
-lemma large (k z d b : ℤ) (hd : -1 ≤ d ∧ d ≤ 1) (hb : 0 ≤ b ∧ b ≤ 1) :
+lemma large (k z d b : ℤ) (hd : -1 ≤ d ∧ d ≤ 1 := by decide) (hb : 0 ≤ b ∧ b ≤ 1 := by decide) :
     |z+d| ≤ k+b ↔ |foldCoord k z+d| ≤ min k 6+b := by
   simp only [foldCoord, abs_le, min_def, max_def]
   split_ifs <;> omega
 
-lemma ev_move (k x y d e b : ℤ) (hd : -1 ≤ d ∧ d ≤ 1) (he : -1 ≤ e ∧ e ≤ 1)
-    (hb : 0 ≤ b ∧ b ≤ 1) :
+lemma ev_move (k x y d e b : ℤ) (hd : -1 ≤ d ∧ d ≤ 1 := by decide) (he : -1 ≤ e ∧ e ≤ 1 := by decide)
+    (hb : 0 ≤ b ∧ b ≤ 1 := by decide) :
     ev (k+b) (x+d) (y+e) = ev (min k 6+b) (foldCoord k x+d) (foldCoord k y+e) := by
   have hk : 3 ≤ k+b ↔ 3 ≤ min k 6+b := by omega
-  simp only [ev, small k x d 0 hd (by decide), small k y e 0 he (by decide),
-    small k x d 1 hd (by decide), small k y e 1 he (by decide),
+  simp only [ev, small k x d 0 hd, small k y e 0 he,
+    small k x d 1 hd, small k y e 1 he,
     large k x d b hd hb, large k y e b he hb, hk]
 
-lemma od_move (k x y d e : ℤ) (hd : -1 ≤ d ∧ d ≤ 1) (he : -1 ≤ e ∧ e ≤ 1) :
+lemma od_move (k x y d e : ℤ) (hd : -1 ≤ d ∧ d ≤ 1 := by decide) (he : -1 ≤ e ∧ e ≤ 1 := by decide) :
     od k (x+d) (y+e) = od (min k 6) (foldCoord k x+d) (foldCoord k y+e) := by
-  have lx := large k x d 0 hd (by decide)
-  have ly := large k y e 0 he (by decide)
+  have lx := large k x d 0 hd
+  have ly := large k y e 0 he
   simp only [add_zero] at lx ly
-  simp only [od, small k x d 0 hd (by decide), small k y e 0 he (by decide),
-    small k x d 1 hd (by decide), small k y e 1 he (by decide),
-    large k x d 1 hd (by decide), large k y e 1 he (by decide), lx, ly]
+  simp only [od, small k x d 0 hd, small k y e 0 he,
+    small k x d 1 hd, small k y e 1 he,
+    large k x d 1 hd, large k y e 1 he, lx, ly]
 
 set_option maxRecDepth 8000 in
 set_option maxHeartbeats 4000000 in
@@ -92,20 +92,17 @@ lemma steps (k : ℕ) (x y : ℤ) :
   have yy : ((foldCoord k y+9).toNat : ℤ)-9 = foldCoord k y := by omega
   have zz : (z.toNat : ℤ) = z := by omega
   simp only [xx, yy, zz, z, step65] at h
-  have E := fun (d e : ℤ) (hd : -1 ≤ d ∧ d ≤ 1) (he : -1 ≤ e ∧ e ≤ 1) =>
-    ev_move k x y d e 0 hd he (by decide)
-  have O := od_move k x y
-  have E0 := E (0) (0) (by decide) (by decide)
-  have O1 := O (0) (0) (by decide) (by decide)
-  have E2 := E (-1) (0) (by decide) (by decide)
-  have O3 := O (-1) (0) (by decide) (by decide)
-  have E4 := E (1) (0) (by decide) (by decide)
-  have O5 := O (1) (0) (by decide) (by decide)
-  have E6 := E (0) (-1) (by decide) (by decide)
-  have O7 := O (0) (-1) (by decide) (by decide)
-  have E8 := E (0) (1) (by decide) (by decide)
-  have O9 := O (0) (1) (by decide) (by decide)
-  have E1next := ev_move k x y 0 0 1 (by decide) (by decide) (by decide)
+  have E0 := ev_move k x y 0 0 0
+  have O1 := od_move k x y 0 0
+  have E2 := ev_move k x y (-1) 0 0
+  have O3 := od_move k x y (-1) 0
+  have E4 := ev_move k x y 1 0 0
+  have O5 := od_move k x y 1 0
+  have E6 := ev_move k x y 0 (-1) 0
+  have O7 := od_move k x y 0 (-1)
+  have E8 := ev_move k x y 0 1 0
+  have O9 := od_move k x y 0 1
+  have E1next := ev_move k x y 0 0 1
   simp only [add_zero] at E0 O1 E2 O3 E4 O5 E6 O7 E8 O9 E1next
   simp only [step65, sub_eq_add_neg, E0, O1, E2, O3, E4, O5, E6, O7, E8, O9, E1next]
   simpa only [sub_eq_add_neg] using h
@@ -163,7 +160,7 @@ lemma wordEven (k : ℕ) : a (2*k) * (10-1) =
   simp only [ev]
   congr 1
   apply propext
-  simp only [abs_le, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one]
+  simp only [abs_le]
   omega
 
 lemma wordOdd (k : ℕ) : a (2*k+1) * (10-1) =
@@ -175,7 +172,7 @@ lemma wordOdd (k : ℕ) : a (2*k+1) * (10-1) =
   simp only [od]
   congr 1
   apply propext
-  simp only [abs_le, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one]
+  simp only [abs_le]
   omega
 
 lemma recurrence (n : ℕ) (hn : 5 < n) :

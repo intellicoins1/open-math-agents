@@ -19,67 +19,44 @@ def pc (j : ℕ) : ℕ :=
 
 variable {P}
 
+open Finset Function in
 /-- The arrays with image S correspond to the surjective patterns onto Fin S.card. -/
 theorem fiber_card (hP : ∀ (m : ℕ) (e₁ e₂ : Fin m ↪o ℕ) (g : Fin k → Fin m),
       P (fun i => e₁ (g i)) ↔ P (fun i => e₂ (g i)))
     {n : ℕ} (S : Finset (Fin (n + 1))) :
     ((Finset.univ.filter (fun x : Fin k → Fin (n + 1) => P (fun i => (x i : ℕ)))).filter
       (fun x => Finset.univ.image x = S)).card = pc P S.card := by
+  classical
+  let e := S.orderEmbOfFin rfl
+  have image_iff (g : Fin k → Fin S.card) : univ.image (e ∘ g) = S ↔ Surjective g := by
+    rw [← image_image]
+    constructor
+    · intro h j
+      have himg := (image_inj e.injective).mp (h.trans (image_orderEmbOfFin_univ S rfl).symm)
+      obtain ⟨i, _, hi⟩ := mem_image.mp (himg ▸ (mem_univ j))
+      exact ⟨i, hi⟩
+    · intro hg
+      rw [image_univ_of_surjective hg]
+      exact image_orderEmbOfFin_univ S rfl
+  have pat (g : Fin k → Fin S.card) :
+      P (fun i => ((e (g i)) : ℕ)) ↔ P (fun i => (g i : ℕ)) :=
+    hP _ (e.trans (Fin.valOrderEmb _)) (Fin.valOrderEmb _) g
   symm
   unfold pc
-  apply Finset.card_bij (fun g _ => fun i => S.orderEmbOfFin rfl (g i))
-  · intro g hg
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hg ⊢
-    obtain ⟨hs, hp⟩ := hg
-    refine ⟨?_, ?_⟩
-    · have h := hP S.card ((S.orderEmbOfFin rfl).trans (Fin.valOrderEmb (n + 1)))
-        (Fin.valOrderEmb S.card) g
-      simp only [RelEmbedding.trans_apply, Fin.valOrderEmb_apply] at h
-      exact h.2 hp
-    · ext y
-      simp only [Finset.mem_image, Finset.mem_univ, true_and]
-      constructor
-      · rintro ⟨i, rfl⟩
-        exact Finset.orderEmbOfFin_mem S rfl (g i)
-      · intro hy
-        have hy' : y ∈ Set.range (S.orderEmbOfFin rfl) := by
-          rw [Finset.range_orderEmbOfFin]
-          exact hy
-        obtain ⟨j, hj⟩ := hy'
-        obtain ⟨i, hi⟩ := hs j
-        exact ⟨i, by rw [hi, hj]⟩
-  · intro g₁ _ g₂ _ h
-    funext i
-    exact (S.orderEmbOfFin rfl).injective (congrFun h i)
+  refine card_bij (fun g _ => e ∘ g) ?_ ?_ ?_
+  · simpa only [mem_filter, mem_univ, true_and, image_iff, comp_apply, pat] using
+      fun _ h => h.symm
+  · intro g _ g' _ h
+    exact funext fun i => e.injective (congrFun h i)
   · intro x hx
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
-    obtain ⟨hp, himg⟩ := hx
-    have hmem : ∀ i, x i ∈ S := fun i => by
-      rw [← himg]
-      exact Finset.mem_image_of_mem x (Finset.mem_univ i)
-    have hx_eq : ∀ i, S.orderEmbOfFin rfl ((S.orderIsoOfFin rfl).symm ⟨x i, hmem i⟩) = x i := by
-      intro i
-      rw [← Finset.coe_orderIsoOfFin_apply, OrderIso.apply_symm_apply]
-    refine ⟨fun i => (S.orderIsoOfFin rfl).symm ⟨x i, hmem i⟩, ?_, ?_⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      refine ⟨?_, ?_⟩
-      · intro j
-        have hj : S.orderEmbOfFin rfl j ∈ Finset.univ.image x := by
-          rw [himg]
-          exact Finset.orderEmbOfFin_mem S rfl j
-        simp only [Finset.mem_image, Finset.mem_univ, true_and] at hj
-        obtain ⟨i, hi⟩ := hj
-        refine ⟨i, ?_⟩
-        apply (S.orderEmbOfFin rfl).injective
-        show S.orderEmbOfFin rfl ((S.orderIsoOfFin rfl).symm ⟨x i, hmem i⟩) = S.orderEmbOfFin rfl j
-        rw [hx_eq]
-        exact hi
-      · have h := hP S.card ((S.orderEmbOfFin rfl).trans (Fin.valOrderEmb (n + 1)))
-          (Fin.valOrderEmb S.card) (fun i => (S.orderIsoOfFin rfl).symm ⟨x i, hmem i⟩)
-        simp only [RelEmbedding.trans_apply, Fin.valOrderEmb_apply, hx_eq] at h
-        exact h.1 hp
-    · funext i
-      exact hx_eq i
+    simp only [mem_filter, mem_univ, true_and] at hx
+    let g (i : Fin k) := (S.orderIsoOfFin rfl).symm ⟨x i, hx.2 ▸ mem_image_of_mem x (mem_univ i)⟩
+    have hg : e ∘ g = x := by
+      funext i
+      simp [e, g, ← coe_orderIsoOfFin_apply]
+    refine ⟨g, ?_, hg⟩
+    simp only [mem_filter, mem_univ, true_and, ← image_iff, ← pat]
+    exact ⟨hg ▸ hx.2, by simpa [← hg, Function.comp_def] using hx.1⟩
 
 /-- The count of arrays as a sum over pattern sizes. -/
 theorem count_eq (hP : ∀ (m : ℕ) (e₁ e₂ : Fin m ↪o ℕ) (g : Fin k → Fin m),
@@ -115,46 +92,6 @@ theorem count_eq (hP : ∀ (m : ℕ) (e₁ e₂ : Fin m ↪o ℕ) (g : Fin k →
 
 end Patterns
 
-section Head
-
-variable {k : ℕ} (P : (Fin (k + 1) → ℕ) → Prop) [DecidablePred P]
-
-/-- Splitting a count of functions on Fin (k + 1) by the value at 0. -/
-theorem card_by_head {j : ℕ} (Q : (Fin (k + 1) → Fin j) → Prop) [DecidablePred Q] :
-    (Finset.univ.filter Q).card =
-      ∑ v : Fin j, (Finset.univ.filter (fun h : Fin k → Fin j => Q (Fin.cons v h))).card := by
-  rw [Finset.card_eq_sum_card_fiberwise (f := fun g : Fin (k + 1) → Fin j => g 0) (t := Finset.univ)
-    (by intro x _; simp)]
-  refine Finset.sum_congr rfl (fun v _ => ?_)
-  symm
-  apply Finset.card_bij (fun h _ => (Fin.cons v h : Fin (k + 1) → Fin j))
-  · intro h hh
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hh ⊢
-    exact ⟨hh, by simp⟩
-  · intro h₁ _ h₂ _ e
-    simpa using congrArg Fin.tail e
-  · intro g hg
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hg
-    obtain ⟨hq, h0⟩ := hg
-    refine ⟨Fin.tail g, ?_, ?_⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      rw [← h0, Fin.cons_self_tail]
-      exact hq
-    · show Fin.cons v (Fin.tail g) = g
-      rw [← h0, Fin.cons_self_tail]
-
-/-- The number of surjective patterns g : Fin (k + 1) → Fin j with the property and g 0 = v. -/
-def pcs (j : ℕ) (v : Fin j) : ℕ :=
-  (Finset.univ.filter (fun h : Fin k → Fin j =>
-    Function.Surjective (Fin.cons v h : Fin (k + 1) → Fin j) ∧
-      P (fun i => ((Fin.cons v h : Fin (k + 1) → Fin j) i : ℕ)))).card
-
-theorem pc_succ (j : ℕ) : pc P j = ∑ v : Fin j, pcs P j v := by
-  unfold pc pcs
-  exact card_by_head (fun g : Fin (k + 1) → Fin j => Function.Surjective g ∧ P (fun i => (g i : ℕ)))
-
-end Head
-
 lemma ch2 (n : ℕ) : ((n + 1).choose 2 : ℚ) = (n + 1) * n / 2 := by
   induction n with
   | zero => simp [Nat.choose]
@@ -185,68 +122,24 @@ lemma ch4 (n : ℕ) : ((n + 1).choose 4 : ℚ) = (n + 1) * n * (n - 1) * (n - 2)
     push_cast
     ring
 
-lemma ch5 (n : ℕ) : ((n + 1).choose 5 : ℚ) = (n + 1) * n * (n - 1) * (n - 2) * (n - 3) / 120 := by
-  induction n with
-  | zero => simp [Nat.choose]
-  | succ m ih =>
-    have h : (m + 1 + 1).choose 5 = (m + 1).choose 4 + (m + 1).choose 5 :=
-      Nat.choose_succ_succ' (m + 1) 4
-    rw [h, Nat.cast_add, ih, ch4]
-    push_cast
-    ring
-
 lemma hP : ∀ (m : ℕ) (e₁ e₂ : Fin m ↪o ℕ) (g : Fin 5 → Fin m),
     good (fun i => e₁ (g i)) ↔ good (fun i => e₂ (g i)) := by
   intro m e₁ e₂ g
   simp only [good, someSplit, splitAt, ← e₁.monotone.map_max, ← e₂.monotone.map_max,
     OrderEmbedding.le_iff_le, EmbeddingLike.apply_eq_iff_eq]
 
-lemma pc0 : pc good 0 = 0 := by
+lemma pcv : pc good 0 = 0 ∧ pc good 1 = 1 ∧ pc good 2 = 20 ∧ pc good 3 = 70 ∧ pc good 4 = 60 ∧ pc good 5 = 0 := by
   decide +kernel
-
-lemma pc1 : pc good 1 = 1 := by
-  decide +kernel
-
-lemma pc2 : pc good 2 = 20 := by
-  decide +kernel
-
-lemma pc3 : pc good 3 = 70 := by
-  decide +kernel
-
-lemma pc4 : pc good 4 = 60 := by
-  decide +kernel
-
-lemma pcs0 : pcs good 5 0 = 0 := by
-  decide +kernel
-
-lemma pcs1 : pcs good 5 1 = 0 := by
-  decide +kernel
-
-lemma pcs2 : pcs good 5 2 = 0 := by
-  decide +kernel
-
-lemma pcs3 : pcs good 5 3 = 0 := by
-  decide +kernel
-
-lemma pcs4 : pcs good 5 4 = 0 := by
-  decide +kernel
-
-lemma pc5 : pc good 5 = 0 := by
-  simp only [pc_succ, Fin.sum_univ_five, pcs0, pcs1, pcs2, pcs3, pcs4]
-
-lemma pcv : pc good 0 = 0 ∧ pc good 1 = 1 ∧ pc good 2 = 20 ∧ pc good 3 = 70 ∧ pc good 4 = 60 ∧ pc good 5 = 0 :=
-  ⟨pc0, pc1, pc2, pc3, pc4, pc5⟩
 
 /-- The closed form a(n) = Sum_j c_j binomial(n+1, j). -/
 lemma a_eq (n : ℕ) : (a n : ℚ) =
     1 * (n + 1) + 20 * ((n + 1) * n / 2) + 70 * ((n + 1) * n * (n - 1) / 6) + 60 * ((n + 1) * n * (n - 1) * (n - 2) / 24) := by
-  have h := count_eq hP n
   unfold a
-  rw [h]
+  rw [count_eq hP]
   obtain ⟨p0, p1, p2, p3, p4, p5⟩ := pcv
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, p0, p1, p2, p3, p4, p5]
   push_cast
-  simp only [ch2, ch3, ch4, ch5]
+  simp only [ch2, ch3, ch4]
   simp
   ring
 
@@ -259,8 +152,7 @@ lemma values : a 1 = 22 ∧ a 2 = 133 ∧ a 3 = 464 ∧ a 4 = 1205 ∧ a 5 = 260
 theorem recurrence (n : ℕ) (hn : 5 < n) :
     (a n : ℤ) = 5 * a (n - 1) - 10 * a (n - 2) + 10 * a (n - 3) - 5 * a (n - 4) + a (n - 5) := by
   obtain ⟨q, rfl⟩ : ∃ q, n = q + 6 := ⟨n - 6, by omega⟩
-  simp only [show q + 6 - 1 = q + 5 by omega, show q + 6 - 2 = q + 4 by omega, show q + 6 - 3 = q +
-    3 by omega, show q + 6 - 4 = q + 2 by omega, show q + 6 - 5 = q + 1 by omega]
+  simp only [Nat.reduceSubDiff]
   have h : (a (q + 6) : ℚ) = 5 * a (q + 5) - 10 * a (q + 4) + 10 * a (q + 3) - 5 * a (q + 2) + a (q + 1) := by
     rw [a_eq, a_eq, a_eq, a_eq, a_eq, a_eq]
     push_cast
@@ -287,20 +179,9 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
   · interval_cases n <;> simp_all
   · obtain ⟨q, rfl⟩ : ∃ q, n = q + 6 := ⟨n - 6, by omega⟩
     have h := recurrence (q + 6) (by omega)
-    simp only [show q + 6 - 1 = q + 5 by omega, show q + 6 - 2 = q + 4 by omega, show q + 6 - 3 =
-      q + 3 by omega, show q + 6 - 4 = q + 2 by omega, show q + 6 - 5 = q + 1 by omega] at h ⊢
-    simp only [show ¬ q + 6 = 0 by omega, show ¬ q + 5 = 0 by omega, show ¬ q + 4 = 0 by omega, show
-      ¬ q + 3 = 0 by omega, show ¬ q + 2 = 0 by omega, show ¬ q + 1 = 0 by omega, show 1 ≤ q + 6 by
-      omega, show 2 ≤ q + 6 by omega, show 3 ≤ q + 6 by omega, show 4 ≤ q + 6 by omega, show 5 ≤ q +
-      6 by omega, show ¬ q + 6 = 1 by omega, show ¬ q + 6 = 2 by omega, show ¬ q + 6 = 3 by omega,
-      show ¬ q + 6 = 4 by omega, show ¬ q + 6 = 5 by omega, if_true, if_false]
+    simp (disch := omega) only [Nat.reduceSubDiff, if_pos, if_neg] at h ⊢
     rw [h]
     ring
-
-/-- Hardin's empirical formula, for all n. -/
-theorem empirical (n : ℕ) : (a n : ℚ) = (5 / 2) * n ^ 4 + (20 / 3) * n ^ 3 + (15 / 2) * n ^ 2 + (13 / 3) * n + 1 := by
-  rw [a_eq]
-  ring
 
 /-- Controls: the entry's data a(1..32). -/
 theorem controls : a 1 = 22 ∧ a 2 = 133 ∧ a 3 = 464 ∧ a 4 = 1205 ∧ a 5 = 2606 ∧ a 6 = 4977 ∧ a 7 =

@@ -1,11 +1,7 @@
 import OMAStatements.S_oeis_a062071
-import Mathlib.Analysis.Normed.Group.Tannery
-import Mathlib.Analysis.PSeries
-import Mathlib.Tactic
+import Mathlib
 
 open OMA.S_oeis_a062071 Filter Topology
-
-namespace SelfPowerFloors
 
 noncomputable def scaledFloor (n d : ℕ) : ℝ := ((n/d:ℕ):ℝ)/(n:ℝ)
 
@@ -58,9 +54,6 @@ lemma reciprocal_summable : Summable (fun k => 1/(denominator k : ℝ)) := by
     | succ j => exact Nat.pow_le_pow_right (by omega) (by omega)
   exact one_div_le_one_div_of_le (by positivity) (by exact_mod_cast hk)
 
-end SelfPowerFloors
-
-open SelfPowerFloors
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a062071.main := by
   have pos : 0 < constantValue := reciprocal_summable.tsum_pos

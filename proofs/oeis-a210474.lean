@@ -55,6 +55,14 @@ lemma d_ofNat (n : ℕ) [n.AtLeastTwo] :
   rw [← map_ofNat (C (R := ℚ)) n, derivative_C]
 
 
+private lemma coeff_shift_derivative (F : PowerSeries ℚ) (n j : ℕ) :
+    coeff n (d⁄dX ℚ F * X ^ j) = coeff (n + 1 - j) F * ((n + 1 - j : ℕ) : ℚ) := by
+  by_cases h : j ≤ n
+  · have index : n - j + 1 = n + 1 - j := by omega
+    simp only [coeff_mul_X_pow', if_pos h, coeff_derivative, ← index, Nat.cast_add,
+      Nat.cast_one]
+  · simp [coeff_mul_X_pow', h, show n + 1 - j = 0 by omega]
+
 lemma main' (R S : PowerSeries ℚ) (hR : R = 1 - 10 * X + 9 * X ^ 2)
     (hSdef : S = (PowerSeries.binomialSeries ℚ (1 / 2 : ℚ)).subst (R - 1))
     (a : ℕ → ℚ)
@@ -107,45 +115,13 @@ lemma main' (R S : PowerSeries ℚ) (hR : R = 1 - 10 * X + 9 * X ^ 2)
   have key := mul_left_cancel₀ hg red
   intro n hn
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by omega⟩
-  have tp0 : coeff (k + 3) (C (16 : ℚ) * (d⁄dX ℚ A * X ^ 0)) =
-      (16 : ℚ) * (coeff (k + 4) A * ((k : ℚ) + 4)) := by
-    have e : k + 3 = k + 3 + 0 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_derivative]
-    all_goals (rw [show k + 3 + 1 = k + 4 by omega]; push_cast; ring)
-  have tp1 : coeff (k + 3) (C (-160 : ℚ) * (d⁄dX ℚ A * X ^ 1)) =
-      (-160 : ℚ) * (coeff (k + 3) A * ((k : ℚ) + 3)) := by
-    have e : k + 3 = k + 2 + 1 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_derivative]
-    all_goals (rw [show k + 2 + 1 = k + 3 by omega]; push_cast; ring)
-  have tp2 : coeff (k + 3) (C (144 : ℚ) * (d⁄dX ℚ A * X ^ 2)) =
-      (144 : ℚ) * (coeff (k + 2) A * ((k : ℚ) + 2)) := by
-    have e : k + 3 = k + 1 + 2 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_derivative]
-    all_goals (rw [show k + 1 + 1 = k + 2 by omega]; push_cast; ring)
-  have tq0 : coeff (k + 3) (C (96 : ℚ) * (A * X ^ 0)) = (96 : ℚ) * coeff (k + 3) A := by
-    have e : k + 3 = k + 3 + 0 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow]
-  have tq1 : coeff (k + 3) (C (-288 : ℚ) * (A * X ^ 1)) = (-288 : ℚ) * coeff (k + 2) A := by
-    have e : k + 3 = k + 2 + 1 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow]
-  have th0 : coeff (k + 3) (C (16 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 0)) = 0 := by
-    have e : k + 3 = k + 3 + 0 := by omega
-    rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_one, if_neg (by omega), mul_zero]
-  have th1 : coeff (k + 3) (C (-64 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 1)) = 0 := by
-    have e : k + 3 = k + 2 + 1 := by omega
-    rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_one, if_neg (by omega), mul_zero]
-  have th2 : coeff (k + 3) (C (48 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 2)) = 0 := by
-    have e : k + 3 = k + 1 + 2 := by omega
-    rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_one, if_neg (by omega), mul_zero]
   have hc := congrArg (coeff (k + 3)) key
-  simp only [map_add, map_zero, tp0, tp1, tp2, tq0, tq1, th0, th1, th2] at hc
-  have g0 : a (k + 3) = coeff (k + 4) A := by
-    rw [ha', show k + 3 + 1 = k + 4 by omega]
-  have g1 : a (k + 3 - 1) = coeff (k + 3) A := by
-    rw [ha', show k + 3 - 1 + 1 = k + 3 by omega]
-  have g2 : a (k + 3 - 2) = coeff (k + 2) A := by
-    rw [ha', show k + 3 - 2 + 1 = k + 2 by omega]
-  rw [g0, g1, g2]
+  simp only [map_add, map_sub, map_neg, map_zero, neg_mul, mul_neg, coeff_C_mul,
+    coeff_shift_derivative] at hc
+  simp (disch := omega) only [coeff_mul_X_pow', coeff_derivative, coeff_one, if_pos, if_neg, mul_zero, Nat.add_sub_assoc, Nat.reduceSub,
+    Nat.add_zero, Nat.add_assoc, Nat.reduceAdd] at hc
+  simp (disch := omega) only [ha', Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero,
+    Nat.add_assoc, Nat.reduceAdd]
   push_cast at hc ⊢
   linear_combination (1 / 16 : ℚ) * hc
 

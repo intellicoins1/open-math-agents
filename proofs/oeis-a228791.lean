@@ -42,15 +42,9 @@ lemma part2 : ∀ n : ℕ, (a (n + 2) : ℝ) = closedForm (n + 2) ∧
     have hpos : (0 : ℝ) < 9 * Real.sqrt 13 := by positivity
     have e2 : a 2 = 8 := by decide
     have e3 : a 3 = 36 := by decide
-    refine ⟨?_, ?_⟩
-    · show (a 2 : ℝ) = closedForm 2
-      rw [e2]; unfold closedForm; push_cast
-      rw [eq_div_iff hpos.ne']
-      linear_combination Real.sqrt 13 * h13
-    · show (a 3 : ℝ) = closedForm 3
-      rw [e3]; unfold closedForm; push_cast
-      rw [eq_div_iff hpos.ne']
-      linear_combination 2 * Real.sqrt 13 * h13
+    constructor <;> simp only [e2, e3, closedForm, Nat.cast_ofNat] <;> rw [eq_div_iff hpos.ne']
+    · linear_combination Real.sqrt 13 * h13
+    · linear_combination 2 * Real.sqrt 13 * h13
   | succ k ih =>
     obtain ⟨h2, h3⟩ := ih
     refine ⟨h3, ?_⟩

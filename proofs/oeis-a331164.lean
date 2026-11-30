@@ -1,8 +1,6 @@
 import OMAStatements.S_oeis_a331164
 import Mathlib
 
-namespace OMA.FibonacciCalls331164
-
 open OMA.S_oeis_a331164 Finset Filter Asymptotics
 
 private theorem child_bound {m p : ℕ} (h : p ∈ children m) :
@@ -67,8 +65,7 @@ private theorem calls_bound (n : ℕ) : calls n ≤ 1 + (Nat.log 2 n+1)*18 := by
   unfold calls
   omega
 
-theorem result : (fun n : ℕ => (calls n : ℝ)) =O[atTop]
-    (fun n : ℕ => Real.log (n : ℝ)) := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a331164.main := by
   apply isBigO_iff.mpr
   refine ⟨37 / Real.log 2, ?_⟩
   filter_upwards [eventually_ge_atTop 2] with n hn
@@ -85,7 +82,3 @@ theorem result : (fun n : ℕ => (calls n : ℝ)) =O[atTop]
     _ ≤ 37 * Real.logb 2 n := by linarith
     _ = _ := by rw [Real.logb]; ring
 
-end OMA.FibonacciCalls331164
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a331164.main :=
-  OMA.FibonacciCalls331164.result

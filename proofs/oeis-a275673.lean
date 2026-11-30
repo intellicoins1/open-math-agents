@@ -102,11 +102,7 @@ private lemma generating :
   by_cases h : n≤8
   · interval_cases n <;> norm_num [closed]
   · have rel := recurrence n (by omega)
-    simp only [if_pos (show 1≤n by omega),if_pos (show 2≤n by omega),if_pos (show 6≤n by omega),
-      if_pos (show 7≤n by omega),if_pos (show 8≤n by omega),
-      if_neg (show n≠0 by omega),if_neg (show n-1≠0 by omega),if_neg (show n-2≠0 by omega),
-      if_neg (show n-6≠0 by omega),if_neg (show n-7≠0 by omega),if_neg (show n-8≠0 by omega),
-      if_neg (show n≠1 by omega),if_neg (show n≠7 by omega),if_neg (show n≠8 by omega)]
+    simp (disch := omega) only [if_pos, if_neg]
     linarith
 end SpiralSpokes
 

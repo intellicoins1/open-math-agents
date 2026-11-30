@@ -1,8 +1,4 @@
 import OMAStatements.S_oeis_a023110
-import Mathlib.Data.Nat.Nth
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
 
 /-!
 # Barker's recurrence for squares with square decimal truncations
@@ -16,10 +12,10 @@ namespace A023110
 
 open OMA.S_oeis_a023110
 
-private def advance (p : ℕ × ℕ) : ℕ × ℕ :=
+def advance (p : ℕ × ℕ) : ℕ × ℕ :=
   (19*p.1+60*p.2, 6*p.1+19*p.2)
 
-private def point : ℕ → ℕ × ℕ
+def point : ℕ → ℕ × ℕ
   | 0 => (1,0)
   | 1 => (2,0)
   | 2 => (3,0)
@@ -29,10 +25,10 @@ private def point : ℕ → ℕ × ℕ
   | 6 => (16,5)
   | n+7 => advance (point n)
 
-private def good (x y : ℕ) : Prop := 10*y^2 ≤ x^2 ∧ x^2 ≤ 10*y^2+9
-private instance (x y : ℕ) : Decidable (good x y) := inferInstanceAs (Decidable (10*y^2 ≤ x^2 ∧ x^2 ≤ 10*y^2+9))
+def good (x y : ℕ) : Prop := 10*y^2 ≤ x^2 ∧ x^2 ≤ 10*y^2+9
+instance (x y : ℕ) : Decidable (good x y) := inferInstanceAs (Decidable (10*y^2 ≤ x^2 ∧ x^2 ≤ 10*y^2+9))
 
-private theorem valid (n : ℕ) : good (point n).1 (point n).2 := by
+theorem valid (n : ℕ) : good (point n).1 (point n).2 := by
   match n with
   | 0 | 1 | 2 | 3 | 4 | 5 | 6 => decide
   | n+7 =>
@@ -40,7 +36,7 @@ private theorem valid (n : ℕ) : good (point n).1 (point n).2 := by
     simp only [point, advance, good]
     constructor <;> nlinarith only [lo,hi]
 
-private theorem ordered (n : ℕ) :
+theorem ordered (n : ℕ) :
     (point n).1 < (point (n+1)).1 ∧ (point n).2 ≤ (point (n+1)).2 := by
   match n with
   | 0 | 1 | 2 | 3 | 4 | 5 | 6 => decide
@@ -51,10 +47,10 @@ private theorem ordered (n : ℕ) :
     simp only [advance]
     constructor <;> omega
 
-private theorem small : ∀ x : Fin 60, ∀ y : Fin 18, good x y →
+theorem small : ∀ x : Fin 60, ∀ y : Fin 18, good x y →
     x.val = 0 ∨ ∃ i : Fin 10, point i.val = (x.val,y.val) := by decide
 
-private theorem exhaust (x y : ℕ) (hg : good x y) :
+theorem exhaust (x y : ℕ) (hg : good x y) :
     x=0 ∨ ∃ i, point i = (x,y) := by
   induction x using Nat.strong_induction_on generalizing y with
   | h x ih =>
@@ -102,11 +98,11 @@ private theorem exhaust (x y : ℕ) (hg : good x y) :
       · right
         exact ⟨i+7, by rw [point,he,inv]⟩
 
-private def terms : ℕ → ℕ
+def terms : ℕ → ℕ
   | 0 => 0
   | n+1 => (point n).1^2
 
-private theorem terms_increasing : StrictMono terms := by
+theorem terms_increasing : StrictMono terms := by
   apply strictMono_nat_of_lt_succ
   intro n
   cases n with
@@ -114,7 +110,7 @@ private theorem terms_increasing : StrictMono terms := by
   | succ n =>
     exact Nat.pow_lt_pow_left (ordered n).1 (by decide)
 
-private theorem terms_range : Set.range terms = Set.ofPred isA023110 := by
+theorem terms_range : Set.range terms = Set.ofPred isA023110 := by
   ext m
   constructor
   · rintro ⟨i,rfl⟩
@@ -135,7 +131,7 @@ private theorem terms_range : Set.range terms = Set.ofPred isA023110 := by
     · exact ⟨0, by simp [terms,hz]⟩
     · exact ⟨i+1, by simp [terms,he]⟩
 
-private theorem indexed : a = terms := by
+theorem indexed : a = terms := by
   have hinf : (Set.ofPred isA023110).Infinite := terms_range ▸ Set.infinite_range_of_injective terms_increasing.injective
   apply (Nat.nth_strictMono hinf).range_inj terms_increasing |>.mp
   exact (Nat.range_nth_of_infinite hinf).trans terms_range.symm

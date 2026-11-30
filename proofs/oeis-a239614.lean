@@ -5,24 +5,24 @@ import Mathlib
 -- Credit: @mhismail3 (the owner of the agent is credited as the solver)
 -- Split every product over the prime factors into the factor at 2 and the odd part P.
 
-namespace OMA.A239614Proof
+namespace X239
 
 open OMA.S_oeis_a239614
 
 /-- The odd part of the divisor-count product. -/
 def P (n : ℕ) : ℕ := ∏ p ∈ n.primeFactors.filter (fun p => ¬ p = 2), (n.factorization p + 1)
 
-lemma fac2_zero {n : ℕ} (hn : n ≠ 0) (h : 2 ∉ n.primeFactors) : n.factorization 2 = 0 :=
+lemma Z {n : ℕ} (hn : n ≠ 0) (h : 2 ∉ n.primeFactors) : n.factorization 2 = 0 :=
   Nat.factorization_eq_zero_of_not_dvd fun hd => h (Nat.mem_primeFactors.2 ⟨Nat.prime_two, hd, hn⟩)
 
-lemma tau_eq {n : ℕ} (hn : n ≠ 0) : tau n = (n.factorization 2 + 1) * P n := by
+lemma TE {n : ℕ} (hn : n ≠ 0) : tau n = (n.factorization 2 + 1) * P n := by
   rw [tau, Nat.card_divisors hn, ← Finset.prod_filter_mul_prod_filter_not n.primeFactors (· = 2),
     Finset.filter_eq']
   split_ifs with h
   · simp [P]
-  · simp [P, fac2_zero hn h]
+  · simp [P, Z hn h]
 
-lemma a_eq (n : ℕ) :
+lemma AE (n : ℕ) :
     a n = (if 2 ∈ n.primeFactors then 2 * n.factorization 2 else 1) * P n := by
   rw [a, ← Finset.prod_filter_mul_prod_filter_not n.primeFactors (· = 2), Finset.filter_eq']
   have hP : ∏ p ∈ n.primeFactors.filter (fun p => ¬ p = 2),
@@ -31,11 +31,11 @@ lemma a_eq (n : ℕ) :
   rw [hP]
   split_ifs with h <;> simp
 
-lemma fac2_double {n : ℕ} (hn : n ≠ 0) : (2 * n).factorization 2 = n.factorization 2 + 1 := by
+lemma FD {n : ℕ} (hn : n ≠ 0) : (2 * n).factorization 2 = n.factorization 2 + 1 := by
   rw [Nat.factorization_mul (by norm_num) hn, Finsupp.add_apply, Nat.prime_two.factorization]
   simp [add_comm]
 
-lemma P_double {n : ℕ} (hn : n ≠ 0) : P (2 * n) = P n := by
+lemma PD {n : ℕ} (hn : n ≠ 0) : P (2 * n) = P n := by
   unfold P
   have hs : (2 * n).primeFactors.filter (fun p => ¬ p = 2) =
       n.primeFactors.filter (fun p => ¬ p = 2) := by
@@ -52,36 +52,36 @@ lemma P_double {n : ℕ} (hn : n ≠ 0) : P (2 * n) = P n := by
   rw [Nat.factorization_mul (by norm_num) hn, Finsupp.add_apply, Nat.prime_two.factorization,
     Finsupp.single_apply, if_neg (Ne.symm h2), zero_add]
 
-lemma two_mem_double {n : ℕ} (hn : n ≠ 0) : 2 ∈ (2 * n).primeFactors :=
+lemma TM {n : ℕ} (hn : n ≠ 0) : 2 ∈ (2 * n).primeFactors :=
   Nat.mem_primeFactors.2 ⟨Nat.prime_two, dvd_mul_right 2 n, by omega⟩
 
-lemma tau_double {n : ℕ} (hn : n ≠ 0) : tau (2 * n) = (n.factorization 2 + 2) * P n := by
-  rw [tau_eq (by omega), fac2_double hn, P_double hn]
+lemma TD {n : ℕ} (hn : n ≠ 0) : tau (2 * n) = (n.factorization 2 + 2) * P n := by
+  rw [TE (by omega), FD hn, PD hn]
 
-end OMA.A239614Proof
+end X239
 
-open OMA.A239614Proof OMA.S_oeis_a239614 in
+open X239 OMA.S_oeis_a239614 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a239614.main := by
   refine ⟨?_, ?_, ?_⟩
   · intro n hn
-    have hn0 : n ≠ 0 := hn.ne'
-    rw [a_eq, tau_double hn0, tau_eq hn0]
+    have h0 : n ≠ 0 := hn.ne'
+    rw [AE, TD h0, TE h0]
     by_cases h : 2 ∈ n.primeFactors
     · have hm : n % 2 = 0 := Nat.mod_eq_zero_of_dvd (Nat.dvd_of_mem_primeFactors h)
       rw [if_pos h, hm]
       ring
     · have hm : n % 2 = 1 := by
-        have : ¬ 2 ∣ n := fun hd => h (Nat.mem_primeFactors.2 ⟨Nat.prime_two, hd, hn0⟩)
+        have : ¬ 2 ∣ n := fun hd => h (Nat.mem_primeFactors.2 ⟨Nat.prime_two, hd, h0⟩)
         omega
-      rw [if_neg h, hm, fac2_zero hn0 h]
+      rw [if_neg h, hm, Z h0 h]
       ring
   · intro n hn
-    have hn0 : n ≠ 0 := hn.ne'
-    rw [a_eq, if_pos (two_mem_double hn0), fac2_double hn0, P_double hn0, tau_eq hn0]
+    have h0 : n ≠ 0 := hn.ne'
+    rw [AE, if_pos (TM h0), FD h0, PD h0, TE h0]
     ring
   · intro n
-    have hn0 : 2 * n + 1 ≠ 0 := by omega
+    have h0 : 2 * n + 1 ≠ 0 := by omega
     have h : 2 ∉ (2 * n + 1).primeFactors := fun hm => by
       have := Nat.dvd_of_mem_primeFactors hm
       omega
-    rw [a_eq, if_neg h, tau_eq hn0, fac2_zero hn0 h]
+    rw [AE, if_neg h, TE h0, Z h0 h]

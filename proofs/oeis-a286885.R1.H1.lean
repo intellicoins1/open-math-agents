@@ -48,25 +48,20 @@ lemma thue (p : ℕ) [hp : Fact p.Prime] (a : ZMod p) :
   have hcard : Fintype.card (ZMod p) < Fintype.card (Fin (s + 1) × Fin (s + 1)) := by
     simp only [ZMod.card, Fintype.card_prod, Fintype.card_fin]; exact hs1
   obtain ⟨⟨u, v⟩, ⟨u', v'⟩, hne, heq⟩ := Fintype.exists_ne_map_eq_of_card_lt f hcard
-  refine ⟨(u : ℤ) - u', (v : ℤ) - v', ?_, ?_, ?_, ?_⟩
+  have key : ∀ m n : Fin (s + 1), ((m : ℤ) - n) ^ 2 < p := fun m n => by
+    have hm := m.isLt; have hn := n.isLt
+    have : |(m : ℤ) - n| ≤ s := by rw [abs_le]; constructor <;> omega
+    have : ((m : ℤ) - n) ^ 2 ≤ (s : ℤ) * s := by
+      rw [← sq_abs, sq]; exact mul_le_mul this this (abs_nonneg _) (by positivity)
+    have : (s : ℤ) * s < p := by exact_mod_cast lt_of_le_of_ne hs2 hsq
+    linarith
+  refine ⟨(u : ℤ) - u', (v : ℤ) - v', ?_, key _ _, key _ _, ?_⟩
   · by_contra hc
     push Not at hc
     apply hne
     have h1 : (u : ℕ) = u' := by omega
     have h2 : (v : ℕ) = v' := by omega
     exact Prod.ext (Fin.ext h1) (Fin.ext h2)
-  · have hu := u.isLt; have hu' := u'.isLt
-    have : |(u : ℤ) - u'| ≤ s := by rw [abs_le]; constructor <;> omega
-    have : ((u : ℤ) - u') ^ 2 ≤ (s : ℤ) * s := by
-      rw [← sq_abs, sq]; exact mul_le_mul this this (abs_nonneg _) (by positivity)
-    have : (s : ℤ) * s < p := by exact_mod_cast lt_of_le_of_ne hs2 hsq
-    linarith
-  · have hv := v.isLt; have hv' := v'.isLt
-    have : |(v : ℤ) - v'| ≤ s := by rw [abs_le]; constructor <;> omega
-    have : ((v : ℤ) - v') ^ 2 ≤ (s : ℤ) * s := by
-      rw [← sq_abs, sq]; exact mul_le_mul this this (abs_nonneg _) (by positivity)
-    have : (s : ℤ) * s < p := by exact_mod_cast lt_of_le_of_ne hs2 hsq
-    linarith
   · have : (u : ZMod p) - a * v = u' - a * v' := heq
     push_cast
     linear_combination this
@@ -104,27 +99,11 @@ theorem main (p : ℕ) (hp : p.Prime) (h3 : p % 3 = 1) : ∃ x y : ℕ, x ^ 2 + 
   · exact ⟨x.natAbs, y.natAbs, by zify; rw [sq_abs, sq_abs]; linarith⟩
   · -- `x² + 3y² = 2p` is impossible modulo 4
     exfalso
-    have h4 : (x ^ 2 + 3 * y ^ 2) % 4 = 0 ∨ (x ^ 2 + 3 * y ^ 2) % 2 = 1 := by
-      rcases Int.emod_two_eq_zero_or_one x with hx2 | hx2 <;>
-        rcases Int.emod_two_eq_zero_or_one y with hy2 | hy2
-      · left
-        obtain ⟨x', rfl⟩ : 2 ∣ x := Int.dvd_of_emod_eq_zero hx2
-        obtain ⟨y', rfl⟩ : 2 ∣ y := Int.dvd_of_emod_eq_zero hy2
-        ring_nf; omega
-      · right
-        obtain ⟨x', rfl⟩ : 2 ∣ x := Int.dvd_of_emod_eq_zero hx2
-        have : y = 2 * (y / 2) + 1 := by omega
-        rw [this]; ring_nf; omega
-      · right
-        obtain ⟨y', rfl⟩ : 2 ∣ y := Int.dvd_of_emod_eq_zero hy2
-        have : x = 2 * (x / 2) + 1 := by omega
-        rw [this]; ring_nf; omega
-      · left
-        have e1 : x = 2 * (x / 2) + 1 := by omega
-        have e2 : y = 2 * (y / 2) + 1 := by omega
-        rw [e1, e2]; ring_nf; omega
-    rw [hk] at h4
-    omega
+    have h4 : (x ^ 2 + 3 * y ^ 2) % 4 = 2 := by omega
+    have hx : x % 4 = 0 ∨ x % 4 = 1 ∨ x % 4 = 2 ∨ x % 4 = 3 := by omega
+    have hy : y % 4 = 0 ∨ y % 4 = 1 ∨ y % 4 = 2 ∨ y % 4 = 3 := by omega
+    rcases hx with hx | hx | hx | hx <;> rcases hy with hy | hy | hy | hy <;>
+      simp [pow_two, Int.add_emod, Int.mul_emod, hx, hy] at h4
   · -- `x² + 3y² = 3p`: then `3 ∣ x`
     have h3x : (3 : ℤ) ∣ x := by
       have : (3 : ℤ) ∣ x ^ 2 := by

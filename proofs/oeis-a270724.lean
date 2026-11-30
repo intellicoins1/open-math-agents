@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a270724
-import Mathlib
 
 /-
 A270724: the coefficients a(n) of A = (U + V S) / W, where S is the square root of
@@ -67,9 +66,7 @@ lemma main' (R S : PowerSeries ℚ) (hR : R = 1 - 2 * X - 3 * X ^ 2 + 4 * X ^ 4)
       + (10) * a (n - 3) + (13 * (n : ℚ) - 32) * a (n - 4) + (5 * (n : ℚ) - 32) * a (n - 5)
       + (-11 * (n : ℚ) + 52) * a (n - 6) + (-4 * (n : ℚ) + 24) * a (n - 7)
       + (4 * (n : ℚ) - 28) * a (n - 8) = 0 := by
-  have hR1 : constantCoeff R = 1 := by
-    rw [hR]
-    simp [map_ofNat]
+  have hR1 : constantCoeff R = 1 := by aesop
   have hS : S ^ 2 = R := by
     rw [hSdef]
     exact sqrt_sq R hR1
@@ -86,17 +83,13 @@ lemma main' (R S : PowerSeries ℚ) (hR : R = 1 - 2 * X - 3 * X ^ 2 + 4 * X ^ 4)
     simp [Derivation.leibniz, d_ofNat] <;> ring
   have dU : d⁄dX ℚ (1 - 2 * X ^ 2 + X ^ 3 : ℚ⟦X⟧) = -4 * X + 3 * X ^ 2 := by
     simp [Derivation.leibniz, d_ofNat] <;> ring
-  have dV : d⁄dX ℚ (-1 - X + X ^ 2 : ℚ⟦X⟧) = -1 + 2 * X := by
-    simp [Derivation.leibniz, d_ofNat] <;> ring
+  have dV : d⁄dX ℚ (-1 - X + X ^ 2 : ℚ⟦X⟧) = -1 + 2 * X := by simp
   have dW : d⁄dX ℚ (2 - 2 * X - 2 * X ^ 2 + 2 * X ^ 3 : ℚ⟦X⟧) = -2 - 4 * X + 6 * X ^ 2 := by
     simp [Derivation.leibniz, d_ofNat] <;> ring
   rw [dR] at hode
   simp only [dU, dV, dW] at hode
   rw [hR] at hode
-  have hg : (-1 + X : ℚ⟦X⟧) ≠ 0 := by
-    intro hg0
-    have h0 := congrArg constantCoeff hg0
-    simp [map_ofNat] at h0
+  have hg : (-1 + X : ℚ⟦X⟧) ≠ 0 := by grind
   have red : (-1 + X : ℚ⟦X⟧) * (C (4 : ℚ) * (d⁄dX ℚ A * X ^ 0) +
       C (-4 : ℚ) * (d⁄dX ℚ A * X ^ 1) +
       C (-28 : ℚ) * (d⁄dX ℚ A * X ^ 2) +
@@ -163,12 +156,8 @@ lemma main' (R S : PowerSeries ℚ) (hR : R = 1 - 2 * X - 3 * X ^ 2 + 4 * X ^ 4)
     have e : k + 9 = k + 1 + 8 := by omega
     conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_derivative]
     all_goals (rw [show k + 1 + 1 = k + 2 by omega]; push_cast; ring)
-  have tq0 : coeff (k + 9) (C (-4 : ℚ) * (A * X ^ 0)) = (-4 : ℚ) * coeff (k + 9) A := by
-    have e : k + 9 = k + 9 + 0 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow]
-  have tq1 : coeff (k + 9) (C (24 : ℚ) * (A * X ^ 1)) = (24 : ℚ) * coeff (k + 8) A := by
-    have e : k + 9 = k + 8 + 1 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow]
+  have tq0 : coeff (k + 9) (C (-4 : ℚ) * (A * X ^ 0)) = (-4 : ℚ) * coeff (k + 9) A := by simp
+  have tq1 : coeff (k + 9) (C (24 : ℚ) * (A * X ^ 1)) = (24 : ℚ) * coeff (k + 8) A := by simp
   have tq2 : coeff (k + 9) (C (40 : ℚ) * (A * X ^ 2)) = (40 : ℚ) * coeff (k + 7) A := by
     have e : k + 9 = k + 7 + 2 := by omega
     conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow]
@@ -187,41 +176,22 @@ lemma main' (R S : PowerSeries ℚ) (hR : R = 1 - 2 * X - 3 * X ^ 2 + 4 * X ^ 4)
   have tq7 : coeff (k + 9) (C (-16 : ℚ) * (A * X ^ 7)) = (-16 : ℚ) * coeff (k + 2) A := by
     have e : k + 9 = k + 2 + 7 := by omega
     conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow]
-  have th1 : coeff (k + 9) (C (8 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 1)) = 0 := by
-    have e : k + 9 = k + 8 + 1 := by omega
-    rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_one, if_neg (by omega), mul_zero]
-  have th2 : coeff (k + 9) (C (24 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 2)) = 0 := by
-    have e : k + 9 = k + 7 + 2 := by omega
-    rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_one, if_neg (by omega), mul_zero]
-  have th4 : coeff (k + 9) (C (-40 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 4)) = 0 := by
-    have e : k + 9 = k + 5 + 4 := by omega
-    rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_one, if_neg (by omega), mul_zero]
-  have th6 : coeff (k + 9) (C (24 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 6)) = 0 := by
-    have e : k + 9 = k + 3 + 6 := by omega
-    rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_one, if_neg (by omega), mul_zero]
-  have th7 : coeff (k + 9) (C (-8 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 7)) = 0 := by
-    have e : k + 9 = k + 2 + 7 := by omega
-    rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_one, if_neg (by omega), mul_zero]
+  have th1 : coeff (k + 9) (C (8 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 1)) = 0 := by simp
+  have th2 : coeff (k + 9) (C (24 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 2)) = 0 := by simp
+  have th4 : coeff (k + 9) (C (-40 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 4)) = 0 := by simp
+  have th6 : coeff (k + 9) (C (24 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 6)) = 0 := by simp
+  have th7 : coeff (k + 9) (C (-8 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 7)) = 0 := by simp
   have hc := congrArg (coeff (k + 9)) key
   simp only [map_add, map_zero, tp0, tp1, tp2, tp4, tp5, tp6, tp7, tp8, tq0, tq1, tq2, tq3, tq4, tq5, tq6, tq7, th1, th2, th4, th6, th7] at hc
-  have g0 : a (k + 8) = coeff (k + 10) A := by
-    rw [ha', show k + 8 + 2 = k + 10 by omega]
-  have g1 : a (k + 8 - 1) = coeff (k + 9) A := by
-    rw [ha', show k + 8 - 1 + 2 = k + 9 by omega]
-  have g2 : a (k + 8 - 2) = coeff (k + 8) A := by
-    rw [ha', show k + 8 - 2 + 2 = k + 8 by omega]
-  have g3 : a (k + 8 - 3) = coeff (k + 7) A := by
-    rw [ha', show k + 8 - 3 + 2 = k + 7 by omega]
-  have g4 : a (k + 8 - 4) = coeff (k + 6) A := by
-    rw [ha', show k + 8 - 4 + 2 = k + 6 by omega]
-  have g5 : a (k + 8 - 5) = coeff (k + 5) A := by
-    rw [ha', show k + 8 - 5 + 2 = k + 5 by omega]
-  have g6 : a (k + 8 - 6) = coeff (k + 4) A := by
-    rw [ha', show k + 8 - 6 + 2 = k + 4 by omega]
-  have g7 : a (k + 8 - 7) = coeff (k + 3) A := by
-    rw [ha', show k + 8 - 7 + 2 = k + 3 by omega]
-  have g8 : a (k + 8 - 8) = coeff (k + 2) A := by
-    rw [ha', show k + 8 - 8 + 2 = k + 2 by omega]
+  have g0 : a (k + 8) = coeff (k + 10) A := by grind
+  have g1 : a (k + 8 - 1) = coeff (k + 9) A := by grind
+  have g2 : a (k + 8 - 2) = coeff (k + 8) A := by grind
+  have g3 : a (k + 8 - 3) = coeff (k + 7) A := by grind
+  have g4 : a (k + 8 - 4) = coeff (k + 6) A := by grind
+  have g5 : a (k + 8 - 5) = coeff (k + 5) A := by grind
+  have g6 : a (k + 8 - 6) = coeff (k + 4) A := by grind
+  have g7 : a (k + 8 - 7) = coeff (k + 3) A := by grind
+  have g8 : a (k + 8 - 8) = coeff (k + 2) A := by grind
   rw [g0, g1, g2, g3, g4, g5, g6, g7, g8]
   push_cast at hc ⊢
   linear_combination (1 / 4 : ℚ) * hc

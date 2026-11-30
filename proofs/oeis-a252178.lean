@@ -105,18 +105,6 @@ lemma sum_ind_eq' (n t : ℕ) :
     ∑ a ∈ Finset.range (n + 1), (if a = t then 1 else 0 : ℕ) = if t ≤ n then 1 else 0 := by
   simp [Finset.sum_ite_eq', Finset.mem_range]
 
-lemma sum_ind_le (n m : ℕ) (P : Prop) [Decidable P] (h : m ≤ n) :
-    ∑ x ∈ Finset.range (n + 1), (if P ∧ x ≤ m then 1 else 0 : ℕ) = if P then m + 1 else 0 := by
-  by_cases hP : P
-  · simp only [hP, true_and, if_true]
-    rw [Finset.sum_boole]
-    have : (Finset.range (n + 1)).filter (· ≤ m) = Finset.range (m + 1) := by
-      ext x
-      simp only [Finset.mem_filter, Finset.mem_range]
-      omega
-    simp [this]
-  · simp [hP]
-
 lemma sum_ind_lt (n m : ℕ) (h : m ≤ n) :
     ∑ δ ∈ Finset.range n, (if δ < m then 1 else 0 : ℕ) = m := by
   rw [Finset.sum_boole]
@@ -134,51 +122,6 @@ lemma sum_ind_Icc (n l h : ℕ) (hh : h ≤ n) :
     simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Icc]
     omega
   simp [this]
-
-/-- A sum over pairs (b, c) of a function of (min b c, max b c). -/
-lemma sum_pairs (n : ℕ) (F : ℕ → ℕ → ℕ) :
-    ∑ b ∈ Finset.range (n + 1), ∑ c ∈ Finset.range (n + 1), F (min b c) (max b c) =
-      ∑ h ∈ Finset.range (n + 1), (F h h + 2 * ∑ l ∈ Finset.range h, F l h) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hb : ∀ b ∈ Finset.range (n + 1),
-        ∑ c ∈ Finset.range (n + 1 + 1), F (min b c) (max b c) =
-          ∑ c ∈ Finset.range (n + 1), F (min b c) (max b c) + F b (n + 1) := by
-      intro b hb
-      rw [Finset.mem_range] at hb
-      rw [Finset.sum_range_succ, min_eq_left (by omega), max_eq_right (by omega)]
-    have hlast : ∑ c ∈ Finset.range (n + 1 + 1), F (min (n + 1) c) (max (n + 1) c) =
-        ∑ c ∈ Finset.range (n + 1), F c (n + 1) + F (n + 1) (n + 1) := by
-      rw [Finset.sum_range_succ, min_self, max_self]
-      congr 1
-      refine Finset.sum_congr rfl (fun c hc => ?_)
-      rw [Finset.mem_range] at hc
-      rw [min_eq_right (by omega), max_eq_left (by omega)]
-    rw [Finset.sum_range_succ, Finset.sum_congr rfl hb, Finset.sum_add_distrib, ih, hlast,
-      Finset.sum_range_succ (fun h => F h h + 2 * ∑ l ∈ Finset.range h, F l h) (n + 1)]
-    ring
-
-lemma odd_sq (m : ℕ) : ∑ j ∈ Finset.range m, (2 * j + 1) = m ^ 2 := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Finset.sum_range_succ, ih]
-    ring
-
-/-- The odd numbers 1, 3, ... over the h with δ ≤ h ≤ n - δ. -/
-lemma odd_sum (n δ : ℕ) :
-    ∑ h ∈ Finset.range (n + 1), (if δ ≤ h ∧ h + δ ≤ n then 2 * (h - δ) + 1 else 0) =
-      (n + 1 - 2 * δ) ^ 2 := by
-  rw [← Finset.sum_filter]
-  have hf : (Finset.range (n + 1)).filter (fun h => δ ≤ h ∧ h + δ ≤ n) =
-      Finset.Ico δ (n + 1 - δ) := by
-    ext h
-    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Ico]
-    omega
-  rw [hf, Finset.sum_Ico_eq_sum_range]
-  simp only [Nat.add_sub_cancel_left]
-  rw [odd_sq, show n + 1 - δ - δ = n + 1 - 2 * δ by omega]
 
 /-- U n = Sum_{t < n} (n - 1 - 2t)^2, with truncated subtraction. -/
 def U (n : ℕ) : ℕ := ∑ t ∈ Finset.range n, (n - 1 - 2 * t) ^ 2
@@ -426,27 +369,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
       + 6 = 3 by omega, show ¬ q + 6 = 4 by omega, show ¬ q + 6 = 5 by omega, if_true, if_false]
     rw [h]
     ring
-
-/-- Controls: the entry's terms a(1..36). -/
-theorem controls : a 1 = 12 ∧ a 2 = 49 ∧ a 3 = 132 ∧ a 4 = 285 ∧ a 5 = 536 ∧ a 6 = 917 ∧
-    a 7 = 1464 ∧ a 8 = 2217 ∧ a 9 = 3220 ∧ a 10 = 4521 ∧ a 11 = 6172 ∧ a 12 = 8229 ∧
-    a 13 = 10752 ∧ a 14 = 13805 ∧ a 15 = 17456 ∧ a 16 = 21777 ∧ a 17 = 26844 ∧ a 18 = 32737 ∧
-    a 19 = 39540 ∧ a 20 = 47341 ∧ a 21 = 56232 ∧ a 22 = 66309 ∧ a 23 = 77672 ∧ a 24 = 90425 ∧
-    a 25 = 104676 ∧ a 26 = 120537 ∧ a 27 = 138124 ∧ a 28 = 157557 ∧ a 29 = 178960 ∧
-    a 30 = 202461 ∧ a 31 = 228192 ∧ a 32 = 256289 ∧ a 33 = 286892 ∧ a 34 = 320145 ∧
-    a 35 = 356196 ∧ a 36 = 395197 :=
-  ⟨val 1 12 (by norm_num), val 2 49 (by norm_num), val 3 132 (by norm_num),
-    val 4 285 (by norm_num), val 5 536 (by norm_num), val 6 917 (by norm_num),
-    val 7 1464 (by norm_num), val 8 2217 (by norm_num), val 9 3220 (by norm_num),
-    val 10 4521 (by norm_num), val 11 6172 (by norm_num), val 12 8229 (by norm_num),
-    val 13 10752 (by norm_num), val 14 13805 (by norm_num), val 15 17456 (by norm_num),
-    val 16 21777 (by norm_num), val 17 26844 (by norm_num), val 18 32737 (by norm_num),
-    val 19 39540 (by norm_num), val 20 47341 (by norm_num), val 21 56232 (by norm_num),
-    val 22 66309 (by norm_num), val 23 77672 (by norm_num), val 24 90425 (by norm_num),
-    val 25 104676 (by norm_num), val 26 120537 (by norm_num), val 27 138124 (by norm_num),
-    val 28 157557 (by norm_num), val 29 178960 (by norm_num), val 30 202461 (by norm_num),
-    val 31 228192 (by norm_num), val 32 256289 (by norm_num), val 33 286892 (by norm_num),
-    val 34 320145 (by norm_num), val 35 356196 (by norm_num), val 36 395197 (by norm_num)⟩
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :

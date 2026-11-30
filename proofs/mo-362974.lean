@@ -1,6 +1,5 @@
 import OMAStatements.S_mo_362974
-import Mathlib.Combinatorics.SimpleGraph.LapMatrix
-import Mathlib.LinearAlgebra.Eigenspace.Matrix
+import Mathlib
 
 /-!
 # Upper bound for smallest eigenvalue of infinite family of graphs

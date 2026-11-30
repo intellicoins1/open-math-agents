@@ -47,28 +47,6 @@ lemma win2 (F : ℤ → ℤ → ℕ) (r : ℕ)
   exact win (fun x => ∑ j ∈ Finset.range (2 * r + 1), F x ((j : ℤ) - (r : ℤ))) r
     (fun x hx => Finset.sum_eq_zero (fun j _ => hF x _ (by omega))) m
 
-lemma compl2 (p : ℤ → ℤ → Bool) (t : ℕ) :
-    (∑ i ∈ Finset.range (2 * t + 1), ∑ j ∈ Finset.range (2 * t + 1),
-        (if p ((i : ℤ) - (t : ℤ)) ((j : ℤ) - (t : ℤ)) then 1 else 0)) +
-      (∑ i ∈ Finset.range (2 * t + 1), ∑ j ∈ Finset.range (2 * t + 1),
-        (if p ((i : ℤ) - (t : ℤ)) ((j : ℤ) - (t : ℤ)) then 0 else 1)) =
-      (2 * t + 1) * (2 * t + 1) := by
-  rw [← Finset.sum_add_distrib]
-  have h : ∀ i ∈ Finset.range (2 * t + 1),
-      (∑ j ∈ Finset.range (2 * t + 1), (if p ((i : ℤ) - (t : ℤ)) ((j : ℤ) - (t : ℤ)) then 1 else 0)) +
-      (∑ j ∈ Finset.range (2 * t + 1), (if p ((i : ℤ) - (t : ℤ)) ((j : ℤ) - (t : ℤ)) then 0 else 1))
-      = 2 * t + 1 := by
-    intro i _
-    rw [← Finset.sum_add_distrib]
-    have h2 : ∀ j ∈ Finset.range (2 * t + 1),
-        (if p ((i : ℤ) - (t : ℤ)) ((j : ℤ) - (t : ℤ)) then 1 else 0) +
-        (if p ((i : ℤ) - (t : ℤ)) ((j : ℤ) - (t : ℤ)) then 0 else 1) = 1 := by
-      intro j _
-      split_ifs <;> rfl
-    rw [Finset.sum_congr rfl h2]
-    simp
-  rw [Finset.sum_congr rfl h]
-  simp
 
 /-- the value of a cell at distance `d = |i| + |j|` from the origin after `t` steps -/
 def v (t d : ℕ) : Bool :=
@@ -92,68 +70,73 @@ lemma tr_q (t : ℕ) (i j : ℤ) : q (t + 1) i j = Nat.testBit 342 ((q t i j).to
     2 * ((q t (i + 1) j).toNat + (q t (i - 1) j).toNat + (q t i (j + 1)).toNat +
       (q t i (j - 1)).toNat)) := by
   unfold q
+  set d := i.natAbs + j.natAbs
+  set x1 := (i + 1).natAbs + j.natAbs
+  set x2 := (i - 1).natAbs + j.natAbs
+  set x3 := i.natAbs + (j + 1).natAbs
+  set x4 := i.natAbs + (j - 1).natAbs
   rcases lt_trichotomy i 0 with hi | hi | hi <;> rcases lt_trichotomy j 0 with hj | hj | hj
-  · have e1 : (i + 1).natAbs + j.natAbs = (i.natAbs + j.natAbs) - 1 := by omega
-    have e2 : (i - 1).natAbs + j.natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    have e3 : i.natAbs + (j + 1).natAbs = (i.natAbs + j.natAbs) - 1 := by omega
-    have e4 : i.natAbs + (j - 1).natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    rw [e1, e2, e3, e4, rad_gen t (i.natAbs + j.natAbs) 2 2 (by omega)]
+  · have e1 : x1 = (d) - 1 := by omega
+    have e2 : x2 = (d) + 1 := by omega
+    have e3 : x3 = (d) - 1 := by omega
+    have e4 : x4 = (d) + 1 := by omega
+    rw [e1, e2, e3, e4, rad_gen t (d) 2 2 (by omega)]
     congr 1
     ring
-  · have e1 : (i + 1).natAbs + j.natAbs = (i.natAbs + j.natAbs) - 1 := by omega
-    have e2 : (i - 1).natAbs + j.natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    have e3 : i.natAbs + (j + 1).natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    have e4 : i.natAbs + (j - 1).natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    rw [e1, e2, e3, e4, rad_gen t (i.natAbs + j.natAbs) 1 3 (by omega)]
+  · have e1 : x1 = (d) - 1 := by omega
+    have e2 : x2 = (d) + 1 := by omega
+    have e3 : x3 = (d) + 1 := by omega
+    have e4 : x4 = (d) + 1 := by omega
+    rw [e1, e2, e3, e4, rad_gen t (d) 1 3 (by omega)]
     congr 1
     ring
-  · have e1 : (i + 1).natAbs + j.natAbs = (i.natAbs + j.natAbs) - 1 := by omega
-    have e2 : (i - 1).natAbs + j.natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    have e3 : i.natAbs + (j + 1).natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    have e4 : i.natAbs + (j - 1).natAbs = (i.natAbs + j.natAbs) - 1 := by omega
-    rw [e1, e2, e3, e4, rad_gen t (i.natAbs + j.natAbs) 2 2 (by omega)]
+  · have e1 : x1 = (d) - 1 := by omega
+    have e2 : x2 = (d) + 1 := by omega
+    have e3 : x3 = (d) + 1 := by omega
+    have e4 : x4 = (d) - 1 := by omega
+    rw [e1, e2, e3, e4, rad_gen t (d) 2 2 (by omega)]
     congr 1
     ring
-  · have e1 : (i + 1).natAbs + j.natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    have e2 : (i - 1).natAbs + j.natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    have e3 : i.natAbs + (j + 1).natAbs = (i.natAbs + j.natAbs) - 1 := by omega
-    have e4 : i.natAbs + (j - 1).natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    rw [e1, e2, e3, e4, rad_gen t (i.natAbs + j.natAbs) 1 3 (by omega)]
+  · have e1 : x1 = (d) + 1 := by omega
+    have e2 : x2 = (d) + 1 := by omega
+    have e3 : x3 = (d) - 1 := by omega
+    have e4 : x4 = (d) + 1 := by omega
+    rw [e1, e2, e3, e4, rad_gen t (d) 1 3 (by omega)]
     congr 1
     ring
-  · have e1 : (i + 1).natAbs + j.natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    have e2 : (i - 1).natAbs + j.natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    have e3 : i.natAbs + (j + 1).natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    have e4 : i.natAbs + (j - 1).natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    rw [e1, e2, e3, e4, rad_gen t (i.natAbs + j.natAbs) 0 4 (by omega)]
+  · have e1 : x1 = (d) + 1 := by omega
+    have e2 : x2 = (d) + 1 := by omega
+    have e3 : x3 = (d) + 1 := by omega
+    have e4 : x4 = (d) + 1 := by omega
+    rw [e1, e2, e3, e4, rad_gen t (d) 0 4 (by omega)]
     congr 1
     ring
-  · have e1 : (i + 1).natAbs + j.natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    have e2 : (i - 1).natAbs + j.natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    have e3 : i.natAbs + (j + 1).natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    have e4 : i.natAbs + (j - 1).natAbs = (i.natAbs + j.natAbs) - 1 := by omega
-    rw [e1, e2, e3, e4, rad_gen t (i.natAbs + j.natAbs) 1 3 (by omega)]
+  · have e1 : x1 = (d) + 1 := by omega
+    have e2 : x2 = (d) + 1 := by omega
+    have e3 : x3 = (d) + 1 := by omega
+    have e4 : x4 = (d) - 1 := by omega
+    rw [e1, e2, e3, e4, rad_gen t (d) 1 3 (by omega)]
     congr 1
     ring
-  · have e1 : (i + 1).natAbs + j.natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    have e2 : (i - 1).natAbs + j.natAbs = (i.natAbs + j.natAbs) - 1 := by omega
-    have e3 : i.natAbs + (j + 1).natAbs = (i.natAbs + j.natAbs) - 1 := by omega
-    have e4 : i.natAbs + (j - 1).natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    rw [e1, e2, e3, e4, rad_gen t (i.natAbs + j.natAbs) 2 2 (by omega)]
+  · have e1 : x1 = (d) + 1 := by omega
+    have e2 : x2 = (d) - 1 := by omega
+    have e3 : x3 = (d) - 1 := by omega
+    have e4 : x4 = (d) + 1 := by omega
+    rw [e1, e2, e3, e4, rad_gen t (d) 2 2 (by omega)]
     congr 1
     ring
-  · have e1 : (i + 1).natAbs + j.natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    have e2 : (i - 1).natAbs + j.natAbs = (i.natAbs + j.natAbs) - 1 := by omega
-    have e3 : i.natAbs + (j + 1).natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    have e4 : i.natAbs + (j - 1).natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    rw [e1, e2, e3, e4, rad_gen t (i.natAbs + j.natAbs) 1 3 (by omega)]
+  · have e1 : x1 = (d) + 1 := by omega
+    have e2 : x2 = (d) - 1 := by omega
+    have e3 : x3 = (d) + 1 := by omega
+    have e4 : x4 = (d) + 1 := by omega
+    rw [e1, e2, e3, e4, rad_gen t (d) 1 3 (by omega)]
     congr 1
     ring
-  · have e1 : (i + 1).natAbs + j.natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    have e2 : (i - 1).natAbs + j.natAbs = (i.natAbs + j.natAbs) - 1 := by omega
-    have e3 : i.natAbs + (j + 1).natAbs = (i.natAbs + j.natAbs) + 1 := by omega
-    have e4 : i.natAbs + (j - 1).natAbs = (i.natAbs + j.natAbs) - 1 := by omega
-    rw [e1, e2, e3, e4, rad_gen t (i.natAbs + j.natAbs) 2 2 (by omega)]
+  · have e1 : x1 = (d) + 1 := by omega
+    have e2 : x2 = (d) - 1 := by omega
+    have e3 : x3 = (d) + 1 := by omega
+    have e4 : x4 = (d) - 1 := by omega
+    rw [e1, e2, e3, e4, rad_gen t (d) 2 2 (by omega)]
     congr 1
     ring
 
@@ -323,7 +306,6 @@ lemma A4 : A 4 = 17 := by rw [A_even 0 (by norm_num), A0]
 lemma A5 : A 5 = 53 := by rw [A_odd 1 (by norm_num), A1]
 lemma A6 : A 6 = 32 := by rw [A_even 2 (by norm_num), A2]
 lemma A7 : A 7 = 96 := by rw [A_odd 3 (by norm_num), A3]
-lemma A8 : A 8 = 49 := by rw [A_even 4 (by norm_num), A4]
 
 open OMA.S_oeis_a264797 in
 lemma e0 : (a 0 : ℚ) = 1 := by

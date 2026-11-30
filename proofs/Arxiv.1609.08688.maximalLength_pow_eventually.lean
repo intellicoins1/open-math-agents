@@ -160,23 +160,19 @@ lemma oma_maximalLength_pow_nat (n k : ℕ) :
 
 end OMAHelpers
 
+open Arxiv.«1609.08688»
+
 theorem OMA.solution : type_of% @Arxiv.«1609.08688».maximalLength_pow_eventually := by
   intro n e hn h b hb
   have hn1 : (1 : ℝ) < (n : ℝ) := by exact_mod_cast hn
   have hn0 : (0 : ℝ) < (n : ℝ) := by linarith
-  have hFn_ge_one : 1 ≤ Arxiv.«1609.08688».maximalLength n := by
-    have h1 := oma_maximalLength_mono (Nat.le_of_lt hn)
-    simpa [Arxiv.«1609.08688».maximalLength_one] using h1
+  have hFn_ge_one : 1 ≤ maximalLength n := by
+    simpa [maximalLength_one] using oma_maximalLength_mono (Nat.le_of_lt hn)
   have hne_ge_one : (1 : ℝ) ≤ (n : ℝ) ^ e := by
     rw [← h]
     exact_mod_cast hFn_ge_one
-  have he_nonneg : 0 ≤ e := by
-    by_contra he_not_nonneg
-    have he_neg : e < 0 := lt_of_not_ge he_not_nonneg
-    have hlt : (n : ℝ) ^ e < (n : ℝ) ^ (0 : ℝ) :=
-      Real.rpow_lt_rpow_of_exponent_lt hn1 he_neg
-    rw [Real.rpow_zero] at hlt
-    linarith
+  have he_nonneg : 0 ≤ e := (Real.rpow_le_rpow_left_iff hn1).1
+    (by simpa only [Real.rpow_zero] using hne_ge_one)
   have hne_pos : 0 < (n : ℝ) ^ e := Real.rpow_pos_of_pos hn0 e
   have hdiff_pos : 0 < e - b := sub_pos.2 hb
   obtain ⟨M, hM⟩ := exists_nat_gt (max 1 (((n : ℝ) ^ e) ^ (1 / (e - b))))
@@ -186,16 +182,13 @@ theorem OMA.solution : type_of% @Arxiv.«1609.08688».maximalLength_pow_eventual
     lt_of_lt_of_le hM (by exact_mod_cast hm)
   have hm_gt_one : (1 : ℝ) < (m : ℝ) := lt_of_le_of_lt (le_max_left _ _) hM_lt_m
   have hm_pos_real : (0 : ℝ) < (m : ℝ) := by linarith
-  have hm_ne_zero : m ≠ 0 := by
-    intro hm0
-    rw [hm0] at hm_gt_one
-    norm_num at hm_gt_one
+  have hm_ne_zero : m ≠ 0 := by exact_mod_cast hm_pos_real.ne'
   set k := Nat.log n m
   have hk_low : n ^ k ≤ m := Nat.pow_log_le_self n hm_ne_zero
   have hk_high : m < n ^ (k + 1) := Nat.lt_pow_succ_log_self hn m
-  have hFm_nat : Arxiv.«1609.08688».maximalLength n ^ k ≤ Arxiv.«1609.08688».maximalLength m :=
+  have hFm_nat : maximalLength n ^ k ≤ maximalLength m :=
     le_trans (oma_maximalLength_pow_nat n k) (oma_maximalLength_mono hk_low)
-  have hFm_real : ((n : ℝ) ^ e) ^ k ≤ (Arxiv.«1609.08688».maximalLength m : ℝ) := by
+  have hFm_real : ((n : ℝ) ^ e) ^ k ≤ (maximalLength m : ℝ) := by
     rw [← h]
     exact_mod_cast hFm_nat
   have hm_le_pow : (m : ℝ) ≤ ((n ^ (k + 1) : ℕ) : ℝ) := by
@@ -208,12 +201,8 @@ theorem OMA.solution : type_of% @Arxiv.«1609.08688».maximalLength_pow_eventual
     push_cast
     rw [add_mul, one_mul, Real.rpow_add hn0, ← Real.rpow_natCast ((n : ℝ) ^ e) k,
       ← Real.rpow_mul (le_of_lt hn0), mul_comm e (k : ℝ)]
-  have h_upper : (m : ℝ) ^ e ≤ (Arxiv.«1609.08688».maximalLength m : ℝ) * (n : ℝ) ^ e := by
-    calc (m : ℝ) ^ e
-      _ ≤ (((n ^ (k + 1) : ℕ) : ℝ)) ^ e := hm_rpow_le
-      _ = ((n : ℝ) ^ e) ^ k * (n : ℝ) ^ e := hpow_Id
-      _ ≤ (Arxiv.«1609.08688».maximalLength m : ℝ) * (n : ℝ) ^ e :=
-          mul_le_mul_of_nonneg_right hFm_real (le_of_lt hne_pos)
+  have h_upper : (m : ℝ) ^ e ≤ (maximalLength m : ℝ) * (n : ℝ) ^ e :=
+    hm_rpow_le.trans (hpow_Id.trans_le (mul_le_mul_of_nonneg_right hFm_real hne_pos.le))
   have h_thresh_base : ((n : ℝ) ^ e) ^ (1 / (e - b)) ≤ (m : ℝ) :=
     le_of_lt (lt_of_le_of_lt (le_max_right _ _) hM_lt_m)
   have h_thresh : (n : ℝ) ^ e ≤ (m : ℝ) ^ (e - b) := by
@@ -229,6 +218,4 @@ theorem OMA.solution : type_of% @Arxiv.«1609.08688».maximalLength_pow_eventual
       _ ≤ (m : ℝ) ^ b * (m : ℝ) ^ (e - b) := mul_le_mul_of_nonneg_left h_thresh hmb_pos
       _ = (m : ℝ) ^ (b + (e - b)) := (Real.rpow_add hm_pos_real b (e - b)).symm
       _ = (m : ℝ) ^ e := by ring_nf
-  have h_final : (m : ℝ) ^ b * (n : ℝ) ^ e ≤ (Arxiv.«1609.08688».maximalLength m : ℝ) * (n : ℝ) ^ e :=
-    le_trans h_prod h_upper
-  exact le_of_mul_le_mul_right h_final hne_pos
+  exact le_of_mul_le_mul_right (h_prod.trans h_upper) hne_pos

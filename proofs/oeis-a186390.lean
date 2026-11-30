@@ -86,14 +86,6 @@ private lemma a_quasi (q r : ℕ) (hpos : 1 ≤ 12 * q + r) :
 private lemma a_rec (n : ℕ) (hn : 7 < n) :
     a n = 2 * a (n - 1) - 2 * a (n - 2) + 3 * a (n - 3) - 3 * a (n - 4) +
       2 * a (n - 5) - 2 * a (n - 6) + a (n - 7) := by
-  have h1 : 1 ≤ n := by omega
-  have h2 : 1 ≤ n - 1 := by omega
-  have h3 : 1 ≤ n - 2 := by omega
-  have h4 : 1 ≤ n - 3 := by omega
-  have h5 : 1 ≤ n - 4 := by omega
-  have h6 : 1 ≤ n - 5 := by omega
-  have h7 : 1 ≤ n - 6 := by omega
-  have h8 : 1 ≤ n - 7 := by omega
   set q := (n - 7) / 12
   set r := (n - 7) % 12
   have hr : r < 12 := Nat.mod_lt _ (by decide)
@@ -135,11 +127,7 @@ private lemma gf_form :
   · obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩ := a_init
     interval_cases n <;> simp [h0, h1, h2, h3, h4, h5, h6, h7]
   · have hn : 7 < n := by omega
-    simp only [if_pos (show 1 ≤ n by omega), if_pos (show 2 ≤ n by omega),
-      if_pos (show 3 ≤ n by omega), if_pos (show 4 ≤ n by omega),
-      if_pos (show 5 ≤ n by omega), if_pos (show 6 ≤ n by omega),
-      if_pos (show 7 ≤ n by omega),
-      if_neg (show n ≠ 7 by omega), if_neg (show n ≠ 3 by omega), if_neg (show n ≠ 1 by omega)]
+    simp (disch := omega) only [if_pos, if_neg]
     linarith [a_rec n hn]
 
 theorem result : type_of% @OMA.S_oeis_a186390.main := ⟨a_rec, gf_form⟩

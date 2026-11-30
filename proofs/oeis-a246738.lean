@@ -367,48 +367,12 @@ private theorem generating :
   ext n
   simp only [map_add,map_sub,map_nsmul,coeff_mul_X_pow',coeff_X_pow,S,coeff_mk]
   by_cases hn : 10 ≤ n
-  · simp only [nsmul_eq_mul,if_pos (show 1 ≤ n by omega),
-      if_pos (show 3 ≤ n by omega),
-      if_pos (show 4 ≤ n by omega),
-      if_pos (show 5 ≤ n by omega),
-      if_pos (show 6 ≤ n by omega),
-      if_pos (show 8 ≤ n by omega),
-      if_pos (show 9 ≤ n by omega),
-      if_neg (show ¬ n < 1 by omega),
-      if_neg (show ¬ n-1 < 1 by omega),
-      if_neg (show ¬ n-3 < 1 by omega),
-      if_neg (show ¬ n-4 < 1 by omega),
-      if_neg (show ¬ n-5 < 1 by omega),
-      if_neg (show ¬ n-6 < 1 by omega),
-      if_neg (show ¬ n-8 < 1 by omega),
-      if_neg (show ¬ n-9 < 1 by omega),
-      if_neg (show n ≠ 1 by omega),
-      if_neg (show n ≠ 2 by omega),
-      if_neg (show n ≠ 3 by omega),
-      if_neg (show n ≠ 4 by omega),
-      if_neg (show n ≠ 5 by omega),
-      if_neg (show n ≠ 6 by omega),
-      if_neg (show n ≠ 7 by omega),
-      value]
+  · simp (disch := omega) only [if_pos, if_neg, nsmul_eq_mul, value]
     by_cases parity : n%2=0
-    · simp only [if_pos (show n%2=0 by omega),
-        if_neg (show ¬ (n-1)%2=0 by omega),
-        if_neg (show ¬ (n-3)%2=0 by omega),
-        if_pos (show (n-4)%2=0 by omega),
-        if_neg (show ¬ (n-5)%2=0 by omega),
-        if_pos (show (n-6)%2=0 by omega),
-        if_pos (show (n-8)%2=0 by omega),
-        if_neg (show ¬ (n-9)%2=0 by omega),P0,P1]
+    · simp (disch := omega) only [if_pos, if_neg, P0, P1]
       push_cast [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_sub (by omega : 3 ≤ n), Nat.cast_sub (by omega : 4 ≤ n), Nat.cast_sub (by omega : 5 ≤ n), Nat.cast_sub (by omega : 6 ≤ n), Nat.cast_sub (by omega : 8 ≤ n), Nat.cast_sub (by omega : 9 ≤ n)]
       ring
-    · simp only [if_neg (show ¬ n%2=0 by omega),
-        if_pos (show (n-1)%2=0 by omega),
-        if_pos (show (n-3)%2=0 by omega),
-        if_neg (show ¬ (n-4)%2=0 by omega),
-        if_pos (show (n-5)%2=0 by omega),
-        if_neg (show ¬ (n-6)%2=0 by omega),
-        if_neg (show ¬ (n-8)%2=0 by omega),
-        if_pos (show (n-9)%2=0 by omega),P0,P1]
+    · simp (disch := omega) only [if_pos, if_neg, P0, P1]
       push_cast [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_sub (by omega : 3 ≤ n), Nat.cast_sub (by omega : 4 ≤ n), Nat.cast_sub (by omega : 5 ≤ n), Nat.cast_sub (by omega : 6 ≤ n), Nat.cast_sub (by omega : 8 ≤ n), Nat.cast_sub (by omega : 9 ≤ n)]
       ring
   · interval_cases n <;> norm_num [value,P0,P1]

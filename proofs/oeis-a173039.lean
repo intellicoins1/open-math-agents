@@ -170,12 +170,7 @@ theorem series :
   · have hr := rec_main (n + 1) (by omega)
     rw [show n + 1 - 3 = n - 3 + 1 by omega, show n + 1 - 6 = n - 6 + 1 by omega,
       show n + 1 - 9 = n - 9 + 1 by omega] at hr
-    rw [if_pos (show 9 ≤ n by omega), if_pos (show 6 ≤ n by omega), if_pos (show 3 ≤ n by omega),
-      if_neg (show ¬ (n = 0) by omega), if_neg (show ¬ (n = 1) by omega),
-      if_neg (show ¬ (n = 2) by omega), if_neg (show ¬ (n = 3) by omega),
-      if_neg (show ¬ (n = 4) by omega), if_neg (show ¬ (n = 5) by omega),
-      if_neg (show ¬ (n = 6) by omega), if_neg (show ¬ (n = 7) by omega),
-      if_neg (show ¬ (n = 8) by omega)]
+    simp (disch := omega) only [if_pos, if_neg]
     linarith
 
 end R173039

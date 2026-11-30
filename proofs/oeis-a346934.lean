@@ -1,131 +1,68 @@
 import OMAStatements.S_oeis_a346934
 import Mathlib
 
+-- Original Lean proof: @Volkopat, PR #37735.
+
 namespace OMA.P_oeis_a346934
 
 open OMA.S_oeis_a346934
+
+/-- Two distinct positive entries of a factorial contribute their product. -/
+private lemma mul_dvd_factorial_of_ne {a b M : ℕ} (ha : 0 < a) (hb : 0 < b)
+    (hab : a ≠ b) (haM : a ≤ M) (hbM : b ≤ M) : a * b ∣ M.factorial := by
+  have hs : ({a - 1, b - 1} : Finset ℕ) ⊆ Finset.range M := by
+    intro i hi
+    simp only [Finset.mem_insert, Finset.mem_singleton, Finset.mem_range] at hi ⊢
+    omega
+  have h := Finset.prod_dvd_prod_of_subset _ _ (fun i : ℕ => i + 1) hs
+  rw [Finset.prod_insert (by simp only [Finset.mem_singleton]; omega), Finset.prod_singleton,
+    Nat.sub_add_cancel ha, Nat.sub_add_cancel hb, Finset.prod_range_add_one_eq_factorial] at h
+  exact h
 
 /-- For any odd composite `m ≥ 9` and any `0 ≤ k < m`, `m ∣ k! * (m - 1 - k)!`. -/
 private lemma odd_composite_dvd_factorial_mul {m k : ℕ} (hm_odd : Odd m) (hm3 : 3 ≤ m)
     (hnotp : ¬ m.Prime) (hk : k ≤ m - 1) :
     m ∣ k.factorial * (m - 1 - k).factorial := by
-  -- Use prime-power divisibility: for every prime `p` with `p ^ e ∣ m` (`e = m.factorization p`),
-  -- show `p ^ e ∣ k! * (m - 1 - k)!`, then multiply over all `p ∈ m.primeFactors`!
-  have hm0 : m ≠ 0 := by omega
-  have hM : (m - 1) / 2 ≤ max k (m - 1 - k) := by omega
-  have hM_dvd : (max k (m - 1 - k)).factorial ∣ k.factorial * (m - 1 - k).factorial := by
-    rcases le_total k (m - 1 - k) with h | h
-    · rw [max_eq_right h]; exact dvd_mul_left _ _
-    · rw [max_eq_left h]; exact dvd_mul_right _ _
-  -- Helper: if `e * p ≤ M` and `p ≥ 1`, then `p ^ e ∣ M!`!
-  have hpe_dvd_fact : ∀ (p e M : ℕ), 1 ≤ p → e * p ≤ M → p ^ e ∣ M.factorial := by
-    intro p e M hp hle
-    induction e generalizing M with
-    | zero => simp
-    | succ e ih =>
-      have h1 : (e + 1) * p ≤ M := hle
-      -- Actually `∏_{j=1}^{e+1} (j * p) = p^(e+1) * (e+1)!` divides `M!`, or use `((e+1)*p)! ∣ M!`!
-      suffices hbase : p ^ (e + 1) ∣ ((e + 1) * p).factorial from
-        dvd_trans hbase (Nat.factorial_dvd_factorial h1)
-      have hprev : p ^ e ∣ (e * p).factorial := ih (e * p) le_rfl
-      have hstep : (e * p).factorial * ((e + 1) * p) ∣ ((e + 1) * p).factorial := by
-        have hlt : e * p < (e + 1) * p := by nlinarith
-        have hsub : (e + 1) * p = ((e + 1) * p - 1) + 1 := by omega
-        have hle2 : e * p ≤ (e + 1) * p - 1 := by omega
-        rw [hsub, Nat.factorial_succ]
-        rw [mul_comm (((e + 1) * p - 1) + 1)]
-        exact mul_dvd_mul (Nat.factorial_dvd_factorial hle2) (by rw [← hsub])
-      have hmul : p ^ e * ((e + 1) * p) ∣ (e * p).factorial * ((e + 1) * p) :=
-        mul_dvd_mul_right hprev _
-      have hpow : p ^ (e + 1) ∣ p ^ e * ((e + 1) * p) := by
-        rw [pow_succ]
-        exact ⟨e + 1, by ring⟩
-      exact dvd_trans hpow (dvd_trans hmul hstep)
-  -- Check `m = 9` separately!
   by_cases hm9 : m = 9
   · subst hm9
     interval_cases k <;> decide
-  -- For all other odd composite `m`, every prime power `p ^ e` dividing `m` divides `(max k (m - 1 - k))!`!
-  suffices hpp : ∀ p ∈ m.primeFactors, p ^ (m.factorization p) ∣ k.factorial * (m - 1 - k).factorial by
-    rw [← Nat.factorization_le_iff_dvd hm0 (by positivity)]
-    intro p
-    by_cases hp : p.Prime
-    · by_cases hpm : p ∣ m
-      · have hdiv := hpp p (Nat.mem_primeFactors.mpr ⟨hp, hpm, hm0⟩)
-        have hle := (Nat.factorization_le_iff_dvd (pow_ne_zero _ hp.ne_zero) (by positivity)).mpr hdiv p
-        simpa [hp.factorization_pow] using hle
-      · rw [Nat.factorization_eq_zero_of_not_dvd hpm]
-        exact Nat.zero_le _
-    · rw [Nat.factorization_eq_zero_of_not_prime m hp]
-      exact Nat.zero_le _
-  intro p hp_mem
-  have hp : p.Prime := Nat.prime_of_mem_primeFactors hp_mem
-  have hp_dvd : p ∣ m := Nat.dvd_of_mem_primeFactors hp_mem
-  have hp3 : 3 ≤ p := by
-    rcases hp.eq_two_or_odd with rfl | hodd
-    · exfalso; obtain ⟨t, ht⟩ := hm_odd; obtain ⟨s, hs⟩ := hp_dvd; omega
-    · have := hp.two_le; omega
-  set e := m.factorization p
-  have he1 : 1 ≤ e := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hp_mem)
-  have hpe_dvd_m : p ^ e ∣ m := Nat.ordProj_dvd m p
-  obtain ⟨r, hr⟩ := hpe_dvd_m
-  by_cases hr1 : r = 1
-  · -- `m = p ^ e` is an odd prime power, composite ⇒ `e ≥ 2`, and `m ≠ 9`!
-    subst hr1; simp only [mul_one] at hr
-    have he2 : 2 ≤ e := by
-      by_contra hlt
-      have : e = 1 := by omega
-      rw [this, pow_one] at hr
-      exact hnotp (hr ▸ hp)
-    -- Show `e * p ≤ (m - 1) / 2`!
-    have hep_le : e * p ≤ (m - 1) / 2 := by
-      -- Need `2 * (e * p) + 1 ≤ p ^ e`!
-      suffices h : 2 * (e * p) + 1 ≤ p ^ e by rw [hr]; omega
-      by_cases he2_eq : e = 2
-      · rw [he2_eq]
-        have hp5 : 5 ≤ p := by
-          have hp_odd : p % 2 = 1 := by
-            rcases hp.eq_two_or_odd with rfl | hodd
-            · omega
-            · exact hodd
-          by_contra hlt
-          have : p = 3 := by omega
-          subst this; rw [hr, he2_eq] at hm9; norm_num at hm9
-        nlinarith
-      · have he3 : 3 ≤ e := by omega
-        -- Induction on `d ≥ 3`: `2 * (d * p) + 1 ≤ p ^ d` for all `p ≥ 3`!
-        have haux : ∀ d : ℕ, 3 ≤ d → 2 * (d * p) + 1 ≤ p ^ d := by
-          intro d hd
-          induction d, hd using Nat.le_induction with
-          | base =>
-            have : p ^ 3 = p * p * p := by ring
-            nlinarith
-          | succ d hd ih =>
-            rw [pow_succ]
-            have h1 : (2 * (d * p) + 1) * 3 ≤ p ^ d * p := Nat.mul_le_mul ih hp3
-            have h2 : 2 * ((d + 1) * p) + 1 ≤ (2 * (d * p) + 1) * 3 := by nlinarith
-            exact le_trans h2 h1
-        exact haux e he3
-    exact dvd_trans (hpe_dvd_fact p e (max k (m - 1 - k)) hp.one_le (le_trans hep_le hM)) hM_dvd
-  · -- `r ≠ 1`, and `r` is odd (since `m` is odd), so `r ≥ 3`!
-    have hr_odd : Odd r := by
-      rcases Nat.even_or_odd r with ⟨t, ht⟩ | h
-      · exfalso
-        obtain ⟨u, hu⟩ := hm_odd
-        have h2 : 2 * (p ^ e * t) = 2 * u + 1 := by
-          calc 2 * (p ^ e * t) = p ^ e * (t + t) := by ring
-            _ = m := by rw [← ht, ← hr]
-            _ = 2 * u + 1 := hu
-        omega
-      · exact h
-    have hr3 : 3 ≤ r := by obtain ⟨t, ht⟩ := hr_odd; omega
-    -- Then `p ^ e ≤ m / 3 ≤ (m - 1) / 2 ≤ max k (m - 1 - k)`!
-    have hpe_le : p ^ e ≤ (m - 1) / 2 := by
-      have h3pe : 3 * p ^ e ≤ m := by rw [hr]; linarith [Nat.mul_le_mul_left (p ^ e) hr3]
-      have hpe3 : 3 ≤ p ^ e := le_trans hp3 (Nat.le_self_pow (by omega) p)
+  let M := max k (m - 1 - k)
+  have hM : m ≤ 2 * M + 1 := by dsimp [M]; omega
+  have hM_dvd : M.factorial ∣ k.factorial * (m - 1 - k).factorial := by
+    dsimp [M]
+    rcases le_total k (m - 1 - k) with h | h
+    · rw [max_eq_right h]; exact dvd_mul_left _ _
+    · rw [max_eq_left h]; exact dvd_mul_right _ _
+  refine dvd_trans ?_ hM_dvd
+  obtain ⟨p, q, hp, hq, hpq⟩ := (Nat.not_prime_iff_exists_mul_eq (by omega)).mp hnotp
+  have hodd : Odd (p * q) := hpq.symm ▸ hm_odd
+  obtain ⟨hpo, hqo⟩ := Nat.odd_mul.mp hodd
+  have factor_ge_three (a b : ℕ) (e : a * b = m) (hb : b < m) (ha : Odd a) : 3 ≤ a := by
+    have h1 : a ≠ 1 := by
+      intro h
+      simp [h] at e
       omega
-    exact dvd_trans (Nat.dvd_factorial (Nat.pos_of_ne_zero (pow_ne_zero e hp.ne_zero))
-      (le_trans hpe_le hM)) hM_dvd
+    obtain ⟨t, ht⟩ := ha
+    omega
+  have hp3 := factor_ge_three p q hpq hq hpo
+  have hq3 := factor_ge_three q p (by rwa [mul_comm]) hp hqo
+  by_cases he : p = q
+  · subst q
+    have hp5 : 5 ≤ p := by
+      have hpne : p ≠ 3 := by
+        rintro rfl
+        exact hm9 (by simpa using hpq.symm)
+      obtain ⟨t, ht⟩ := hpo
+      omega
+    have hlarge := Nat.mul_le_mul_left p hp5
+    rw [← hpq]
+    exact dvd_trans ⟨2, by ring⟩
+      (mul_dvd_factorial_of_ne (by omega : 0 < p) (by omega : 0 < 2 * p) (by omega)
+        (by omega) (by omega))
+  · have hpM := Nat.mul_le_mul_left p hq3
+    have hqM := Nat.mul_le_mul_right q hp3
+    rw [← hpq]
+    exact mul_dvd_factorial_of_ne (by omega) (by omega) he (by omega) (by omega)
 
 /-- For any finite type `α`, subset `S : Finset α`, and `g : α → ℤ`,
 `S.card! * (Fintype.card α - S.card)!` divides `∑ σ : Equiv.Perm α, ∏ i ∈ S, g (σ i)`. -/

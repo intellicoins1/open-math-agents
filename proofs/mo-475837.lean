@@ -1,6 +1,7 @@
 import OMAStatements.S_mo_475837
 import Mathlib
 
+-- Shorter proof: @midnitefox.
 theorem OMA.solution : type_of% @OMA.S_mo_475837.main := by
   intro s hs hap L hL
   obtain ⟨j, hj⟩ := exists_nat_gt (1 / (L - 1))
@@ -13,4 +14,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_475837.main := by
   have : (s (k + 1) : ℝ) ≤ s k' := by exact_mod_cast this
   have hd : (0 : ℝ) < d := by exact_mod_cast hd
   rw [hk'] at this; rw [hk]; push_cast at *
-  nlinarith [mul_pos hd (sub_pos.2 hj), mul_nonneg (sub_pos.2 hL).le a.cast_nonneg]
+  nlinarith

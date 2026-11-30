@@ -16,14 +16,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a381007.main := by
   have hsum : legB n + hyp n = 2^(4*n+1) := by
     unfold legB hyp
     rw [pow_succ,he]
-    change 4*k-k-t-1+(4*k+k+t+1) = 4*k*2
     omega
   have hodd : ¬ 2 ∣ hyp n := by
     have h₁ : 2 ∣ k := dvd_pow_self 2 (by omega : 4*n-2 ≠ 0)
     have h₂ : 2 ∣ t := dvd_pow_self 2 (by omega : 2*n ≠ 0)
     unfold hyp
     rw [he]
-    change ¬ 2 ∣ 4*k+k+t+1
     omega
   apply Nat.Coprime.of_dvd_left (Nat.gcd_dvd_right _ _)
   apply Nat.coprime_add_self_left.mp

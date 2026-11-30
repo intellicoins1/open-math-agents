@@ -1,532 +1,205 @@
 import OMAReductions.R_OeisA72200_conjecture_R1
+import Mathlib.Data.Nat.Digits.Lemmas
+import Mathlib.Tactic.IntervalCases
 
-/-! Count decimal sixes in factorials through 10000. Below 240, the window
-contains the whole factorial. Above that cutoff, a window of 520 digits
-contains at least 25 sixes. The offset skips most trailing zeroes.
-The table at tripleCount stores the six-count of each three-digit block
-in two bits. smallCounts verifies every entry. -/
+-- Step OeisA72200.conjecture.R1.H1: no k! with k ≤ 10000 has exactly 24 sixes.
+-- Credit: @WhiteNoiseGuy
+-- Method: for k ≤ 194 the sixes of k! are counted in full. For larger k the kernel keeps k! with its
+-- trailing zeros removed and finds at least 25 sixes among its lowest 900 digits.
 
-namespace OMA.FactorialSixes
+namespace SixCount
 
-def sixes (n : ℕ) : ℕ := (Nat.digits 10 n).count 6
+def c (x : ℕ) : ℕ := (Nat.digits 10 x).count 6
 
-def unitCount (n : ℕ) : ℕ := if n % 10 = 6 then 1 else 0
+lemma c_step (x : ℕ) : c x = (if x % 10 = 6 then 1 else 0) + c (x / 10) := by
+  rcases Nat.eq_zero_or_pos x with h | h
+  · subst h; simp [c]
+  · unfold c
+    rw [Nat.digits_def' (by norm_num : 1 < 10) h, List.count_cons, Nat.add_comm]
+    simp
 
-theorem splitOne (n : ℕ) : sixes n = unitCount n + sixes (n / 10) := by
-  by_cases h : n = 0
-  · simp [h, sixes, unitCount]
-  · unfold sixes
-    rw [Nat.digits_eq_cons_digits_div (by decide : 1 < 10) h, List.count_cons]
-    simp [unitCount, Nat.add_comm]
+lemma c_mod_le (m : ℕ) : ∀ y, c (y % 10 ^ m) ≤ c y := by
+  induction m with
+  | zero => intro y; simp [Nat.mod_one, c]
+  | succ m ih =>
+    intro y
+    have h : y % 10 ^ (m + 1) = y % 10 + 10 * (y / 10 % 10 ^ m) := by
+      rw [pow_succ']; exact Nat.mod_mul
+    have h1 : (y % 10 + 10 * (y / 10 % 10 ^ m)) % 10 = y % 10 := by omega
+    have h2 : (y % 10 + 10 * (y / 10 % 10 ^ m)) / 10 = y / 10 % 10 ^ m := by omega
+    rw [h, c_step, h1, h2, c_step y]
+    exact Nat.add_le_add_left (ih (y / 10)) _
 
-theorem splitAt (n width : ℕ) :
-    sixes n = sixes (n % 10 ^ width) + sixes (n / 10 ^ width) := by
-  induction width generalizing n with
-  | zero => simp [sixes, Nat.mod_one]
-  | succ k ih =>
-    rw [pow_succ', splitOne n, splitOne (n % (10 * 10 ^ k)), Nat.mod_mul_right_div_self,
-      ← Nat.div_div_eq_div_mul, ih (n / 10), Nat.add_assoc]
-    simp [unitCount]
+lemma c_mul_pow (x z : ℕ) : c (x * 10 ^ z) = c x := by
+  induction z with
+  | zero => simp
+  | succ z ih =>
+    have h1 : x * 10 ^ (z + 1) % 10 = 0 := by rw [pow_succ, ← Nat.mul_assoc]; omega
+    have h2 : x * 10 ^ (z + 1) / 10 = x * 10 ^ z := by rw [pow_succ, ← Nat.mul_assoc]; omega
+    rw [c_step, h1, h2, ih]; simp
 
-def countTail : ℕ → ℕ → ℕ
-  | 0, _ => 0
-  | t + 1, x => unitCount x + countTail t (x / 10)
+def has : ℕ → ℕ → ℕ → Bool :=
+  Nat.rec (motive := fun _ => ℕ → ℕ → Bool) (fun _ need => Nat.beq need 0)
+    (fun _ ih x need => bif Nat.beq need 0 then true else
+      ih (x / 10) (bif Nat.beq (x % 10) 6 then need - 1 else need))
 
-theorem tailEq (t x : ℕ) : countTail t x + sixes (x / 10 ^ t) = sixes x := by
-  induction t generalizing x with
-  | zero => simp [countTail]
-  | succ t ih =>
-    rw [countTail, pow_succ', ← Nat.div_div_eq_div_mul, Nat.add_assoc, ih, ← splitOne]
+lemma has_sound (f : ℕ) : ∀ x need, has f x need = true → need ≤ c x := by
+  induction f with
+  | zero =>
+    intro x need h
+    have : need = 0 := Nat.eq_of_beq_eq_true h
+    omega
+  | succ f ih =>
+    intro x need h
+    change (bif Nat.beq need 0 then true else
+      has f (x / 10) (bif Nat.beq (x % 10) 6 then need - 1 else need)) = true at h
+    cases h0 : Nat.beq need 0
+    · rw [h0, cond_false] at h
+      have h' := ih _ _ h
+      rw [c_step]
+      cases h6 : Nat.beq (x % 10) 6
+      · rw [h6, cond_false] at h'
+        omega
+      · rw [h6, cond_true] at h'
+        rw [if_pos (Nat.eq_of_beq_eq_true h6)]
+        omega
+    · have : need = 0 := Nat.eq_of_beq_eq_true h0
+      omega
 
+def strip : ℕ → ℕ → ℕ :=
+  Nat.rec (motive := fun _ => ℕ → ℕ) (fun x => x)
+    (fun _ ih x => bif Nat.beq (x % 10) 0 then ih (x / 10) else x)
 
-def tripleCount (x : ℕ) : ℕ := (448488980553927652226111531763054703062583866095033660223133427516941289066723240677560684810621339380365827735046607350347393903816992819077938714319496893483002913328707031246666680443970381488671953831530969435088753032134107328560842522810094265820070881673750378148826356315588199794479265969510104350921607470091725985246473827077969061003112927765856843507238078750228653829756284430192653233452007107276768182794175731979791171795108612752132220321419521032517091619019451083838047316768357912185768294366045381552380227476311059995798858221987898937699443334832151606837210908326024135577600 >>> (2*x)) % 4
+lemma strip_sound (f : ℕ) : ∀ x, ∃ z, strip f x * 10 ^ z = x := by
+  induction f with
+  | zero => intro x; exact ⟨0, by simp [strip]⟩
+  | succ f ih =>
+    intro x
+    change ∃ z, (bif Nat.beq (x % 10) 0 then strip f (x / 10) else x) * 10 ^ z = x
+    cases h : Nat.beq (x % 10) 0
+    · exact ⟨0, by simp⟩
+    · have h0 : x % 10 = 0 := Nat.eq_of_beq_eq_true h
+      obtain ⟨z, hz⟩ := ih (x / 10)
+      refine ⟨z + 1, ?_⟩
+      rw [cond_true, pow_succ, ← Nat.mul_assoc, hz]
+      omega
 
-set_option maxRecDepth 12000 in
-theorem smallCounts (i : Fin 1000) : tripleCount i = countTail 3 i := by
-  revert i
+def run : ℕ → ℕ → ℕ → Bool :=
+  Nat.rec (motive := fun _ => ℕ → ℕ → Bool) (fun _ _ => true)
+    (fun _ ih k b =>
+      let b' := strip 8 (b * (k + 1))
+      bif has 900 (b' % 10 ^ 900) 25 || Nat.ble (k + 1) 194 then ih (k + 1) b' else false)
+
+lemma run_sound (n : ℕ) : ∀ k b, run n k b = true → (∃ z, b * 10 ^ z = k.factorial) →
+    ∀ j, k < j → j ≤ k + n → 194 < j → 25 ≤ c j.factorial := by
+  induction n with
+  | zero => intro k b _ _ j h1 h2 _; omega
+  | succ n ih =>
+    intro k b h ⟨z, hz⟩ j h1 h2 h3
+    change (bif has 900 (strip 8 (b * (k + 1)) % 10 ^ 900) 25 || Nat.ble (k + 1) 194
+      then run n (k + 1) (strip 8 (b * (k + 1))) else false) = true at h
+    generalize hb : strip 8 (b * (k + 1)) = b' at h
+    obtain ⟨w, hw⟩ := strip_sound 8 (b * (k + 1))
+    rw [hb] at hw
+    have hinv : b' * 10 ^ (w + z) = (k + 1).factorial := by
+      rw [pow_add, ← Nat.mul_assoc, hw, Nat.factorial_succ, ← hz]
+      ring
+    cases hc : (has 900 (b' % 10 ^ 900) 25 || Nat.ble (k + 1) 194)
+    · rw [hc, cond_false] at h
+      exact absurd h Bool.false_ne_true
+    · rw [hc, cond_true] at h
+      rcases Nat.lt_or_ge (k + 1) j with hj | hj
+      · exact ih (k + 1) b' h ⟨_, hinv⟩ j hj (by omega) h3
+      · have e : j = k + 1 := by omega
+        subst e
+        rcases (Bool.or_eq_true _ _).mp hc with hh | hh
+        · rw [← hinv, c_mul_pow]
+          exact (has_sound _ _ _ hh).trans (c_mod_le _ _)
+        · have := Nat.le_of_ble_eq_true hh
+          omega
+
+def cnt : ℕ → ℕ → ℕ :=
+  Nat.rec (motive := fun _ => ℕ → ℕ) (fun _ => 0)
+    (fun _ ih x => (bif Nat.beq (x % 10) 6 then 1 else 0) + ih (x / 10))
+
+lemma cnt_sound (f : ℕ) : ∀ x, c x = cnt f x + c (x / 10 ^ f) := by
+  induction f with
+  | zero => intro x; simp [cnt]
+  | succ f ih =>
+    intro x
+    change c x = ((bif Nat.beq (x % 10) 6 then 1 else 0) + cnt f (x / 10)) + c (x / 10 ^ (f + 1))
+    rw [pow_succ', ← Nat.div_div_eq_div_mul, Nat.add_assoc, ← ih, c_step x]
+    congr 1
+    cases h : Nat.beq (x % 10) 6
+    · rw [if_neg (Nat.ne_of_beq_eq_false h)]; rfl
+    · rw [if_pos (Nat.eq_of_beq_eq_true h)]; rfl
+
+lemma small : ∀ k < 195, k.factorial / 10 ^ 400 = 0 ∧ cnt 400 k.factorial ≠ 24 := by
   decide +kernel
 
-theorem splitThree (x : ℕ) : tripleCount (x % 1000) + sixes (x / 1000) = sixes x := by
-  have t := tailEq 3 (x % 1000)
-  change countTail 3 (x % 1000) + sixes (x % 1000 / 1000) = _ at t
-  rw [Nat.div_eq_of_lt (Nat.mod_lt _ (by decide : 0 < 1000))] at t
-  have z : sixes 0 = 0 := rfl
-  rw [z, Nat.add_zero] at t
-  rw [smallCounts ⟨x % 1000, Nat.mod_lt _ (by decide)⟩, t]
-  exact (splitAt x 3).symm
-
-def enough : ℕ → ℕ → ℕ → Bool
-  | 0, _, need => need == 0
-  | fuel+1, x, need => need == 0 || enough fuel (x / 1000) (need - tripleCount (x % 1000))
-
-theorem enoughSound (fuel x need : ℕ) (h : enough fuel x need = true) : need ≤ sixes x := by
-  induction fuel generalizing x need with
-  | zero =>
-    have z : need = 0 := by simpa [enough] using h
-    omega
-  | succ fuel ih =>
-    change (_ || _) = true at h
-    rcases Bool.or_eq_true_iff.mp h with h | h
-    · have : need = 0 := beq_iff_eq.mp h
-      omega
-    · have tail := ih _ _ h
-      have both := splitThree x
-      omega
-
-def checkOne (k f : ℕ) : Bool :=
-  if k < 240 then
-    decide (countTail 520 f ≠ 24)
-  else
-    enough 174 (f / 10 ^ (k / 4 - 6) % 10 ^ 520) 25
-
-set_option maxRecDepth 2000 in
-theorem oneSound {k f : ℕ} (valid : checkOne k f = true) (hf : f = k.factorial) :
-    sixes f ≠ 24 := by
-  unfold checkOne at valid
-  split at valid
-  next hk =>
-    have hd : f < 10 ^ 520 := by
-      rw [hf]
-      exact (Nat.factorial_le (show k ≤ 240 by omega)).trans_lt (by decide +kernel)
-    have c := tailEq 520 f
-    rw [Nat.div_eq_of_lt hd] at c
-    simp [sixes] at c
-    simpa only [decide_eq_true_eq, c, sixes] using valid
-  next =>
-    have a := enoughSound _ _ _ valid
-    have b := splitAt (f / 10 ^ (k / 4 - 6)) 520
-    have c := splitAt f (k / 4 - 6)
-    omega
-
-def run : ℕ → ℕ → ℕ → Bool
-  | 0, _, _ => true
-  | len + 1, k, f => checkOne k f && run len (k+1) (f*(k+1))
-
-theorem runSound (len k f : ℕ) (hf : f = k.factorial) (h : run len k f = true)
-    (n : ℕ) (lo : k ≤ n) (hi : n < k+len) : sixes n.factorial ≠ 24 := by
-  induction len generalizing k f with
-  | zero => omega
-  | succ len ih =>
-    obtain ⟨a,b⟩ := Bool.and_eq_true_iff.mp h
-    by_cases eq : n = k
-    · subst n
-      exact hf ▸ oneSound a hf
-    · apply ih (k+1) (f*(k+1))
-      · rw [hf, Nat.factorial_succ, Nat.mul_comm]
-      · exact b
-      · omega
-      · omega
-
-
-def goodRange (a b : ℕ) : Prop := ∀ n, a ≤ n → n < b → sixes n.factorial ≠ 24
-
-theorem joinRanges {a b c : ℕ} (lo : goodRange a b) (hi : goodRange b c) :
-    goodRange a c := by
-  intro n h₁ h₂
-  by_cases h : n < b
-  · exact lo n h₁ h
-  · exact hi n (by omega) h₂
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band0 : goodRange 0 128 :=
-  runSound 128 0 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band128 : goodRange 128 256 :=
-  runSound 128 128 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band256 : goodRange 256 384 :=
-  runSound 128 256 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band384 : goodRange 384 512 :=
-  runSound 128 384 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band512 : goodRange 512 640 :=
-  runSound 128 512 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band640 : goodRange 640 768 :=
-  runSound 128 640 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band768 : goodRange 768 896 :=
-  runSound 128 768 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band896 : goodRange 896 1024 :=
-  runSound 128 896 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band1024 : goodRange 1024 1152 :=
-  runSound 128 1024 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band1152 : goodRange 1152 1280 :=
-  runSound 128 1152 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band1280 : goodRange 1280 1408 :=
-  runSound 128 1280 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band1408 : goodRange 1408 1536 :=
-  runSound 128 1408 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band1536 : goodRange 1536 1664 :=
-  runSound 128 1536 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band1664 : goodRange 1664 1792 :=
-  runSound 128 1664 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band1792 : goodRange 1792 1920 :=
-  runSound 128 1792 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band1920 : goodRange 1920 2048 :=
-  runSound 128 1920 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band2048 : goodRange 2048 2176 :=
-  runSound 128 2048 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band2176 : goodRange 2176 2304 :=
-  runSound 128 2176 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band2304 : goodRange 2304 2432 :=
-  runSound 128 2304 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band2432 : goodRange 2432 2560 :=
-  runSound 128 2432 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band2560 : goodRange 2560 2688 :=
-  runSound 128 2560 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band2688 : goodRange 2688 2816 :=
-  runSound 128 2688 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band2816 : goodRange 2816 2944 :=
-  runSound 128 2816 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band2944 : goodRange 2944 3072 :=
-  runSound 128 2944 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band3072 : goodRange 3072 3200 :=
-  runSound 128 3072 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band3200 : goodRange 3200 3328 :=
-  runSound 128 3200 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band3328 : goodRange 3328 3456 :=
-  runSound 128 3328 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band3456 : goodRange 3456 3584 :=
-  runSound 128 3456 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band3584 : goodRange 3584 3712 :=
-  runSound 128 3584 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band3712 : goodRange 3712 3840 :=
-  runSound 128 3712 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band3840 : goodRange 3840 3968 :=
-  runSound 128 3840 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band3968 : goodRange 3968 4096 :=
-  runSound 128 3968 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band4096 : goodRange 4096 4224 :=
-  runSound 128 4096 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band4224 : goodRange 4224 4352 :=
-  runSound 128 4224 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band4352 : goodRange 4352 4480 :=
-  runSound 128 4352 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band4480 : goodRange 4480 4608 :=
-  runSound 128 4480 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band4608 : goodRange 4608 4736 :=
-  runSound 128 4608 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band4736 : goodRange 4736 4864 :=
-  runSound 128 4736 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band4864 : goodRange 4864 4992 :=
-  runSound 128 4864 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band4992 : goodRange 4992 5120 :=
-  runSound 128 4992 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band5120 : goodRange 5120 5248 :=
-  runSound 128 5120 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band5248 : goodRange 5248 5376 :=
-  runSound 128 5248 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band5376 : goodRange 5376 5504 :=
-  runSound 128 5376 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band5504 : goodRange 5504 5632 :=
-  runSound 128 5504 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band5632 : goodRange 5632 5760 :=
-  runSound 128 5632 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band5760 : goodRange 5760 5888 :=
-  runSound 128 5760 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band5888 : goodRange 5888 6016 :=
-  runSound 128 5888 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band6016 : goodRange 6016 6144 :=
-  runSound 128 6016 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band6144 : goodRange 6144 6272 :=
-  runSound 128 6144 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band6272 : goodRange 6272 6400 :=
-  runSound 128 6272 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band6400 : goodRange 6400 6528 :=
-  runSound 128 6400 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band6528 : goodRange 6528 6656 :=
-  runSound 128 6528 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band6656 : goodRange 6656 6784 :=
-  runSound 128 6656 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band6784 : goodRange 6784 6912 :=
-  runSound 128 6784 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band6912 : goodRange 6912 7040 :=
-  runSound 128 6912 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band7040 : goodRange 7040 7168 :=
-  runSound 128 7040 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band7168 : goodRange 7168 7296 :=
-  runSound 128 7168 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band7296 : goodRange 7296 7424 :=
-  runSound 128 7296 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band7424 : goodRange 7424 7552 :=
-  runSound 128 7424 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band7552 : goodRange 7552 7680 :=
-  runSound 128 7552 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band7680 : goodRange 7680 7808 :=
-  runSound 128 7680 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band7808 : goodRange 7808 7936 :=
-  runSound 128 7808 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band7936 : goodRange 7936 8064 :=
-  runSound 128 7936 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band8064 : goodRange 8064 8192 :=
-  runSound 128 8064 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band8192 : goodRange 8192 8320 :=
-  runSound 128 8192 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band8320 : goodRange 8320 8448 :=
-  runSound 128 8320 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band8448 : goodRange 8448 8576 :=
-  runSound 128 8448 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band8576 : goodRange 8576 8704 :=
-  runSound 128 8576 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band8704 : goodRange 8704 8832 :=
-  runSound 128 8704 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band8832 : goodRange 8832 8960 :=
-  runSound 128 8832 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band8960 : goodRange 8960 9088 :=
-  runSound 128 8960 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band9088 : goodRange 9088 9216 :=
-  runSound 128 9088 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band9216 : goodRange 9216 9344 :=
-  runSound 128 9216 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band9344 : goodRange 9344 9472 :=
-  runSound 128 9344 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band9472 : goodRange 9472 9600 :=
-  runSound 128 9472 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band9600 : goodRange 9600 9728 :=
-  runSound 128 9600 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band9728 : goodRange 9728 9856 :=
-  runSound 128 9728 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band9856 : goodRange 9856 9984 :=
-  runSound 128 9856 _ rfl (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 16000000 in
-theorem band9984 : goodRange 9984 10001 :=
-  runSound 17 9984 _ rfl (by decide +kernel)
-
-theorem allChecked : goodRange 0 10001 :=
-  (joinRanges (joinRanges (joinRanges (joinRanges (joinRanges (joinRanges (joinRanges band0 band128) (joinRanges band256 band384)) (joinRanges (joinRanges band512 band640) (joinRanges band768 band896))) (joinRanges (joinRanges (joinRanges band1024 band1152) (joinRanges band1280 band1408)) (joinRanges (joinRanges band1536 band1664) (joinRanges band1792 band1920)))) (joinRanges (joinRanges (joinRanges (joinRanges band2048 band2176) (joinRanges band2304 band2432)) (joinRanges (joinRanges band2560 band2688) (joinRanges band2816 band2944))) (joinRanges (joinRanges (joinRanges band3072 band3200) (joinRanges band3328 band3456)) (joinRanges (joinRanges band3584 band3712) (joinRanges band3840 band3968))))) (joinRanges (joinRanges (joinRanges (joinRanges (joinRanges band4096 band4224) (joinRanges band4352 band4480)) (joinRanges (joinRanges band4608 band4736) (joinRanges band4864 band4992))) (joinRanges (joinRanges (joinRanges band5120 band5248) (joinRanges band5376 band5504)) (joinRanges (joinRanges band5632 band5760) (joinRanges band5888 band6016)))) (joinRanges (joinRanges (joinRanges (joinRanges band6144 band6272) (joinRanges band6400 band6528)) (joinRanges (joinRanges band6656 band6784) (joinRanges band6912 band7040))) (joinRanges (joinRanges (joinRanges band7168 band7296) (joinRanges band7424 band7552)) (joinRanges (joinRanges band7680 band7808) (joinRanges band7936 band8064)))))) (joinRanges (joinRanges (joinRanges (joinRanges band8192 band8320) (joinRanges band8448 band8576)) (joinRanges (joinRanges band8704 band8832) (joinRanges band8960 band9088))) (joinRanges (joinRanges (joinRanges band9216 band9344) (joinRanges band9472 band9600)) (joinRanges (joinRanges band9728 band9856) band9984))))
-
-end OMA.FactorialSixes
+def go : ℕ → ℕ → ℕ → ℕ :=
+  Nat.rec (motive := fun _ => ℕ → ℕ → ℕ) (fun _ b => b)
+    (fun _ ih k b => let b' := strip 8 (b * (k + 1)); bif Nat.beq b' 0 then 0 else ih (k + 1) b')
+
+lemma go_sound (n : ℕ) : ∀ k b, (∃ z, b * 10 ^ z = k.factorial) →
+    ∃ z, go n k b * 10 ^ z = (k + n).factorial := by
+  induction n with
+  | zero => intro k b h; exact h
+  | succ n ih =>
+    intro k b ⟨z, hz⟩
+    change ∃ z, (bif Nat.beq (strip 8 (b * (k + 1))) 0 then 0
+      else go n (k + 1) (strip 8 (b * (k + 1)))) * 10 ^ z = (k + (n + 1)).factorial
+    obtain ⟨w, hw⟩ := strip_sound 8 (b * (k + 1))
+    have hinv : strip 8 (b * (k + 1)) * 10 ^ (w + z) = (k + 1).factorial := by
+      rw [pow_add, ← Nat.mul_assoc, hw, Nat.factorial_succ, ← hz]; ring
+    cases h0 : Nat.beq (strip 8 (b * (k + 1))) 0
+    · rw [cond_false, show k + (n + 1) = k + 1 + n by omega]; exact ih _ _ ⟨_, hinv⟩
+    · rw [Nat.eq_of_beq_eq_true h0, zero_mul] at hinv; exact absurd hinv.symm (Nat.factorial_ne_zero _)
+
+lemma b0 : run 1000 0 (go 0 0 1) = true := by
+  decide +kernel
+
+lemma b1 : run 1000 1000 (go 1000 0 1) = true := by
+  decide +kernel
+
+lemma b2 : run 1000 2000 (go 2000 0 1) = true := by
+  decide +kernel
+
+lemma b3 : run 1000 3000 (go 3000 0 1) = true := by
+  decide +kernel
+
+lemma b4 : run 1000 4000 (go 4000 0 1) = true := by
+  decide +kernel
+
+lemma b5 : run 1000 5000 (go 5000 0 1) = true := by
+  decide +kernel
+
+lemma b6 : run 1000 6000 (go 6000 0 1) = true := by
+  decide +kernel
+
+lemma b7 : run 1000 7000 (go 7000 0 1) = true := by
+  decide +kernel
+
+lemma b8 : run 1000 8000 (go 8000 0 1) = true := by
+  decide +kernel
+
+lemma b9 : run 1000 9000 (go 9000 0 1) = true := by
+  decide +kernel
+
+end SixCount
 
 theorem OMA.solution : OMA.R_OeisA72200_conjecture_R1.H1 := by
   intro k hk
-  exact OMA.FactorialSixes.allChecked k (Nat.zero_le _) (by omega)
+  show SixCount.c k.factorial ≠ 24
+  rcases Nat.lt_or_ge k 195 with h | h
+  · obtain ⟨h1, h2⟩ := SixCount.small k h
+    rw [SixCount.cnt_sound 400, h1]
+    simpa [SixCount.c] using h2
+  · have hs : ∀ i < 10, SixCount.run 1000 (1000 * i) (SixCount.go (1000 * i) 0 1) = true := by
+      intro i hi; interval_cases i
+      exacts [SixCount.b0, SixCount.b1, SixCount.b2, SixCount.b3, SixCount.b4,
+        SixCount.b5, SixCount.b6, SixCount.b7, SixCount.b8, SixCount.b9]
+    have := SixCount.run_sound 1000 _ _ (hs ((k - 1) / 1000) (by omega))
+      (by simpa using SixCount.go_sound (1000 * ((k - 1) / 1000)) 0 1 ⟨0, by simp⟩) k
+      (by omega) (by omega) (by omega)
+    omega

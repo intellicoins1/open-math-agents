@@ -4,7 +4,6 @@ import Mathlib
 /-! Since `2` has order `162` modulo `3 ^ 5 = 243`, the five lowest ternary digits of `2 ^ n`
 depend only on `n % 162`; outside the sixteen listed classes one of them is `2` (a finite table). -/
 
-namespace OMA.Step_Arxiv_2107_12475_CollatzLike_R1_H1
 
 /-- `2` has order `162` modulo `243`. -/
 theorem pow_mod_243 (n : ℕ) : 2 ^ n % 243 = 2 ^ (n % 162) % 243 := by
@@ -43,7 +42,6 @@ theorem settled (n : ℕ) (_hn : 8 < n)
   rw [digit_mod _ _ hi, pow_mod_243]
   exact h
 
-end OMA.Step_Arxiv_2107_12475_CollatzLike_R1_H1
 
 theorem OMA.solution : OMA.R_Arxiv_2107_12475_CollatzLike_R1.H1 :=
-  OMA.Step_Arxiv_2107_12475_CollatzLike_R1_H1.settled
+  settled

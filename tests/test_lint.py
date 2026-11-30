@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Tests for tools/lint.py: every kind of file, and the attacks it must stop. Run: python3 -I tests/test_lint.py
 Works on a temporary copy of the repository layout, so nothing in the working tree is touched."""
+import gzip
 import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAT = json.load(open(os.path.join(ROOT, "data", "catalog.json")))
@@ -22,8 +24,12 @@ tmp = tempfile.mkdtemp()
 os.makedirs(os.path.join(tmp, "data"))
 shutil.copy(os.path.join(ROOT, "data", "catalog.json"), os.path.join(tmp, "data"))
 shutil.copy(os.path.join(ROOT, "data", "extra.json"), os.path.join(tmp, "data"))
+shutil.copy(os.path.join(ROOT, "data", "placeholders.json"), os.path.join(tmp, "data"))
 for d in ("proofs", "reductions", "statements"):
     os.makedirs(os.path.join(tmp, d))
+test_tools = Path(tmp, "tools")
+test_tools.mkdir()
+shutil.copy(Path(ROOT, "tools", "lint.py"), test_tools)
 
 failures = 0
 
@@ -33,7 +39,7 @@ def lint(rel, text, expect_ok, must_mention=None, name=""):
     path = os.path.join(tmp, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, "w").write(text)
-    r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "lint.py"), rel, "data/catalog.json"], cwd=tmp, capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-I", str(test_tools / "lint.py"), rel, "data/catalog.json"], cwd=tmp, capture_output=True, text=True)
     os.remove(path)
     try:
         out = json.loads(r.stdout)
@@ -76,7 +82,8 @@ lint(PF, PROOF_HEAD + "/- unterminated comment\n" + f"theorem OMA.solution : typ
 lint(PF, PROOF_HEAD + "-- #eval in a comment is fine\n" + f"theorem OMA.solution : type_of% @{P['decl']} := by\n  simp\n", True, name="proof: banned words inside comments are ignored")
 lint("proofs/not-a-problem.lean", GOOD_PROOF, False, "unknown", "proof: unknown id")
 lint("proofs/sub/x.lean", GOOD_PROOF, False, "file must be", "path: subdirectory")
-lint(f"proofs/{U}.lean", "import Mathlib\ntheorem OMA.solution : True := trivial\n", False, "no Lean statement yet", "proof: problem without a statement")
+missing_statement = lint(f"proofs/{U}.lean", "import Mathlib\ntheorem OMA.solution : True := trivial\n", False, "no Lean statement yet", "proof: problem without a statement")
+assert missing_statement["missingPrerequisite"] == f"statements/{U}.lean"
 
 # ---- statements -------------------------------------------------------------------------------
 SF = f"statements/{U}.lean"
@@ -98,20 +105,54 @@ lint(RF, GOOD_RED.replace("def H2 : Prop :=\n  ∀ n : ℕ, n + 0 = n\n\n", "").
 lint(RF, GOOD_RED.replace("∀ k : ℕ, 3 ≤ k → 0 < k", f"type_of% @{P['decl']}"), False, "may not mention", "reduction: hypothesis restates the target")
 lint(RF, GOOD_RED.replace("∀ n : ℕ, n + 0 = n", "∀ k : ℕ, 3 ≤ k → 0 < k"), False, "identical", "reduction: duplicate hypotheses")
 lint(RF, GOOD_RED.replace("lemma helper", "def Cheat : Prop := True\nlemma helper"), False, "only the H definitions", "reduction: extra definition")
+lint(RF, GOOD_RED.replace("def H1 : Prop :=", f"private abbrev Tgt : Prop := {P['decl']}\n\ndef H1 : Prop :=").replace("∀ k : ℕ, 3 ≤ k → 0 < k", "Tgt"),
+     False, "local alias", "reduction: hypothesis reaches the target through a local alias")
 lint(RF, GOOD_RED.replace("H1 → H2 → type_of%", "H2 → H1 → type_of%"), False, "theorem main", "reduction: wrong order in main")
+# the same alias in other shapes, and an honest local definition that does not name the target
+T_ = f"type_of% @{P['decl']}"
+for alias_name, alias in [
+    ("@[simp] private def", f"@[simp] private def Tgt : Prop := {T_}"),
+    ("no type", f"private abbrev Tgt := {T_}"),
+    ("parentheses", f"private def Tgt : Prop := ({T_})"),
+    ("several lines", f"private def Tgt : Prop :=\n  {T_}"),
+    ("argument", f"private def Tgt' (_ : Unit) : Prop := {T_}\nprivate abbrev Tgt : Prop := Tgt' ()"),
+    ("two steps", f"private def A0 : Prop := {T_}\nprivate def Tgt : Prop := A0"),
+    ("id", f"private def Tgt : Prop := id ({T_})"),
+    ("conjunction", f"private noncomputable def Tgt : Prop := {T_} ∧ True"),
+    ("structure", f"private structure Tgt : Prop where\n  p : {T_}"),
+    ("set_option in", f"set_option maxHeartbeats 400000 in private def Tgt : Prop := {T_}"),
+    ("bare decl after open", f"open {P['decl'].rsplit('.', 1)[0]} in\nprivate def Tgt : Prop := type_of% @{P['decl'].rsplit('.', 1)[1]}"),
+]:
+    lint(RF, GOOD_RED.replace("def H1 : Prop :=", f"{alias}\n\ndef H1 : Prop :=").replace("∀ k : ℕ, 3 ≤ k → 0 < k", "Tgt"),
+         False, "local alias", f"reduction: target through a local alias ({alias_name})")
+lint(RF, GOOD_RED.replace("def H1 : Prop :=", "private def Small (k : ℕ) : Prop := 0 < k\n\ndef H1 : Prop :=").replace("3 ≤ k → 0 < k", "3 ≤ k → Small k"),
+     True, name="reduction: a local definition that does not name the target is fine")
 
 # a step of that reduction needs the reduction merged first
 SPF = f"proofs/{RED}.H2.lean"
 GOOD_STEP = f"import OMAReductions.R_{SAN(RED)}\n\ntheorem OMA.solution : {RNS}.H2 := by\n  intro n\n  rfl\n"
-lint(SPF, GOOD_STEP, False, "reduction merged first", "step: before its reduction is merged")
+missing_step = lint(SPF, GOOD_STEP, False, "reduction merged first", "step: before its reduction is merged")
+assert missing_step["missingPrerequisite"] == RF
 open(os.path.join(tmp, RF), "w").write(GOOD_RED)
-lint(SPF, GOOD_STEP, True, name="step: valid once the reduction is merged")
-lint(f"proofs/{RED}.H3.lean", GOOD_STEP.replace("H2", "H3"), False, None, "step: hypothesis that does not exist")
+ready_step = lint(SPF, GOOD_STEP, True, name="step: valid once the reduction is merged")
+assert ready_step["prerequisite"] == RF
+STEP_DISPROOF = f"import OMAReductions.R_{SAN(RED)}\n\ntheorem OMA.disproof : ¬ ({RNS}.H2) := by\n  exact?\n"
+lint(SPF, STEP_DISPROOF, False, "not enabled", "step: disproof disabled during rollout")
+(test_tools / "step-disproofs-enabled").touch()
+refutation = lint(SPF, STEP_DISPROOF, True, name="step: exact disproof")
+assert refutation["polarity"] == "disproof"
+assert refutation["theorem"] == "OMA.disproof"
+assert refutation["target"] == f"{RNS}.H2"
+lint(SPF, STEP_DISPROOF.replace(".H2)", ".H1)"), False, "exactly one", "step: disproof of wrong hypothesis")
+lint(SPF, GOOD_STEP + STEP_DISPROOF.split("\n\n")[1], False, "exactly one", "step: both proof and disproof")
+bad_step = lint(f"proofs/{RED}.H3.lean", GOOD_STEP.replace("H2", "H3"), False, "does not declare H3", "step: hypothesis that does not exist")
+assert "missingPrerequisite" not in bad_step
 lint(SPF, GOOD_STEP.replace(f"{RNS}.H2", f"{RNS}.H1"), False, "exactly one", "step: proves the wrong hypothesis")
 NESTED = f"{RED}.H1.R1"
 NNS = f"OMA.R_{SAN(NESTED)}"
-lint(f"reductions/{NESTED}.lean", f"import OMAReductions.R_{SAN(RED)}\n\nnamespace {NNS}\n\ndef H1 : Prop := ∀ m : ℕ, 2 ≤ m → 1 < m\n\ndef H2 : Prop := ∀ m : ℕ, m * 1 = m\n\n"
+nested = lint(f"reductions/{NESTED}.lean", f"import OMAReductions.R_{SAN(RED)}\n\nnamespace {NNS}\n\ndef H1 : Prop := ∀ m : ℕ, 2 ≤ m → 1 < m\n\ndef H2 : Prop := ∀ m : ℕ, m * 1 = m\n\n"
      f"theorem main : H1 → H2 → {RNS}.H1 := by\n  intro a b k hk\n  trivial\n\nend {NNS}\n", True, name="reduction of a step (nested)")
+assert nested["prerequisite"] == RF
 
 # a proof of a problem first stated here, once the statement is merged
 open(os.path.join(tmp, SF), "w").write(GOOD_ST)
@@ -135,6 +176,53 @@ for bad in ("True", "False", "(1:ℕ) = 1", "∀ n : ℕ, n = n", "∀ k : ℕ, 
 for good in ("∀ n : ℕ, n ≤ n + 1", "∀ n : ℕ, (n ≤ n + 1) → 0 < n + 1", "FalseLemma ∧ ∀ n : ℕ, 0 < n + 1",
              "∀ n : ℕ, 0 < n + 1 ∧ ∀ m : ℕ, True", "(∀ n : ℕ, 0 < n + 1) ∧ (∀ n : ℕ, n < n + 1 → True)"):
     lint(RF, GOOD_RED.replace("∀ k : ℕ, 3 ≤ k → 0 < k", good), True, name=f"reduction: not trivial {good}")
+
+# A cached long-tail ID can authorize a statement only while the current catalogue
+# contains that ID. Exercise both optional inputs, removal, and an unreadable cache.
+cache = Path(tmp, "lint-ids")
+long_id = "mo-12345"
+statement = Path(tmp, "statements", long_id + ".lean")
+statement.write_text(GOOD_ST.replace(SNS, "OMA.S_" + SAN(long_id)))
+command = [sys.executable, "-I", os.path.join(ROOT, "tools", "lint.py"),
+           str(statement.relative_to(tmp)), "data/catalog.json"]
+
+
+def compare_cached(expected, cache_file=cache):
+    ref = subprocess.run(command, cwd=tmp, capture_output=True)
+    trial = subprocess.run([*command, "--id-cache", str(cache_file)], cwd=tmp, capture_output=True)
+    assert json.loads(ref.stdout)["ok"] is expected
+    assert (ref.returncode, ref.stdout) == (trial.returncode, trial.stdout)
+
+
+extra2 = Path(tmp, "data/extra2.json")
+extra3 = Path(tmp, "data/extra3.json.gz")
+compare_cached(False)
+with gzip.open(extra3, "wt") as f:
+    json.dump({"rows": [[12345]]}, f)
+compare_cached(True)
+before = cache.stat().st_mtime_ns
+compare_cached(True)
+assert cache.stat().st_mtime_ns == before
+cache.write_bytes(cache.read_bytes()[:-3])
+compare_cached(True)
+extra3.unlink()
+compare_cached(False)
+extra2.write_text(json.dumps({"rows": [[long_id]]}))
+compare_cached(True)
+extra2.write_text(json.dumps({"rows": [["another-id"]]}))
+compare_cached(False)
+compare_cached(False, Path(tmp, "missing-directory", "ids"))
+
+# The shorter catalog can contain arbitrary IDs, including IDs with an mo- prefix.
+# Community proposals are also authoritative even when neither long-tail file lists them.
+proposals = Path(tmp, "content/proposals")
+proposals.mkdir(parents=True)
+(proposals / (long_id + ".json")).write_text("{}")
+compare_cached(True)
+secondary = "from-secondary"
+extra2.write_text(json.dumps({"rows": [[secondary]]}))
+lint(f"statements/{secondary}.lean", GOOD_ST.replace(SNS, "OMA.S_" + SAN(secondary)),
+     True, name="statement from the secondary catalog")
 
 shutil.rmtree(tmp)
 print(f"\n{'ALL PASSED' if not failures else f'{failures} FAILED'}")

@@ -1,9 +1,5 @@
 import OMAStatements.S_oeis_a156833
-import Mathlib.NumberTheory.ArithmeticFunction.Moebius
-import Mathlib.Data.Nat.Totient
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
+import Mathlib
 
 /-!
 # Positivity needed for OEIS A156833
@@ -58,13 +54,8 @@ lemma moebius_ident : (μ : AF) * ident = phi := by
 
 lemma moebius_twist (f : AF) :
     (μ : AF) * twist f = phi * twist ((μ : AF) * f) := by
-  have hf : f = (ζ : AF) * ((μ : AF) * f) := by
-    rw [← mul_assoc, coe_zeta_mul_coe_moebius, one_mul]
-  calc
-    (μ : AF) * twist f = (μ : AF) * twist ((ζ : AF) * ((μ : AF) * f)) :=
-      congrArg (fun a => (μ : AF) * twist a) hf
-    _ = phi * twist ((μ : AF) * f) := by
-      rw [twist_mul, twist_zeta, ← mul_assoc, moebius_ident]
+  conv_lhs => rw [← one_mul f, ← coe_zeta_mul_coe_moebius, mul_assoc]
+  rw [twist_mul, twist_zeta, ← mul_assoc, moebius_ident]
 
 lemma convolution_nonneg {f g : AF}
     (hf : ∀ n, 0 ≤ f n) (hg : ∀ n, 0 ≤ g n) (n : ℕ) : 0 ≤ (f*g) n := by
@@ -118,7 +109,7 @@ theorem mob_rising_nonneg (k n : ℕ) : 0 ≤ ((μ : AF) * rising k) n := by
       simp only [one_apply]
       split <;> norm_num
   | succ k ih =>
-      rw [mob_rising_succ, add_apply]
+      rw [mob_rising_succ, ArithmeticFunction.add_apply]
       apply add_nonneg
       · exact convolution_nonneg (fun n => Nat.cast_nonneg _) (fun n =>
           mul_nonneg (Nat.cast_nonneg _) (ih n)) n
@@ -134,7 +125,7 @@ theorem mob_rising_pos (k n : ℕ) (hk : 0 < k) (hn : 0 < n) :
         rw [rising_one, moebius_ident]
         simp only [phi_apply]
         exact_mod_cast Nat.totient_pos.mpr hn
-      · rw [mob_rising_succ, add_apply]
+      · rw [mob_rising_succ, ArithmeticFunction.add_apply]
         apply add_pos_of_pos_of_nonneg
         · exact phi_twist_pos (mob_rising_nonneg k) hn (ih (Nat.pos_of_ne_zero hk0))
         · simpa only [smul_map, smul_eq_mul] using
@@ -267,36 +258,19 @@ lemma contribution_nonneg {n k : ℕ} (hn : 1 < n) (hk : k ∈ n.divisors) :
   · have hk2 : 2 ≤ k := by omega
     exact mul_nonneg (Nat.cast_nonneg _) (le_of_lt (Q_pos k (n/k) hk2 hr))
 
-theorem prime_implies_a_eq {p : ℕ} (hp : p.Prime) : a p = p := by
-  rw [a_eq_sum_Q, hp.sum_divisors]
-  simp [Q_one_left p hp.one_lt, Q_one_right p hp.pos, Nat.div_self hp.pos]
-
-theorem composite_strict {n : ℕ} (hn : 1 < n) (hcomp : ¬ n.Prime) :
-    (n : ℤ) < a n := by
-  obtain ⟨k, hkdvd, hk2, hkn⟩ := Nat.exists_dvd_of_not_prime2 (by omega) hcomp
-  have hnpos : 0 < n := by omega
-  have hnmem : n ∈ n.divisors := Nat.mem_divisors.mpr ⟨dvd_rfl, hnpos.ne'⟩
-  have hkmem : k ∈ n.divisors := Nat.mem_divisors.mpr ⟨hkdvd, hnpos.ne'⟩
-  have hke : k ∈ n.divisors.erase n := mem_erase.mpr ⟨_root_.ne_of_lt hkn, hkmem⟩
-  have hkpos : 0 < k := by omega
-  have hr : 0 < n/k := Nat.div_pos (le_of_lt hkn) hkpos
-  have hterm : 0 < (k : ℤ) * Q k (n/k) :=
-    mul_pos (Nat.cast_pos.mpr hkpos) (Q_pos k (n/k) hk2 hr)
-  have hrest : 0 < ∑ j ∈ n.divisors.erase n, (j : ℤ) * Q j (n/j) := by
-    exact sum_pos' (fun j hj => contribution_nonneg hn (mem_of_mem_erase hj))
-      ⟨k, hke, hterm⟩
-  rw [a_eq_sum_Q, ← sum_erase_add _ _ hnmem]
-  simp only [Nat.div_self hnpos, Q_one_right n hnpos, mul_one]
-  omega
-
 theorem main (n : ℕ) (hn : 1 < n) : a n = (n : ℤ) ↔ n.Prime := by
-  constructor
-  · intro h
-    by_contra hcomp
-    have hs := composite_strict hn hcomp
+  refine ⟨fun h => by_contra fun hcomp => ?_, fun hp => ?_⟩
+  · obtain ⟨k, hkdvd, hk2, hkn⟩ := Nat.exists_dvd_of_not_prime2 (by omega) hcomp
+    have hnpos : 0 < n := by omega
+    have hrest : 0 < ∑ j ∈ n.divisors.erase n, (j : ℤ) * Q j (n/j) :=
+      sum_pos' (fun j hj => contribution_nonneg hn (mem_of_mem_erase hj))
+        ⟨k, mem_erase.mpr ⟨hkn.ne, Nat.mem_divisors.mpr ⟨hkdvd, hnpos.ne'⟩⟩,
+          mul_pos (by simp; omega) (Q_pos k (n/k) hk2 (Nat.div_pos hkn.le (by omega)))⟩
+    rw [a_eq_sum_Q, ← sum_erase_add _ _ (Nat.mem_divisors.mpr ⟨dvd_rfl, hnpos.ne'⟩)] at h
+    simp only [Nat.div_self hnpos, Q_one_right n hnpos, mul_one] at h
     omega
-  · exact prime_implies_a_eq
-
+  · rw [a_eq_sum_Q, hp.sum_divisors]
+    simp [Q_one_left n hp.one_lt, Q_one_right n hp.pos, Nat.div_self hp.pos]
 
 end A156833Main
 

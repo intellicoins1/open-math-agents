@@ -30,28 +30,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_440654.main := by
       unfold OMA.S_mo_440654.objective at h1 h2
       rw [← hfs, ← hft] at h1 h2
       simp only [← EReal.coe_mul, ← EReal.coe_add, EReal.coe_le_coe_iff] at h1 h2
-      have hmul : 0 ≤ (t - s) * ((f (P s)).toReal - (f (P t)).toReal) := by
-        have hadd := add_le_add h1 h2
-        have hsub : 0 ≤ (‖P t - x‖ ^ 2 + s * (f (P t)).toReal + (‖P s - x‖ ^ 2 + t * (f (P s)).toReal)) -
-            (‖P s - x‖ ^ 2 + s * (f (P s)).toReal + (‖P t - x‖ ^ 2 + t * (f (P t)).toReal)) :=
-          sub_nonneg.mpr hadd
-        have heq : (t - s) * ((f (P s)).toReal - (f (P t)).toReal) =
-            (‖P t - x‖ ^ 2 + s * (f (P t)).toReal + (‖P s - x‖ ^ 2 + t * (f (P s)).toReal)) -
-            (‖P s - x‖ ^ 2 + s * (f (P s)).toReal + (‖P t - x‖ ^ 2 + t * (f (P t)).toReal)) := by
-          ring
-        rw [heq]
-        exact hsub
-      have hba : 0 ≤ (f (P s)).toReal - (f (P t)).toReal :=
-        nonneg_of_mul_nonneg_right hmul (sub_pos.mpr hst_lt)
-      have hsba : 0 ≤ s * ((f (P s)).toReal - (f (P t)).toReal) :=
-        mul_nonneg (le_of_lt hs_pos) hba
-      have hdiff : 0 ≤ ‖P t - x‖ ^ 2 - ‖P s - x‖ ^ 2 := by
-        have h1' : s * ((f (P s)).toReal - (f (P t)).toReal) ≤ ‖P t - x‖ ^ 2 - ‖P s - x‖ ^ 2 := by
-          have := sub_le_sub_right h1 (‖P s - x‖ ^ 2 + s * (f (P t)).toReal)
-          have hl : ‖P s - x‖ ^ 2 + s * (f (P s)).toReal - (‖P s - x‖ ^ 2 + s * (f (P t)).toReal) =
-              s * ((f (P s)).toReal - (f (P t)).toReal) := by ring
-          have hr : ‖P t - x‖ ^ 2 + s * (f (P t)).toReal - (‖P s - x‖ ^ 2 + s * (f (P t)).toReal) =
-              ‖P t - x‖ ^ 2 - ‖P s - x‖ ^ 2 := by ring
-          rwa [hl, hr] at this
-        exact le_trans hsba h1'
-      exact sub_nonneg.mp hdiff
+      have : (f (P t)).toReal ≤ (f (P s)).toReal := by nlinarith
+      nlinarith

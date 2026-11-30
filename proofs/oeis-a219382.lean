@@ -657,32 +657,6 @@ def checkT : Bool :=
   (List.range D).all (fun d => rowOK w m dL dT stT nxT D outTab d)
 
 variable (w m) in
-def rowsOK (lo len : ℕ) : Bool :=
-  (List.range' lo len).all (fun d => rowOK w m dL dT stT nxT D outTab d)
-
-variable {nbL dL dT stT nxT D outTab} in
-theorem rowsOK_spec {lo len : ℕ} (h : rowsOK w m dL dT stT nxT D outTab lo len = true) (d : ℕ)
-    (h1 : lo ≤ d) (h2 : d < lo + len) : rowOK w m dL dT stT nxT D outTab d = true := by
-  simp only [rowsOK, List.all_eq_true, List.mem_range'] at h
-  exact h d ⟨d - lo, by omega, by omega⟩
-
-theorem all_range'_spec {p : ℕ → Bool} {lo len : ℕ} (h : (List.range' lo len).all p = true)
-    (d : ℕ) (h1 : lo ≤ d) (h2 : d < lo + len) : p d = true := by
-  simp only [List.all_eq_true, List.mem_range'] at h
-  exact h d ⟨d - lo, by omega, by omega⟩
-
-variable {nbL dL dT stT nxT D outTab} in
-theorem checkT_of
-    (hO : ∀ l < KO w m, outRowOK w m nbL outTab l = true)
-    (h0 : (maskOf (initC w m dT) == maskOf (stT.getD 0 []) && decide (0 < D)) = true)
-    (hr : ∀ d < D, rowOK w m dL dT stT nxT D outTab d = true) :
-    checkT w m nbL dL dT stT nxT D outTab = true := by
-  have hO' : (List.range (KO w m)).all (fun l => outRowOK w m nbL outTab l) = true := by
-    simp only [List.all_eq_true, List.mem_range]; exact hO
-  simp only [checkT, hO', h0, Bool.true_and, List.all_eq_true, List.mem_range]
-  exact hr
-
-variable (w m) in
 def run : {n : ℕ} → (Fin n → Ltr w m) → ℕ
   | 0, _ => 0
   | n + 1, B => nextD nxT (run (Fin.init B)) (enc (B (Fin.last n)))
@@ -899,13 +873,6 @@ def checkV (vecT : List (List ℕ)) : Bool :=
   checkLen w m nxT D vecT &&
   vecT.getD 0 [] == (List.range D).map (fun d => if d = 0 then 1 else 0) &&
   (List.range (vecT.length - 1)).all (fun k => stepOK nxT D vecT k)
-
-theorem checkV_of (vecT : List (List ℕ)) (hl : checkLen w m nxT D vecT = true)
-    (h0 : (vecT.getD 0 [] == (List.range D).map (fun d => if d = 0 then 1 else 0)) = true)
-    (hs : ∀ k < vecT.length - 1, stepOK nxT D vecT k = true) :
-    checkV w m nxT D vecT = true := by
-  simp only [checkV, hl, h0, Bool.true_and, List.all_eq_true, List.mem_range]
-  exact hs
 
 theorem getD_map_range (f : ℕ → ℕ) (D d : ℕ) (hd : d < D) :
     ((List.range D).map f).getD d 0 = f d := by
@@ -1237,49 +1204,18 @@ def vecT : List (List ℕ) := [[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
 /-- Output letter codes of all windows (left, own, right). -/
 def outTab : List (List (List ℕ)) := [[[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 1, 1, 0, 1, 1], [2, 0, 0, 0, 0, 1, 1, 0, 1, 2], [3, 0, 0, 0, 0, 3, 3, 0, 3, 3], [4, 0, 0, 0, 0, 4, 4, 0, 4, 4], [5, 0, 0, 0, 0, 4, 4, 0, 4, 5], [6, 0, 0, 0, 0, 3, 3, 0, 3, 6], [7, 0, 0, 0, 0, 4, 4, 0, 4, 7], [8, 0, 0, 0, 0, 4, 4, 0, 4, 8]], [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 1, 1, 0, 1, 1], [1, 0, 0, 0, 0, 1, 1, 0, 1, 1], [3, 0, 0, 0, 0, 3, 3, 0, 3, 3], [4, 0, 0, 0, 0, 4, 4, 0, 4, 4], [4, 0, 0, 0, 0, 4, 4, 0, 4, 4], [3, 0, 0, 0, 0, 3, 3, 0, 3, 3], [4, 0, 0, 0, 0, 4, 4, 0, 4, 4], [4, 0, 0, 0, 0, 4, 4, 0, 4, 4]], [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 1, 1, 0, 1, 1], [1, 0, 0, 0, 0, 1, 1, 0, 1, 1], [3, 0, 0, 0, 0, 3, 3, 0, 3, 3], [4, 0, 0, 0, 0, 4, 4, 0, 4, 4], [4, 0, 0, 0, 0, 4, 4, 0, 4, 4], [3, 0, 0, 0, 0, 3, 3, 0, 3, 3], [4, 0, 0, 0, 0, 4, 4, 0, 4, 4], [4, 0, 0, 0, 0, 4, 4, 0, 4, 4]], [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 1, 1, 0, 1, 1], [1, 0, 0, 0, 0, 1, 1, 0, 1, 1], [3, 0, 0, 0, 0, 3, 3, 0, 3, 3], [4, 0, 0, 0, 0, 4, 4, 0, 4, 4], [4, 0, 0, 0, 0, 4, 4, 0, 4, 4], [3, 0, 0, 0, 0, 3, 3, 0, 3, 3], [4, 0, 0, 0, 0, 4, 4, 0, 4, 4], [4, 0, 0, 0, 0, 4, 4, 0, 4, 4]], [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 1, 1, 0, 1, 1], [2, 0, 0, 0, 0, 1, 1, 0, 1, 2], [3, 0, 0, 0, 0, 3, 3, 0, 3, 3], [4, 0, 0, 0, 0, 4, 4, 0, 4, 4], [5, 0, 0, 0, 0, 4, 4, 0, 4, 5], [6, 0, 0, 0, 0, 3, 3, 0, 3, 6], [7, 0, 0, 0, 0, 4, 4, 0, 4, 7], [8, 0, 0, 0, 0, 4, 4, 0, 4, 8]]]
 
-theorem hT0 : (maskOf (initC 2 2 true) == maskOf (stT.getD 0 []) && decide (0 < 25)) = true := by
-  decide +kernel
-
-theorem hO0 : (List.range' 0 10).all (outRowOK 2 2 (nbT nb) outTab) = true := by
-  decide +kernel
-
-theorem hR0 : rowsOK 2 2 true true stT nxT 25 outTab 0 25 = true := by decide +kernel
-
-theorem hT : checkT 2 2 (nbT nb) true true stT nxT 25 outTab = true :=
-  checkT_of (fun l hl =>
-    all_range'_spec hO0 l (by omega) (Nat.lt_of_lt_of_le hl (by decide)))
-  hT0 (fun d hd =>
-    rowsOK_spec hR0 d (by omega) (by omega))
+theorem hT : checkT 2 2 (nbT nb) true true stT nxT 25 outTab = true := by decide +kernel
 
 theorem hL : checkLive 2 2 stT nxT 25 = true := by decide +kernel
 
-theorem hVL : checkLen 2 2 nxT 25 vecT = true := by decide +kernel
-
-theorem hV0 : (vecT.getD 0 [] == (List.range 25).map (fun d => if d = 0 then 1 else 0)) = true := by
-  decide +kernel
-
-theorem hS0 : (List.range' 0 12).all (stepOK nxT 25 vecT) = true := by
-  decide +kernel
-
-theorem hV : checkV 2 2 nxT 25 vecT = true :=
-  checkV_of vecT hVL hV0 (fun d hd =>
-    all_range'_spec hS0 d (by omega) (Nat.lt_of_lt_of_le hd (by decide +kernel)))
+theorem hV : checkV 2 2 nxT 25 vecT = true := by decide +kernel
 
 theorem hU : checkU stT 25 vecT 5 6 = true := by decide +kernel
 
-theorem v0 : a 0 = 1 := by rw [a_eq, AC_vals hnb hT vecT hV 0 (by decide)]; decide +kernel
-theorem v1 : a 1 = 6 := by rw [a_eq, AC_vals hnb hT vecT hV 1 (by decide)]; decide +kernel
-theorem v2 : a 2 = 7 := by rw [a_eq, AC_vals hnb hT vecT hV 2 (by decide)]; decide +kernel
-theorem v3 : a 3 = 14 := by rw [a_eq, AC_vals hnb hT vecT hV 3 (by decide)]; decide +kernel
-theorem v4 : a 4 = 25 := by rw [a_eq, AC_vals hnb hT vecT hV 4 (by decide)]; decide +kernel
-theorem v5 : a 5 = 40 := by rw [a_eq, AC_vals hnb hT vecT hV 5 (by decide)]; decide +kernel
-theorem v6 : a 6 = 66 := by rw [a_eq, AC_vals hnb hT vecT hV 6 (by decide)]; decide +kernel
-theorem v7 : a 7 = 103 := by rw [a_eq, AC_vals hnb hT vecT hV 7 (by decide)]; decide +kernel
-theorem v8 : a 8 = 157 := by rw [a_eq, AC_vals hnb hT vecT hV 8 (by decide)]; decide +kernel
-theorem v9 : a 9 = 234 := by rw [a_eq, AC_vals hnb hT vecT hV 9 (by decide)]; decide +kernel
-theorem v10 : a 10 = 341 := by rw [a_eq, AC_vals hnb hT vecT hV 10 (by decide)]; decide +kernel
-theorem v11 : a 11 = 486 := by rw [a_eq, AC_vals hnb hT vecT hV 11 (by decide)]; decide +kernel
-theorem v12 : a 12 = 678 := by rw [a_eq, AC_vals hnb hT vecT hV 12 (by decide)]; decide +kernel
+theorem hv : ∀ k < 11, a k = [1, 6, 7, 14, 25, 40, 66, 103, 157, 234, 341].getD k 0 := by
+  intro k hk
+  rw [a_eq, AC_vals hnb hT vecT hV k (by simp [vecT]; omega)]
+  interval_cases k <;> decide +kernel
 
 theorem hrec (n : ℕ) (hn : 6 ≤ n) :
     ∑ i ∈ range (5 + 1), (-1) ^ i * ((5 : ℕ).choose i : ℤ) * (a (n + 5 - i) : ℤ) = 0 := by
@@ -1289,7 +1225,7 @@ theorem hrec (n : ℕ) (hn : 6 ≤ n) :
 theorem hsmall : ∀ k < 11, (∑ i ∈ range (5 + 1), if i ≤ k then (-1) ^ i * ((5 : ℕ).choose i : ℤ) *
     (if k - i = 0 then 0 else (a (k - i) : ℤ)) else 0) = ([0, 6, -23, 39, -35, 15, 5, -14, 13, -6, 1] : List ℤ).getD k 0 := by
   intro k hk
-  interval_cases k <;> norm_num [Finset.sum_range_succ, Nat.choose, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10]
+  interval_cases k <;> norm_num [Finset.sum_range_succ, Nat.choose, hv]
 
 theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * (1 - X) ^ 5 =
     X * (6 - 23 * X + 39 * X ^ 2 - 35 * X ^ 3 + 15 * X ^ 4 + 5 * X ^ 5 - 14 * X ^ 6 + 13 * X ^ 7 - 6 * X ^ 8 + X ^ 9) := by

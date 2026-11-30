@@ -1,76 +1,33 @@
 import OMAStatements.S_oeis_a263687
 import Mathlib
 
-open OMA.S_oeis_a263687
-
-
-def EE (n : ℕ) : ℤ := ∑ k ∈ Finset.range (n + 1), (Nat.stirlingFirst n (2 * k) : ℤ) * 2 ^ k
-def OO (n : ℕ) : ℤ := ∑ k ∈ Finset.range (n + 1), (Nat.stirlingFirst n (2 * k + 1) : ℤ) * 2 ^ k
-
-theorem s0 (n : ℕ) : (Nat.stirlingFirst n 0 : ℤ) * n = 0 := by
-  cases n with
-  | zero => simp
-  | succ n => simp
-
-theorem OO_succ (n : ℕ) : OO (n + 1) = EE n + n * OO n := by
-  unfold OO EE
-  rw [Finset.sum_range_succ]
-  have z1 : Nat.stirlingFirst n (2 * (n + 1) + 1) = 0 := Nat.stirlingFirst_eq_zero_of_lt (by omega)
-  have z2 : Nat.stirlingFirst n (2 * (n + 1)) = 0 := Nat.stirlingFirst_eq_zero_of_lt (by omega)
-  have : ∀ k, (Nat.stirlingFirst (n + 1) (2 * k + 1) : ℤ) * 2 ^ k =
-      (Nat.stirlingFirst n (2 * k) : ℤ) * 2 ^ k + n * ((Nat.stirlingFirst n (2 * k + 1) : ℤ) * 2 ^ k) := by
-    intro k
-    rw [Nat.stirlingFirst_succ_succ]; push_cast; ring
-  simp only [this, Finset.sum_add_distrib, ← Finset.mul_sum]
-  rw [Finset.sum_range_succ, Finset.sum_range_succ, z1, z2]
-  push_cast; ring
-
-theorem EE_succ (n : ℕ) : EE (n + 1) = n * EE n + 2 * OO n := by
-  unfold OO EE
-  rw [Finset.sum_range_succ', Finset.sum_range_succ' (fun k => (Nat.stirlingFirst n (2 * k) : ℤ) * 2 ^ k)]
-  have z2 : Nat.stirlingFirst n (2 * (n + 1)) = 0 := Nat.stirlingFirst_eq_zero_of_lt (by omega)
-  have : ∀ k, (Nat.stirlingFirst (n + 1) (2 * (k + 1)) : ℤ) * 2 ^ (k + 1) =
-      n * ((Nat.stirlingFirst n (2 * (k + 1)) : ℤ) * 2 ^ (k + 1)) +
-        2 * ((Nat.stirlingFirst n (2 * k + 1) : ℤ) * 2 ^ k) := by
-    intro k
-    rw [show 2 * (k + 1) = (2 * k + 1) + 1 by ring, Nat.stirlingFirst_succ_succ]; push_cast; ring
-  simp only [this, Finset.sum_add_distrib, ← Finset.mul_sum]
-  rw [Finset.sum_range_succ (fun k => (Nat.stirlingFirst n (2 * (k + 1)) : ℤ) * 2 ^ (k + 1)), z2]
-  have h0 := s0 n
-  simp only [Nat.mul_zero, pow_zero, mul_one, Nat.stirlingFirst_succ_zero, Nat.cast_zero, Nat.cast_ofNat]
-  push_cast
-  linear_combination (-1 : ℤ) * h0
-
-theorem poch_eq (n : ℕ) : poch n = ⟨EE n, OO n⟩ := by
-  induction n with
-  | zero => simp [poch, EE, OO]; rfl
-  | succ n ih =>
-    rw [poch, Finset.prod_range_succ, ← poch, ih]
-    ext
-    · simp [EE_succ]; ring
-    · simp [OO_succ]; ring
+open OMA.S_oeis_a263687 Finset
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a263687.main := by
+  have P (n : ℕ) : ∀ N, (n < 2 * N → (poch n).re = ∑ k ∈ range N, (n.stirlingFirst (2 * k) : ℤ) * 2 ^ k) ∧
+      (n ≤ 2 * N → (poch n).im = ∑ k ∈ range N, (n.stirlingFirst (2 * k + 1) : ℤ) * 2 ^ k) := by
+    induction n with
+    | zero =>
+      intro N
+      refine ⟨fun h => ?_, fun _ => by simp [poch]⟩
+      obtain ⟨M, rfl⟩ : ∃ M, N = M + 1 := ⟨N - 1, by omega⟩
+      simp [poch, sum_range_succ', Nat.mul_succ]
+    | succ n ih =>
+      intro N
+      rw [poch, prod_range_succ, ← poch]
+      simp only [Zsqrtd.re_mul, Zsqrtd.im_mul, Zsqrtd.re_add, Zsqrtd.im_add, Zsqrtd.re_sqrtd, Zsqrtd.im_sqrtd, Zsqrtd.re_natCast, Zsqrtd.im_natCast]
+      refine ⟨fun h => ?_, fun h => ?_⟩
+      · obtain ⟨M, rfl⟩ : ∃ M, N = M + 1 := ⟨N - 1, by omega⟩
+        rw [(ih (M + 1)).1 (by omega), (ih M).2 (by omega)]
+        simp [sum_range_succ', Nat.stirlingFirst_succ_succ, Nat.mul_succ, mul_sum, sum_add_distrib, add_mul, pow_succ]
+        rw [show (n.stirlingFirst 0 : ℤ) * n = 0 by cases n <;> simp, add_zero, sum_mul, ← sum_add_distrib, ← sum_add_distrib]
+        exact sum_congr rfl fun _ _ => by ring_nf
+      · rw [(ih N).1 (by omega), (ih N).2 (by omega)]
+        simp only [Nat.stirlingFirst_succ_succ, sum_mul, ← sum_add_distrib]
+        push_cast
+        exact sum_congr rfl fun _ _ => by ring
   intro n
-  rw [a, poch_eq]
-  show EE n = _
-  unfold EE Stirling1
-  rw [Finset.mul_sum]
-  have hc : ∀ k ∈ Finset.range (n / 2 + 1),
-      (-1 : ℤ) ^ n * ((-1) ^ (n - 2 * k) * (Nat.stirlingFirst n (2 * k) : ℤ) * 2 ^ k) =
-        (Nat.stirlingFirst n (2 * k) : ℤ) * 2 ^ k := by
-    intro k hk
-    simp only [Finset.mem_range] at hk
-    have : (-1 : ℤ) ^ n * (-1) ^ (n - 2 * k) = 1 := by
-      rw [← pow_add, show n + (n - 2 * k) = 2 * (n - k) by omega, pow_mul]; norm_num
-    linear_combination ((Nat.stirlingFirst n (2 * k) : ℤ) * 2 ^ k) * this
-  rw [Finset.sum_congr rfl hc]
-  symm
-  apply Finset.sum_subset
-  · intro k hk
-    simp only [Finset.mem_range] at hk ⊢
-    omega
-  · intro k hk hk'
-    simp only [Finset.mem_range] at hk hk'
-    rw [Nat.stirlingFirst_eq_zero_of_lt (by omega)]
-    simp
+  rw [a, (P n (n / 2 + 1)).1 (by omega), mul_sum]
+  refine sum_congr rfl fun k hk => ?_
+  rw [Stirling1, ← mul_assoc, ← mul_assoc, ← pow_add, show n + (n - 2 * k) = 2 * (n - k) by have := mem_range.1 hk; omega, pow_mul]
+  simp

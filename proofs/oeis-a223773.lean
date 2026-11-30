@@ -2201,334 +2201,375 @@ def rs : Fin 109 → R := ![![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0,
 
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 100000 in
-def PP : Fin 109 → ℕ → ℚ := ![fun n => ((1 : ℚ) / 40320) * (n : ℚ) ^ 8 + ((1 : ℚ) / 1120) * (n : ℚ) ^ 7 + ((11 : ℚ) / 576) * (n : ℚ) ^ 6 + ((13 : ℚ) / 48) * (n : ℚ) ^ 5 + ((15047 : ℚ) / 5760) * (n : ℚ) ^ 4 + ((8021 : ℚ) / 480) * (n : ℚ) ^ 3 + ((152951 : ℚ) / 2016) * (n : ℚ) ^ 2 + ((10389 : ℚ) / 56) * (n : ℚ) ^ 1 + (180 : ℚ) * (n : ℚ) ^ 0, fun n => (20 : ℚ) * (n : ℚ) ^ 0, fun n => (20 : ℚ) * (n : ℚ) ^ 0, fun n => (6 : ℚ) * (n : ℚ) ^ 0, fun n => (6 : ℚ) * (n : ℚ) ^ 0, fun n => (2 : ℚ) * (n : ℚ) ^ 0, fun n => (2 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 5040) * (n : ℚ) ^ 7 + ((1 : ℚ) / 240) * (n : ℚ) ^ 6 + ((43 : ℚ) / 720) * (n : ℚ) ^ 5 + ((25 : ℚ) / 48) * (n : ℚ) ^ 4 + ((1421 : ℚ) / 360) * (n : ℚ) ^ 3 + ((679 : ℚ) / 40) * (n : ℚ) ^ 2 + ((8189 : ℚ) / 140) * (n : ℚ) ^ 1 + (81 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 5040) * (n : ℚ) ^ 7 + ((1 : ℚ) / 240) * (n : ℚ) ^ 6 + ((43 : ℚ) / 720) * (n : ℚ) ^ 5 + ((25 : ℚ) / 48) * (n : ℚ) ^ 4 + ((1421 : ℚ) / 360) * (n : ℚ) ^ 3 + ((679 : ℚ) / 40) * (n : ℚ) ^ 2 + ((8189 : ℚ) / 140) * (n : ℚ) ^ 1 + (81 : ℚ) * (n : ℚ) ^ 0, fun n => (6 : ℚ) * (n : ℚ) ^ 1 + (17 : ℚ) * (n : ℚ) ^ 0, fun n => (6 : ℚ) * (n : ℚ) ^ 1 + (17 : ℚ) * (n : ℚ) ^ 0, fun n => (6 : ℚ) * (n : ℚ) ^ 1 + (17 : ℚ) * (n : ℚ) ^ 0, fun n => (2 : ℚ) * (n : ℚ) ^ 1 + (7 : ℚ) * (n : ℚ) ^ 0, fun n => (2 : ℚ) * (n : ℚ) ^ 1 + (7 : ℚ) * (n : ℚ) ^ 0, fun n => (2 : ℚ) * (n : ℚ) ^ 1 + (7 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 720) * (n : ℚ) ^ 6 + ((1 : ℚ) / 48) * (n : ℚ) ^ 5 + ((35 : ℚ) / 144) * (n : ℚ) ^ 4 + ((25 : ℚ) / 16) * (n : ℚ) ^ 3 + ((833 : ℚ) / 90) * (n : ℚ) ^ 2 + ((359 : ℚ) / 12) * (n : ℚ) ^ 1 + (36 : ℚ) * (n : ℚ) ^ 0, fun n => 0, fun n => 0, fun n => (1 : ℚ) * (n : ℚ) ^ 2 + (6 : ℚ) * (n : ℚ) ^ 1 + (10 : ℚ) * (n : ℚ) ^ 0, fun n => 0, fun n => ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((7 : ℚ) / 2) * (n : ℚ) ^ 1 + (7 : ℚ) * (n : ℚ) ^ 0, fun n => 0, fun n => ((1 : ℚ) / 720) * (n : ℚ) ^ 6 + ((1 : ℚ) / 48) * (n : ℚ) ^ 5 + ((35 : ℚ) / 144) * (n : ℚ) ^ 4 + ((25 : ℚ) / 16) * (n : ℚ) ^ 3 + ((833 : ℚ) / 90) * (n : ℚ) ^ 2 + ((359 : ℚ) / 12) * (n : ℚ) ^ 1 + (36 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 720) * (n : ℚ) ^ 6 + ((1 : ℚ) / 48) * (n : ℚ) ^ 5 + ((35 : ℚ) / 144) * (n : ℚ) ^ 4 + ((25 : ℚ) / 16) * (n : ℚ) ^ 3 + ((833 : ℚ) / 90) * (n : ℚ) ^ 2 + ((359 : ℚ) / 12) * (n : ℚ) ^ 1 + (36 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 720) * (n : ℚ) ^ 6 + ((1 : ℚ) / 48) * (n : ℚ) ^ 5 + ((35 : ℚ) / 144) * (n : ℚ) ^ 4 + ((25 : ℚ) / 16) * (n : ℚ) ^ 3 + ((833 : ℚ) / 90) * (n : ℚ) ^ 2 + ((359 : ℚ) / 12) * (n : ℚ) ^ 1 + (36 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 720) * (n : ℚ) ^ 6 + ((1 : ℚ) / 48) * (n : ℚ) ^ 5 + ((35 : ℚ) / 144) * (n : ℚ) ^ 4 + ((25 : ℚ) / 16) * (n : ℚ) ^ 3 + ((833 : ℚ) / 90) * (n : ℚ) ^ 2 + ((359 : ℚ) / 12) * (n : ℚ) ^ 1 + (36 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 2 + (6 : ℚ) * (n : ℚ) ^ 1 + (10 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 2 + (6 : ℚ) * (n : ℚ) ^ 1 + (10 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 2 + (6 : ℚ) * (n : ℚ) ^ 1 + (10 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 2 + (6 : ℚ) * (n : ℚ) ^ 1 + (10 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 2 + (6 : ℚ) * (n : ℚ) ^ 1 + (10 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((7 : ℚ) / 2) * (n : ℚ) ^ 1 + (7 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((7 : ℚ) / 2) * (n : ℚ) ^ 1 + (7 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((7 : ℚ) / 2) * (n : ℚ) ^ 1 + (7 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((7 : ℚ) / 2) * (n : ℚ) ^ 1 + (7 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((7 : ℚ) / 2) * (n : ℚ) ^ 1 + (7 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 60) * (n : ℚ) ^ 5 + ((1 : ℚ) / 6) * (n : ℚ) ^ 4 + ((19 : ℚ) / 12) * (n : ℚ) ^ 3 + ((53 : ℚ) / 6) * (n : ℚ) ^ 2 + ((127 : ℚ) / 5) * (n : ℚ) ^ 1 + (32 : ℚ) * (n : ℚ) ^ 0, fun n => 0, fun n => 0, fun n => 0, fun n => 0, fun n => ((1 : ℚ) / 3) * (n : ℚ) ^ 3 + (3 : ℚ) * (n : ℚ) ^ 2 + ((32 : ℚ) / 3) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0, fun n => 0, fun n => 0, fun n => ((1 : ℚ) / 120) * (n : ℚ) ^ 5 + ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((19 : ℚ) / 24) * (n : ℚ) ^ 3 + ((53 : ℚ) / 12) * (n : ℚ) ^ 2 + ((127 : ℚ) / 10) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0, fun n => 0, fun n => 0, fun n => ((1 : ℚ) / 120) * (n : ℚ) ^ 5 + ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((19 : ℚ) / 24) * (n : ℚ) ^ 3 + ((53 : ℚ) / 12) * (n : ℚ) ^ 2 + ((127 : ℚ) / 10) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0, fun n => 0, fun n => ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + ((3 : ℚ) / 2) * (n : ℚ) ^ 2 + ((16 : ℚ) / 3) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => 0, fun n => ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + ((3 : ℚ) / 2) * (n : ℚ) ^ 2 + ((16 : ℚ) / 3) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => 0, fun n => ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + ((3 : ℚ) / 2) * (n : ℚ) ^ 2 + ((16 : ℚ) / 3) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => 0, fun n => ((1 : ℚ) / 120) * (n : ℚ) ^ 5 + ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((19 : ℚ) / 24) * (n : ℚ) ^ 3 + ((53 : ℚ) / 12) * (n : ℚ) ^ 2 + ((127 : ℚ) / 10) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 120) * (n : ℚ) ^ 5 + ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((19 : ℚ) / 24) * (n : ℚ) ^ 3 + ((53 : ℚ) / 12) * (n : ℚ) ^ 2 + ((127 : ℚ) / 10) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 120) * (n : ℚ) ^ 5 + ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((19 : ℚ) / 24) * (n : ℚ) ^ 3 + ((53 : ℚ) / 12) * (n : ℚ) ^ 2 + ((127 : ℚ) / 10) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 120) * (n : ℚ) ^ 5 + ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((19 : ℚ) / 24) * (n : ℚ) ^ 3 + ((53 : ℚ) / 12) * (n : ℚ) ^ 2 + ((127 : ℚ) / 10) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 120) * (n : ℚ) ^ 5 + ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((19 : ℚ) / 24) * (n : ℚ) ^ 3 + ((53 : ℚ) / 12) * (n : ℚ) ^ 2 + ((127 : ℚ) / 10) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 120) * (n : ℚ) ^ 5 + ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((19 : ℚ) / 24) * (n : ℚ) ^ 3 + ((53 : ℚ) / 12) * (n : ℚ) ^ 2 + ((127 : ℚ) / 10) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 120) * (n : ℚ) ^ 5 + ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((19 : ℚ) / 24) * (n : ℚ) ^ 3 + ((53 : ℚ) / 12) * (n : ℚ) ^ 2 + ((127 : ℚ) / 10) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + ((3 : ℚ) / 2) * (n : ℚ) ^ 2 + ((16 : ℚ) / 3) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + ((3 : ℚ) / 2) * (n : ℚ) ^ 2 + ((16 : ℚ) / 3) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + ((3 : ℚ) / 2) * (n : ℚ) ^ 2 + ((16 : ℚ) / 3) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + ((3 : ℚ) / 2) * (n : ℚ) ^ 2 + ((16 : ℚ) / 3) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + ((3 : ℚ) / 2) * (n : ℚ) ^ 2 + ((16 : ℚ) / 3) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + ((3 : ℚ) / 2) * (n : ℚ) ^ 2 + ((16 : ℚ) / 3) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + ((3 : ℚ) / 2) * (n : ℚ) ^ 2 + ((16 : ℚ) / 3) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 6) * (n : ℚ) ^ 4 + ((5 : ℚ) / 3) * (n : ℚ) ^ 3 + ((47 : ℚ) / 6) * (n : ℚ) ^ 2 + ((67 : ℚ) / 3) * (n : ℚ) ^ 1 + (32 : ℚ) * (n : ℚ) ^ 0, fun n => 0, fun n => 0, fun n => 0, fun n => 0, fun n => 0, fun n => 0, fun n => ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((5 : ℚ) / 6) * (n : ℚ) ^ 3 + ((47 : ℚ) / 12) * (n : ℚ) ^ 2 + ((67 : ℚ) / 6) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0, fun n => 0, fun n => 0, fun n => 0, fun n => 0, fun n => ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((5 : ℚ) / 6) * (n : ℚ) ^ 3 + ((47 : ℚ) / 12) * (n : ℚ) ^ 2 + ((67 : ℚ) / 6) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0, fun n => 0, fun n => 0, fun n => ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => 0, fun n => 0, fun n => ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => 0, fun n => ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => 0, fun n => ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => 0, fun n => ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0]
+@[simp]
+abbrev p0 : ℕ → ℚ := fun n => ((1 : ℚ) / 40320) * (n : ℚ) ^ 8 + ((1 : ℚ) / 1120) * (n : ℚ) ^ 7 + ((11 : ℚ) / 576) * (n : ℚ) ^ 6 + ((13 : ℚ) / 48) * (n : ℚ) ^ 5 + ((15047 : ℚ) / 5760) * (n : ℚ) ^ 4 + ((8021 : ℚ) / 480) * (n : ℚ) ^ 3 + ((152951 : ℚ) / 2016) * (n : ℚ) ^ 2 + ((10389 : ℚ) / 56) * (n : ℚ) ^ 1 + (180 : ℚ) * (n : ℚ) ^ 0
+@[simp]
+abbrev p1 : ℕ → ℚ := fun n => (20 : ℚ) * (n : ℚ) ^ 0
+@[simp]
+abbrev p2 : ℕ → ℚ := fun n => (6 : ℚ) * (n : ℚ) ^ 0
+@[simp]
+abbrev p3 : ℕ → ℚ := fun n => (2 : ℚ) * (n : ℚ) ^ 0
+@[simp]
+abbrev p4 : ℕ → ℚ := fun n => (1 : ℚ) * (n : ℚ) ^ 0
+@[simp]
+abbrev p5 : ℕ → ℚ := fun n => ((1 : ℚ) / 5040) * (n : ℚ) ^ 7 + ((1 : ℚ) / 240) * (n : ℚ) ^ 6 + ((43 : ℚ) / 720) * (n : ℚ) ^ 5 + ((25 : ℚ) / 48) * (n : ℚ) ^ 4 + ((1421 : ℚ) / 360) * (n : ℚ) ^ 3 + ((679 : ℚ) / 40) * (n : ℚ) ^ 2 + ((8189 : ℚ) / 140) * (n : ℚ) ^ 1 + (81 : ℚ) * (n : ℚ) ^ 0
+@[simp]
+abbrev p6 : ℕ → ℚ := fun n => (6 : ℚ) * (n : ℚ) ^ 1 + (17 : ℚ) * (n : ℚ) ^ 0
+@[simp]
+abbrev p7 : ℕ → ℚ := fun n => (2 : ℚ) * (n : ℚ) ^ 1 + (7 : ℚ) * (n : ℚ) ^ 0
+@[simp]
+abbrev p8 : ℕ → ℚ := fun n => (1 : ℚ) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0
+@[simp]
+abbrev p9 : ℕ → ℚ := fun n => ((1 : ℚ) / 720) * (n : ℚ) ^ 6 + ((1 : ℚ) / 48) * (n : ℚ) ^ 5 + ((35 : ℚ) / 144) * (n : ℚ) ^ 4 + ((25 : ℚ) / 16) * (n : ℚ) ^ 3 + ((833 : ℚ) / 90) * (n : ℚ) ^ 2 + ((359 : ℚ) / 12) * (n : ℚ) ^ 1 + (36 : ℚ) * (n : ℚ) ^ 0
+@[simp]
+abbrev p10 : ℕ → ℚ := fun n => 0
+@[simp]
+abbrev p11 : ℕ → ℚ := fun n => (1 : ℚ) * (n : ℚ) ^ 2 + (6 : ℚ) * (n : ℚ) ^ 1 + (10 : ℚ) * (n : ℚ) ^ 0
+@[simp]
+abbrev p12 : ℕ → ℚ := fun n => ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((7 : ℚ) / 2) * (n : ℚ) ^ 1 + (7 : ℚ) * (n : ℚ) ^ 0
+@[simp]
+abbrev p13 : ℕ → ℚ := fun n => ((1 : ℚ) / 60) * (n : ℚ) ^ 5 + ((1 : ℚ) / 6) * (n : ℚ) ^ 4 + ((19 : ℚ) / 12) * (n : ℚ) ^ 3 + ((53 : ℚ) / 6) * (n : ℚ) ^ 2 + ((127 : ℚ) / 5) * (n : ℚ) ^ 1 + (32 : ℚ) * (n : ℚ) ^ 0
+@[simp]
+abbrev p14 : ℕ → ℚ := fun n => ((1 : ℚ) / 3) * (n : ℚ) ^ 3 + (3 : ℚ) * (n : ℚ) ^ 2 + ((32 : ℚ) / 3) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0
+@[simp]
+abbrev p15 : ℕ → ℚ := fun n => ((1 : ℚ) / 120) * (n : ℚ) ^ 5 + ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((19 : ℚ) / 24) * (n : ℚ) ^ 3 + ((53 : ℚ) / 12) * (n : ℚ) ^ 2 + ((127 : ℚ) / 10) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0
+@[simp]
+abbrev p16 : ℕ → ℚ := fun n => ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + ((3 : ℚ) / 2) * (n : ℚ) ^ 2 + ((16 : ℚ) / 3) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0
+@[simp]
+abbrev p17 : ℕ → ℚ := fun n => ((1 : ℚ) / 6) * (n : ℚ) ^ 4 + ((5 : ℚ) / 3) * (n : ℚ) ^ 3 + ((47 : ℚ) / 6) * (n : ℚ) ^ 2 + ((67 : ℚ) / 3) * (n : ℚ) ^ 1 + (32 : ℚ) * (n : ℚ) ^ 0
+@[simp]
+abbrev p18 : ℕ → ℚ := fun n => ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((5 : ℚ) / 6) * (n : ℚ) ^ 3 + ((47 : ℚ) / 12) * (n : ℚ) ^ 2 + ((67 : ℚ) / 6) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0
+@[simp]
+abbrev p19 : ℕ → ℚ := fun n => ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0
 
+def PP : Fin 109 → ℕ → ℚ := ![p0, p1, p1, p2, p2, p3, p3, p4, p4, p5, p5, p6, p6, p6, p7, p7, p7, p8, p8, p8, p9, p10, p10, p11, p10, p12, p10, p9, p9, p9, p9, p11, p11, p11, p11, p11, p12, p12, p12, p12, p12, p13, p10, p10, p10, p10, p14, p10, p10, p15, p10, p10, p15, p10, p16, p10, p16, p10, p16, p10, p15, p15, p15, p15, p15, p15, p15, p16, p16, p16, p16, p16, p16, p16, p17, p10, p10, p10, p10, p10, p10, p18, p10, p10, p10, p10, p18, p10, p10, p19, p10, p10, p19, p10, p19, p10, p19, p10, p19, p19, p19, p19, p19, p19, p19, p19, p19, p19, p19]
+
 set_option maxRecDepth 100000 in
-lemma pp_0 (n : ℕ) : PP 0 n = ((1 : ℚ) / 40320) * (n : ℚ) ^ 8 + ((1 : ℚ) / 1120) * (n : ℚ) ^ 7 + ((11 : ℚ) / 576) * (n : ℚ) ^ 6 + ((13 : ℚ) / 48) * (n : ℚ) ^ 5 + ((15047 : ℚ) / 5760) * (n : ℚ) ^ 4 + ((8021 : ℚ) / 480) * (n : ℚ) ^ 3 + ((152951 : ℚ) / 2016) * (n : ℚ) ^ 2 + ((10389 : ℚ) / 56) * (n : ℚ) ^ 1 + (180 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_0 (n : ℕ) : PP 0 n = p0 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_1 (n : ℕ) : PP 1 n = (20 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_1 (n : ℕ) : PP 1 n = p1 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_2 (n : ℕ) : PP 2 n = (20 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_2 (n : ℕ) : PP 2 n = p1 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_3 (n : ℕ) : PP 3 n = (6 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_3 (n : ℕ) : PP 3 n = p2 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_4 (n : ℕ) : PP 4 n = (6 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_4 (n : ℕ) : PP 4 n = p2 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_5 (n : ℕ) : PP 5 n = (2 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_5 (n : ℕ) : PP 5 n = p3 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_6 (n : ℕ) : PP 6 n = (2 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_6 (n : ℕ) : PP 6 n = p3 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_7 (n : ℕ) : PP 7 n = (1 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_7 (n : ℕ) : PP 7 n = p4 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_8 (n : ℕ) : PP 8 n = (1 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_8 (n : ℕ) : PP 8 n = p4 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_9 (n : ℕ) : PP 9 n = ((1 : ℚ) / 5040) * (n : ℚ) ^ 7 + ((1 : ℚ) / 240) * (n : ℚ) ^ 6 + ((43 : ℚ) / 720) * (n : ℚ) ^ 5 + ((25 : ℚ) / 48) * (n : ℚ) ^ 4 + ((1421 : ℚ) / 360) * (n : ℚ) ^ 3 + ((679 : ℚ) / 40) * (n : ℚ) ^ 2 + ((8189 : ℚ) / 140) * (n : ℚ) ^ 1 + (81 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_9 (n : ℕ) : PP 9 n = p5 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_10 (n : ℕ) : PP 10 n = ((1 : ℚ) / 5040) * (n : ℚ) ^ 7 + ((1 : ℚ) / 240) * (n : ℚ) ^ 6 + ((43 : ℚ) / 720) * (n : ℚ) ^ 5 + ((25 : ℚ) / 48) * (n : ℚ) ^ 4 + ((1421 : ℚ) / 360) * (n : ℚ) ^ 3 + ((679 : ℚ) / 40) * (n : ℚ) ^ 2 + ((8189 : ℚ) / 140) * (n : ℚ) ^ 1 + (81 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_10 (n : ℕ) : PP 10 n = p5 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_11 (n : ℕ) : PP 11 n = (6 : ℚ) * (n : ℚ) ^ 1 + (17 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_11 (n : ℕ) : PP 11 n = p6 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_12 (n : ℕ) : PP 12 n = (6 : ℚ) * (n : ℚ) ^ 1 + (17 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_12 (n : ℕ) : PP 12 n = p6 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_13 (n : ℕ) : PP 13 n = (6 : ℚ) * (n : ℚ) ^ 1 + (17 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_13 (n : ℕ) : PP 13 n = p6 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_14 (n : ℕ) : PP 14 n = (2 : ℚ) * (n : ℚ) ^ 1 + (7 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_14 (n : ℕ) : PP 14 n = p7 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_15 (n : ℕ) : PP 15 n = (2 : ℚ) * (n : ℚ) ^ 1 + (7 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_15 (n : ℕ) : PP 15 n = p7 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_16 (n : ℕ) : PP 16 n = (2 : ℚ) * (n : ℚ) ^ 1 + (7 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_16 (n : ℕ) : PP 16 n = p7 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_17 (n : ℕ) : PP 17 n = (1 : ℚ) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_17 (n : ℕ) : PP 17 n = p8 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_18 (n : ℕ) : PP 18 n = (1 : ℚ) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_18 (n : ℕ) : PP 18 n = p8 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_19 (n : ℕ) : PP 19 n = (1 : ℚ) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_19 (n : ℕ) : PP 19 n = p8 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_20 (n : ℕ) : PP 20 n = ((1 : ℚ) / 720) * (n : ℚ) ^ 6 + ((1 : ℚ) / 48) * (n : ℚ) ^ 5 + ((35 : ℚ) / 144) * (n : ℚ) ^ 4 + ((25 : ℚ) / 16) * (n : ℚ) ^ 3 + ((833 : ℚ) / 90) * (n : ℚ) ^ 2 + ((359 : ℚ) / 12) * (n : ℚ) ^ 1 + (36 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_20 (n : ℕ) : PP 20 n = p9 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_21 (n : ℕ) : PP 21 n = 0 := rfl
+lemma pp_21 (n : ℕ) : PP 21 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_22 (n : ℕ) : PP 22 n = 0 := rfl
+lemma pp_22 (n : ℕ) : PP 22 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_23 (n : ℕ) : PP 23 n = (1 : ℚ) * (n : ℚ) ^ 2 + (6 : ℚ) * (n : ℚ) ^ 1 + (10 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_23 (n : ℕ) : PP 23 n = p11 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_24 (n : ℕ) : PP 24 n = 0 := rfl
+lemma pp_24 (n : ℕ) : PP 24 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_25 (n : ℕ) : PP 25 n = ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((7 : ℚ) / 2) * (n : ℚ) ^ 1 + (7 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_25 (n : ℕ) : PP 25 n = p12 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_26 (n : ℕ) : PP 26 n = 0 := rfl
+lemma pp_26 (n : ℕ) : PP 26 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_27 (n : ℕ) : PP 27 n = ((1 : ℚ) / 720) * (n : ℚ) ^ 6 + ((1 : ℚ) / 48) * (n : ℚ) ^ 5 + ((35 : ℚ) / 144) * (n : ℚ) ^ 4 + ((25 : ℚ) / 16) * (n : ℚ) ^ 3 + ((833 : ℚ) / 90) * (n : ℚ) ^ 2 + ((359 : ℚ) / 12) * (n : ℚ) ^ 1 + (36 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_27 (n : ℕ) : PP 27 n = p9 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_28 (n : ℕ) : PP 28 n = ((1 : ℚ) / 720) * (n : ℚ) ^ 6 + ((1 : ℚ) / 48) * (n : ℚ) ^ 5 + ((35 : ℚ) / 144) * (n : ℚ) ^ 4 + ((25 : ℚ) / 16) * (n : ℚ) ^ 3 + ((833 : ℚ) / 90) * (n : ℚ) ^ 2 + ((359 : ℚ) / 12) * (n : ℚ) ^ 1 + (36 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_28 (n : ℕ) : PP 28 n = p9 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_29 (n : ℕ) : PP 29 n = ((1 : ℚ) / 720) * (n : ℚ) ^ 6 + ((1 : ℚ) / 48) * (n : ℚ) ^ 5 + ((35 : ℚ) / 144) * (n : ℚ) ^ 4 + ((25 : ℚ) / 16) * (n : ℚ) ^ 3 + ((833 : ℚ) / 90) * (n : ℚ) ^ 2 + ((359 : ℚ) / 12) * (n : ℚ) ^ 1 + (36 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_29 (n : ℕ) : PP 29 n = p9 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_30 (n : ℕ) : PP 30 n = ((1 : ℚ) / 720) * (n : ℚ) ^ 6 + ((1 : ℚ) / 48) * (n : ℚ) ^ 5 + ((35 : ℚ) / 144) * (n : ℚ) ^ 4 + ((25 : ℚ) / 16) * (n : ℚ) ^ 3 + ((833 : ℚ) / 90) * (n : ℚ) ^ 2 + ((359 : ℚ) / 12) * (n : ℚ) ^ 1 + (36 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_30 (n : ℕ) : PP 30 n = p9 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_31 (n : ℕ) : PP 31 n = (1 : ℚ) * (n : ℚ) ^ 2 + (6 : ℚ) * (n : ℚ) ^ 1 + (10 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_31 (n : ℕ) : PP 31 n = p11 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_32 (n : ℕ) : PP 32 n = (1 : ℚ) * (n : ℚ) ^ 2 + (6 : ℚ) * (n : ℚ) ^ 1 + (10 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_32 (n : ℕ) : PP 32 n = p11 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_33 (n : ℕ) : PP 33 n = (1 : ℚ) * (n : ℚ) ^ 2 + (6 : ℚ) * (n : ℚ) ^ 1 + (10 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_33 (n : ℕ) : PP 33 n = p11 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_34 (n : ℕ) : PP 34 n = (1 : ℚ) * (n : ℚ) ^ 2 + (6 : ℚ) * (n : ℚ) ^ 1 + (10 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_34 (n : ℕ) : PP 34 n = p11 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_35 (n : ℕ) : PP 35 n = (1 : ℚ) * (n : ℚ) ^ 2 + (6 : ℚ) * (n : ℚ) ^ 1 + (10 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_35 (n : ℕ) : PP 35 n = p11 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_36 (n : ℕ) : PP 36 n = ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((7 : ℚ) / 2) * (n : ℚ) ^ 1 + (7 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_36 (n : ℕ) : PP 36 n = p12 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_37 (n : ℕ) : PP 37 n = ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((7 : ℚ) / 2) * (n : ℚ) ^ 1 + (7 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_37 (n : ℕ) : PP 37 n = p12 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_38 (n : ℕ) : PP 38 n = ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((7 : ℚ) / 2) * (n : ℚ) ^ 1 + (7 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_38 (n : ℕ) : PP 38 n = p12 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_39 (n : ℕ) : PP 39 n = ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((7 : ℚ) / 2) * (n : ℚ) ^ 1 + (7 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_39 (n : ℕ) : PP 39 n = p12 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_40 (n : ℕ) : PP 40 n = ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((7 : ℚ) / 2) * (n : ℚ) ^ 1 + (7 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_40 (n : ℕ) : PP 40 n = p12 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_41 (n : ℕ) : PP 41 n = ((1 : ℚ) / 60) * (n : ℚ) ^ 5 + ((1 : ℚ) / 6) * (n : ℚ) ^ 4 + ((19 : ℚ) / 12) * (n : ℚ) ^ 3 + ((53 : ℚ) / 6) * (n : ℚ) ^ 2 + ((127 : ℚ) / 5) * (n : ℚ) ^ 1 + (32 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_41 (n : ℕ) : PP 41 n = p13 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_42 (n : ℕ) : PP 42 n = 0 := rfl
+lemma pp_42 (n : ℕ) : PP 42 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_43 (n : ℕ) : PP 43 n = 0 := rfl
+lemma pp_43 (n : ℕ) : PP 43 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_44 (n : ℕ) : PP 44 n = 0 := rfl
+lemma pp_44 (n : ℕ) : PP 44 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_45 (n : ℕ) : PP 45 n = 0 := rfl
+lemma pp_45 (n : ℕ) : PP 45 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_46 (n : ℕ) : PP 46 n = ((1 : ℚ) / 3) * (n : ℚ) ^ 3 + (3 : ℚ) * (n : ℚ) ^ 2 + ((32 : ℚ) / 3) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_46 (n : ℕ) : PP 46 n = p14 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_47 (n : ℕ) : PP 47 n = 0 := rfl
+lemma pp_47 (n : ℕ) : PP 47 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_48 (n : ℕ) : PP 48 n = 0 := rfl
+lemma pp_48 (n : ℕ) : PP 48 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_49 (n : ℕ) : PP 49 n = ((1 : ℚ) / 120) * (n : ℚ) ^ 5 + ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((19 : ℚ) / 24) * (n : ℚ) ^ 3 + ((53 : ℚ) / 12) * (n : ℚ) ^ 2 + ((127 : ℚ) / 10) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_49 (n : ℕ) : PP 49 n = p15 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_50 (n : ℕ) : PP 50 n = 0 := rfl
+lemma pp_50 (n : ℕ) : PP 50 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_51 (n : ℕ) : PP 51 n = 0 := rfl
+lemma pp_51 (n : ℕ) : PP 51 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_52 (n : ℕ) : PP 52 n = ((1 : ℚ) / 120) * (n : ℚ) ^ 5 + ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((19 : ℚ) / 24) * (n : ℚ) ^ 3 + ((53 : ℚ) / 12) * (n : ℚ) ^ 2 + ((127 : ℚ) / 10) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_52 (n : ℕ) : PP 52 n = p15 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_53 (n : ℕ) : PP 53 n = 0 := rfl
+lemma pp_53 (n : ℕ) : PP 53 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_54 (n : ℕ) : PP 54 n = ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + ((3 : ℚ) / 2) * (n : ℚ) ^ 2 + ((16 : ℚ) / 3) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_54 (n : ℕ) : PP 54 n = p16 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_55 (n : ℕ) : PP 55 n = 0 := rfl
+lemma pp_55 (n : ℕ) : PP 55 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_56 (n : ℕ) : PP 56 n = ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + ((3 : ℚ) / 2) * (n : ℚ) ^ 2 + ((16 : ℚ) / 3) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_56 (n : ℕ) : PP 56 n = p16 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_57 (n : ℕ) : PP 57 n = 0 := rfl
+lemma pp_57 (n : ℕ) : PP 57 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_58 (n : ℕ) : PP 58 n = ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + ((3 : ℚ) / 2) * (n : ℚ) ^ 2 + ((16 : ℚ) / 3) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_58 (n : ℕ) : PP 58 n = p16 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_59 (n : ℕ) : PP 59 n = 0 := rfl
+lemma pp_59 (n : ℕ) : PP 59 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_60 (n : ℕ) : PP 60 n = ((1 : ℚ) / 120) * (n : ℚ) ^ 5 + ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((19 : ℚ) / 24) * (n : ℚ) ^ 3 + ((53 : ℚ) / 12) * (n : ℚ) ^ 2 + ((127 : ℚ) / 10) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_60 (n : ℕ) : PP 60 n = p15 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_61 (n : ℕ) : PP 61 n = ((1 : ℚ) / 120) * (n : ℚ) ^ 5 + ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((19 : ℚ) / 24) * (n : ℚ) ^ 3 + ((53 : ℚ) / 12) * (n : ℚ) ^ 2 + ((127 : ℚ) / 10) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_61 (n : ℕ) : PP 61 n = p15 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_62 (n : ℕ) : PP 62 n = ((1 : ℚ) / 120) * (n : ℚ) ^ 5 + ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((19 : ℚ) / 24) * (n : ℚ) ^ 3 + ((53 : ℚ) / 12) * (n : ℚ) ^ 2 + ((127 : ℚ) / 10) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_62 (n : ℕ) : PP 62 n = p15 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_63 (n : ℕ) : PP 63 n = ((1 : ℚ) / 120) * (n : ℚ) ^ 5 + ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((19 : ℚ) / 24) * (n : ℚ) ^ 3 + ((53 : ℚ) / 12) * (n : ℚ) ^ 2 + ((127 : ℚ) / 10) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_63 (n : ℕ) : PP 63 n = p15 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_64 (n : ℕ) : PP 64 n = ((1 : ℚ) / 120) * (n : ℚ) ^ 5 + ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((19 : ℚ) / 24) * (n : ℚ) ^ 3 + ((53 : ℚ) / 12) * (n : ℚ) ^ 2 + ((127 : ℚ) / 10) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_64 (n : ℕ) : PP 64 n = p15 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_65 (n : ℕ) : PP 65 n = ((1 : ℚ) / 120) * (n : ℚ) ^ 5 + ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((19 : ℚ) / 24) * (n : ℚ) ^ 3 + ((53 : ℚ) / 12) * (n : ℚ) ^ 2 + ((127 : ℚ) / 10) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_65 (n : ℕ) : PP 65 n = p15 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_66 (n : ℕ) : PP 66 n = ((1 : ℚ) / 120) * (n : ℚ) ^ 5 + ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((19 : ℚ) / 24) * (n : ℚ) ^ 3 + ((53 : ℚ) / 12) * (n : ℚ) ^ 2 + ((127 : ℚ) / 10) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_66 (n : ℕ) : PP 66 n = p15 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_67 (n : ℕ) : PP 67 n = ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + ((3 : ℚ) / 2) * (n : ℚ) ^ 2 + ((16 : ℚ) / 3) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_67 (n : ℕ) : PP 67 n = p16 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_68 (n : ℕ) : PP 68 n = ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + ((3 : ℚ) / 2) * (n : ℚ) ^ 2 + ((16 : ℚ) / 3) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_68 (n : ℕ) : PP 68 n = p16 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_69 (n : ℕ) : PP 69 n = ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + ((3 : ℚ) / 2) * (n : ℚ) ^ 2 + ((16 : ℚ) / 3) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_69 (n : ℕ) : PP 69 n = p16 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_70 (n : ℕ) : PP 70 n = ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + ((3 : ℚ) / 2) * (n : ℚ) ^ 2 + ((16 : ℚ) / 3) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_70 (n : ℕ) : PP 70 n = p16 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_71 (n : ℕ) : PP 71 n = ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + ((3 : ℚ) / 2) * (n : ℚ) ^ 2 + ((16 : ℚ) / 3) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_71 (n : ℕ) : PP 71 n = p16 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_72 (n : ℕ) : PP 72 n = ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + ((3 : ℚ) / 2) * (n : ℚ) ^ 2 + ((16 : ℚ) / 3) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_72 (n : ℕ) : PP 72 n = p16 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_73 (n : ℕ) : PP 73 n = ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + ((3 : ℚ) / 2) * (n : ℚ) ^ 2 + ((16 : ℚ) / 3) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_73 (n : ℕ) : PP 73 n = p16 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_74 (n : ℕ) : PP 74 n = ((1 : ℚ) / 6) * (n : ℚ) ^ 4 + ((5 : ℚ) / 3) * (n : ℚ) ^ 3 + ((47 : ℚ) / 6) * (n : ℚ) ^ 2 + ((67 : ℚ) / 3) * (n : ℚ) ^ 1 + (32 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_74 (n : ℕ) : PP 74 n = p17 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_75 (n : ℕ) : PP 75 n = 0 := rfl
+lemma pp_75 (n : ℕ) : PP 75 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_76 (n : ℕ) : PP 76 n = 0 := rfl
+lemma pp_76 (n : ℕ) : PP 76 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_77 (n : ℕ) : PP 77 n = 0 := rfl
+lemma pp_77 (n : ℕ) : PP 77 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_78 (n : ℕ) : PP 78 n = 0 := rfl
+lemma pp_78 (n : ℕ) : PP 78 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_79 (n : ℕ) : PP 79 n = 0 := rfl
+lemma pp_79 (n : ℕ) : PP 79 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_80 (n : ℕ) : PP 80 n = 0 := rfl
+lemma pp_80 (n : ℕ) : PP 80 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_81 (n : ℕ) : PP 81 n = ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((5 : ℚ) / 6) * (n : ℚ) ^ 3 + ((47 : ℚ) / 12) * (n : ℚ) ^ 2 + ((67 : ℚ) / 6) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_81 (n : ℕ) : PP 81 n = p18 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_82 (n : ℕ) : PP 82 n = 0 := rfl
+lemma pp_82 (n : ℕ) : PP 82 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_83 (n : ℕ) : PP 83 n = 0 := rfl
+lemma pp_83 (n : ℕ) : PP 83 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_84 (n : ℕ) : PP 84 n = 0 := rfl
+lemma pp_84 (n : ℕ) : PP 84 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_85 (n : ℕ) : PP 85 n = 0 := rfl
+lemma pp_85 (n : ℕ) : PP 85 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_86 (n : ℕ) : PP 86 n = ((1 : ℚ) / 12) * (n : ℚ) ^ 4 + ((5 : ℚ) / 6) * (n : ℚ) ^ 3 + ((47 : ℚ) / 12) * (n : ℚ) ^ 2 + ((67 : ℚ) / 6) * (n : ℚ) ^ 1 + (16 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_86 (n : ℕ) : PP 86 n = p18 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_87 (n : ℕ) : PP 87 n = 0 := rfl
+lemma pp_87 (n : ℕ) : PP 87 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_88 (n : ℕ) : PP 88 n = 0 := rfl
+lemma pp_88 (n : ℕ) : PP 88 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_89 (n : ℕ) : PP 89 n = ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_89 (n : ℕ) : PP 89 n = p19 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_90 (n : ℕ) : PP 90 n = 0 := rfl
+lemma pp_90 (n : ℕ) : PP 90 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_91 (n : ℕ) : PP 91 n = 0 := rfl
+lemma pp_91 (n : ℕ) : PP 91 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_92 (n : ℕ) : PP 92 n = ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_92 (n : ℕ) : PP 92 n = p19 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_93 (n : ℕ) : PP 93 n = 0 := rfl
+lemma pp_93 (n : ℕ) : PP 93 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_94 (n : ℕ) : PP 94 n = ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_94 (n : ℕ) : PP 94 n = p19 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_95 (n : ℕ) : PP 95 n = 0 := rfl
+lemma pp_95 (n : ℕ) : PP 95 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_96 (n : ℕ) : PP 96 n = ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_96 (n : ℕ) : PP 96 n = p19 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_97 (n : ℕ) : PP 97 n = 0 := rfl
+lemma pp_97 (n : ℕ) : PP 97 n = p10 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_98 (n : ℕ) : PP 98 n = ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_98 (n : ℕ) : PP 98 n = p19 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_99 (n : ℕ) : PP 99 n = ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_99 (n : ℕ) : PP 99 n = p19 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_100 (n : ℕ) : PP 100 n = ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_100 (n : ℕ) : PP 100 n = p19 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_101 (n : ℕ) : PP 101 n = ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_101 (n : ℕ) : PP 101 n = p19 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_102 (n : ℕ) : PP 102 n = ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_102 (n : ℕ) : PP 102 n = p19 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_103 (n : ℕ) : PP 103 n = ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_103 (n : ℕ) : PP 103 n = p19 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_104 (n : ℕ) : PP 104 n = ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_104 (n : ℕ) : PP 104 n = p19 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_105 (n : ℕ) : PP 105 n = ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_105 (n : ℕ) : PP 105 n = p19 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_106 (n : ℕ) : PP 106 n = ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_106 (n : ℕ) : PP 106 n = p19 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_107 (n : ℕ) : PP 107 n = ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_107 (n : ℕ) : PP 107 n = p19 n := rfl
 
 set_option maxRecDepth 100000 in
-lemma pp_108 (n : ℕ) : PP 108 n = ((1 : ℚ) / 24) * (n : ℚ) ^ 4 + ((5 : ℚ) / 12) * (n : ℚ) ^ 3 + ((47 : ℚ) / 24) * (n : ℚ) ^ 2 + ((67 : ℚ) / 12) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
+lemma pp_108 (n : ℕ) : PP 108 n = p19 n := rfl
 
 set_option maxRecDepth 100000 in
 lemma st_0 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = PP k n) :
@@ -2546,7 +2587,7 @@ lemma st_0 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = PP
   have h98 : (f ![0, 0, 0, 0] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 98 n := ih 98
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, h0, h74, h41, h81, h20, h49, h89, h9, h27, h60, h98, f_dead, pp_0, pp_0, pp_74, pp_41, pp_81, pp_20, pp_49, pp_89, pp_9, pp_27, pp_60, pp_98]
+  simp (disch := decide) [dl00, h0, h74, h41, h81, h20, h49, h89, h9, h27, h60, h98, f_dead, pp_0, pp_0, pp_74, pp_41, pp_81, pp_20, pp_49, pp_89, pp_9, pp_27, pp_60, pp_98]
   try (push_cast; ring)
 
 lemma b_0 : (f ![0, 0, 0, 0] 3 ![0, 0, 0, 0] : ℚ) = PP 0 0 := by
@@ -2565,7 +2606,7 @@ lemma st_1 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = PP
   have h91 : (f ![2, 0, 0, 0] (n + 3) ![0, 1, 1, 1] : ℚ) = PP 91 n := ih 91
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl10, h2, h76, h43, h83, h22, h51, h91, f_dead, pp_1, pp_2, pp_76, pp_43, pp_83, pp_22, pp_51, pp_91]
+  simp (disch := decide) [dl00, dl10, h2, h76, h43, h83, h22, h51, h91, f_dead, pp_1, pp_2, pp_76, pp_43, pp_83, pp_22, pp_51, pp_91]
   try (push_cast; ring)
 
 lemma b_1 : (f ![1, 0, 0, 0] 3 ![0, 0, 0, 0] : ℚ) = PP 1 0 := by
@@ -2584,7 +2625,7 @@ lemma st_2 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = PP
   have h91 : (f ![2, 0, 0, 0] (n + 3) ![0, 1, 1, 1] : ℚ) = PP 91 n := ih 91
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl20, h2, h76, h43, h83, h22, h51, h91, f_dead, pp_2, pp_2, pp_76, pp_43, pp_83, pp_22, pp_51, pp_91]
+  simp (disch := decide) [dl00, dl20, h2, h76, h43, h83, h22, h51, h91, f_dead, pp_2, pp_2, pp_76, pp_43, pp_83, pp_22, pp_51, pp_91]
   try (push_cast; ring)
 
 lemma b_2 : (f ![2, 0, 0, 0] 3 ![0, 0, 0, 0] : ℚ) = PP 2 0 := by
@@ -2600,7 +2641,7 @@ lemma st_3 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = PP
   have h85 : (f ![2, 2, 0, 0] (n + 3) ![0, 0, 1, 1] : ℚ) = PP 85 n := ih 85
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl10, dl20, h4, h78, h45, h85, f_dead, pp_3, pp_4, pp_78, pp_45, pp_85]
+  simp (disch := decide) [dl00, dl10, dl20, h4, h78, h45, h85, f_dead, pp_3, pp_4, pp_78, pp_45, pp_85]
   try (push_cast; ring)
 
 lemma b_3 : (f ![1, 2, 0, 0] 3 ![0, 0, 0, 0] : ℚ) = PP 3 0 := by
@@ -2616,7 +2657,7 @@ lemma st_4 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = PP
   have h85 : (f ![2, 2, 0, 0] (n + 3) ![0, 0, 1, 1] : ℚ) = PP 85 n := ih 85
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl20, h4, h78, h45, h85, f_dead, pp_4, pp_4, pp_78, pp_45, pp_85]
+  simp (disch := decide) [dl00, dl20, h4, h78, h45, h85, f_dead, pp_4, pp_4, pp_78, pp_45, pp_85]
   try (push_cast; ring)
 
 lemma b_4 : (f ![2, 2, 0, 0] 3 ![0, 0, 0, 0] : ℚ) = PP 4 0 := by
@@ -2630,7 +2671,7 @@ lemma st_5 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = PP
   have h80 : (f ![2, 2, 2, 0] (n + 3) ![0, 0, 0, 1] : ℚ) = PP 80 n := ih 80
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl10, dl20, h6, h80, f_dead, pp_5, pp_6, pp_80]
+  simp (disch := decide) [dl00, dl10, dl20, h6, h80, f_dead, pp_5, pp_6, pp_80]
   try (push_cast; ring)
 
 lemma b_5 : (f ![1, 2, 2, 0] 3 ![0, 0, 0, 0] : ℚ) = PP 5 0 := by
@@ -2644,7 +2685,7 @@ lemma st_6 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = PP
   have h80 : (f ![2, 2, 2, 0] (n + 3) ![0, 0, 0, 1] : ℚ) = PP 80 n := ih 80
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl20, h6, h80, f_dead, pp_6, pp_6, pp_80]
+  simp (disch := decide) [dl00, dl20, h6, h80, f_dead, pp_6, pp_6, pp_80]
   try (push_cast; ring)
 
 lemma b_6 : (f ![2, 2, 2, 0] 3 ![0, 0, 0, 0] : ℚ) = PP 6 0 := by
@@ -2657,7 +2698,7 @@ lemma st_7 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = PP
   have h8 : (f ![2, 2, 2, 2] (n + 3) ![0, 0, 0, 0] : ℚ) = PP 8 n := ih 8
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl10, dl20, h8, f_dead, pp_7, pp_8]
+  simp (disch := decide) [dl10, dl20, h8, f_dead, pp_7, pp_8]
   try (push_cast; ring)
 
 lemma b_7 : (f ![1, 2, 2, 2] 3 ![0, 0, 0, 0] : ℚ) = PP 7 0 := by
@@ -2670,7 +2711,7 @@ lemma st_8 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = PP
   have h8 : (f ![2, 2, 2, 2] (n + 3) ![0, 0, 0, 0] : ℚ) = PP 8 n := ih 8
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl20, h8, f_dead, pp_8, pp_8]
+  simp (disch := decide) [dl20, h8, f_dead, pp_8, pp_8]
   try (push_cast; ring)
 
 lemma b_8 : (f ![2, 2, 2, 2] 3 ![0, 0, 0, 0] : ℚ) = PP 8 0 := by
@@ -2693,7 +2734,7 @@ lemma st_9 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = PP
   have h99 : (f ![1, 0, 0, 0] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 99 n := ih 99
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, h1, h75, h42, h82, h21, h50, h90, h10, h28, h61, h99, f_dead, pp_9, pp_1, pp_75, pp_42, pp_82, pp_21, pp_50, pp_90, pp_10, pp_28, pp_61, pp_99]
+  simp (disch := decide) [dl00, dl01, h1, h75, h42, h82, h21, h50, h90, h10, h28, h61, h99, f_dead, pp_9, pp_1, pp_75, pp_42, pp_82, pp_21, pp_50, pp_90, pp_10, pp_28, pp_61, pp_99]
   try (push_cast; ring)
 
 lemma b_9 : (f ![0, 0, 0, 0] 3 ![1, 0, 0, 0] : ℚ) = PP 9 0 := by
@@ -2716,7 +2757,7 @@ lemma st_10 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h99 : (f ![1, 0, 0, 0] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 99 n := ih 99
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl11, h1, h75, h42, h82, h21, h50, h90, h10, h28, h61, h99, f_dead, pp_10, pp_1, pp_75, pp_42, pp_82, pp_21, pp_50, pp_90, pp_10, pp_28, pp_61, pp_99]
+  simp (disch := decide) [dl00, dl11, h1, h75, h42, h82, h21, h50, h90, h10, h28, h61, h99, f_dead, pp_10, pp_1, pp_75, pp_42, pp_82, pp_21, pp_50, pp_90, pp_10, pp_28, pp_61, pp_99]
   try (push_cast; ring)
 
 lemma b_10 : (f ![1, 0, 0, 0] 3 ![1, 0, 0, 0] : ℚ) = PP 10 0 := by
@@ -2733,7 +2774,7 @@ lemma st_11 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h13 : (f ![1, 2, 0, 0] (n + 3) ![1, 0, 0, 0] : ℚ) = PP 13 n := ih 13
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl10, h3, h77, h44, h84, h13, f_dead, pp_11, pp_3, pp_77, pp_44, pp_84, pp_13]
+  simp (disch := decide) [dl00, dl01, dl10, h3, h77, h44, h84, h13, f_dead, pp_11, pp_3, pp_77, pp_44, pp_84, pp_13]
   try (push_cast; ring)
 
 lemma b_11 : (f ![0, 1, 0, 0] 3 ![1, 0, 0, 0] : ℚ) = PP 11 0 := by
@@ -2750,7 +2791,7 @@ lemma st_12 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h13 : (f ![1, 2, 0, 0] (n + 3) ![1, 0, 0, 0] : ℚ) = PP 13 n := ih 13
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl10, dl11, h3, h77, h44, h84, h13, f_dead, pp_12, pp_3, pp_77, pp_44, pp_84, pp_13]
+  simp (disch := decide) [dl00, dl10, dl11, h3, h77, h44, h84, h13, f_dead, pp_12, pp_3, pp_77, pp_44, pp_84, pp_13]
   try (push_cast; ring)
 
 lemma b_12 : (f ![1, 1, 0, 0] 3 ![1, 0, 0, 0] : ℚ) = PP 12 0 := by
@@ -2767,7 +2808,7 @@ lemma st_13 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h13 : (f ![1, 2, 0, 0] (n + 3) ![1, 0, 0, 0] : ℚ) = PP 13 n := ih 13
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl11, dl20, h3, h77, h44, h84, h13, f_dead, pp_13, pp_3, pp_77, pp_44, pp_84, pp_13]
+  simp (disch := decide) [dl00, dl11, dl20, h3, h77, h44, h84, h13, f_dead, pp_13, pp_3, pp_77, pp_44, pp_84, pp_13]
   try (push_cast; ring)
 
 lemma b_13 : (f ![1, 2, 0, 0] 3 ![1, 0, 0, 0] : ℚ) = PP 13 0 := by
@@ -2782,7 +2823,7 @@ lemma st_14 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h16 : (f ![1, 2, 2, 0] (n + 3) ![1, 0, 0, 0] : ℚ) = PP 16 n := ih 16
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl10, dl20, h5, h79, h16, f_dead, pp_14, pp_5, pp_79, pp_16]
+  simp (disch := decide) [dl00, dl01, dl10, dl20, h5, h79, h16, f_dead, pp_14, pp_5, pp_79, pp_16]
   try (push_cast; ring)
 
 lemma b_14 : (f ![0, 1, 2, 0] 3 ![1, 0, 0, 0] : ℚ) = PP 14 0 := by
@@ -2797,7 +2838,7 @@ lemma st_15 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h16 : (f ![1, 2, 2, 0] (n + 3) ![1, 0, 0, 0] : ℚ) = PP 16 n := ih 16
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl10, dl11, dl20, h5, h79, h16, f_dead, pp_15, pp_5, pp_79, pp_16]
+  simp (disch := decide) [dl00, dl10, dl11, dl20, h5, h79, h16, f_dead, pp_15, pp_5, pp_79, pp_16]
   try (push_cast; ring)
 
 lemma b_15 : (f ![1, 1, 2, 0] 3 ![1, 0, 0, 0] : ℚ) = PP 15 0 := by
@@ -2812,7 +2853,7 @@ lemma st_16 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h16 : (f ![1, 2, 2, 0] (n + 3) ![1, 0, 0, 0] : ℚ) = PP 16 n := ih 16
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl11, dl20, h5, h79, h16, f_dead, pp_16, pp_5, pp_79, pp_16]
+  simp (disch := decide) [dl00, dl11, dl20, h5, h79, h16, f_dead, pp_16, pp_5, pp_79, pp_16]
   try (push_cast; ring)
 
 lemma b_16 : (f ![1, 2, 2, 0] 3 ![1, 0, 0, 0] : ℚ) = PP 16 0 := by
@@ -2826,7 +2867,7 @@ lemma st_17 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h19 : (f ![1, 2, 2, 2] (n + 3) ![1, 0, 0, 0] : ℚ) = PP 19 n := ih 19
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl10, dl20, h7, h19, f_dead, pp_17, pp_7, pp_19]
+  simp (disch := decide) [dl01, dl10, dl20, h7, h19, f_dead, pp_17, pp_7, pp_19]
   try (push_cast; ring)
 
 lemma b_17 : (f ![0, 1, 2, 2] 3 ![1, 0, 0, 0] : ℚ) = PP 17 0 := by
@@ -2840,7 +2881,7 @@ lemma st_18 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h19 : (f ![1, 2, 2, 2] (n + 3) ![1, 0, 0, 0] : ℚ) = PP 19 n := ih 19
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl10, dl11, dl20, h7, h19, f_dead, pp_18, pp_7, pp_19]
+  simp (disch := decide) [dl10, dl11, dl20, h7, h19, f_dead, pp_18, pp_7, pp_19]
   try (push_cast; ring)
 
 lemma b_18 : (f ![1, 1, 2, 2] 3 ![1, 0, 0, 0] : ℚ) = PP 18 0 := by
@@ -2854,7 +2895,7 @@ lemma st_19 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h19 : (f ![1, 2, 2, 2] (n + 3) ![1, 0, 0, 0] : ℚ) = PP 19 n := ih 19
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl11, dl20, h7, h19, f_dead, pp_19, pp_7, pp_19]
+  simp (disch := decide) [dl11, dl20, h7, h19, f_dead, pp_19, pp_7, pp_19]
   try (push_cast; ring)
 
 lemma b_19 : (f ![1, 2, 2, 2] 3 ![1, 0, 0, 0] : ℚ) = PP 19 0 := by
@@ -2870,7 +2911,7 @@ lemma st_20 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h100 : (f ![0, 1, 0, 0] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 100 n := ih 100
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, h11, h29, h62, h100, f_dead, pp_20, pp_11, pp_29, pp_62, pp_100]
+  simp (disch := decide) [dl00, dl01, h11, h29, h62, h100, f_dead, pp_20, pp_11, pp_29, pp_62, pp_100]
   try (push_cast; ring)
 
 lemma b_20 : (f ![0, 0, 0, 0] 3 ![0, 1, 0, 0] : ℚ) = PP 20 0 := by
@@ -2882,7 +2923,7 @@ lemma st_21 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
     (f ![1, 0, 0, 0] (n + 3 + 1) ![0, 1, 0, 0] : ℚ) = PP 21 (n + 1) := by
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl10, f_dead, pp_21]
+  simp (disch := decide) [dl00, dl01, dl10, f_dead, pp_21]
   try (push_cast; ring)
 
 lemma b_21 : (f ![1, 0, 0, 0] 3 ![0, 1, 0, 0] : ℚ) = PP 21 0 := by
@@ -2894,7 +2935,7 @@ lemma st_22 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
     (f ![2, 0, 0, 0] (n + 3 + 1) ![0, 1, 0, 0] : ℚ) = PP 22 (n + 1) := by
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl20, f_dead, pp_22]
+  simp (disch := decide) [dl00, dl01, dl20, f_dead, pp_22]
   try (push_cast; ring)
 
 lemma b_22 : (f ![2, 0, 0, 0] 3 ![0, 1, 0, 0] : ℚ) = PP 22 0 := by
@@ -2908,7 +2949,7 @@ lemma st_23 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h34 : (f ![0, 1, 2, 0] (n + 3) ![1, 1, 0, 0] : ℚ) = PP 34 n := ih 34
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl10, h14, h34, f_dead, pp_23, pp_14, pp_34]
+  simp (disch := decide) [dl00, dl01, dl10, h14, h34, f_dead, pp_23, pp_14, pp_34]
   try (push_cast; ring)
 
 lemma b_23 : (f ![0, 0, 1, 0] 3 ![0, 1, 0, 0] : ℚ) = PP 23 0 := by
@@ -2920,7 +2961,7 @@ lemma st_24 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
     (f ![2, 0, 1, 0] (n + 3 + 1) ![0, 1, 0, 0] : ℚ) = PP 24 (n + 1) := by
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl10, dl20, f_dead, pp_24]
+  simp (disch := decide) [dl00, dl01, dl10, dl20, f_dead, pp_24]
   try (push_cast; ring)
 
 lemma b_24 : (f ![2, 0, 1, 0] 3 ![0, 1, 0, 0] : ℚ) = PP 24 0 := by
@@ -2934,7 +2975,7 @@ lemma st_25 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h39 : (f ![0, 1, 2, 2] (n + 3) ![1, 1, 0, 0] : ℚ) = PP 39 n := ih 39
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl10, dl20, h17, h39, f_dead, pp_25, pp_17, pp_39]
+  simp (disch := decide) [dl00, dl01, dl10, dl20, h17, h39, f_dead, pp_25, pp_17, pp_39]
   try (push_cast; ring)
 
 lemma b_25 : (f ![0, 0, 1, 2] 3 ![0, 1, 0, 0] : ℚ) = PP 25 0 := by
@@ -2946,7 +2987,7 @@ lemma st_26 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
     (f ![2, 0, 1, 2] (n + 3 + 1) ![0, 1, 0, 0] : ℚ) = PP 26 (n + 1) := by
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl10, dl20, f_dead, pp_26]
+  simp (disch := decide) [dl01, dl10, dl20, f_dead, pp_26]
   try (push_cast; ring)
 
 lemma b_26 : (f ![2, 0, 1, 2] 3 ![0, 1, 0, 0] : ℚ) = PP 26 0 := by
@@ -2962,7 +3003,7 @@ lemma st_27 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h101 : (f ![1, 1, 0, 0] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 101 n := ih 101
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, h12, h30, h63, h101, f_dead, pp_27, pp_12, pp_30, pp_63, pp_101]
+  simp (disch := decide) [dl00, dl01, h12, h30, h63, h101, f_dead, pp_27, pp_12, pp_30, pp_63, pp_101]
   try (push_cast; ring)
 
 lemma b_27 : (f ![0, 0, 0, 0] 3 ![1, 1, 0, 0] : ℚ) = PP 27 0 := by
@@ -2978,7 +3019,7 @@ lemma st_28 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h101 : (f ![1, 1, 0, 0] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 101 n := ih 101
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl11, h12, h30, h63, h101, f_dead, pp_28, pp_12, pp_30, pp_63, pp_101]
+  simp (disch := decide) [dl00, dl01, dl11, h12, h30, h63, h101, f_dead, pp_28, pp_12, pp_30, pp_63, pp_101]
   try (push_cast; ring)
 
 lemma b_28 : (f ![1, 0, 0, 0] 3 ![1, 1, 0, 0] : ℚ) = PP 28 0 := by
@@ -2994,7 +3035,7 @@ lemma st_29 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h101 : (f ![1, 1, 0, 0] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 101 n := ih 101
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl11, h12, h30, h63, h101, f_dead, pp_29, pp_12, pp_30, pp_63, pp_101]
+  simp (disch := decide) [dl00, dl01, dl11, h12, h30, h63, h101, f_dead, pp_29, pp_12, pp_30, pp_63, pp_101]
   try (push_cast; ring)
 
 lemma b_29 : (f ![0, 1, 0, 0] 3 ![1, 1, 0, 0] : ℚ) = PP 29 0 := by
@@ -3010,7 +3051,7 @@ lemma st_30 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h101 : (f ![1, 1, 0, 0] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 101 n := ih 101
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl11, h12, h30, h63, h101, f_dead, pp_30, pp_12, pp_30, pp_63, pp_101]
+  simp (disch := decide) [dl00, dl11, h12, h30, h63, h101, f_dead, pp_30, pp_12, pp_30, pp_63, pp_101]
   try (push_cast; ring)
 
 lemma b_30 : (f ![1, 1, 0, 0] 3 ![1, 1, 0, 0] : ℚ) = PP 30 0 := by
@@ -3024,7 +3065,7 @@ lemma st_31 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h35 : (f ![1, 1, 2, 0] (n + 3) ![1, 1, 0, 0] : ℚ) = PP 35 n := ih 35
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl10, h15, h35, f_dead, pp_31, pp_15, pp_35]
+  simp (disch := decide) [dl00, dl01, dl10, h15, h35, f_dead, pp_31, pp_15, pp_35]
   try (push_cast; ring)
 
 lemma b_31 : (f ![0, 0, 1, 0] 3 ![1, 1, 0, 0] : ℚ) = PP 31 0 := by
@@ -3038,7 +3079,7 @@ lemma st_32 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h35 : (f ![1, 1, 2, 0] (n + 3) ![1, 1, 0, 0] : ℚ) = PP 35 n := ih 35
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl10, dl11, h15, h35, f_dead, pp_32, pp_15, pp_35]
+  simp (disch := decide) [dl00, dl01, dl10, dl11, h15, h35, f_dead, pp_32, pp_15, pp_35]
   try (push_cast; ring)
 
 lemma b_32 : (f ![0, 1, 1, 0] 3 ![1, 1, 0, 0] : ℚ) = PP 32 0 := by
@@ -3052,7 +3093,7 @@ lemma st_33 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h35 : (f ![1, 1, 2, 0] (n + 3) ![1, 1, 0, 0] : ℚ) = PP 35 n := ih 35
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl10, dl11, h15, h35, f_dead, pp_33, pp_15, pp_35]
+  simp (disch := decide) [dl00, dl10, dl11, h15, h35, f_dead, pp_33, pp_15, pp_35]
   try (push_cast; ring)
 
 lemma b_33 : (f ![1, 1, 1, 0] 3 ![1, 1, 0, 0] : ℚ) = PP 33 0 := by
@@ -3066,7 +3107,7 @@ lemma st_34 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h35 : (f ![1, 1, 2, 0] (n + 3) ![1, 1, 0, 0] : ℚ) = PP 35 n := ih 35
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl11, dl20, h15, h35, f_dead, pp_34, pp_15, pp_35]
+  simp (disch := decide) [dl00, dl01, dl11, dl20, h15, h35, f_dead, pp_34, pp_15, pp_35]
   try (push_cast; ring)
 
 lemma b_34 : (f ![0, 1, 2, 0] 3 ![1, 1, 0, 0] : ℚ) = PP 34 0 := by
@@ -3080,7 +3121,7 @@ lemma st_35 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h35 : (f ![1, 1, 2, 0] (n + 3) ![1, 1, 0, 0] : ℚ) = PP 35 n := ih 35
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl11, dl20, h15, h35, f_dead, pp_35, pp_15, pp_35]
+  simp (disch := decide) [dl00, dl11, dl20, h15, h35, f_dead, pp_35, pp_15, pp_35]
   try (push_cast; ring)
 
 lemma b_35 : (f ![1, 1, 2, 0] 3 ![1, 1, 0, 0] : ℚ) = PP 35 0 := by
@@ -3094,7 +3135,7 @@ lemma st_36 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h40 : (f ![1, 1, 2, 2] (n + 3) ![1, 1, 0, 0] : ℚ) = PP 40 n := ih 40
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl10, dl20, h18, h40, f_dead, pp_36, pp_18, pp_40]
+  simp (disch := decide) [dl01, dl10, dl20, h18, h40, f_dead, pp_36, pp_18, pp_40]
   try (push_cast; ring)
 
 lemma b_36 : (f ![0, 0, 1, 2] 3 ![1, 1, 0, 0] : ℚ) = PP 36 0 := by
@@ -3108,7 +3149,7 @@ lemma st_37 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h40 : (f ![1, 1, 2, 2] (n + 3) ![1, 1, 0, 0] : ℚ) = PP 40 n := ih 40
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl10, dl11, dl20, h18, h40, f_dead, pp_37, pp_18, pp_40]
+  simp (disch := decide) [dl01, dl10, dl11, dl20, h18, h40, f_dead, pp_37, pp_18, pp_40]
   try (push_cast; ring)
 
 lemma b_37 : (f ![0, 1, 1, 2] 3 ![1, 1, 0, 0] : ℚ) = PP 37 0 := by
@@ -3122,7 +3163,7 @@ lemma st_38 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h40 : (f ![1, 1, 2, 2] (n + 3) ![1, 1, 0, 0] : ℚ) = PP 40 n := ih 40
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl10, dl11, dl20, h18, h40, f_dead, pp_38, pp_18, pp_40]
+  simp (disch := decide) [dl10, dl11, dl20, h18, h40, f_dead, pp_38, pp_18, pp_40]
   try (push_cast; ring)
 
 lemma b_38 : (f ![1, 1, 1, 2] 3 ![1, 1, 0, 0] : ℚ) = PP 38 0 := by
@@ -3136,7 +3177,7 @@ lemma st_39 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h40 : (f ![1, 1, 2, 2] (n + 3) ![1, 1, 0, 0] : ℚ) = PP 40 n := ih 40
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, dl20, h18, h40, f_dead, pp_39, pp_18, pp_40]
+  simp (disch := decide) [dl01, dl11, dl20, h18, h40, f_dead, pp_39, pp_18, pp_40]
   try (push_cast; ring)
 
 lemma b_39 : (f ![0, 1, 2, 2] 3 ![1, 1, 0, 0] : ℚ) = PP 39 0 := by
@@ -3150,7 +3191,7 @@ lemma st_40 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h40 : (f ![1, 1, 2, 2] (n + 3) ![1, 1, 0, 0] : ℚ) = PP 40 n := ih 40
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl11, dl20, h18, h40, f_dead, pp_40, pp_18, pp_40]
+  simp (disch := decide) [dl11, dl20, h18, h40, f_dead, pp_40, pp_18, pp_40]
   try (push_cast; ring)
 
 lemma b_40 : (f ![1, 1, 2, 2] 3 ![1, 1, 0, 0] : ℚ) = PP 40 0 := by
@@ -3168,7 +3209,7 @@ lemma st_41 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h102 : (f ![0, 0, 1, 0] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 102 n := ih 102
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, h23, h52, h92, h31, h64, h102, f_dead, pp_41, pp_23, pp_52, pp_92, pp_31, pp_64, pp_102]
+  simp (disch := decide) [dl00, dl01, h23, h52, h92, h31, h64, h102, f_dead, pp_41, pp_23, pp_52, pp_92, pp_31, pp_64, pp_102]
   try (push_cast; ring)
 
 lemma b_41 : (f ![0, 0, 0, 0] 3 ![0, 0, 1, 0] : ℚ) = PP 41 0 := by
@@ -3183,7 +3224,7 @@ lemma st_42 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h93 : (f ![2, 0, 1, 0] (n + 3) ![0, 1, 1, 1] : ℚ) = PP 93 n := ih 93
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl10, h24, h53, h93, f_dead, pp_42, pp_24, pp_53, pp_93]
+  simp (disch := decide) [dl00, dl01, dl10, h24, h53, h93, f_dead, pp_42, pp_24, pp_53, pp_93]
   try (push_cast; ring)
 
 lemma b_42 : (f ![1, 0, 0, 0] 3 ![0, 0, 1, 0] : ℚ) = PP 42 0 := by
@@ -3198,7 +3239,7 @@ lemma st_43 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h93 : (f ![2, 0, 1, 0] (n + 3) ![0, 1, 1, 1] : ℚ) = PP 93 n := ih 93
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl20, h24, h53, h93, f_dead, pp_43, pp_24, pp_53, pp_93]
+  simp (disch := decide) [dl00, dl01, dl20, h24, h53, h93, f_dead, pp_43, pp_24, pp_53, pp_93]
   try (push_cast; ring)
 
 lemma b_43 : (f ![2, 0, 0, 0] 3 ![0, 0, 1, 0] : ℚ) = PP 43 0 := by
@@ -3210,7 +3251,7 @@ lemma st_44 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
     (f ![1, 2, 0, 0] (n + 3 + 1) ![0, 0, 1, 0] : ℚ) = PP 44 (n + 1) := by
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl10, dl20, f_dead, pp_44]
+  simp (disch := decide) [dl00, dl01, dl10, dl20, f_dead, pp_44]
   try (push_cast; ring)
 
 lemma b_44 : (f ![1, 2, 0, 0] 3 ![0, 0, 1, 0] : ℚ) = PP 44 0 := by
@@ -3222,7 +3263,7 @@ lemma st_45 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
     (f ![2, 2, 0, 0] (n + 3 + 1) ![0, 0, 1, 0] : ℚ) = PP 45 (n + 1) := by
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl20, f_dead, pp_45]
+  simp (disch := decide) [dl00, dl01, dl20, f_dead, pp_45]
   try (push_cast; ring)
 
 lemma b_45 : (f ![2, 2, 0, 0] 3 ![0, 0, 1, 0] : ℚ) = PP 45 0 := by
@@ -3238,7 +3279,7 @@ lemma st_46 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h71 : (f ![0, 0, 1, 2] (n + 3) ![1, 1, 1, 0] : ℚ) = PP 71 n := ih 71
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl10, h25, h58, h36, h71, f_dead, pp_46, pp_25, pp_58, pp_36, pp_71]
+  simp (disch := decide) [dl00, dl01, dl10, h25, h58, h36, h71, f_dead, pp_46, pp_25, pp_58, pp_36, pp_71]
   try (push_cast; ring)
 
 lemma b_46 : (f ![0, 0, 0, 1] 3 ![0, 0, 1, 0] : ℚ) = PP 46 0 := by
@@ -3252,7 +3293,7 @@ lemma st_47 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h59 : (f ![2, 0, 1, 2] (n + 3) ![0, 1, 1, 0] : ℚ) = PP 59 n := ih 59
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl10, dl20, h26, h59, f_dead, pp_47, pp_26, pp_59]
+  simp (disch := decide) [dl00, dl01, dl10, dl20, h26, h59, f_dead, pp_47, pp_26, pp_59]
   try (push_cast; ring)
 
 lemma b_47 : (f ![2, 0, 0, 1] 3 ![0, 0, 1, 0] : ℚ) = PP 47 0 := by
@@ -3264,7 +3305,7 @@ lemma st_48 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
     (f ![2, 2, 0, 1] (n + 3 + 1) ![0, 0, 1, 0] : ℚ) = PP 48 (n + 1) := by
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl10, dl20, f_dead, pp_48]
+  simp (disch := decide) [dl01, dl10, dl20, f_dead, pp_48]
   try (push_cast; ring)
 
 lemma b_48 : (f ![2, 2, 0, 1] 3 ![0, 0, 1, 0] : ℚ) = PP 48 0 := by
@@ -3279,7 +3320,7 @@ lemma st_49 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h103 : (f ![0, 1, 1, 0] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 103 n := ih 103
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, h32, h65, h103, f_dead, pp_49, pp_32, pp_65, pp_103]
+  simp (disch := decide) [dl00, dl01, h32, h65, h103, f_dead, pp_49, pp_32, pp_65, pp_103]
   try (push_cast; ring)
 
 lemma b_49 : (f ![0, 0, 0, 0] 3 ![0, 1, 1, 0] : ℚ) = PP 49 0 := by
@@ -3291,7 +3332,7 @@ lemma st_50 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
     (f ![1, 0, 0, 0] (n + 3 + 1) ![0, 1, 1, 0] : ℚ) = PP 50 (n + 1) := by
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl10, f_dead, pp_50]
+  simp (disch := decide) [dl00, dl01, dl10, f_dead, pp_50]
   try (push_cast; ring)
 
 lemma b_50 : (f ![1, 0, 0, 0] 3 ![0, 1, 1, 0] : ℚ) = PP 50 0 := by
@@ -3303,7 +3344,7 @@ lemma st_51 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
     (f ![2, 0, 0, 0] (n + 3 + 1) ![0, 1, 1, 0] : ℚ) = PP 51 (n + 1) := by
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl20, f_dead, pp_51]
+  simp (disch := decide) [dl00, dl01, dl20, f_dead, pp_51]
   try (push_cast; ring)
 
 lemma b_51 : (f ![2, 0, 0, 0] 3 ![0, 1, 1, 0] : ℚ) = PP 51 0 := by
@@ -3318,7 +3359,7 @@ lemma st_52 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h103 : (f ![0, 1, 1, 0] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 103 n := ih 103
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl11, h32, h65, h103, f_dead, pp_52, pp_32, pp_65, pp_103]
+  simp (disch := decide) [dl00, dl01, dl11, h32, h65, h103, f_dead, pp_52, pp_32, pp_65, pp_103]
   try (push_cast; ring)
 
 lemma b_52 : (f ![0, 0, 1, 0] 3 ![0, 1, 1, 0] : ℚ) = PP 52 0 := by
@@ -3330,7 +3371,7 @@ lemma st_53 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
     (f ![2, 0, 1, 0] (n + 3 + 1) ![0, 1, 1, 0] : ℚ) = PP 53 (n + 1) := by
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl11, dl20, f_dead, pp_53]
+  simp (disch := decide) [dl00, dl01, dl11, dl20, f_dead, pp_53]
   try (push_cast; ring)
 
 lemma b_53 : (f ![2, 0, 1, 0] 3 ![0, 1, 1, 0] : ℚ) = PP 53 0 := by
@@ -3344,7 +3385,7 @@ lemma st_54 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h72 : (f ![0, 1, 1, 2] (n + 3) ![1, 1, 1, 0] : ℚ) = PP 72 n := ih 72
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl10, h37, h72, f_dead, pp_54, pp_37, pp_72]
+  simp (disch := decide) [dl00, dl01, dl10, h37, h72, f_dead, pp_54, pp_37, pp_72]
   try (push_cast; ring)
 
 lemma b_54 : (f ![0, 0, 0, 1] 3 ![0, 1, 1, 0] : ℚ) = PP 54 0 := by
@@ -3356,7 +3397,7 @@ lemma st_55 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
     (f ![2, 0, 0, 1] (n + 3 + 1) ![0, 1, 1, 0] : ℚ) = PP 55 (n + 1) := by
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl10, dl20, f_dead, pp_55]
+  simp (disch := decide) [dl01, dl10, dl20, f_dead, pp_55]
   try (push_cast; ring)
 
 lemma b_55 : (f ![2, 0, 0, 1] 3 ![0, 1, 1, 0] : ℚ) = PP 55 0 := by
@@ -3370,7 +3411,7 @@ lemma st_56 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h72 : (f ![0, 1, 1, 2] (n + 3) ![1, 1, 1, 0] : ℚ) = PP 72 n := ih 72
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl10, dl11, h37, h72, f_dead, pp_56, pp_37, pp_72]
+  simp (disch := decide) [dl00, dl01, dl10, dl11, h37, h72, f_dead, pp_56, pp_37, pp_72]
   try (push_cast; ring)
 
 lemma b_56 : (f ![0, 0, 1, 1] 3 ![0, 1, 1, 0] : ℚ) = PP 56 0 := by
@@ -3382,7 +3423,7 @@ lemma st_57 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
     (f ![2, 0, 1, 1] (n + 3 + 1) ![0, 1, 1, 0] : ℚ) = PP 57 (n + 1) := by
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl10, dl11, dl20, f_dead, pp_57]
+  simp (disch := decide) [dl01, dl10, dl11, dl20, f_dead, pp_57]
   try (push_cast; ring)
 
 lemma b_57 : (f ![2, 0, 1, 1] 3 ![0, 1, 1, 0] : ℚ) = PP 57 0 := by
@@ -3396,7 +3437,7 @@ lemma st_58 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h72 : (f ![0, 1, 1, 2] (n + 3) ![1, 1, 1, 0] : ℚ) = PP 72 n := ih 72
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl11, dl20, h37, h72, f_dead, pp_58, pp_37, pp_72]
+  simp (disch := decide) [dl00, dl01, dl11, dl20, h37, h72, f_dead, pp_58, pp_37, pp_72]
   try (push_cast; ring)
 
 lemma b_58 : (f ![0, 0, 1, 2] 3 ![0, 1, 1, 0] : ℚ) = PP 58 0 := by
@@ -3408,7 +3449,7 @@ lemma st_59 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
     (f ![2, 0, 1, 2] (n + 3 + 1) ![0, 1, 1, 0] : ℚ) = PP 59 (n + 1) := by
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, dl20, f_dead, pp_59]
+  simp (disch := decide) [dl01, dl11, dl20, f_dead, pp_59]
   try (push_cast; ring)
 
 lemma b_59 : (f ![2, 0, 1, 2] 3 ![0, 1, 1, 0] : ℚ) = PP 59 0 := by
@@ -3423,7 +3464,7 @@ lemma st_60 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h104 : (f ![1, 1, 1, 0] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 104 n := ih 104
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, h33, h66, h104, f_dead, pp_60, pp_33, pp_66, pp_104]
+  simp (disch := decide) [dl00, dl01, h33, h66, h104, f_dead, pp_60, pp_33, pp_66, pp_104]
   try (push_cast; ring)
 
 lemma b_60 : (f ![0, 0, 0, 0] 3 ![1, 1, 1, 0] : ℚ) = PP 60 0 := by
@@ -3438,7 +3479,7 @@ lemma st_61 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h104 : (f ![1, 1, 1, 0] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 104 n := ih 104
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl11, h33, h66, h104, f_dead, pp_61, pp_33, pp_66, pp_104]
+  simp (disch := decide) [dl00, dl01, dl11, h33, h66, h104, f_dead, pp_61, pp_33, pp_66, pp_104]
   try (push_cast; ring)
 
 lemma b_61 : (f ![1, 0, 0, 0] 3 ![1, 1, 1, 0] : ℚ) = PP 61 0 := by
@@ -3453,7 +3494,7 @@ lemma st_62 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h104 : (f ![1, 1, 1, 0] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 104 n := ih 104
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl11, h33, h66, h104, f_dead, pp_62, pp_33, pp_66, pp_104]
+  simp (disch := decide) [dl00, dl01, dl11, h33, h66, h104, f_dead, pp_62, pp_33, pp_66, pp_104]
   try (push_cast; ring)
 
 lemma b_62 : (f ![0, 1, 0, 0] 3 ![1, 1, 1, 0] : ℚ) = PP 62 0 := by
@@ -3468,7 +3509,7 @@ lemma st_63 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h104 : (f ![1, 1, 1, 0] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 104 n := ih 104
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl11, h33, h66, h104, f_dead, pp_63, pp_33, pp_66, pp_104]
+  simp (disch := decide) [dl00, dl01, dl11, h33, h66, h104, f_dead, pp_63, pp_33, pp_66, pp_104]
   try (push_cast; ring)
 
 lemma b_63 : (f ![1, 1, 0, 0] 3 ![1, 1, 1, 0] : ℚ) = PP 63 0 := by
@@ -3483,7 +3524,7 @@ lemma st_64 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h104 : (f ![1, 1, 1, 0] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 104 n := ih 104
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl11, h33, h66, h104, f_dead, pp_64, pp_33, pp_66, pp_104]
+  simp (disch := decide) [dl00, dl01, dl11, h33, h66, h104, f_dead, pp_64, pp_33, pp_66, pp_104]
   try (push_cast; ring)
 
 lemma b_64 : (f ![0, 0, 1, 0] 3 ![1, 1, 1, 0] : ℚ) = PP 64 0 := by
@@ -3498,7 +3539,7 @@ lemma st_65 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h104 : (f ![1, 1, 1, 0] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 104 n := ih 104
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl11, h33, h66, h104, f_dead, pp_65, pp_33, pp_66, pp_104]
+  simp (disch := decide) [dl00, dl01, dl11, h33, h66, h104, f_dead, pp_65, pp_33, pp_66, pp_104]
   try (push_cast; ring)
 
 lemma b_65 : (f ![0, 1, 1, 0] 3 ![1, 1, 1, 0] : ℚ) = PP 65 0 := by
@@ -3513,7 +3554,7 @@ lemma st_66 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h104 : (f ![1, 1, 1, 0] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 104 n := ih 104
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl11, h33, h66, h104, f_dead, pp_66, pp_33, pp_66, pp_104]
+  simp (disch := decide) [dl00, dl11, h33, h66, h104, f_dead, pp_66, pp_33, pp_66, pp_104]
   try (push_cast; ring)
 
 lemma b_66 : (f ![1, 1, 1, 0] 3 ![1, 1, 1, 0] : ℚ) = PP 66 0 := by
@@ -3527,7 +3568,7 @@ lemma st_67 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h73 : (f ![1, 1, 1, 2] (n + 3) ![1, 1, 1, 0] : ℚ) = PP 73 n := ih 73
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl10, h38, h73, f_dead, pp_67, pp_38, pp_73]
+  simp (disch := decide) [dl01, dl10, h38, h73, f_dead, pp_67, pp_38, pp_73]
   try (push_cast; ring)
 
 lemma b_67 : (f ![0, 0, 0, 1] 3 ![1, 1, 1, 0] : ℚ) = PP 67 0 := by
@@ -3541,7 +3582,7 @@ lemma st_68 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h73 : (f ![1, 1, 1, 2] (n + 3) ![1, 1, 1, 0] : ℚ) = PP 73 n := ih 73
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl10, dl11, h38, h73, f_dead, pp_68, pp_38, pp_73]
+  simp (disch := decide) [dl01, dl10, dl11, h38, h73, f_dead, pp_68, pp_38, pp_73]
   try (push_cast; ring)
 
 lemma b_68 : (f ![0, 0, 1, 1] 3 ![1, 1, 1, 0] : ℚ) = PP 68 0 := by
@@ -3555,7 +3596,7 @@ lemma st_69 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h73 : (f ![1, 1, 1, 2] (n + 3) ![1, 1, 1, 0] : ℚ) = PP 73 n := ih 73
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl10, dl11, h38, h73, f_dead, pp_69, pp_38, pp_73]
+  simp (disch := decide) [dl01, dl10, dl11, h38, h73, f_dead, pp_69, pp_38, pp_73]
   try (push_cast; ring)
 
 lemma b_69 : (f ![0, 1, 1, 1] 3 ![1, 1, 1, 0] : ℚ) = PP 69 0 := by
@@ -3569,7 +3610,7 @@ lemma st_70 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h73 : (f ![1, 1, 1, 2] (n + 3) ![1, 1, 1, 0] : ℚ) = PP 73 n := ih 73
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl10, dl11, h38, h73, f_dead, pp_70, pp_38, pp_73]
+  simp (disch := decide) [dl10, dl11, h38, h73, f_dead, pp_70, pp_38, pp_73]
   try (push_cast; ring)
 
 lemma b_70 : (f ![1, 1, 1, 1] 3 ![1, 1, 1, 0] : ℚ) = PP 70 0 := by
@@ -3583,7 +3624,7 @@ lemma st_71 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h73 : (f ![1, 1, 1, 2] (n + 3) ![1, 1, 1, 0] : ℚ) = PP 73 n := ih 73
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, dl20, h38, h73, f_dead, pp_71, pp_38, pp_73]
+  simp (disch := decide) [dl01, dl11, dl20, h38, h73, f_dead, pp_71, pp_38, pp_73]
   try (push_cast; ring)
 
 lemma b_71 : (f ![0, 0, 1, 2] 3 ![1, 1, 1, 0] : ℚ) = PP 71 0 := by
@@ -3597,7 +3638,7 @@ lemma st_72 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h73 : (f ![1, 1, 1, 2] (n + 3) ![1, 1, 1, 0] : ℚ) = PP 73 n := ih 73
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, dl20, h38, h73, f_dead, pp_72, pp_38, pp_73]
+  simp (disch := decide) [dl01, dl11, dl20, h38, h73, f_dead, pp_72, pp_38, pp_73]
   try (push_cast; ring)
 
 lemma b_72 : (f ![0, 1, 1, 2] 3 ![1, 1, 1, 0] : ℚ) = PP 72 0 := by
@@ -3611,7 +3652,7 @@ lemma st_73 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h73 : (f ![1, 1, 1, 2] (n + 3) ![1, 1, 1, 0] : ℚ) = PP 73 n := ih 73
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl11, dl20, h38, h73, f_dead, pp_73, pp_38, pp_73]
+  simp (disch := decide) [dl11, dl20, h38, h73, f_dead, pp_73, pp_38, pp_73]
   try (push_cast; ring)
 
 lemma b_73 : (f ![1, 1, 1, 2] 3 ![1, 1, 1, 0] : ℚ) = PP 73 0 := by
@@ -3629,7 +3670,7 @@ lemma st_74 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h105 : (f ![0, 0, 0, 1] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 105 n := ih 105
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, h46, h86, h54, h94, h67, h105, f_dead, pp_74, pp_46, pp_86, pp_54, pp_94, pp_67, pp_105]
+  simp (disch := decide) [dl00, dl01, h46, h86, h54, h94, h67, h105, f_dead, pp_74, pp_46, pp_86, pp_54, pp_94, pp_67, pp_105]
   try (push_cast; ring)
 
 lemma b_74 : (f ![0, 0, 0, 0] 3 ![0, 0, 0, 1] : ℚ) = PP 74 0 := by
@@ -3645,7 +3686,7 @@ lemma st_75 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h95 : (f ![2, 0, 0, 1] (n + 3) ![0, 1, 1, 1] : ℚ) = PP 95 n := ih 95
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl10, h47, h87, h55, h95, f_dead, pp_75, pp_47, pp_87, pp_55, pp_95]
+  simp (disch := decide) [dl00, dl01, dl10, h47, h87, h55, h95, f_dead, pp_75, pp_47, pp_87, pp_55, pp_95]
   try (push_cast; ring)
 
 lemma b_75 : (f ![1, 0, 0, 0] 3 ![0, 0, 0, 1] : ℚ) = PP 75 0 := by
@@ -3661,7 +3702,7 @@ lemma st_76 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h95 : (f ![2, 0, 0, 1] (n + 3) ![0, 1, 1, 1] : ℚ) = PP 95 n := ih 95
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl20, h47, h87, h55, h95, f_dead, pp_76, pp_47, pp_87, pp_55, pp_95]
+  simp (disch := decide) [dl00, dl01, dl20, h47, h87, h55, h95, f_dead, pp_76, pp_47, pp_87, pp_55, pp_95]
   try (push_cast; ring)
 
 lemma b_76 : (f ![2, 0, 0, 0] 3 ![0, 0, 0, 1] : ℚ) = PP 76 0 := by
@@ -3675,7 +3716,7 @@ lemma st_77 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h88 : (f ![2, 2, 0, 1] (n + 3) ![0, 0, 1, 1] : ℚ) = PP 88 n := ih 88
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl10, dl20, h48, h88, f_dead, pp_77, pp_48, pp_88]
+  simp (disch := decide) [dl00, dl01, dl10, dl20, h48, h88, f_dead, pp_77, pp_48, pp_88]
   try (push_cast; ring)
 
 lemma b_77 : (f ![1, 2, 0, 0] 3 ![0, 0, 0, 1] : ℚ) = PP 77 0 := by
@@ -3689,7 +3730,7 @@ lemma st_78 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h88 : (f ![2, 2, 0, 1] (n + 3) ![0, 0, 1, 1] : ℚ) = PP 88 n := ih 88
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl20, h48, h88, f_dead, pp_78, pp_48, pp_88]
+  simp (disch := decide) [dl00, dl01, dl20, h48, h88, f_dead, pp_78, pp_48, pp_88]
   try (push_cast; ring)
 
 lemma b_78 : (f ![2, 2, 0, 0] 3 ![0, 0, 0, 1] : ℚ) = PP 78 0 := by
@@ -3701,7 +3742,7 @@ lemma st_79 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
     (f ![1, 2, 2, 0] (n + 3 + 1) ![0, 0, 0, 1] : ℚ) = PP 79 (n + 1) := by
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl10, dl20, f_dead, pp_79]
+  simp (disch := decide) [dl01, dl10, dl20, f_dead, pp_79]
   try (push_cast; ring)
 
 lemma b_79 : (f ![1, 2, 2, 0] 3 ![0, 0, 0, 1] : ℚ) = PP 79 0 := by
@@ -3713,7 +3754,7 @@ lemma st_80 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
     (f ![2, 2, 2, 0] (n + 3 + 1) ![0, 0, 0, 1] : ℚ) = PP 80 (n + 1) := by
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl20, f_dead, pp_80]
+  simp (disch := decide) [dl01, dl20, f_dead, pp_80]
   try (push_cast; ring)
 
 lemma b_80 : (f ![2, 2, 2, 0] 3 ![0, 0, 0, 1] : ℚ) = PP 80 0 := by
@@ -3729,7 +3770,7 @@ lemma st_81 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h106 : (f ![0, 0, 1, 1] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 106 n := ih 106
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, h56, h96, h68, h106, f_dead, pp_81, pp_56, pp_96, pp_68, pp_106]
+  simp (disch := decide) [dl00, dl01, h56, h96, h68, h106, f_dead, pp_81, pp_56, pp_96, pp_68, pp_106]
   try (push_cast; ring)
 
 lemma b_81 : (f ![0, 0, 0, 0] 3 ![0, 0, 1, 1] : ℚ) = PP 81 0 := by
@@ -3743,7 +3784,7 @@ lemma st_82 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h97 : (f ![2, 0, 1, 1] (n + 3) ![0, 1, 1, 1] : ℚ) = PP 97 n := ih 97
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl10, h57, h97, f_dead, pp_82, pp_57, pp_97]
+  simp (disch := decide) [dl00, dl01, dl10, h57, h97, f_dead, pp_82, pp_57, pp_97]
   try (push_cast; ring)
 
 lemma b_82 : (f ![1, 0, 0, 0] 3 ![0, 0, 1, 1] : ℚ) = PP 82 0 := by
@@ -3757,7 +3798,7 @@ lemma st_83 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h97 : (f ![2, 0, 1, 1] (n + 3) ![0, 1, 1, 1] : ℚ) = PP 97 n := ih 97
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl20, h57, h97, f_dead, pp_83, pp_57, pp_97]
+  simp (disch := decide) [dl00, dl01, dl20, h57, h97, f_dead, pp_83, pp_57, pp_97]
   try (push_cast; ring)
 
 lemma b_83 : (f ![2, 0, 0, 0] 3 ![0, 0, 1, 1] : ℚ) = PP 83 0 := by
@@ -3769,7 +3810,7 @@ lemma st_84 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
     (f ![1, 2, 0, 0] (n + 3 + 1) ![0, 0, 1, 1] : ℚ) = PP 84 (n + 1) := by
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl10, dl20, f_dead, pp_84]
+  simp (disch := decide) [dl01, dl10, dl20, f_dead, pp_84]
   try (push_cast; ring)
 
 lemma b_84 : (f ![1, 2, 0, 0] 3 ![0, 0, 1, 1] : ℚ) = PP 84 0 := by
@@ -3781,7 +3822,7 @@ lemma st_85 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
     (f ![2, 2, 0, 0] (n + 3 + 1) ![0, 0, 1, 1] : ℚ) = PP 85 (n + 1) := by
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl20, f_dead, pp_85]
+  simp (disch := decide) [dl01, dl20, f_dead, pp_85]
   try (push_cast; ring)
 
 lemma b_85 : (f ![2, 2, 0, 0] 3 ![0, 0, 1, 1] : ℚ) = PP 85 0 := by
@@ -3797,7 +3838,7 @@ lemma st_86 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h106 : (f ![0, 0, 1, 1] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 106 n := ih 106
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl11, h56, h96, h68, h106, f_dead, pp_86, pp_56, pp_96, pp_68, pp_106]
+  simp (disch := decide) [dl00, dl01, dl11, h56, h96, h68, h106, f_dead, pp_86, pp_56, pp_96, pp_68, pp_106]
   try (push_cast; ring)
 
 lemma b_86 : (f ![0, 0, 0, 1] 3 ![0, 0, 1, 1] : ℚ) = PP 86 0 := by
@@ -3811,7 +3852,7 @@ lemma st_87 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h97 : (f ![2, 0, 1, 1] (n + 3) ![0, 1, 1, 1] : ℚ) = PP 97 n := ih 97
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl11, dl20, h57, h97, f_dead, pp_87, pp_57, pp_97]
+  simp (disch := decide) [dl00, dl01, dl11, dl20, h57, h97, f_dead, pp_87, pp_57, pp_97]
   try (push_cast; ring)
 
 lemma b_87 : (f ![2, 0, 0, 1] 3 ![0, 0, 1, 1] : ℚ) = PP 87 0 := by
@@ -3823,7 +3864,7 @@ lemma st_88 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
     (f ![2, 2, 0, 1] (n + 3 + 1) ![0, 0, 1, 1] : ℚ) = PP 88 (n + 1) := by
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, dl20, f_dead, pp_88]
+  simp (disch := decide) [dl01, dl11, dl20, f_dead, pp_88]
   try (push_cast; ring)
 
 lemma b_88 : (f ![2, 2, 0, 1] 3 ![0, 0, 1, 1] : ℚ) = PP 88 0 := by
@@ -3837,7 +3878,7 @@ lemma st_89 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h107 : (f ![0, 1, 1, 1] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 107 n := ih 107
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, h69, h107, f_dead, pp_89, pp_69, pp_107]
+  simp (disch := decide) [dl00, dl01, h69, h107, f_dead, pp_89, pp_69, pp_107]
   try (push_cast; ring)
 
 lemma b_89 : (f ![0, 0, 0, 0] 3 ![0, 1, 1, 1] : ℚ) = PP 89 0 := by
@@ -3849,7 +3890,7 @@ lemma st_90 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
     (f ![1, 0, 0, 0] (n + 3 + 1) ![0, 1, 1, 1] : ℚ) = PP 90 (n + 1) := by
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl10, f_dead, pp_90]
+  simp (disch := decide) [dl01, dl10, f_dead, pp_90]
   try (push_cast; ring)
 
 lemma b_90 : (f ![1, 0, 0, 0] 3 ![0, 1, 1, 1] : ℚ) = PP 90 0 := by
@@ -3861,7 +3902,7 @@ lemma st_91 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
     (f ![2, 0, 0, 0] (n + 3 + 1) ![0, 1, 1, 1] : ℚ) = PP 91 (n + 1) := by
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl20, f_dead, pp_91]
+  simp (disch := decide) [dl01, dl20, f_dead, pp_91]
   try (push_cast; ring)
 
 lemma b_91 : (f ![2, 0, 0, 0] 3 ![0, 1, 1, 1] : ℚ) = PP 91 0 := by
@@ -3875,7 +3916,7 @@ lemma st_92 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h107 : (f ![0, 1, 1, 1] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 107 n := ih 107
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl11, h69, h107, f_dead, pp_92, pp_69, pp_107]
+  simp (disch := decide) [dl00, dl01, dl11, h69, h107, f_dead, pp_92, pp_69, pp_107]
   try (push_cast; ring)
 
 lemma b_92 : (f ![0, 0, 1, 0] 3 ![0, 1, 1, 1] : ℚ) = PP 92 0 := by
@@ -3887,7 +3928,7 @@ lemma st_93 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
     (f ![2, 0, 1, 0] (n + 3 + 1) ![0, 1, 1, 1] : ℚ) = PP 93 (n + 1) := by
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, dl20, f_dead, pp_93]
+  simp (disch := decide) [dl01, dl11, dl20, f_dead, pp_93]
   try (push_cast; ring)
 
 lemma b_93 : (f ![2, 0, 1, 0] 3 ![0, 1, 1, 1] : ℚ) = PP 93 0 := by
@@ -3901,7 +3942,7 @@ lemma st_94 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h107 : (f ![0, 1, 1, 1] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 107 n := ih 107
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl11, h69, h107, f_dead, pp_94, pp_69, pp_107]
+  simp (disch := decide) [dl00, dl01, dl11, h69, h107, f_dead, pp_94, pp_69, pp_107]
   try (push_cast; ring)
 
 lemma b_94 : (f ![0, 0, 0, 1] 3 ![0, 1, 1, 1] : ℚ) = PP 94 0 := by
@@ -3913,7 +3954,7 @@ lemma st_95 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
     (f ![2, 0, 0, 1] (n + 3 + 1) ![0, 1, 1, 1] : ℚ) = PP 95 (n + 1) := by
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, dl20, f_dead, pp_95]
+  simp (disch := decide) [dl01, dl11, dl20, f_dead, pp_95]
   try (push_cast; ring)
 
 lemma b_95 : (f ![2, 0, 0, 1] 3 ![0, 1, 1, 1] : ℚ) = PP 95 0 := by
@@ -3927,7 +3968,7 @@ lemma st_96 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h107 : (f ![0, 1, 1, 1] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 107 n := ih 107
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl11, h69, h107, f_dead, pp_96, pp_69, pp_107]
+  simp (disch := decide) [dl00, dl01, dl11, h69, h107, f_dead, pp_96, pp_69, pp_107]
   try (push_cast; ring)
 
 lemma b_96 : (f ![0, 0, 1, 1] 3 ![0, 1, 1, 1] : ℚ) = PP 96 0 := by
@@ -3939,7 +3980,7 @@ lemma st_97 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
     (f ![2, 0, 1, 1] (n + 3 + 1) ![0, 1, 1, 1] : ℚ) = PP 97 (n + 1) := by
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, dl20, f_dead, pp_97]
+  simp (disch := decide) [dl01, dl11, dl20, f_dead, pp_97]
   try (push_cast; ring)
 
 lemma b_97 : (f ![2, 0, 1, 1] 3 ![0, 1, 1, 1] : ℚ) = PP 97 0 := by
@@ -3953,7 +3994,7 @@ lemma st_98 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h108 : (f ![1, 1, 1, 1] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 108 n := ih 108
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, h70, h108, f_dead, pp_98, pp_70, pp_108]
+  simp (disch := decide) [dl01, h70, h108, f_dead, pp_98, pp_70, pp_108]
   try (push_cast; ring)
 
 lemma b_98 : (f ![0, 0, 0, 0] 3 ![1, 1, 1, 1] : ℚ) = PP 98 0 := by
@@ -3967,7 +4008,7 @@ lemma st_99 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = P
   have h108 : (f ![1, 1, 1, 1] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 108 n := ih 108
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, h70, h108, f_dead, pp_99, pp_70, pp_108]
+  simp (disch := decide) [dl01, dl11, h70, h108, f_dead, pp_99, pp_70, pp_108]
   try (push_cast; ring)
 
 lemma b_99 : (f ![1, 0, 0, 0] 3 ![1, 1, 1, 1] : ℚ) = PP 99 0 := by
@@ -3981,7 +4022,7 @@ lemma st_100 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = 
   have h108 : (f ![1, 1, 1, 1] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 108 n := ih 108
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, h70, h108, f_dead, pp_100, pp_70, pp_108]
+  simp (disch := decide) [dl01, dl11, h70, h108, f_dead, pp_100, pp_70, pp_108]
   try (push_cast; ring)
 
 lemma b_100 : (f ![0, 1, 0, 0] 3 ![1, 1, 1, 1] : ℚ) = PP 100 0 := by
@@ -3995,7 +4036,7 @@ lemma st_101 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = 
   have h108 : (f ![1, 1, 1, 1] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 108 n := ih 108
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, h70, h108, f_dead, pp_101, pp_70, pp_108]
+  simp (disch := decide) [dl01, dl11, h70, h108, f_dead, pp_101, pp_70, pp_108]
   try (push_cast; ring)
 
 lemma b_101 : (f ![1, 1, 0, 0] 3 ![1, 1, 1, 1] : ℚ) = PP 101 0 := by
@@ -4009,7 +4050,7 @@ lemma st_102 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = 
   have h108 : (f ![1, 1, 1, 1] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 108 n := ih 108
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, h70, h108, f_dead, pp_102, pp_70, pp_108]
+  simp (disch := decide) [dl01, dl11, h70, h108, f_dead, pp_102, pp_70, pp_108]
   try (push_cast; ring)
 
 lemma b_102 : (f ![0, 0, 1, 0] 3 ![1, 1, 1, 1] : ℚ) = PP 102 0 := by
@@ -4023,7 +4064,7 @@ lemma st_103 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = 
   have h108 : (f ![1, 1, 1, 1] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 108 n := ih 108
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, h70, h108, f_dead, pp_103, pp_70, pp_108]
+  simp (disch := decide) [dl01, dl11, h70, h108, f_dead, pp_103, pp_70, pp_108]
   try (push_cast; ring)
 
 lemma b_103 : (f ![0, 1, 1, 0] 3 ![1, 1, 1, 1] : ℚ) = PP 103 0 := by
@@ -4037,7 +4078,7 @@ lemma st_104 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = 
   have h108 : (f ![1, 1, 1, 1] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 108 n := ih 108
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, h70, h108, f_dead, pp_104, pp_70, pp_108]
+  simp (disch := decide) [dl01, dl11, h70, h108, f_dead, pp_104, pp_70, pp_108]
   try (push_cast; ring)
 
 lemma b_104 : (f ![1, 1, 1, 0] 3 ![1, 1, 1, 1] : ℚ) = PP 104 0 := by
@@ -4051,7 +4092,7 @@ lemma st_105 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = 
   have h108 : (f ![1, 1, 1, 1] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 108 n := ih 108
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, h70, h108, f_dead, pp_105, pp_70, pp_108]
+  simp (disch := decide) [dl01, dl11, h70, h108, f_dead, pp_105, pp_70, pp_108]
   try (push_cast; ring)
 
 lemma b_105 : (f ![0, 0, 0, 1] 3 ![1, 1, 1, 1] : ℚ) = PP 105 0 := by
@@ -4065,7 +4106,7 @@ lemma st_106 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = 
   have h108 : (f ![1, 1, 1, 1] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 108 n := ih 108
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, h70, h108, f_dead, pp_106, pp_70, pp_108]
+  simp (disch := decide) [dl01, dl11, h70, h108, f_dead, pp_106, pp_70, pp_108]
   try (push_cast; ring)
 
 lemma b_106 : (f ![0, 0, 1, 1] 3 ![1, 1, 1, 1] : ℚ) = PP 106 0 := by
@@ -4079,7 +4120,7 @@ lemma st_107 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = 
   have h108 : (f ![1, 1, 1, 1] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 108 n := ih 108
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, h70, h108, f_dead, pp_107, pp_70, pp_108]
+  simp (disch := decide) [dl01, dl11, h70, h108, f_dead, pp_107, pp_70, pp_108]
   try (push_cast; ring)
 
 lemma b_107 : (f ![0, 1, 1, 1] 3 ![1, 1, 1, 1] : ℚ) = PP 107 0 := by
@@ -4093,7 +4134,7 @@ lemma st_108 (n : ℕ) (ih : ∀ k : Fin 109, (f (cs k) (n + 3) (rs k) : ℚ) = 
   have h108 : (f ![1, 1, 1, 1] (n + 3) ![1, 1, 1, 1] : ℚ) = PP 108 n := ih 108
   rw [f_succ_q, sumk]
   simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl11, h70, h108, f_dead, pp_108, pp_70, pp_108]
+  simp (disch := decide) [dl11, h70, h108, f_dead, pp_108, pp_70, pp_108]
   try (push_cast; ring)
 
 lemma b_108 : (f ![1, 1, 1, 1] 3 ![1, 1, 1, 1] : ℚ) = PP 108 0 := by

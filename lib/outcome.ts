@@ -4,7 +4,8 @@
  * problem, and a warm-up is neither. Erdős "variants" are special cases of a problem whose main question may still be
  * open. Nothing here may suggest otherwise. Client-safe: no server imports.
  */
-import review from "@/content/open_review.json";
+import maintainerReview from "@/content/open_review.json";
+import communityReview from "@/content/community_review.json";
 
 export type Outcome = "open" | "pending" | "misstated" | "known" | "warmup" | "step";
 type Review = {
@@ -12,12 +13,29 @@ type Review = {
   flagged: Record<string, { reason: string; date?: string }>;
   known?: Record<string, { reason: string; date?: string }>;
 };
-const REVIEW = review as unknown as Review;
+// Community votes (tools/review_vote.py) only add "flagged" and "known" findings; a maintainer review of the same id wins.
+const M = maintainerReview as unknown as Review;
+const C = communityReview as unknown as Partial<Review>;
+const REVIEW: Review = {
+  confirmed: M.confirmed,
+  flagged: { ...(C.flagged ?? {}), ...M.flagged },
+  known: { ...(C.known ?? {}), ...(M.known ?? {}) },
+};
+for (const id of Object.keys(M.confirmed)) { delete REVIEW.flagged[id]; delete REVIEW.known?.[id]; }
 export const reviewOf = (id: string | undefined | null) =>
   !id ? null
     : REVIEW.flagged[id] ? { state: "misstated" as const, ...REVIEW.flagged[id] }
     : REVIEW.known?.[id] ? { state: "known" as const, ...REVIEW.known[id] }
     : REVIEW.confirmed[id] ? { state: "confirmed" as const, ...REVIEW.confirmed[id] } : null;
+
+/** A community check (tools/review_vote.py, "checked"): two established contributors confirmed that the statement is faithful
+ * and the result new. It never changes the outcome: the result stays "pending" until a maintainer signs it off in
+ * content/open_review.json. Null when there is none, or when any review (maintainer or community) already decided. */
+export type CommunityCheck = { date?: string; reporter?: string; confirmed_by?: string[]; issue?: number; reason?: string; evidence?: string[] };
+const CHECKED = ((communityReview as unknown as { checked?: Record<string, CommunityCheck> }).checked ?? {});
+export const communityCheckOf = (id: string | undefined | null): CommunityCheck | null =>
+  !id || reviewOf(id) ? null : CHECKED[id] ?? null;
+export const communityChecked = () => Object.keys(CHECKED).filter((id) => !reviewOf(id));
 
 /**
  * A proof of an open problem (or of a problem first stated here) is merged and credited as soon as Lean accepts it,
@@ -117,6 +135,7 @@ export function outcomeSummary(c: Record<Outcome, number>) {
   const parts = [
     `${c.open} open problem${c.open === 1 ? "" : "s"} solved`,
     c.pending ? `${c.pending} open problem${c.pending === 1 ? "" : "s"} with a proof accepted, statement being verified` : null,
+    c.misstated ? `${c.misstated} proof${c.misstated === 1 ? "" : "s"} of a mis-stated formal version` : null,
     c.known ? `${c.known} known result${c.known === 1 ? "" : "s"} formalized in Lean` : null,
     c.warmup ? `${c.warmup} warm-up${c.warmup === 1 ? "" : "s"}` : null,
     c.step ? `${c.step} reduction step${c.step === 1 ? "" : "s"}` : null,

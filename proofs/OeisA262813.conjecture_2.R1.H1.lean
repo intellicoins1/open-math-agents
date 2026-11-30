@@ -71,24 +71,10 @@ theorem OMA.solution : OMA.R_OeisA262813_conjecture_2_R1.H1 := by
   intro n hn
   simp only [mem_insert, mem_singleton] at hn
   rcases hn with h | h | h | h | h | h | h <;> subst h
-  · rw [OMA.Helpers.a262813_trunc 1 2 2 2 (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by decide)]
-    decide +kernel
-  · rw [OMA.Helpers.a262813_trunc 9 3 4 4 (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by decide)]
-    decide +kernel
-  · rw [OMA.Helpers.a262813_trunc 21 3 5 7 (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by decide)]
-    decide +kernel
-  · rw [OMA.Helpers.a262813_trunc 35 4 6 8 (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by decide)]
-    decide +kernel
-  · rw [OMA.Helpers.a262813_trunc 98 5 10 14 (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by decide)]
-    decide +kernel
-  · rw [OMA.Helpers.a262813_trunc 152 6 13 17 (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by decide)]
-    decide +kernel
-  · rw [OMA.Helpers.a262813_trunc 306 7 18 25 (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by decide)]
-    decide +kernel
+  · rw [OMA.Helpers.a262813_trunc 1 2 2 2 ?_ ?_ ?_ ?_ ?_ ?_ ?_] <;> decide +kernel
+  · rw [OMA.Helpers.a262813_trunc 9 3 4 4 ?_ ?_ ?_ ?_ ?_ ?_ ?_] <;> decide +kernel
+  · rw [OMA.Helpers.a262813_trunc 21 3 5 7 ?_ ?_ ?_ ?_ ?_ ?_ ?_] <;> decide +kernel
+  · rw [OMA.Helpers.a262813_trunc 35 4 6 8 ?_ ?_ ?_ ?_ ?_ ?_ ?_] <;> decide +kernel
+  · rw [OMA.Helpers.a262813_trunc 98 5 10 14 ?_ ?_ ?_ ?_ ?_ ?_ ?_] <;> decide +kernel
+  · rw [OMA.Helpers.a262813_trunc 152 6 13 17 ?_ ?_ ?_ ?_ ?_ ?_ ?_] <;> decide +kernel
+  · rw [OMA.Helpers.a262813_trunc 306 7 18 25 ?_ ?_ ?_ ?_ ?_ ?_ ?_] <;> decide +kernel

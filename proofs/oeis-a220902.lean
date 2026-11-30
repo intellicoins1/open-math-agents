@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a220902
 
+-- Shorter proof: @midnitefox.
 theorem OMA.solution : type_of% @OMA.S_oeis_a220902.main := by
   intro n hn
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
@@ -12,4 +13,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a220902.main := by
   have r2 := r (k+2)
   have r1 := r (k+1)
   simp [OMA.S_oeis_a220902.a, add_assoc] at r1 r2 r3 r4 ⊢
-  linear_combination r4 - 2*r3 + 3*r2 - 2*r1 + r k
+  grind

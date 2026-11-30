@@ -74,7 +74,7 @@ theorem auxiliary_original {r s : ℕ} {F B : ℚ⟦X⟧}
     X * F⁻¹ ^ r * (F ^ r * F ^ s) = X * ((F⁻¹ * F) ^ r) * F ^ s := by ring
     _ = X * F ^ s := by rw [hiF, one_pow, mul_one]
 
-namespace Causal
+namespace Cs
 variable {R : Type*}
 
 /-- A coefficient operator is causal if output $n$ only uses input indices below $n$. -/
@@ -82,91 +82,91 @@ def IsCausal (T : (ℕ → R) → ℕ → R) : Prop :=
   ∀ n a b, (∀ k, k < n → a k = b k) → T a n = T b n
 
 /-- Coefficient recursion for a causal operator. -/
-def fixedPoint (T : (ℕ → R) → ℕ → R) (seed : ℕ → R) (n : ℕ) : R :=
-  T (fun k => if _h : k < n then fixedPoint T seed k else seed k) n
+def fP (T : (ℕ → R) → ℕ → R) (seed : ℕ → R) (n : ℕ) : R :=
+  T (fun k => if _h : k < n then fP T seed k else seed k) n
 termination_by n
 
-lemma fixedPoint_eq (T : (ℕ → R) → ℕ → R) (hT : IsCausal T) (seed : ℕ → R)
-    (n : ℕ) : fixedPoint T seed n = T (fixedPoint T seed) n := by
-  rw [fixedPoint]
+lemma fP_eq (T : (ℕ → R) → ℕ → R) (hT : IsCausal T) (seed : ℕ → R)
+    (n : ℕ) : fP T seed n = T (fP T seed) n := by
+  rw [fP]
   apply hT
   intro k hk
   simp [hk]
 
-end Causal
+end Cs
 
 namespace Hurwitz
 open Finset
 variable {R : Type*} [CommRing R]
 /-- Differentiation shifts an EGF coefficient sequence. -/
 def shift (a : ℕ → R) (n : ℕ) := a (n + 1)
-/-- The EGF product, recursively specified by its constant term and the product rule. -/
-def product (a b : ℕ → R) : ℕ → R
+/-- The EGF pr, recursively specified by its constant term and the pr rule. -/
+def pr (a b : ℕ → R) : ℕ → R
   | 0 => a 0 * b 0
-  | n + 1 => product (shift a) b n + product a (shift b) n
-@[simp] lemma product_zero (a b : ℕ → R) : product a b 0 = a 0 * b 0 := rfl
-lemma product_succ (a b : ℕ → R) (n : ℕ) :
-    product a b (n + 1) = product (shift a) b n + product a (shift b) n := rfl
-lemma product_comm (a b : ℕ → R) : product a b = product b a := by
+  | n + 1 => pr (shift a) b n + pr a (shift b) n
+@[simp] lemma pr_zero (a b : ℕ → R) : pr a b 0 = a 0 * b 0 := rfl
+lemma pr_succ (a b : ℕ → R) (n : ℕ) :
+    pr a b (n + 1) = pr (shift a) b n + pr a (shift b) n := rfl
+lemma pr_comm (a b : ℕ → R) : pr a b = pr b a := by
   funext n
   induction n generalizing a b with
   | zero => simp [mul_comm]
-  | succ n ih => rw [product_succ, product_succ, ih (shift a) b, ih a (shift b), add_comm]
-lemma map_product {S : Type*} [CommRing S] (φ : R →+* S) (a b : ℕ → R) :
-    φ ∘ product a b = product (φ ∘ a) (φ ∘ b) := by
+  | succ n ih => rw [pr_succ, pr_succ, ih (shift a) b, ih a (shift b), add_comm]
+lemma map_pr {S : Type*} [CommRing S] (φ : R →+* S) (a b : ℕ → R) :
+    φ ∘ pr a b = pr (φ ∘ a) (φ ∘ b) := by
   funext n
-  change φ (product a b n) = product (φ ∘ a) (φ ∘ b) n
+  change φ (pr a b n) = pr (φ ∘ a) (φ ∘ b) n
   induction n generalizing a b with
   | zero => simp
   | succ n ih =>
-    change φ (product (shift a) b n + product a (shift b) n) = _
+    change φ (pr (shift a) b n + pr a (shift b) n) = _
     rw [map_add, ih, ih]
     rfl
 
 /-- Derivatives at zero, rather than ordinary coefficients. -/
-noncomputable def jet (F : ℚ⟦X⟧) (n : ℕ) : ℚ := n.factorial * F.coeff n
-lemma jet_zero (F : ℚ⟦X⟧) : jet F 0 = F.constantCoeff := by simp [jet]
-lemma jet_derivative (F : ℚ⟦X⟧) : jet (derivative ℚ F) = shift (jet F) := by
+noncomputable def jt (F : ℚ⟦X⟧) (n : ℕ) : ℚ := n.factorial * F.coeff n
+lemma jt_zero (F : ℚ⟦X⟧) : jt F 0 = F.constantCoeff := by simp [jt]
+lemma jt_derivative (F : ℚ⟦X⟧) : jt (derivative ℚ F) = shift (jt F) := by
   funext n
-  simp only [jet, shift, coeff_derivative, Nat.factorial_succ, Nat.cast_mul]
+  simp only [jt, shift, coeff_derivative, Nat.factorial_succ, Nat.cast_mul]
   push_cast
   ring
-lemma jet_add (F G : ℚ⟦X⟧) : jet (F + G) = jet F + jet G := by
+lemma jt_add (F G : ℚ⟦X⟧) : jt (F + G) = jt F + jt G := by
   funext n
-  simp [jet, mul_add]
-lemma jet_product (F G : ℚ⟦X⟧) : jet (F * G) = product (jet F) (jet G) := by
+  simp [jt, mul_add]
+lemma jt_pr (F G : ℚ⟦X⟧) : jt (F * G) = pr (jt F) (jt G) := by
   funext n
   induction n generalizing F G with
-  | zero => simp [jet_zero]
+  | zero => simp [jt_zero]
   | succ n ih =>
-    change shift (jet (F * G)) n = _
-    rw [← jet_derivative, (derivative ℚ).leibniz]
+    change shift (jt (F * G)) n = _
+    rw [← jt_derivative, (derivative ℚ).leibniz]
     simp only [smul_eq_mul]
-    rw [jet_add]
-    simp only [Pi.add_apply, product_succ]
-    rw [ih, ih, jet_derivative, jet_derivative]
-    rw [product_comm (jet G) (shift (jet F)), add_comm]
+    rw [jt_add]
+    simp only [Pi.add_apply, pr_succ]
+    rw [ih, ih, jt_derivative, jt_derivative]
+    rw [pr_comm (jt G) (shift (jt F)), add_comm]
 
-lemma jet_egf (a : ℕ → ℤ) : jet (egf a) = Int.castRingHom ℚ ∘ a := by
+lemma jt_egf (a : ℕ → ℤ) : jt (egf a) = Int.castRingHom ℚ ∘ a := by
   funext n
-  simp only [jet, egf, coeff_mk, Function.comp_apply, Int.coe_castRingHom]
+  simp only [jt, egf, coeff_mk, Function.comp_apply, Int.coe_castRingHom]
   have hn : (n.factorial : ℚ) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
   field_simp
 
-def unitSequence : ℕ → R := fun n => if n = 0 then 1 else 0
-lemma jet_X_mul_succ (F : ℚ⟦X⟧) (n : ℕ) :
-    jet (X * F) (n + 1) = (n + 1) * jet F n := by
-  simp only [jet, coeff_succ_X_mul, Nat.factorial_succ, Nat.cast_mul]
+def uS : ℕ → R := fun n => if n = 0 then 1 else 0
+lemma jt_X_mul_succ (F : ℚ⟦X⟧) (n : ℕ) :
+    jt (X * F) (n + 1) = (n + 1) * jt F n := by
+  simp only [jt, coeff_succ_X_mul, Nat.factorial_succ, Nat.cast_mul]
   push_cast
   ring
 
-lemma product_congr (a b c d : ℕ → R) (n : ℕ)
+lemma pr_congr (a b c d : ℕ → R) (n : ℕ)
     (ha : ∀ k ≤ n, a k = c k) (hb : ∀ k ≤ n, b k = d k) :
-    product a b n = product c d n := by
+    pr a b n = pr c d n := by
   induction n generalizing a b c d with
   | zero => simp [ha 0 le_rfl, hb 0 le_rfl]
   | succ n ih =>
-    rw [product_succ, product_succ]
+    rw [pr_succ, pr_succ]
     congr 1
     · apply ih
       · exact fun k hk => ha _ (by omega)
@@ -176,48 +176,48 @@ lemma product_congr (a b c d : ℕ → R) (n : ℕ)
       · exact fun k hk => hb _ (by omega)
 
 /-- Powers in the integer EGF algebra. -/
-def power (a : ℕ → R) : ℕ → ℕ → R
-  | 0 => unitSequence
-  | k + 1 => product (power a k) a
+def pw (a : ℕ → R) : ℕ → ℕ → R
+  | 0 => uS
+  | k + 1 => pr (pw a k) a
 
-lemma power_congr (a b : ℕ → R) (k n : ℕ) (h : ∀ i ≤ n, a i = b i) :
-    power a k n = power b k n := by
+lemma pw_congr (a b : ℕ → R) (k n : ℕ) (h : ∀ i ≤ n, a i = b i) :
+    pw a k n = pw b k n := by
   induction k generalizing n with
   | zero => rfl
   | succ k ih =>
-    apply product_congr
+    apply pr_congr
     · intro i hi; exact ih i (fun j hj => h j (hj.trans hi))
     · exact h
 
-lemma map_power {S : Type*} [CommRing S] (φ : R →+* S) (a : ℕ → R) (k : ℕ) :
-    φ ∘ power a k = power (φ ∘ a) k := by
+lemma map_pw {S : Type*} [CommRing S] (φ : R →+* S) (a : ℕ → R) (k : ℕ) :
+    φ ∘ pw a k = pw (φ ∘ a) k := by
   induction k with
-  | zero => funext n; simp [power, unitSequence, Function.comp_apply]
-  | succ k ih => change φ ∘ product (power a k) a = _; rw [map_product, ih]; rfl
+  | zero => funext n; simp [pw, uS, Function.comp_apply]
+  | succ k ih => change φ ∘ pr (pw a k) a = _; rw [map_pr, ih]; rfl
 
 /-- Rational series reconstructed from its derivatives at zero. -/
-noncomputable def qegf (a : ℕ → ℚ) : ℚ⟦X⟧ := mk fun n => a n / n.factorial
+noncomputable def qe (a : ℕ → ℚ) : ℚ⟦X⟧ := mk fun n => a n / n.factorial
 
-lemma jet_qegf (a : ℕ → ℚ) : jet (qegf a) = a := by
+lemma jt_qe (a : ℕ → ℚ) : jt (qe a) = a := by
   funext n
-  simp only [jet, qegf, coeff_mk]
+  simp only [jt, qe, coeff_mk]
   have hn : (n.factorial : ℚ) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
   field_simp
 
-lemma jet_injective : Function.Injective jet := by
+lemma jt_injective : Function.Injective jt := by
   intro F G h
   ext n
   have he := congrFun h n
   exact mul_left_cancel₀ (by exact_mod_cast n.factorial_ne_zero) he
 
-lemma jet_one : jet (1 : ℚ⟦X⟧) = unitSequence := by
+lemma jt_one : jt (1 : ℚ⟦X⟧) = uS := by
   funext n
-  cases n <;> simp [jet, unitSequence]
+  cases n <;> simp [jt, uS]
 
-lemma jet_pow (F : ℚ⟦X⟧) (k : ℕ) : jet (F ^ k) = power (jet F) k := by
+lemma jt_pow (F : ℚ⟦X⟧) (k : ℕ) : jt (F ^ k) = pw (jt F) k := by
   induction k with
-  | zero => simpa [power] using jet_one
-  | succ k ih => rw [pow_succ, jet_product, ih]; rfl
+  | zero => simpa [pw] using jt_one
+  | succ k ih => rw [pow_succ, jt_pr, ih]; rfl
 
 /-- Finite ordinary coefficient formula for substitution by $xD(x)$. -/
 theorem coeff_subst_X_mul (F D : ℚ⟦X⟧) (n : ℕ) :
@@ -239,10 +239,10 @@ theorem coeff_subst_X_mul (F D : ℚ⟦X⟧) (n : ℕ) :
   simp [mul_pow, coeff_X_pow_mul', hle, smul_eq_mul]
 
 /-- The finite substitution formula with factorials absorbed into integer EGF coefficients. -/
-theorem jet_subst_X_mul (F D : ℚ⟦X⟧) (n : ℕ) :
-    jet (F.subst (X * D)) n =
-      ∑ k ∈ range (n + 1), (n.choose k : ℚ) * jet F k * jet (D ^ k) (n - k) := by
-  simp only [jet, coeff_subst_X_mul, mul_sum]
+theorem jt_subst_X_mul (F D : ℚ⟦X⟧) (n : ℕ) :
+    jt (F.subst (X * D)) n =
+      ∑ k ∈ range (n + 1), (n.choose k : ℚ) * jt F k * jt (D ^ k) (n - k) := by
+  simp only [jt, coeff_subst_X_mul, mul_sum]
   apply sum_congr rfl
   intro k hk
   have hkn : k ≤ n := Nat.lt_succ_iff.mp (mem_range.mp hk)
@@ -252,180 +252,180 @@ theorem jet_subst_X_mul (F D : ℚ⟦X⟧) (n : ℕ) :
   ring
 
 /-- Integral EGF substitution by $xD(x)$. -/
-def composition (a d : ℕ → R) (n : ℕ) : R :=
-  ∑ k ∈ range (n + 1), (n.choose k : R) * a k * power d k (n - k)
+def cp (a d : ℕ → R) (n : ℕ) : R :=
+  ∑ k ∈ range (n + 1), (n.choose k : R) * a k * pw d k (n - k)
 
-lemma jet_subst_qegf (a d : ℕ → ℚ) :
-    jet ((qegf a).subst (X * qegf d)) = composition a d := by
+lemma jt_subst_qe (a d : ℕ → ℚ) :
+    jt ((qe a).subst (X * qe d)) = cp a d := by
   funext n
-  rw [jet_subst_X_mul]
-  simp only [jet_qegf, jet_pow, composition]
+  rw [jt_subst_X_mul]
+  simp only [jt_qe, jt_pow, cp]
 
-lemma qegf_composition (a d : ℕ → ℚ) :
-    qegf (composition a d) = (qegf a).subst (X * qegf d) := by
-  apply jet_injective
-  rw [jet_qegf, jet_subst_qegf]
+lemma qe_cp (a d : ℕ → ℚ) :
+    qe (cp a d) = (qe a).subst (X * qe d) := by
+  apply jt_injective
+  rw [jt_qe, jt_subst_qe]
 
-lemma map_composition {S : Type*} [CommRing S] (φ : R →+* S) (a d : ℕ → R) :
-    φ ∘ composition a d = composition (φ ∘ a) (φ ∘ d) := by
+lemma map_cp {S : Type*} [CommRing S] (φ : R →+* S) (a d : ℕ → R) :
+    φ ∘ cp a d = cp (φ ∘ a) (φ ∘ d) := by
   funext n
-  simp only [composition, Function.comp_apply, map_sum, map_mul, map_natCast]
+  simp only [cp, Function.comp_apply, map_sum, map_mul, map_natCast]
   apply sum_congr rfl
   intro k hk
-  rw [← map_power]
+  rw [← map_pw]
   rfl
 
 
 
 /-- The EGF coefficients of the derivative of $xC(x)$. -/
-def logDerivative (c : ℕ → R) (n : ℕ) : R := (n + 1) * c n
+def lD (c : ℕ → R) (n : ℕ) : R := (n + 1) * c n
 
-def expOperator (c a : ℕ → R) : ℕ → R
+def eO (c a : ℕ → R) : ℕ → R
   | 0 => 1
-  | n + 1 => product a (logDerivative c) n
+  | n + 1 => pr a (lD c) n
 
-lemma expOperator_causal (c : ℕ → R) : Causal.IsCausal (expOperator c) := by
+lemma eO_causal (c : ℕ → R) : Cs.IsCausal (eO c) := by
   intro n a b h
   cases n with
   | zero => rfl
   | succ n =>
-    apply product_congr
+    apply pr_congr
     · exact fun k hk => h k (by omega)
     · intro k hk; rfl
 
 /-- Integral EGF exponential $\exp(xC(x))$, defined without division. -/
-def expSequence (c : ℕ → R) : ℕ → R :=
-  Causal.fixedPoint (expOperator c) 0
+def eS (c : ℕ → R) : ℕ → R :=
+  Cs.fP (eO c) 0
 
-lemma expSequence_zero (c : ℕ → R) : expSequence c 0 = 1 := by
-  exact Causal.fixedPoint_eq _ (expOperator_causal c) 0 0
+lemma eS_zero (c : ℕ → R) : eS c 0 = 1 := by
+  exact Cs.fP_eq _ (eO_causal c) 0 0
 
-lemma expSequence_succ (c : ℕ → R) (n : ℕ) :
-    expSequence c (n + 1) = product (expSequence c) (logDerivative c) n := by
-  exact Causal.fixedPoint_eq _ (expOperator_causal c) 0 (n + 1)
+lemma eS_succ (c : ℕ → R) (n : ℕ) :
+    eS c (n + 1) = pr (eS c) (lD c) n := by
+  exact Cs.fP_eq _ (eO_causal c) 0 (n + 1)
 
-lemma expSequence_congr (a b : ℕ → R) (n : ℕ) (h : ∀ k < n, a k = b k) :
-    expSequence a n = expSequence b n := by
+lemma eS_congr (a b : ℕ → R) (n : ℕ) (h : ∀ k < n, a k = b k) :
+    eS a n = eS b n := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
     cases n with
-    | zero => rw [expSequence_zero, expSequence_zero]
+    | zero => rw [eS_zero, eS_zero]
     | succ n =>
-      rw [expSequence_succ, expSequence_succ]
-      apply product_congr
+      rw [eS_succ, eS_succ]
+      apply pr_congr
       · intro k hk
         apply ih k (by omega)
         intro j hj
         exact h j (hj.trans (by omega))
       · intro k hk
-        simp only [logDerivative]
+        simp only [lD]
         rw [h k (by omega)]
 
-lemma map_expSequence {S : Type*} [CommRing S] (φ : R →+* S) (c : ℕ → R) :
-    φ ∘ expSequence c = expSequence (φ ∘ c) := by
+lemma map_eS {S : Type*} [CommRing S] (φ : R →+* S) (c : ℕ → R) :
+    φ ∘ eS c = eS (φ ∘ c) := by
   funext n
-  change φ (expSequence c n) = expSequence (φ ∘ c) n
+  change φ (eS c n) = eS (φ ∘ c) n
   induction n using Nat.strong_induction_on with
   | h n ih =>
     cases n with
-    | zero => simp [expSequence_zero]
+    | zero => simp [eS_zero]
     | succ n =>
-      rw [expSequence_succ, expSequence_succ]
-      change (φ ∘ product (expSequence c) (logDerivative c)) n = _
-      rw [map_product]
-      apply product_congr
+      rw [eS_succ, eS_succ]
+      change (φ ∘ pr (eS c) (lD c)) n = _
+      rw [map_pr]
+      apply pr_congr
       · exact fun k hk => ih k (by omega)
       · intro k hk
-        simp [logDerivative, Function.comp_apply]
+        simp [lD, Function.comp_apply]
 
-lemma jet_logDerivative (c : ℕ → ℚ) :
-    jet (derivative ℚ (X * qegf c)) = logDerivative c := by
+lemma jt_lD (c : ℕ → ℚ) :
+    jt (derivative ℚ (X * qe c)) = lD c := by
   funext n
-  rw [jet_derivative]
-  change jet (X * qegf c) (n + 1) = _
-  rw [jet_X_mul_succ, jet_qegf]
+  rw [jt_derivative]
+  change jt (X * qe c) (n + 1) = _
+  rw [jt_X_mul_succ, jt_qe]
   rfl
 
 /-- Identification of the division-free exponential with the rational exponential series. -/
-theorem jet_exp_X_qegf (c : ℕ → ℚ) :
-    jet ((exp ℚ).subst (X * qegf c)) = expSequence c := by
-  let G : ℚ⟦X⟧ := X * qegf c
+theorem jt_exp_X_qe (c : ℕ → ℚ) :
+    jt ((exp ℚ).subst (X * qe c)) = eS c := by
+  let G : ℚ⟦X⟧ := X * qe c
   let E : ℚ⟦X⟧ := (exp ℚ).subst G
   have hG0 : G.constantCoeff = 0 := by simp [G]
   have hG : HasSubst G := HasSubst.of_constantCoeff_zero' hG0
   have hd : derivative ℚ E = E * derivative ℚ G := by
     dsimp [E]
     rw [derivative_subst hG, derivative_exp]
-  have he0 : jet E 0 = 1 := by
-    rw [jet_zero]
+  have he0 : jt E 0 = 1 := by
+    rw [jt_zero]
     exact (constantCoeff_subst_of_zero (exp ℚ) G hG0).trans (by simp)
-  have hr (n : ℕ) : jet E (n + 1) = product (jet E) (logDerivative c) n := by
-    change shift (jet E) n = _
-    rw [← jet_derivative, hd, jet_product]
-    change product (jet E) (jet (derivative ℚ (X * qegf c))) n = _
-    rw [jet_logDerivative]
+  have hr (n : ℕ) : jt E (n + 1) = pr (jt E) (lD c) n := by
+    change shift (jt E) n = _
+    rw [← jt_derivative, hd, jt_pr]
+    change pr (jt E) (jt (derivative ℚ (X * qe c))) n = _
+    rw [jt_lD]
   funext n
-  change jet E n = expSequence c n
+  change jt E n = eS c n
   induction n using Nat.strong_induction_on with
   | h n ih =>
     cases n with
-    | zero => rw [he0, expSequence_zero]
+    | zero => rw [he0, eS_zero]
     | succ n =>
-      rw [hr, expSequence_succ]
-      apply product_congr
+      rw [hr, eS_succ]
+      apply pr_congr
       · exact fun k hk => ih k (by omega)
       · intro k hk; rfl
 
-lemma qegf_expSequence (c : ℕ → ℚ) :
-    qegf (expSequence c) = (exp ℚ).subst (X * qegf c) := by
-  apply jet_injective
-  rw [jet_qegf, jet_exp_X_qegf]
+lemma qe_eS (c : ℕ → ℚ) :
+    qe (eS c) = (exp ℚ).subst (X * qe c) := by
+  apply jt_injective
+  rw [jt_qe, jt_exp_X_qe]
 
-lemma egf_power (b : ℕ → ℤ) (k : ℕ) : egf (power b k) = egf b ^ k := by
-  apply jet_injective
-  rw [jet_egf, jet_pow, jet_egf, map_power]
+lemma egf_pw (b : ℕ → ℤ) (k : ℕ) : egf (pw b k) = egf b ^ k := by
+  apply jt_injective
+  rw [jt_egf, jt_pow, jt_egf, map_pw]
 
-lemma egf_composition (a d : ℕ → ℤ) :
-    egf (composition a d) = (egf a).subst (X * egf d) := by
-  change qegf (Int.castRingHom ℚ ∘ composition a d) =
-    (qegf (Int.castRingHom ℚ ∘ a)).subst (X * qegf (Int.castRingHom ℚ ∘ d))
-  rw [map_composition, qegf_composition]
+lemma egf_cp (a d : ℕ → ℤ) :
+    egf (cp a d) = (egf a).subst (X * egf d) := by
+  change qe (Int.castRingHom ℚ ∘ cp a d) =
+    (qe (Int.castRingHom ℚ ∘ a)).subst (X * qe (Int.castRingHom ℚ ∘ d))
+  rw [map_cp, qe_cp]
 
-lemma egf_expSequence (c : ℕ → ℤ) :
-    egf (expSequence c) = (exp ℚ).subst (X * egf c) := by
-  change qegf (Int.castRingHom ℚ ∘ expSequence c) =
-    (exp ℚ).subst (X * qegf (Int.castRingHom ℚ ∘ c))
-  rw [map_expSequence, qegf_expSequence]
+lemma egf_eS (c : ℕ → ℤ) :
+    egf (eS c) = (exp ℚ).subst (X * egf c) := by
+  change qe (Int.castRingHom ℚ ∘ eS c) =
+    (exp ℚ).subst (X * qe (Int.castRingHom ℚ ∘ c))
+  rw [map_eS, qe_eS]
 
 
-lemma composition_zero (a d : ℕ → R) : composition a d 0 = a 0 := by
-  simp [composition, power, unitSequence]
+lemma cp_zero (a d : ℕ → R) : cp a d 0 = a 0 := by
+  simp [cp, pw, uS]
 
 /-- The auxiliary source operator on integral EGF coefficients. -/
-def auxiliaryOperator (r : ℕ) (b : ℕ → R) : ℕ → R :=
-  composition (expSequence (power b 3)) (power b r)
+def aO (r : ℕ) (b : ℕ → R) : ℕ → R :=
+  cp (eS (pw b 3)) (pw b r)
 
 /-- A coefficient of the source operator uses only strictly earlier input coefficients. -/
-theorem auxiliaryOperator_causal (r : ℕ) : Causal.IsCausal (auxiliaryOperator r (R := R)) := by
+theorem aO_causal (r : ℕ) : Cs.IsCausal (aO r (R := R)) := by
   intro n a b h
-  unfold auxiliaryOperator composition
+  unfold aO cp
   apply sum_congr rfl
   intro k hk
   have hkn : k ≤ n := Nat.lt_succ_iff.mp (mem_range.mp hk)
   cases k with
-  | zero => simp [power, expSequence_zero]
+  | zero => simp [pw, eS_zero]
   | succ k =>
-    have ho : expSequence (power a 3) (k + 1) = expSequence (power b 3) (k + 1) := by
-      apply expSequence_congr
+    have ho : eS (pw a 3) (k + 1) = eS (pw b 3) (k + 1) := by
+      apply eS_congr
       intro i hi
-      apply power_congr
+      apply pw_congr
       intro j hj
       exact h j (lt_of_le_of_lt hj (lt_of_lt_of_le hi hkn))
-    have hi : power (power a r) (k + 1) (n - (k + 1)) =
-        power (power b r) (k + 1) (n - (k + 1)) := by
-      apply power_congr
+    have hi : pw (pw a r) (k + 1) (n - (k + 1)) =
+        pw (pw b r) (k + 1) (n - (k + 1)) := by
+      apply pw_congr
       intro i hi
-      apply power_congr
+      apply pw_congr
       intro j hj
       apply h
       omega
@@ -437,33 +437,33 @@ namespace Source
 open Hurwitz PowerSeries
 
 /-- An integral auxiliary fixed point for the complementary-exponent family. -/
-def b (r : ℕ) : ℕ → ℤ := Causal.fixedPoint (auxiliaryOperator r) 0
+def b (r : ℕ) : ℕ → ℤ := Cs.fP (aO r) 0
 
-lemma b_fixed (r : ℕ) : auxiliaryOperator r (b r) = b r := by
+lemma b_fixed (r : ℕ) : aO r (b r) = b r := by
   funext n
-  exact (Causal.fixedPoint_eq _ (auxiliaryOperator_causal r) 0 n).symm
+  exact (Cs.fP_eq _ (aO_causal r) 0 n).symm
 
 /-- EGF coefficients of the normalized source solution. -/
-def a (r : ℕ) : ℕ → ℤ := expSequence (power (b r) 3)
+def a (r : ℕ) : ℕ → ℤ := eS (pw (b r) 3)
 
 lemma b_zero (r : ℕ) : b r 0 = 1 := by
   rw [← congrFun (b_fixed r) 0]
-  exact (composition_zero _ _).trans (expSequence_zero _)
+  exact (cp_zero _ _).trans (eS_zero _)
 
 lemma generating_function (r : ℕ) :
     egf (a r) = (exp ℚ).subst (X * egf (b r) ^ 3) := by
-  rw [a, egf_expSequence, egf_power]
+  rw [a, egf_eS, egf_pw]
 
 lemma auxiliary_function (r : ℕ) :
     egf (b r) = (egf (a r)).subst (X * egf (b r) ^ r) := by
   conv_lhs => rw [← b_fixed r]
-  change egf (composition (a r) (power (b r) r)) = _
-  rw [egf_composition, egf_power]
+  change egf (cp (a r) (pw (b r) r)) = _
+  rw [egf_cp, egf_pw]
 
 /-- The constructed integer EGF satisfies the original source equation. -/
 theorem original (r s : ℕ) (hrs : r + s = 3) : Original r s (egf (a r)) := by
   apply auxiliary_original (B := egf (b r))
-  · simpa [← jet_zero, jet_egf, Function.comp_apply] using
+  · simpa [← jt_zero, jt_egf, Function.comp_apply] using
       congrArg (Int.castRingHom ℚ) (b_zero r)
   · exact auxiliary_function r
   · rw [hrs]

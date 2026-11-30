@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a032357
 
+-- Shorter proof: @midnitefox.
 open OMA.S_oeis_a032357 Finset in
 theorem OMA.solution : type_of% @OMA.S_oeis_a032357.main := by
   intro n hn
@@ -12,6 +13,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a032357.main := by
   have d (j : ℕ) : a (j+1) = catalan (j+1) - a j := by
     rw [a, sum_range_succ, a, eq_sub_iff_add_eq', ← add_assoc, ← sum_add_distrib, sum_eq_zero] <;>
     simp +contextual [Nat.succ_sub, Nat.le_of_lt_succ, pow_succ]
-  have := r (k+1)
-  simp [d, add_assoc] at *
-  linear_combination this
+  grind

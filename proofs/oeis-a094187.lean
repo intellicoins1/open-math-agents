@@ -1,12 +1,5 @@
 import OMAStatements.S_oeis_a094187
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
+import Mathlib
 
 namespace OpenMath.A094187
 

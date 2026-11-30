@@ -1,13 +1,4 @@
 import OMAReductions.R_Erdos1189_erdos_1189_variants_bbmst_R1
-import Mathlib.Algebra.GCDMonoid.Finset
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Finset.Prod
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Int.Interval
-import Mathlib.Data.Int.ModEq
-import Mathlib.Data.Set.Finite.Basic
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Ring
 
 /-!
 Credit: @grp06
@@ -16,10 +7,10 @@ R. Morris, J. Sahasrabudhe and M. Tiba, *The structure and number of Erdős
 covering systems*, https://arxiv.org/html/1904.04806#S1.Ex3.
 -/
 
-private abbrev ModulusLCM (S : Finset (ℕ × ℤ)) : ℕ :=
+abbrev ModulusLCM (S : Finset (ℕ × ℤ)) : ℕ :=
   S.lcm Prod.fst
 
-private theorem lcm_pos {S : Finset (ℕ × ℤ)}
+theorem lcm_pos {S : Finset (ℕ × ℤ)}
     (h : ∀ p ∈ S, 1 < p.1) : 0 < ModulusLCM S := by
   refine Nat.pos_of_ne_zero ?_
   intro hz
@@ -27,7 +18,7 @@ private theorem lcm_pos {S : Finset (ℕ × ℤ)}
   have hp1 := h p hp
   omega
 
-private theorem shift_preserves_noncoverage {m L i : ℕ} {r a : ℤ}
+theorem shift_preserves_noncoverage {m L i : ℕ} {r a : ℤ}
     (hd : m ∣ L) (hr : ¬ r ≡ a [ZMOD (m : ℤ)]) :
     ¬ r + (i : ℤ) * (L : ℤ) ≡ a [ZMOD (m : ℤ)] := by
   have hdZ : (m : ℤ) ∣ (L : ℤ) := Int.natCast_dvd_natCast.mpr hd
@@ -35,7 +26,7 @@ private theorem shift_preserves_noncoverage {m L i : ℕ} {r a : ℤ}
     Int.add_modEq_left_iff.mpr (hdZ.trans (dvd_mul_left (L : ℤ) (i : ℤ)))
   exact fun h => hr (hshift.symm.trans h)
 
-private theorem dvd_gap {m L i j : ℕ} {r a : ℤ} (hij : i ≤ j)
+theorem dvd_gap {m L i j : ℕ} {r a : ℤ} (hij : i ≤ j)
     (hi : r + (i : ℤ) * (L : ℤ) ≡ a [ZMOD (m : ℤ)])
     (hj : r + (j : ℤ) * (L : ℤ) ≡ a [ZMOD (m : ℤ)]) :
     m ∣ (j - i) * L := by
@@ -46,7 +37,7 @@ private theorem dvd_gap {m L i j : ℕ} {r a : ℤ} (hij : i ≤ j)
     ((j : ℤ) - (i : ℤ)) * (L : ℤ) by ring] at h
   exact h
 
-private theorem extend_lcm {A S : Finset (ℕ × ℤ)} {k : ℕ}
+theorem extend_lcm {A S : Finset (ℕ × ℤ)} {k : ℕ}
     (hmods : ∀ p ∈ A, 1 < p.1)
     (cover : ∀ z : ℤ, ∃ p ∈ A, z ≡ p.2 [ZMOD (p.1 : ℤ)])
     (witness : ∀ p ∈ A, ∃ z : ℤ, z ≡ p.2 [ZMOD (p.1 : ℤ)] ∧

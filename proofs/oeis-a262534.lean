@@ -55,55 +55,12 @@ lemma dvd_of_totient {a : ℕ} (ha : 1 ≤ a) (h : Nat.totient (2 ^ a - 1) = 2 ^
 lemma tot_pow (a : ℕ) (ha : 0 < a) : Nat.totient (2 ^ a) = 2 ^ (a - 1) := by
   rw [Nat.totient_prime_pow Nat.prime_two ha]; simp
 
-lemma mem_3 : OMA.S_oeis_a262534.InA262534 3 := by
-  refine ⟨by norm_num, ?_, ?_⟩ <;> decide
-
-lemma mem_5 : OMA.S_oeis_a262534.InA262534 5 := by
-  refine ⟨by norm_num, ?_, ?_⟩ <;> decide
-
-lemma mem_17 : OMA.S_oeis_a262534.InA262534 17 := by
-  refine ⟨by norm_num, ?_, ?_⟩
-  · rw [show (17 - 2 : ℕ) = 3 * 5 by norm_num, show (17 - 1 : ℕ) = 2 ^ 4 by norm_num,
-      tot_pow 4 (by norm_num), Nat.totient_mul (by norm_num), Nat.totient_prime (by norm_num),
-      Nat.totient_prime (by norm_num)]
-    norm_num
-  · rw [show (17 - 1 : ℕ) = 2 ^ 4 by norm_num, tot_pow 4 (by norm_num)]
-    norm_num
-
-lemma mem_257 : OMA.S_oeis_a262534.InA262534 257 := by
-  refine ⟨by norm_num, ?_, ?_⟩
-  · rw [show (257 - 2 : ℕ) = 3 * (5 * 17) by norm_num, show (257 - 1 : ℕ) = 2 ^ 8 by norm_num,
-      tot_pow 8 (by norm_num), Nat.totient_mul (by norm_num), Nat.totient_mul (by norm_num),
-      Nat.totient_prime (by norm_num), Nat.totient_prime (by norm_num),
-      Nat.totient_prime (by norm_num)]
-    norm_num
-  · rw [show (257 - 1 : ℕ) = 2 ^ 8 by norm_num, tot_pow 8 (by norm_num)]
-    norm_num
-
-lemma mem_65537 : OMA.S_oeis_a262534.InA262534 65537 := by
-  refine ⟨by norm_num, ?_, ?_⟩
-  · rw [show (65537 - 2 : ℕ) = 3 * (5 * (17 * 257)) by norm_num,
-      show (65537 - 1 : ℕ) = 2 ^ 16 by norm_num,
-      tot_pow 16 (by norm_num), Nat.totient_mul (by norm_num), Nat.totient_mul (by norm_num),
-      Nat.totient_mul (by norm_num),
-      Nat.totient_prime (by norm_num), Nat.totient_prime (by norm_num),
-      Nat.totient_prime (by norm_num), Nat.totient_prime (by norm_num)]
-    norm_num
-  · rw [show (65537 - 1 : ℕ) = 2 ^ 16 by norm_num, tot_pow 16 (by norm_num)]
-    norm_num
-
-lemma mem_big : OMA.S_oeis_a262534.InA262534 4294967297 := by
-  refine ⟨by norm_num, ?_, ?_⟩
-  · rw [show (4294967297 - 2 : ℕ) = 3 * (5 * (17 * (257 * 65537))) by norm_num,
-      show (4294967297 - 1 : ℕ) = 2 ^ 32 by norm_num,
-      tot_pow 32 (by norm_num), Nat.totient_mul (by norm_num), Nat.totient_mul (by norm_num),
-      Nat.totient_mul (by norm_num), Nat.totient_mul (by norm_num),
-      Nat.totient_prime (by norm_num), Nat.totient_prime (by norm_num),
-      Nat.totient_prime (by norm_num), Nat.totient_prime (by norm_num),
-      Nat.totient_prime (by norm_num)]
-    norm_num
-  · rw [show (4294967297 - 1 : ℕ) = 2 ^ 32 by norm_num, tot_pow 32 (by norm_num)]
-    norm_num
+lemma mem (k a m : ℕ) (h2 : k - 2 = m := by norm_num) (h1 : k - 1 = 2 ^ a := by norm_num)
+    (hm : m.totient = 2 ^ (a - 1) := by
+      simp (disch := norm_num) only [Nat.totient_mul, Nat.totient_prime, Nat.totient_one] <;> norm_num)
+    (ha : 0 < a := by norm_num) (h3 : 3 ≤ k := by norm_num) (hk : k ≤ 4294967297 := by norm_num) :
+    OMA.S_oeis_a262534.InA262534 k ∧ k ≤ 4294967297 :=
+  ⟨⟨h3, by rw [h2, h1, hm, tot_pow a ha], by rw [h1, tot_pow a ha, ← pow_succ']; congr 1; omega⟩, hk⟩
 
 end OMA.A262534
 
@@ -126,12 +83,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a262534.main := by
     have hk : k = 2 ^ a + 1 := by omega
     subst hi
     interval_cases i <;> simp_all
-  · intro hk
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hk
-    rcases hk with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨OMA.A262534.mem_3, by norm_num⟩
-    · exact ⟨OMA.A262534.mem_5, by norm_num⟩
-    · exact ⟨OMA.A262534.mem_17, by norm_num⟩
-    · exact ⟨OMA.A262534.mem_257, by norm_num⟩
-    · exact ⟨OMA.A262534.mem_65537, by norm_num⟩
-    · exact ⟨OMA.A262534.mem_big, by norm_num⟩
+  · simp only [Finset.mem_insert, Finset.mem_singleton]
+    rintro (rfl | rfl | rfl | rfl | rfl | rfl)
+    exacts [OMA.A262534.mem _ 1 1, OMA.A262534.mem _ 2 3, OMA.A262534.mem _ 4 (3 * 5),
+      OMA.A262534.mem _ 8 (3 * (5 * 17)), OMA.A262534.mem _ 16 (3 * (5 * (17 * 257))),
+      OMA.A262534.mem _ 32 (3 * (5 * (17 * (257 * 65537))))]

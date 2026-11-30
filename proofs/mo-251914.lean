@@ -1,44 +1,45 @@
 import OMAStatements.S_mo_251914
 
+/-!
+# An equivalent witness for Brendan Fong’s span comparison
+
+Question and source: Brendan Fong, MathOverflow 251914 (2016).
+https://mathoverflow.net/questions/251914
+
+The test works for any pullback-stable class of arrows. In particular one may
+take the left class of Fong’s stable factorisation system and restrict the
+legs of the span to his chosen subcategory. The witnessing cospan may be
+chosen independently of the pushout.
+-/
+
 open CategoryTheory CategoryTheory.Limits
 
--- Source problem: Brendan Fong, https://mathoverflow.net/questions/251914
--- Proof credit: @grp06
 theorem OMA.solution : type_of% @OMA.S_mo_251914.main := by
   intro C cat hasPullbacks hasPushouts E M A factorization stable uniqueFillers
     containsIsomorphisms composition cobaseChange N X Y f g hf hg
   constructor
-  · intro hc
-    exact ⟨pushout f g, pushout.inl f g, pushout.inr f g, pushout.condition, hc⟩
-  · rintro ⟨T, i, j, h, hd⟩
-    let inl := pushout.inl f g
-    let inr := pushout.inr f g
-    let P := pullback inl inr
-    let Q := pullback i j
-    let c : N ⟶ P := pullback.lift f g (pushout.condition (f := f) (g := g))
-    let d : N ⟶ Q := pullback.lift f g h
-    have compatibility : pullback.fst inl inr ≫ i = pullback.snd inl inr ≫ j := by
-      have composed := congrArg (fun k => k ≫ pushout.desc i j h)
-        (pullback.condition (f := inl) (g := inr))
-      simpa only [inl, inr, Category.assoc, pushout.inl_desc, pushout.inr_desc]
-        using composed
-    let m : P ⟶ Q := pullback.lift (pullback.fst inl inr) (pullback.snd inl inr) compatibility
-    have m_fst : m ≫ pullback.fst i j = pullback.fst inl inr := by
-      simp only [m, pullback.lift_fst]
-    have m_snd : m ≫ pullback.snd i j = pullback.snd inl inr := by
-      simp only [m, pullback.lift_snd]
-    letI : Mono m := by
+  · intro hk
+    exact ⟨pushout f g, pushout.inl f g, pushout.inr f g, pushout.condition, hk⟩
+  · rintro ⟨T, i, j, h, he⟩
+    let m := pullback.map (pushout.inl f g) (pushout.inr f g) i j
+      (𝟙 X) (𝟙 Y) (pushout.desc i j h) (by simp [pushout.inl_desc]) (by simp [pushout.inr_desc])
+    have m_fst : m ≫ pullback.fst i j = pullback.fst (pushout.inl f g) (pushout.inr f g) := by
+      simp [m, pullback.map, pullback.lift_fst]
+    have m_snd : m ≫ pullback.snd i j = pullback.snd (pushout.inl f g) (pushout.inr f g) := by
+      simp [m, pullback.map, pullback.lift_snd]
+    have m_mono : Mono m := by
       constructor
-      intro W u v huv
+      intro W a b hab
       apply pullback.hom_ext
       · simpa only [Category.assoc, m_fst] using
-          congrArg (fun k => k ≫ pullback.fst i j) huv
+          congrArg (fun z => z ≫ pullback.fst i j) hab
       · simpa only [Category.assoc, m_snd] using
-          congrArg (fun k => k ≫ pullback.snd i j) huv
-    have factor : c ≫ m = d := by
+          congrArg (fun z => z ≫ pullback.snd i j) hab
+    apply E.of_postcomp (W' := MorphismProperty.monomorphisms C) _ m m_mono
+    have eq : pullback.lift f g (pushout.condition (f := f) (g := g)) ≫ m =
+        pullback.lift f g h := by
       apply pullback.hom_ext
-      · simp only [Category.assoc, m_fst, c, d, pullback.lift_fst]
-      · simp only [Category.assoc, m_snd, c, d, pullback.lift_snd]
-    have sq : IsPullback (𝟙 N) c d m :=
-      IsPullback.of_horiz_isIso_mono ⟨by simpa only [Category.id_comp] using factor.symm⟩
-    exact MorphismProperty.IsStableUnderBaseChange.of_isPullback sq hd
+      · simp only [Category.assoc, m_fst, pullback.lift_fst]
+      · simp only [Category.assoc, m_snd, pullback.lift_snd]
+    rw [eq]
+    exact he

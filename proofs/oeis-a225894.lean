@@ -462,23 +462,14 @@ private def dp : ℕ → Fin 20 → ℕ
 private lemma dp_succ_eq (n : ℕ) (s' : Fin 20) :
     dp (n + 1) s' = ∑ s : Fin 20, ∑ a : Fin 4, if dfaTrans s a = s' then dp n s else 0 := rfl
 
-private def tbl_0 (s : Fin 20) : ℕ :=
-  (if s.1 < 10 then (if s.1 < 5 then (if s.1 < 2 then (if s.1 < 1 then 1 else 0) else (if s.1 < 3 then 0 else (if s.1 < 4 then 0 else 0))) else (if s.1 < 7 then (if s.1 < 6 then 0 else 0) else (if s.1 < 8 then 0 else (if s.1 < 9 then 0 else 0)))) else (if s.1 < 15 then (if s.1 < 12 then (if s.1 < 11 then 0 else 0) else (if s.1 < 13 then 0 else (if s.1 < 14 then 0 else 0))) else (if s.1 < 17 then (if s.1 < 16 then 0 else 0) else (if s.1 < 18 then 0 else (if s.1 < 19 then 0 else 0)))))
-private def tbl_1 (s : Fin 20) : ℕ :=
-  (if s.1 < 10 then (if s.1 < 5 then (if s.1 < 2 then (if s.1 < 1 then 0 else 1) else (if s.1 < 3 then 1 else (if s.1 < 4 then 1 else 1))) else (if s.1 < 7 then (if s.1 < 6 then 0 else 0) else (if s.1 < 8 then 0 else (if s.1 < 9 then 0 else 0)))) else (if s.1 < 15 then (if s.1 < 12 then (if s.1 < 11 then 0 else 0) else (if s.1 < 13 then 0 else (if s.1 < 14 then 0 else 0))) else (if s.1 < 17 then (if s.1 < 16 then 0 else 0) else (if s.1 < 18 then 0 else (if s.1 < 19 then 0 else 0)))))
-private def tbl_2 (s : Fin 20) : ℕ :=
-  (if s.1 < 10 then (if s.1 < 5 then (if s.1 < 2 then (if s.1 < 1 then 0 else 1) else (if s.1 < 3 then 3 else (if s.1 < 4 then 0 else 1))) else (if s.1 < 7 then (if s.1 < 6 then 1 else 1) else (if s.1 < 8 then 1 else (if s.1 < 9 then 4 else 1)))) else (if s.1 < 15 then (if s.1 < 12 then (if s.1 < 11 then 1 else 1) else (if s.1 < 13 then 1 else (if s.1 < 14 then 0 else 0))) else (if s.1 < 17 then (if s.1 < 16 then 0 else 0) else (if s.1 < 18 then 0 else (if s.1 < 19 then 0 else 0)))))
-private def tbl_3 (s : Fin 20) : ℕ :=
-  (if s.1 < 10 then (if s.1 < 5 then (if s.1 < 2 then (if s.1 < 1 then 0 else 1) else (if s.1 < 3 then 7 else (if s.1 < 4 then 0 else 1))) else (if s.1 < 7 then (if s.1 < 6 then 1 else 1) else (if s.1 < 8 then 2 else (if s.1 < 9 then 31 else 2)))) else (if s.1 < 15 then (if s.1 < 12 then (if s.1 < 11 then 3 else 1) else (if s.1 < 13 then 2 else (if s.1 < 14 then 3 else 1))) else (if s.1 < 17 then (if s.1 < 16 then 1 else 1) else (if s.1 < 18 then 3 else (if s.1 < 19 then 2 else 1)))))
-private def tbl_4 (s : Fin 20) : ℕ :=
-  (if s.1 < 10 then (if s.1 < 5 then (if s.1 < 2 then (if s.1 < 1 then 0 else 1) else (if s.1 < 3 then 13 else (if s.1 < 4 then 0 else 1))) else (if s.1 < 7 then (if s.1 < 6 then 1 else 1) else (if s.1 < 8 then 3 else (if s.1 < 9 then 178 else 3)))) else (if s.1 < 15 then (if s.1 < 12 then (if s.1 < 11 then 6 else 1) else (if s.1 < 13 then 3 else (if s.1 < 14 then 10 else 2))) else (if s.1 < 17 then (if s.1 < 16 then 2 else 3) else (if s.1 < 18 then 17 else (if s.1 < 19 then 7 else 4)))))
-private def tbl_5 (s : Fin 20) : ℕ :=
-  (if s.1 < 10 then (if s.1 < 5 then (if s.1 < 2 then (if s.1 < 1 then 0 else 1) else (if s.1 < 3 then 21 else (if s.1 < 4 then 0 else 1))) else (if s.1 < 7 then (if s.1 < 6 then 1 else 1) else (if s.1 < 8 then 4 else (if s.1 < 9 then 862 else 4)))) else (if s.1 < 15 then (if s.1 < 12 then (if s.1 < 11 then 10 else 1) else (if s.1 < 13 then 4 else (if s.1 < 14 then 23 else 3))) else (if s.1 < 17 then (if s.1 < 16 then 3 else 6) else (if s.1 < 18 then 53 else (if s.1 < 19 then 16 else 10)))))
-private def tbl_6 (s : Fin 20) : ℕ :=
-  (if s.1 < 10 then (if s.1 < 5 then (if s.1 < 2 then (if s.1 < 1 then 0 else 1) else (if s.1 < 3 then 31 else (if s.1 < 4 then 0 else 1))) else (if s.1 < 7 then (if s.1 < 6 then 1 else 1) else (if s.1 < 8 then 5 else (if s.1 < 9 then 3792 else 5)))) else (if s.1 < 15 then (if s.1 < 12 then (if s.1 < 11 then 15 else 1) else (if s.1 < 13 then 5 else (if s.1 < 14 then 44 else 4))) else (if s.1 < 17 then (if s.1 < 16 then 4 else 10) else (if s.1 < 18 then 126 else (if s.1 < 19 then 30 else 20)))))
-private def tbl_7 (s : Fin 20) : ℕ :=
-  (if s.1 < 10 then (if s.1 < 5 then (if s.1 < 2 then (if s.1 < 1 then 0 else 1) else (if s.1 < 3 then 43 else (if s.1 < 4 then 0 else 1))) else (if s.1 < 7 then (if s.1 < 6 then 1 else 1) else (if s.1 < 8 then 6 else (if s.1 < 9 then 15857 else 6)))) else (if s.1 < 15 then (if s.1 < 12 then (if s.1 < 11 then 21 else 1) else (if s.1 < 13 then 6 else (if s.1 < 14 then 75 else 5))) else (if s.1 < 17 then (if s.1 < 16 then 5 else 15) else (if s.1 < 18 then 255 else (if s.1 < 19 then 50 else 35)))))
-
+private def tbl_0 : Fin 20 → ℕ := ![1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+private def tbl_1 : Fin 20 → ℕ := ![0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+private def tbl_2 : Fin 20 → ℕ := ![0,1,3,0,1,1,1,1,4,1,1,1,1,0,0,0,0,0,0,0]
+private def tbl_3 : Fin 20 → ℕ := ![0,1,7,0,1,1,1,2,31,2,3,1,2,3,1,1,1,3,2,1]
+private def tbl_4 : Fin 20 → ℕ := ![0,1,13,0,1,1,1,3,178,3,6,1,3,10,2,2,3,17,7,4]
+private def tbl_5 : Fin 20 → ℕ := ![0,1,21,0,1,1,1,4,862,4,10,1,4,23,3,3,6,53,16,10]
+private def tbl_6 : Fin 20 → ℕ := ![0,1,31,0,1,1,1,5,3792,5,15,1,5,44,4,4,10,126,30,20]
+private def tbl_7 : Fin 20 → ℕ := ![0,1,43,0,1,1,1,6,15857,6,21,1,6,75,5,5,15,255,50,35]
 private lemma dp_eq_tbl_0 (s : Fin 20) : dp 0 s = tbl_0 s := by revert s; decide
 private lemma dp_step_ok_1 : ∀ s' : Fin 20,
     (∑ s : Fin 20, ∑ a : Fin 4, if dfaTrans s a = s' then tbl_0 s else 0) = tbl_1 s' := by decide

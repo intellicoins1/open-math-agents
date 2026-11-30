@@ -120,7 +120,7 @@ theorem recurrence (n : ℕ) (hn : 6 < n) :
     (on n : ℤ) = 3 * on (n - 1) - 3 * on (n - 2) + on (n - 3) := by
   rw [closed_form n (by omega), closed_form (n - 1) (by omega), closed_form (n - 2) (by omega),
     closed_form (n - 3) (by omega)]
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 7 := ⟨n - 7, by omega⟩
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 7 ≤ n)
   rw [show k + 7 - 1 = k + 6 by omega, show k + 7 - 2 = k + 5 by omega,
     show k + 7 - 3 = k + 4 by omega]
   push_cast; ring
@@ -154,12 +154,7 @@ theorem gf : mk (fun n => (on n : ℤ)) * (1 - X) ^ 3 =
     norm_num at h4 h5 h6
     interval_cases n <;> simp [h0, h1, h2, h3, h4, h5, h6]
   · have r := recurrence n (by omega)
-    simp only [show 1 ≤ n by omega, show 2 ≤ n by omega, show 3 ≤ n by omega,
-      show 4 ≤ n by omega, show 5 ≤ n by omega, show 6 ≤ n by omega, if_true,
-      show n ≠ 0 by omega, show n ≠ 1 by omega, show n ≠ 2 by omega, show n ≠ 3 by omega,
-      show n ≠ 4 by omega, show n ≠ 5 by omega, show n ≠ 6 by omega, show n - 1 ≠ 0 by omega,
-      show n - 2 ≠ 0 by omega, show n - 3 ≠ 0 by omega, show n - 4 ≠ 0 by omega,
-      show n - 5 ≠ 0 by omega, show n - 6 ≠ 0 by omega, if_false]
+    simp (disch := omega) only [if_true, if_false, if_pos, if_neg]
     linear_combination r
 
 end OMA.S_oeis_a273443

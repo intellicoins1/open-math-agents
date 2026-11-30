@@ -1,6 +1,7 @@
 import OMAStatements.S_oeis_a097967
 import Mathlib
 
+-- Shorter proof: @midnitefox.
 open OMA.S_oeis_a097967 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a097967.main := by
   have b (f : ℕ → ℤ) (n : ℕ) : ∑ k ∈ Finset.range (n + 1), f k = f 0 + ∑ k ∈ Finset.Icc 1 n, f k := by
@@ -21,8 +22,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a097967.main := by
     simp only [Nat.descFactorial_zero, Nat.choose_zero_right, Nat.cast_one] at h1 h2
     rw [hQ, a, Finset.sum_add_distrib]
     linarith
-  intro n hn
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 5 := ⟨n - 5, by omega⟩
-  simp only [Nat.reduceSubDiff, Nat.add_sub_cancel, ha, q]
-  push_cast
-  ring
+  grind

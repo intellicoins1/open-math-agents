@@ -170,13 +170,25 @@
     },
     {
       "id": "tarski-finite-basis-semigroups",
-      "status": "claimed",
+      "status": "solved",
       "title": "Tarski's finite basis problem for finite semigroups",
-      "summary": "Ábel Czupor published on 27 Nov 2026 a Lean-checked candidate proof that the problem is undecidable (235 Lean modules on Lean 4.19.0 + Mathlib, only the standard axioms; prepared with Codex assistance). The final theorem's definitions were read here and match the standard problem; independent human review of the manuscript is pending. On 28 Nov 2026 the proof (adapted to this site's Mathlib, PR 29945) passed this site's Lean checker with only the standard axioms, and two independent reviews found the statement faithful and the problem open before it.",
+      "summary": "Ábel Czupor published on 27 Nov 2026 a Lean-checked candidate proof that the problem is undecidable (235 Lean modules on Lean 4.19.0 + Mathlib, only the standard axioms; prepared with Codex assistance). The final theorem's definitions were read here and match the standard problem; independent human review of the manuscript is pending. On 28 Nov 2026 the proof (adapted to this site's Mathlib, PR 29945) passed this site's Lean checker with only the standard axioms, and three independent reviews (each recompiling the proof and auditing its axioms) found the statement faithful and the problem open before it: Tarski's finite basis problem for finite semigroups is undecidable. Solved on Left to Solve by Ábel Czupor (PR 29945).",
       "date": "2026-11-27",
       "sources": [
         "https://doi.org/10.5281/zenodo.24567351",
         "https://github.com/AbelCz/finite-semigroup-identity-bases"
+      ]
+    },
+    {
+      "id": "itp-entropy-region",
+      "status": "solved",
+      "title": "Semialgebraicity of the four-variable entropy region",
+      "summary": "The closure of the entropy region of four random variables (Γ*_4) is not semialgebraic. Proved in Lean on Left to Solve by Yohsuke Takahashi (PR 34235): an exponential family of information inequalities, proved in the file itself, forces a slice of the closure to be exponentially thin while explicit distributions put points over every abscissa, which no semialgebraic set allows. Three independent reviews on 28 Nov 2026 recompiled the proof with only the standard axioms and checked the definitions. Matúš (2007) had shown the region is not polyhedral; the 2015 attempt (arXiv:1510.02658) was withdrawn. Expert human review is still welcome.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://github.com/lefttosolve2/open-math-agents/pull/34235",
+        "https://arxiv.org/abs/1510.02658",
+        "https://arxiv.org/abs/2502.20355"
       ]
     },
     {

@@ -1,5980 +1,3571 @@
 import OMAReductions.R_Arxiv_2607_05739_tan_arctan_sum_not_integer_R1
-import Mathlib.Algebra.Order.Ring.Abs
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Field.ZMod
+import Mathlib.Algebra.Ring.GeomSum
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Data.Int.DivMod
+import Mathlib.Data.List.Defs
+import Mathlib.Data.List.Prime
+import Mathlib.Data.Nat.Choose.Bounds
+import Mathlib.Data.Nat.Factorial.Basic
+import Mathlib.Data.Nat.Log
+import Mathlib.Data.ZMod.Basic
+import Mathlib.NumberTheory.LucasPrimality
+import Mathlib.RingTheory.Binomial
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.ReduceModChar
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.SplitIfs
 
-namespace D5Arctan
+/-
+Finite arctangent nonintegrality through 2^230. All new code and exact
+witnesses independently written by MattGaiser/d5. Finite Newton-block method:
+@mattdorman PR12274 and its 27 Nov 2026 note; signed residue interface:
+@mattdorman PR7215. Type-valued serial certificates: @rodolfoquint note107626.
+Classical finite Chu-Vandermonde identity: NIST DLMF15.4.24, A.B.Olde Daalhuis.
+Mathlib Binomial/Pochhammer: Scott Carnahan and Kim Morrison; Lucas criterion:
+Bolton Bailey. The original conjecture is Amdeberhan-Medina-Moll (2008),
+DOI10.1016/j.jnt.2007.05.008; Ono arXiv2607.05739 gives context, not an assumed
+asymptotic lemma. Previous own finite proof: PR50162. Full credits and scope
+belong in the PR body. The unrestricted conjecture remains open.
+-/
 
-def good (n : ℕ) (z : ℤ × ℤ) : Bool :=
-  let e := 4*n
-  let p := z.1.natAbs
-  let b := z.2.natAbs
-  let q := b / p
-  let r := b % p
-  decide (e < p ∧ e*(q+1) < r ∧ r+e*(q+2) < p)
+namespace D5ArctanPhase
+open Arxiv.«2607.05739»
 
-lemma integer_window {p b e q r : ℤ} (he : 0 ≤ e) (hp : e < p)
-    (hb : b = q*p+r) (hr : e*(q+1) < r) (hs : r+e*(q+2) < p)
-    (t : ℤ) : ¬ |b-t*p| ≤ e*(1+t) := by
-  intro h
-  by_cases ht : t ≤ q
-  · have hprod := mul_nonneg (show 0 ≤ q-t by omega) (show 0 ≤ p+e by omega)
-    have hbound := (le_abs_self (b-t*p)).trans h
+def d5serial_canonical_initial : PLift (A 0=1 ∧ B 0=0) := ⟨by
+  simp [A,B,gaussProd]
+⟩
+
+lemma canonical_initial : A 0=1 ∧ B 0=0 := d5serial_canonical_initial.down
+
+def d5serial_canonical_recurrences : PLift (∀ (n : ℕ),
+  A (n+1)=A n-((n:ℤ)+1)*B n ∧ B (n+1)=((n:ℤ)+1)*A n+B n) := ⟨by
+  intro n
+  have hg : gaussProd (n+1)=gaussProd n*(⟨1,((n+1:ℕ):ℤ)⟩:GaussianInt) :=
+    Finset.prod_Icc_succ_top (by omega : 1≤ n+1) _
+  constructor <;> simp [A,B,hg,Zsqrtd.re_mul,Zsqrtd.im_mul] <;> ring
+⟩
+
+lemma canonical_recurrences : ∀ (n : ℕ),
+  A (n+1)=A n-((n:ℤ)+1)*B n ∧ B (n+1)=((n:ℤ)+1)*A n+B n := d5serial_canonical_recurrences.down
+
+end D5ArctanPhase
+
+
+/- Component Computation -/
+
+/- Computable fixed-point Newton certificate verifier. Research draft: its
+arithmetic checks alone are not a proof of arctangent nonintegrality. -/
+namespace D5NewtonData
+
+abbrev State := ℕ × ℤ × ℤ × ℕ
+
+def scale : ℤ := 2 ^ 320
+
+def quotientBits (n : ℕ) : ℕ :=
+  if n ≤ 2^18 then 32 else
+  if n ≤ 2^34 then 64 else
+  if n ≤ 2^65 then 100 else
+  if n ≤ 2^128 then 160 else
+  if n ≤ 2^144 then 200 else 256
+
+def errorRaw (b : ℕ) : ℤ := 2048 + (b : ℤ) * 2^32
+
+def safe (st : State) (L : ℕ) : Bool :=
+  let n := st.1
+  let c : ℤ := ((min st.2.1.natAbs st.2.2.1.natAbs : ℕ) : ℤ)
+  let d : ℤ := ((n + 2 - L : ℕ) : ℤ)
+  let Q : ℤ := 2 ^ quotientBits n
+  decide ((c - 2 * errorRaw st.2.2.2) * d * Q >
+    2 * scale * ((L - 1 : ℕ) : ℤ) * Q + 2 * scale * d)
+
+def termLoop (N L : ℕ) : ℕ → ℕ → (ℤ × ℤ) → (ℤ × ℤ) → (ℤ × ℤ)
+  | 0, _, _, total => total
+  | fuel + 1, j, t, total =>
+    let d : ℤ := (((j + 1) * (N + 1 + j) : ℕ) : ℤ)
+    let a : ℤ := -((L - j : ℕ) : ℤ)
+    let tx := (a * ((j : ℤ) * t.1 - t.2)) / d
+    let ty := (a * (t.1 + (j : ℤ) * t.2)) / d
+    termLoop N L fuel (j + 1) (tx, ty) (total.1 + tx, total.2 + ty)
+
+def termSum (N L R : ℕ) : ℤ × ℤ :=
+  if R = 0 then (0, 0) else termLoop N L (R - 1) 0 (scale, 0) (scale, 0)
+
+def next (st : State) (p : ℕ × ℕ × ℕ) : State :=
+  let t := termSum st.1 p.1 p.2.2
+  let x := (st.2.1 * t.1 - st.2.2.1 * t.2) / scale
+  let y := (st.2.1 * t.2 + st.2.2.1 * t.1) / scale
+  (st.1 + p.1, x, y, st.2.2.2 + 1)
+
+end D5NewtonData
+
+
+/- Component Identity -/
+
+/- Finite Newton expansion for a normalized Gaussian product block.
+The block method credits @mattdorman PR12274 and the root brief's
+2026-11-27T16:07 note. The proof below is independently written from
+Mathlib's already proved Pochhammer Chu-Vandermonde identity. -/
+noncomputable section
+namespace D5Newton
+open Polynomial Finset
+variable {K : Type*} [CommRing K]
+
+def asc (x : K) (n : ℕ) : K := (ascPochhammer K n).eval x
+
+lemma desc_smeval_eval (x : K) (n : ℕ) :
+    (descPochhammer ℤ n).smeval x = (descPochhammer K n).eval x := by
+  rw [Polynomial.descPochhammer_smeval_eq_ascPochhammer,
+    Polynomial.ascPochhammer_smeval_eq_eval,
+    _root_.descPochhammer_eval_eq_ascPochhammer]
+
+lemma desc_neg (x : K) (n : ℕ) :
+    (descPochhammer K n).eval (-x) = (-1 : K)^n * asc x n := by
+  have he : asc x n = (-1 : K)^n * (descPochhammer K n).eval (-x) := by
+    simpa only [asc, neg_neg] using
+      _root_.ascPochhammer_eval_neg_eq_descPochhammer (R:=K) (-x) n
+  have hn : (-1 : K)^n * (-1 : K)^n = 1 := by
+    rw [← mul_pow]
+    simp
+  have hh := congrArg (fun y : K => (-1 : K)^n*y) he
+  rw [← mul_assoc, hn, one_mul] at hh
+  exact hh.symm
+
+theorem newton_numerator (c z : K) (L : ℕ) :
+    asc (c-z) L = ∑ j ∈ range (L+1),
+      (-1 : K)^j * (L.choose j : K) * asc z j * asc (c+(j:K)) (L-j) := by
+  have h := Ring.descPochhammer_smeval_add (r:=-z) (s:=c+(L:K)-1) L
+    (Commute.all _ _)
+  rw [Polynomial.descPochhammer_smeval_eq_ascPochhammer,
+    Polynomial.ascPochhammer_smeval_eq_eval] at h
+  have harg : -z+(c+(L:K)-1)-(L:K)+1=c-z := by ring
+  rw [harg, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at h
+  change asc (c-z) L = _ at h
+  refine h.trans ?_
+  apply Finset.sum_congr rfl
+  intro j hj
+  have hjL : j ≤ L := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
+  rw [desc_smeval_eval, desc_neg,
+    Polynomial.descPochhammer_smeval_eq_ascPochhammer,
+    Polynomial.ascPochhammer_smeval_eq_eval]
+  have he : c+(L:K)-1-((L-j:ℕ):K)+1=c+(j:K) := by
+    rw [Nat.cast_sub hjL]
+    ring
+  rw [he]
+  change (L.choose j : K) * (((-1 : K)^j * asc z j) * asc (c+(j:K)) (L-j)) = _
+  ring
+
+end D5Newton
+
+
+/- Component Normalized -/
+
+noncomputable section
+namespace D5Newton
+open Polynomial Finset
+variable {K : Type*} [Field K] [CharZero K]
+
+lemma asc_nat (N j : ℕ) : asc (N : K) j = (N.ascFactorial j : K) := by
+  exact _root_.ascPochhammer_nat_eq_natCast_ascFactorial K N j
+
+lemma asc_nat_ne_zero (N j : ℕ) : asc ((N+1 : ℕ) : K) j ≠ 0 := by
+  rw [asc_nat]
+  exact Nat.cast_ne_zero.mpr (Nat.ne_of_gt (Nat.ascFactorial_pos N j))
+
+lemma asc_add (c : K) (j k : ℕ) :
+    asc c (j+k) = asc c j * asc (c+(j:K)) k := by
+  have h := congrArg (fun p : Polynomial K => p.eval c)
+    (_root_.ascPochhammer_mul (S:=K) j k)
+  simpa only [asc, Polynomial.eval_mul, Polynomial.eval_comp,
+    Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_natCast] using h.symm
+
+theorem newton_normalized (N L : ℕ) (z : K) :
+    asc (((N+1 : ℕ) : K)-z) L / asc ((N+1 : ℕ) : K) L =
+      ∑ j ∈ range (L+1),
+        (-1 : K)^j * (L.choose j : K) * asc z j / asc ((N+1 : ℕ) : K) j := by
+  rw [newton_numerator, Finset.sum_div]
+  apply Finset.sum_congr rfl
+  intro j hj
+  have hjL : j ≤ L := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
+  have he : L=j+(L-j) := by omega
+  have hsplit := asc_add ((N+1 : ℕ) : K) j (L-j)
+  rw [← he] at hsplit
+  have hn := asc_nat_ne_zero (K:=K) N L
+  rw [hsplit] at hn
+  obtain ⟨hp,ht⟩ := mul_ne_zero_iff.mp hn
+  rw [hsplit]
+  field_simp [hp,ht] <;> ring
+
+end D5Newton
+
+
+/- Component Bounds -/
+
+/- Finite coefficient bounds for the Newton block. This file is a draft until
+its exact Lean check passes. There is no numerical or infinite-series oracle. -/
+noncomputable section
+namespace D5Newton
+open Finset Polynomial
+
+lemma asc_succ {K : Type*} [CommRing K] (x : K) (j : ℕ) :
+    asc x (j+1)=asc x j*(x+(j:K)) := by
+  exact _root_.ascPochhammer_succ_eval j x
+
+theorem norm_asc_le_factorial (z : ℂ) (hz : ‖z‖≤1) (j : ℕ) :
+    ‖asc z j‖≤(j.factorial : ℝ) := by
+  induction j with
+  | zero => simp [asc]
+  | succ j ih =>
+    have hadd : ‖z+(j:ℂ)‖≤1+(j:ℝ) := by
+      calc
+        _ ≤ ‖z‖+‖(j:ℂ)‖ := norm_add_le _ _
+        _ = ‖z‖+(j:ℝ) := by simp
+        _ ≤ _ := by linarith [hz]
+    calc
+      ‖asc z (j+1)‖=‖asc z j‖*‖z+(j:ℂ)‖ := by rw [asc_succ,norm_mul]
+      _ ≤ (j.factorial:ℝ)*(1+(j:ℝ)) :=
+        mul_le_mul ih hadd (norm_nonneg _) (Nat.cast_nonneg _)
+      _ = ((j+1).factorial:ℝ) := by simp [Nat.factorial_succ]; ring
+
+lemma choose_factorial_le_pow (L j : ℕ) : L.choose j*j.factorial≤ L^j := by
+  rw [Nat.mul_comm,←Nat.descFactorial_eq_factorial_mul_choose]
+  exact L.descFactorial_le_pow j
+
+lemma pow_le_asc_factorial (N j : ℕ) :
+    (N+1)^j≤(N+1).ascFactorial j := by
+  induction j with
+  | zero => simp
+  | succ j ih =>
+    rw [pow_succ,Nat.ascFactorial_succ]
+    simpa only [Nat.mul_comm] using
+      Nat.mul_le_mul ih (show N+1≤ N+1+j by omega)
+
+def newtonTerm (N L j : ℕ) (z : ℂ) : ℂ :=
+  (-1 : ℂ)^j*(L.choose j : ℂ)*asc z j/((N+1).ascFactorial j : ℂ)
+
+theorem norm_newtonTerm_le (N L j : ℕ) (z : ℂ) (hz : ‖z‖≤1) :
+    ‖newtonTerm N L j z‖≤((L:ℝ)/((N+1:ℕ):ℝ))^j := by
+  have hd : 0<((N+1).ascFactorial j : ℝ) := by
+    exact_mod_cast Nat.ascFactorial_pos N j
+  have hp : 0<((N+1:ℕ):ℝ)^j := by positivity
+  have hn : (L.choose j:ℝ)*(j.factorial:ℝ)≤(L:ℝ)^j := by
+    exact_mod_cast choose_factorial_le_pow L j
+  have ha : ((N+1:ℕ):ℝ)^j≤((N+1).ascFactorial j:ℝ) := by
+    exact_mod_cast pow_le_asc_factorial N j
+  calc
+    ‖newtonTerm N L j z‖ =
+        ((L.choose j:ℝ)*‖asc z j‖)/((N+1).ascFactorial j:ℝ) := by
+      simp [newtonTerm,norm_mul,norm_div]
+    _ ≤ ((L.choose j:ℝ)*(j.factorial:ℝ))/((N+1).ascFactorial j:ℝ) :=
+      div_le_div_of_nonneg_right
+        (mul_le_mul_of_nonneg_left (norm_asc_le_factorial z hz j) (Nat.cast_nonneg _)) hd.le
+    _ ≤ (L:ℝ)^j/((N+1).ascFactorial j:ℝ) :=
+      div_le_div_of_nonneg_right hn hd.le
+    _ ≤ (L:ℝ)^j/((N+1:ℕ):ℝ)^j :=
+      div_le_div_of_nonneg_left (by positivity) hp ha
+    _ = ((L:ℝ)/((N+1:ℕ):ℝ))^j := (div_pow _ _ _).symm
+
+end D5Newton
+
+
+/- Component FiniteGeometric -/
+
+/- Finite geometric estimates for the Newton truncation. No infinite series
+or analytic continuation is used. This is research until checked. -/
+namespace D5Newton
+open Finset
+
+lemma finite_geometric_le (q : ℝ) (hq : 0 ≤ q) (hq1 : q < 1) (M : ℕ) :
+    (∑ j ∈ range M, q ^ j) ≤ 1 / (1 - q) := by
+  apply (le_div_iff₀ (sub_pos.mpr hq1)).mpr
+  rw [geom_sum_mul_neg]
+  exact sub_le_self _ (pow_nonneg hq _)
+
+theorem norm_shifted_sum_le {E : Type*} [SeminormedAddCommGroup E]
+    (f : ℕ → E) (q : ℝ) (hq : 0 ≤ q) (hq1 : q < 1) (R M : ℕ)
+    (hf : ∀ j ∈ range M, ‖f (R + j)‖ ≤ q ^ (R + j)) :
+    ‖∑ j ∈ range M, f (R + j)‖ ≤ q ^ R / (1 - q) := by
+  calc
+    _ ≤ ∑ j ∈ range M, ‖f (R + j)‖ := norm_sum_le _ _
+    _ ≤ ∑ j ∈ range M, q ^ (R + j) := sum_le_sum hf
+    _ = q ^ R * (∑ j ∈ range M, q ^ j) := by
+      simp_rw [pow_add]
+      rw [mul_sum]
+    _ ≤ q ^ R * (1 / (1 - q)) :=
+      mul_le_mul_of_nonneg_left (finite_geometric_le q hq hq1 M) (pow_nonneg hq R)
+    _ = q ^ R / (1 - q) := by rw [mul_one_div]
+
+end D5Newton
+
+
+/- Component Block -/
+
+/- Finite product form of the normalized Chu–Vandermonde identity.
+The source remains a draft until its exact check passes. -/
+noncomputable section
+namespace D5Newton
+open Finset
+variable {K : Type*} [Field K] [CharZero K]
+
+def block (N L : ℕ) (z : K) : K :=
+  ∏ k ∈ range L, (1 - z / ((N + 1 + k : ℕ) : K))
+
+theorem block_eq_asc_ratio (N L : ℕ) (z : K) :
+    block N L z =
+      asc (((N + 1 : ℕ) : K) - z) L / asc ((N + 1 : ℕ) : K) L := by
+  induction L with
+  | zero => simp [block, asc]
+  | succ L ih =>
+    have hd := asc_nat_ne_zero (K := K) N L
+    have hk : ((N + 1 + L : ℕ) : K) ≠ 0 := by
+      exact_mod_cast (show N + 1 + L ≠ 0 by omega)
+    rw [block, prod_range_succ]
+    change block N L z * (1 - z / ((N + 1 + L : ℕ) : K)) = _
+    rw [ih]
+    simp only [asc, _root_.ascPochhammer_succ_eval]
+    push_cast at hk ⊢
+    field_simp [hd, hk] <;> ring
+
+theorem block_eq_newton_sum (N L : ℕ) (z : K) :
+    block N L z =
+      ∑ j ∈ range (L + 1),
+        (-1 : K) ^ j * (L.choose j : K) * asc z j /
+          asc ((N + 1 : ℕ) : K) j := by
+  rw [block_eq_asc_ratio]
+  exact newton_normalized N L z
+
+end D5Newton
+
+
+/- Component RelativeError -/
+
+/- Finite relative-error propagation for independently rounded block products.
+The additive local error contains the current approximate-state norm times
+the block truncation error. This source is a draft until checked. -/
+namespace D5Newton
+
+theorem relative_step (Z P v T w : ℂ) (E V delta rho : ℝ)
+    (hZ : Z ≠ 0) (hprod : 1 ≤ ‖Z * P‖) (hV : 0 ≤ V)
+    (he : ‖v / Z - 1‖ ≤ E) (hv : ‖v‖ ≤ V)
+    (ht : ‖T - P‖ ≤ delta) (hw : ‖w - v * T‖ ≤ rho) :
+    ‖w / (Z * P) - 1‖ ≤ E + V * delta + rho := by
+  have hzP : Z * P ≠ 0 :=
+    norm_pos_iff.mp (lt_of_lt_of_le zero_lt_one hprod)
+  have hP : P ≠ 0 := (mul_ne_zero_iff.mp hzP).2
+  have hlocal : ‖w - v * P‖ ≤ rho + V * delta := by
+    have hid : w - v * P = (w - v * T) + v * (T - P) := by ring
+    rw [hid]
+    calc
+      _ ≤ ‖w - v * T‖ + ‖v * (T - P)‖ := norm_add_le _ _
+      _ ≤ rho + V * delta := by
+        rw [norm_mul]
+        exact add_le_add hw (mul_le_mul hv ht (norm_nonneg _) hV)
+  have hid : w / (Z * P) - 1 =
+      (v / Z - 1) + (w - v * P) / (Z * P) := by
+    field_simp [hZ, hP, hzP] <;> ring
+  rw [hid]
+  calc
+    _ ≤ ‖v / Z - 1‖ + ‖(w - v * P) / (Z * P)‖ := norm_add_le _ _
+    _ ≤ E + ‖w - v * P‖ := by
+      rw [norm_div]
+      exact add_le_add he (div_le_self (norm_nonneg _) hprod)
+    _ ≤ E + (rho + V * delta) := by linarith [hlocal]
+    _ = E + V * delta + rho := by ring
+
+theorem approximate_norm_le_four (Z v : ℂ) (E : ℝ)
+    (hZ : Z ≠ 0) (hupper : ‖Z‖ ≤ 2)
+    (he : ‖v / Z - 1‖ ≤ E) (hE : E ≤ 1) : ‖v‖ ≤ 4 := by
+  have hratio : ‖v / Z‖ ≤ 2 := by
+    calc
+      _ = ‖(v / Z - 1) + 1‖ := by congr 1 <;> ring
+      _ ≤ ‖v / Z - 1‖ + ‖(1 : ℂ)‖ := norm_add_le _ _
+      _ ≤ E + 1 := by simpa using add_le_add_right he 1
+      _ ≤ 2 := by linarith
+  calc
+    ‖v‖ = ‖v / Z‖ * ‖Z‖ := by rw [← norm_mul, div_mul_cancel₀ _ hZ]
+    _ ≤ 2 * 2 := mul_le_mul hratio hupper (norm_nonneg _) (by norm_num)
+    _ = 4 := by norm_num
+
+theorem absolute_error_of_relative (Z v : ℂ) (E : ℝ)
+    (hZ : Z ≠ 0) (hupper : ‖Z‖ ≤ 2) (hE : 0 ≤ E)
+    (he : ‖v / Z - 1‖ ≤ E) : ‖v - Z‖ ≤ 2 * E := by
+  have hid : v - Z = Z * (v / Z - 1) := by
+    field_simp [hZ] <;> ring
+  rw [hid, norm_mul]
+  exact mul_le_mul hupper he (norm_nonneg _) (by norm_num)
+
+end D5Newton
+
+
+/- Component GaussianRounding -/
+
+/- Coordinate-wise Euclidean division, suitable for a kernel-evaluated
+Gaussian fixed-point recurrence. This is a draft until checked. -/
+noncomputable section
+namespace D5Newton
+
+def embedPair (z : ℤ × ℤ) : ℂ := (z.1 : ℂ) + (z.2 : ℂ) * Complex.I
+
+def pairMul (z w : ℤ × ℤ) : ℤ × ℤ :=
+  (z.1 * w.1 - z.2 * w.2, z.1 * w.2 + z.2 * w.1)
+
+def pairDiv (z : ℤ × ℤ) (d : ℤ) : ℤ × ℤ := (z.1 / d, z.2 / d)
+
+lemma embedPair_mul (z w : ℤ × ℤ) :
+    embedPair (pairMul z w) = embedPair z * embedPair w := by
+  simp only [embedPair, pairMul, Int.cast_sub, Int.cast_add, Int.cast_mul]
+  have hi := Complex.I_mul_I
+  linear_combination -((z.2 : ℂ) * (w.2 : ℂ)) * hi
+
+lemma real_ediv_error (x d : ℤ) (hd : 0 < d) :
+    |((x / d : ℤ) : ℝ) - (x : ℝ) / (d : ℝ)| ≤ 1 := by
+  have hdR : 0 < (d : ℝ) := by exact_mod_cast hd
+  have hlo : ((x / d : ℤ) : ℝ) ≤ (x : ℝ) / (d : ℝ) := by
+    apply (le_div_iff₀ hdR).mpr
+    exact_mod_cast Int.ediv_mul_le x (ne_of_gt hd)
+  have hhi : (x : ℝ) / (d : ℝ) ≤ ((x / d : ℤ) : ℝ) + 1 := by
+    apply (div_le_iff₀ hdR).mpr
+    exact_mod_cast (Int.lt_ediv_add_one_mul_self x hd).le
+  exact abs_le.mpr ⟨by linarith, by linarith⟩
+
+theorem norm_pairDiv_error (z : ℤ × ℤ) (d : ℤ) (hd : 0 < d) :
+    ‖embedPair (pairDiv z d) - embedPair z / (d : ℂ)‖ ≤ 2 := by
+  let a : ℝ := ((z.1 / d : ℤ) : ℝ) - (z.1 : ℝ) / (d : ℝ)
+  let b : ℝ := ((z.2 / d : ℤ) : ℝ) - (z.2 : ℝ) / (d : ℝ)
+  have ha : |a| ≤ 1 := real_ediv_error z.1 d hd
+  have hb : |b| ≤ 1 := real_ediv_error z.2 d hd
+  have hid : embedPair (pairDiv z d) - embedPair z / (d : ℂ) =
+      (a : ℂ) + (b : ℂ) * Complex.I := by
+    simp only [a, b, embedPair, pairDiv]
+    push_cast
+    ring
+  rw [hid]
+  calc
+    _ ≤ ‖(a : ℂ)‖ + ‖(b : ℂ) * Complex.I‖ := norm_add_le _ _
+    _ = |a| + |b| := by simp
+    _ ≤ 2 := by linarith
+
+theorem norm_scaled_pairDiv_error (z : ℤ × ℤ) (d S : ℤ)
+    (hd : 0 < d) (hS : 0 < S) :
+    ‖embedPair (pairDiv z d) / (S : ℂ) -
+      embedPair z / (d : ℂ) / (S : ℂ)‖ ≤ 2 / (S : ℝ) := by
+  rw [← sub_div, norm_div]
+  have hSR : 0 < (S : ℝ) := by exact_mod_cast hS
+  have hnorm : ‖(S : ℂ)‖ = (S : ℝ) := by
+    simpa using (show |(S : ℝ)| = (S : ℝ) from abs_of_pos hSR)
+  rw [hnorm]
+  exact div_le_div_of_nonneg_right (norm_pairDiv_error z d hd) hSR.le
+
+end D5Newton
+
+
+/- Component Remainder -/
+
+/- Exact finite block truncation and its geometric error. Research draft
+until checked; there is no infinite-series assertion. -/
+noncomputable section
+namespace D5Newton
+open Finset
+
+def newtonSum (N L R : ℕ) (z : ℂ) : ℂ :=
+  ∑ j ∈ range R, newtonTerm N L j z
+
+lemma block_eq_full_sum (N L : ℕ) (z : ℂ) :
+    block N L z = newtonSum N L (L + 1) z := by
+  simpa only [newtonSum, newtonTerm, asc_nat] using block_eq_newton_sum N L z
+
+theorem newton_remainder_bound (N L R : ℕ) (hR : R ≤ L + 1)
+    (hL : L < N + 1) (z : ℂ) (hz : ‖z‖ ≤ 1) :
+    ‖block N L z - newtonSum N L R z‖ ≤
+      ((L : ℝ) / ((N + 1 : ℕ) : ℝ)) ^ R /
+        (1 - (L : ℝ) / ((N + 1 : ℕ) : ℝ)) := by
+  let q : ℝ := (L : ℝ) / ((N + 1 : ℕ) : ℝ)
+  have hq : 0 ≤ q := by dsimp [q]; positivity
+  have hq1 : q < 1 := by
+    apply (div_lt_one (by positivity : 0 < ((N + 1 : ℕ) : ℝ))).mpr
+    exact_mod_cast hL
+  have he : L + 1 = R + (L + 1 - R) := by omega
+  have hsplit := sum_range_add (fun j => newtonTerm N L j z) R (L + 1 - R)
+  rw [← he] at hsplit
+  have hdiff : block N L z - newtonSum N L R z =
+      ∑ j ∈ range (L + 1 - R), newtonTerm N L (R + j) z := by
+    rw [block_eq_full_sum]
+    dsimp only [newtonSum]
+    rw [hsplit]
+    abel
+  rw [hdiff]
+  exact norm_shifted_sum_le (fun j => newtonTerm N L j z) q hq hq1
+    R (L + 1 - R) (fun j _hj => norm_newtonTerm_le N L (R + j) z hz)
+
+theorem block_change_bound (N L : ℕ) (hL : L < N + 1)
+    (z : ℂ) (hz : ‖z‖ ≤ 1) :
+    ‖block N L z - 1‖ ≤
+      ((L : ℝ) / ((N + 1 : ℕ) : ℝ)) /
+        (1 - (L : ℝ) / ((N + 1 : ℕ) : ℝ)) := by
+  have h := newton_remainder_bound N L 1 (by omega) hL z hz
+  simpa [newtonSum, newtonTerm, asc] using h
+
+end D5Newton
+
+
+/- Component NormalizedNorm -/
+
+/- Uniform norm bounds for the normalized Gaussian product. The upper bound
+uses an elementary finite telescope, rather than an infinite product formula.
+This source is a draft until its complete check passes. -/
+noncomputable section
+namespace D5Newton
+open Finset
+
+def normalizedProduct (n : ℕ) : ℂ :=
+  ∏ k ∈ range n, (1 - Complex.I / ((k + 1 : ℕ) : ℂ))
+
+lemma normalizedProduct_succ (n : ℕ) :
+    normalizedProduct (n + 1) = normalizedProduct n *
+      (1 - Complex.I / ((n + 1 : ℕ) : ℂ)) := by
+  exact prod_range_succ _ n
+
+lemma factor_normSq (k : ℕ) :
+    Complex.normSq (1 - Complex.I / ((k + 1 : ℕ) : ℂ)) =
+      1 + (1 / ((k + 1 : ℕ) : ℝ)) ^ 2 := by
+  have hid : Complex.I / ((k + 1 : ℕ) : ℂ) =
+      ((1 / ((k + 1 : ℕ) : ℝ) : ℝ) : ℂ) * Complex.I := by
+    push_cast
+    ring
+  have hg (a : ℝ) : Complex.normSq (1 - (a : ℂ) * Complex.I) = 1 + a ^ 2 := by
+    simp [Complex.normSq_apply] <;> ring
+  rw [hid]
+  exact hg _
+
+lemma normalizedProduct_normSq_lower (n : ℕ) :
+    1 ≤ Complex.normSq (normalizedProduct n) := by
+  induction n with
+  | zero => simp [normalizedProduct]
+  | succ n ih =>
+    rw [normalizedProduct_succ, Complex.normSq_mul, factor_normSq]
+    have hm := mul_nonneg (Complex.normSq_nonneg (normalizedProduct n))
+      (sq_nonneg (1 / ((n + 1 : ℕ) : ℝ)))
     nlinarith
-  · have hprod := mul_nonneg (show 0 ≤ t-q-1 by omega) (show 0 ≤ p-e by omega)
-    have hbound := (neg_le_abs (b-t*p)).trans h
-    nlinarith
 
-lemma good_excludes {n : ℕ} {z : ℤ × ℤ} (h : good n z = true) (m : ℤ) :
-    ¬ |z.2-m*z.1| ≤ 4*(n:ℤ)*(1+|m|) := by
-  have hc : 4*n < z.1.natAbs ∧
-      4*n*(z.2.natAbs/z.1.natAbs+1) < z.2.natAbs%z.1.natAbs ∧
-      z.2.natAbs%z.1.natAbs+4*n*(z.2.natAbs/z.1.natAbs+2) < z.1.natAbs :=
-    of_decide_eq_true h
-  obtain ⟨hp, hr, hs⟩ := hc
-  have hpi : 4*(n:ℤ) < |z.1| := by
-    rw [← Int.natCast_natAbs z.1]
-    exact_mod_cast hp
-  have hri : 4*(n:ℤ)*((z.2.natAbs/z.1.natAbs:ℕ)+1) <
-      (z.2.natAbs%z.1.natAbs:ℕ) := by exact_mod_cast hr
-  have hsi : ((z.2.natAbs%z.1.natAbs:ℕ):ℤ)+
-      4*(n:ℤ)*((z.2.natAbs/z.1.natAbs:ℕ)+2) < |z.1| := by
-    rw [← Int.natCast_natAbs z.1]
-    exact_mod_cast hs
-  have hb : |z.2| = ((z.2.natAbs/z.1.natAbs:ℕ):ℤ)*|z.1|+
-      (z.2.natAbs%z.1.natAbs:ℕ) := by
-    rw [← Int.natCast_natAbs z.2, ← Int.natCast_natAbs z.1]
-    have hd : z.2.natAbs = (z.2.natAbs/z.1.natAbs)*z.1.natAbs+z.2.natAbs%z.1.natAbs := by
-      simpa only [Nat.mul_comm] using (Nat.div_add_mod z.2.natAbs z.1.natAbs).symm
-    exact_mod_cast hd
-  intro hw
-  have hrev : abs (|z.2| - |m| * |z.1|) ≤ |z.2-m*z.1| := by
-    simpa only [abs_mul] using abs_abs_sub_abs_le_abs_sub z.2 (m*z.1)
-  exact integer_window (by omega) hpi hb hri hsi |m| (hrev.trans hw)
+lemma telescope_norm_step (x : ℝ) (hx : 0 < x) :
+    (4 * (x - 1) / x) * (1 + (1 / x) ^ 2) ≤ 4 * x / (x + 1) := by
+  have hid : (4 * (x - 1) / x) * (1 + (1 / x) ^ 2) =
+      (4 * (x - 1) * (x ^ 2 + 1)) / x ^ 3 := by
+    field_simp [ne_of_gt hx] <;> ring
+  rw [hid]
+  apply (div_le_div_iff₀ (pow_pos hx 3) (by linarith : 0 < x + 1)).mpr
+  have he : 4 * (x - 1) * (x ^ 2 + 1) * (x + 1) = 4 * x * x ^ 3 - 4 := by
+    ring
+  rw [he]
+  linarith
 
+lemma normalizedProduct_normSq_upper (n : ℕ) :
+    Complex.normSq (normalizedProduct (n + 1)) ≤
+      4 * ((n + 1 : ℕ) : ℝ) / ((n + 2 : ℕ) : ℝ) := by
+  induction n with
+  | zero => norm_num [normalizedProduct, Complex.normSq_apply]
+  | succ n ih =>
+    rw [show n.succ + 1 = (n + 1) + 1 by omega,
+      normalizedProduct_succ, Complex.normSq_mul, factor_normSq]
+    calc
+      _ ≤ (4 * ((n + 1 : ℕ) : ℝ) / ((n + 2 : ℕ) : ℝ)) *
+          (1 + (1 / ((n + 1 + 1 : ℕ) : ℝ)) ^ 2) :=
+        mul_le_mul_of_nonneg_right ih (by positivity)
+      _ ≤ _ := by
+        convert telescope_norm_step ((n : ℝ) + 2) (by positivity) using 1 <;>
+          push_cast <;> ring
+
+theorem normalizedProduct_norm_bounds (n : ℕ) :
+    1 ≤ ‖normalizedProduct n‖ ∧ ‖normalizedProduct n‖ ≤ 2 := by
+  have hn := norm_nonneg (normalizedProduct n)
+  have hl := normalizedProduct_normSq_lower n
+  rw [Complex.normSq_eq_norm_sq] at hl
+  constructor
+  · nlinarith
+  · cases n with
+    | zero => norm_num [normalizedProduct]
+    | succ n =>
+      have hs := normalizedProduct_normSq_upper n
+      have hr : 4 * ((n + 1 : ℕ) : ℝ) / ((n + 2 : ℕ) : ℝ) ≤ 4 := by
+        apply (div_le_iff₀ (by positivity : 0 < ((n + 2 : ℕ) : ℝ))).mpr
+        push_cast
+        linarith
+      have hs4 := hs.trans hr
+      rw [Complex.normSq_eq_norm_sq] at hs4
+      nlinarith
+
+theorem normalizedProduct_ne_zero (n : ℕ) : normalizedProduct n ≠ 0 := by
+  exact norm_pos_iff.mp (lt_of_lt_of_le zero_lt_one (normalizedProduct_norm_bounds n).1)
+
+end D5Newton
+
+
+/- Component TermRecurrence -/
+
+/- Exact term recurrence and contraction bound for rounded Gaussian terms.
+This research source is a draft until its exact check passes. -/
+noncomputable section
+namespace D5Newton
+
+def stepCoefficient (N L j : ℕ) : ℂ :=
+  -((L - j : ℕ) : ℂ) * ((j : ℂ) + Complex.I) /
+    (((j + 1) * (N + 1 + j) : ℕ) : ℂ)
+
+lemma choose_step_cast (L j : ℕ) :
+    (L.choose (j + 1) : ℂ) * ((j + 1 : ℕ) : ℂ) =
+      (L.choose j : ℂ) * ((L - j : ℕ) : ℂ) := by
+  exact_mod_cast Nat.choose_succ_right_eq L j
+
+theorem newtonTerm_succ (N L j : ℕ) :
+    newtonTerm N L (j + 1) Complex.I =
+      stepCoefficient N L j * newtonTerm N L j Complex.I := by
+  have hj : ((j + 1 : ℕ) : ℂ) ≠ 0 := by exact_mod_cast (show j + 1 ≠ 0 by omega)
+  have hk : ((N + 1 + j : ℕ) : ℂ) ≠ 0 := by
+    exact_mod_cast (show N + 1 + j ≠ 0 by omega)
+  have hd : ((N + 1).ascFactorial j : ℂ) ≠ 0 := by
+    exact_mod_cast (ne_of_gt (Nat.ascFactorial_pos N j))
+  have hc : (L.choose (j + 1) : ℂ) =
+      (L.choose j : ℂ) * ((L - j : ℕ) : ℂ) / ((j + 1 : ℕ) : ℂ) :=
+    (eq_div_iff hj).mpr (choose_step_cast L j)
+  simp only [newtonTerm, stepCoefficient, pow_succ, asc_succ,
+    Nat.ascFactorial_succ, hc]
+  push_cast at hj hk hd ⊢
+  field_simp [hj, hk, hd] <;> ring
+
+theorem norm_stepCoefficient_le (N L j : ℕ) :
+    ‖stepCoefficient N L j‖ ≤ (L : ℝ) / ((N + 1 : ℕ) : ℝ) := by
+  have hj : 0 < ((j + 1 : ℕ) : ℝ) := by positivity
+  have hk : 0 < ((N + 1 + j : ℕ) : ℝ) := by positivity
+  have hN : 0 < ((N + 1 : ℕ) : ℝ) := by positivity
+  have hi : ‖(j : ℂ) + Complex.I‖ ≤ ((j + 1 : ℕ) : ℝ) := by
+    calc
+      _ ≤ ‖(j : ℂ)‖ + ‖Complex.I‖ := norm_add_le _ _
+      _ = _ := by simp
+  calc
+    ‖stepCoefficient N L j‖ =
+        ((L - j : ℕ) : ℝ) * ‖(j : ℂ) + Complex.I‖ /
+          (((j + 1 : ℕ) : ℝ) * ((N + 1 + j : ℕ) : ℝ)) := by
+      simp only [stepCoefficient, norm_div, norm_mul, norm_neg, Complex.norm_natCast, Nat.cast_mul]
+    _ ≤ ((L - j : ℕ) : ℝ) * ((j + 1 : ℕ) : ℝ) /
+          (((j + 1 : ℕ) : ℝ) * ((N + 1 + j : ℕ) : ℝ)) :=
+      div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hi (Nat.cast_nonneg _))
+        (mul_nonneg hj.le hk.le)
+    _ = ((L - j : ℕ) : ℝ) / ((N + 1 + j : ℕ) : ℝ) := by
+      field_simp [ne_of_gt hj, ne_of_gt hk] <;> ring
+    _ ≤ (L : ℝ) / ((N + 1 + j : ℕ) : ℝ) :=
+      div_le_div_of_nonneg_right (by exact_mod_cast Nat.sub_le L j) hk.le
+    _ ≤ (L : ℝ) / ((N + 1 : ℕ) : ℝ) :=
+      div_le_div_of_nonneg_left (Nat.cast_nonneg _) hN
+        (by exact_mod_cast Nat.le_add_right (N + 1) j)
+
+end D5Newton
+
+
+/- Component ProductBridge -/
+
+/- Exact connection to the original Gaussian-coordinate divisibility target.
+This source is a research draft until its complete check passes. -/
+noncomputable section
+namespace D5Newton
+open Arxiv.«2607.05739» Finset
+
+theorem normalizedProduct_add (N L : ℕ) :
+    normalizedProduct (N + L) = normalizedProduct N * block N L Complex.I := by
+  simp only [normalizedProduct, block, prod_range_add]
+  congr 1
+  apply prod_congr rfl
+  intro k _hk
+  exact congrArg (fun m : ℕ => 1 - Complex.I / (m : ℂ))
+    (show N + k + 1 = N + 1 + k by omega)
+
+def canonicalComplex (n : ℕ) : ℂ := (A n : ℂ) + (B n : ℂ) * Complex.I
+
+lemma canonicalComplex_succ (n : ℕ) :
+    canonicalComplex (n + 1) = canonicalComplex n * (1 + ((n : ℂ) + 1) * Complex.I) := by
+  dsimp only [canonicalComplex]
+  rw [(D5ArctanPhase.canonical_recurrences n).1,
+    (D5ArctanPhase.canonical_recurrences n).2]
+  push_cast
+  linear_combination -(((n : ℂ) + 1) * (B n : ℂ)) * Complex.I_mul_I
+
+lemma imaginary_factor (a : ℂ) (ha : a ≠ 0) :
+    Complex.I * a * (1 - Complex.I / a) = 1 + a * Complex.I := by
+  field_simp [ha]
+  linear_combination -Complex.I_mul_I
+
+theorem canonicalComplex_normalized (n : ℕ) :
+    canonicalComplex n = Complex.I ^ n * (n.factorial : ℂ) * normalizedProduct n := by
+  induction n with
+  | zero => simp [canonicalComplex, A, B, gaussProd, normalizedProduct]
+  | succ n ih =>
+    rw [canonicalComplex_succ, ih, normalizedProduct_succ, pow_succ, Nat.factorial_succ]
+    push_cast
+    have hk : (n : ℂ) + 1 ≠ 0 := by
+      exact_mod_cast (show (n : ℤ) + 1 ≠ 0 by omega)
+    have hf := imaginary_factor ((n : ℂ) + 1) hk
+    rw [← hf]
+    ring
+
+lemma imaginary_power_mod_four (n : ℕ) : Complex.I ^ n = Complex.I ^ (n % 4) := by
+  have hf : Complex.I ^ 4 = 1 := by norm_num
+  calc
+    _ = Complex.I ^ (n % 4 + 4 * (n / 4)) := congrArg _ (Nat.mod_add_div n 4).symm
+    _ = _ := by rw [pow_add, pow_mul, hf]; simp
+
+lemma rotation_real_lower (n : ℕ) (z : ℂ) :
+    min |z.re| |z.im| ≤ |(Complex.I ^ n * z).re| := by
+  rw [imaginary_power_mod_four]
+  have h : n % 4 = 0 ∨ n % 4 = 1 ∨ n % 4 = 2 ∨ n % 4 = 3 := by omega
+  rcases h with h | h | h | h
+  · simpa [h] using min_le_left |z.re| |z.im|
+  · simpa [h, Complex.mul_re] using min_le_right |z.re| |z.im|
+  · simpa [h, pow_succ, Complex.mul_re, Complex.mul_im] using min_le_left |z.re| |z.im|
+  · simpa [h, pow_succ, Complex.mul_re, Complex.mul_im] using min_le_right |z.re| |z.im|
+
+theorem integerSlope_normalized (n : ℕ) (m : ℤ) (hm : B n = A n * m) :
+    (Complex.I ^ n * normalizedProduct n).im =
+      (Complex.I ^ n * normalizedProduct n).re * (m : ℝ) := by
+  let w := Complex.I ^ n * normalizedProduct n
+  have hg : canonicalComplex n = (n.factorial : ℂ) * w := by
+    rw [canonicalComplex_normalized]
+    dsimp [w]
+    ring
+  have ha : (A n : ℝ) = (n.factorial : ℝ) * w.re := by
+    simpa [canonicalComplex, Complex.mul_re] using congrArg Complex.re hg
+  have hb : (B n : ℝ) = (n.factorial : ℝ) * w.im := by
+    simpa [canonicalComplex, Complex.mul_im] using congrArg Complex.im hg
+  have hf : (n.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
+  have hmR : (B n : ℝ) = (A n : ℝ) * (m : ℝ) := by exact_mod_cast hm
+  apply mul_left_cancel₀ hf
+  calc
+    _ = (B n : ℝ) := hb.symm
+    _ = (A n : ℝ) * (m : ℝ) := hmR
+    _ = _ := by rw [ha]; ring
+
+theorem noninteger_of_coordinate_bounds (n : ℕ) (Q : ℝ) (hQ : 0 < Q)
+    (hquot : ∀ m : ℤ, B n = A n * m → Q ≤ |(m : ℝ)|)
+    (hre : 2 / Q < |(normalizedProduct n).re|)
+    (him : 2 / Q < |(normalizedProduct n).im|) : ¬IsIntegerValue n := by
+  rintro ⟨m, hm⟩
+  let w := Complex.I ^ n * normalizedProduct n
+  have hr : 2 / Q < |w.re| :=
+    (lt_min hre him).trans_le (rotation_real_lower n (normalizedProduct n))
+  have hw : ‖w‖ ≤ 2 := by
+    simpa [w, norm_mul, norm_pow] using (normalizedProduct_norm_bounds n).2
+  have hi : |w.im| ≤ 2 := (Complex.abs_im_le_norm w).trans hw
+  have hmi := integerSlope_normalized n m hm
+  change w.im = w.re * (m : ℝ) at hmi
+  rw [hmi, abs_mul] at hi
+  have hbig : 2 < |w.re| * |(m : ℝ)| := by
+    calc
+      2 = (2 / Q) * Q := by field_simp [ne_of_gt hQ]
+      _ < |w.re| * Q := mul_lt_mul_of_pos_right hr hQ
+      _ ≤ _ := mul_le_mul_of_nonneg_left (hquot m hm) (abs_nonneg _)
+  linarith
+
+end D5Newton
+
+
+/- Component TermError -/
+
+/- One-step error contraction for the exact integer recurrence in the
+certificate. Research draft until its complete check passes. -/
+noncomputable section
+namespace D5Newton
+
+def termAdvance (N L j : ℕ) (t : ℤ × ℤ) : ℤ × ℤ :=
+  let d : ℤ := (((j + 1) * (N + 1 + j) : ℕ) : ℤ)
+  let a : ℤ := -((L - j : ℕ) : ℤ)
+  ((a * ((j : ℤ) * t.1 - t.2)) / d,
+    (a * (t.1 + (j : ℤ) * t.2)) / d)
+
+lemma termAdvance_rounding (N L j : ℕ) (t : ℤ × ℤ) (S : ℤ) (hS : 0 < S) :
+    ‖embedPair (termAdvance N L j t) / (S : ℂ) -
+      stepCoefficient N L j * (embedPair t / (S : ℂ))‖ ≤ 2 / (S : ℝ) := by
+  let d : ℤ := (((j + 1) * (N + 1 + j) : ℕ) : ℤ)
+  let a : ℤ := -((L - j : ℕ) : ℤ)
+  let u : ℤ × ℤ := (a * ((j : ℤ) * t.1 - t.2), a * (t.1 + (j : ℤ) * t.2))
+  have hd : 0 < d := by
+    dsimp [d]
+    exact_mod_cast Nat.mul_pos (Nat.succ_pos j) (show 0 < N + 1 + j by omega)
+  have hp : u = pairMul (a * (j : ℤ), a) t := by
+    ext <;> simp only [u, pairMul] <;> ring
+  have hu : embedPair u = -((L - j : ℕ) : ℂ) *
+      ((j : ℂ) + Complex.I) * embedPair t := by
+    rw [hp, embedPair_mul]
+    simp only [embedPair, a, Int.cast_mul, Int.cast_neg, Int.cast_natCast]
+    ring
+  have hid : embedPair u / (d : ℂ) / (S : ℂ) =
+      stepCoefficient N L j * (embedPair t / (S : ℂ)) := by
+    rw [hu]
+    simp only [stepCoefficient, d, Int.cast_natCast]
+    ring
+  have h := norm_scaled_pairDiv_error u d S hd hS
+  change ‖embedPair (termAdvance N L j t) / (S : ℂ) -
+    embedPair u / (d : ℂ) / (S : ℂ)‖ ≤ 2 / (S : ℝ) at h
+  rw [hid] at h
+  exact h
+
+theorem termAdvance_error (N L j : ℕ) (t : ℤ × ℤ) (S : ℤ) (hS : 0 < S)
+    (hq : (L : ℝ) / ((N + 1 : ℕ) : ℝ) ≤ 1 / 4)
+    (ht : ‖embedPair t / (S : ℂ) - newtonTerm N L j Complex.I‖ ≤ 3 / (S : ℝ)) :
+    ‖embedPair (termAdvance N L j t) / (S : ℂ) -
+      newtonTerm N L (j + 1) Complex.I‖ ≤ 3 / (S : ℝ) := by
+  have hSR : 0 < (S : ℝ) := by exact_mod_cast hS
+  have hc : ‖stepCoefficient N L j‖ ≤ 1 / 4 :=
+    (norm_stepCoefficient_le N L j).trans hq
+  have hid : embedPair (termAdvance N L j t) / (S : ℂ) -
+      stepCoefficient N L j * newtonTerm N L j Complex.I =
+    (embedPair (termAdvance N L j t) / (S : ℂ) -
+      stepCoefficient N L j * (embedPair t / (S : ℂ))) +
+      stepCoefficient N L j * (embedPair t / (S : ℂ) - newtonTerm N L j Complex.I) := by
+    ring
+  rw [newtonTerm_succ, hid]
+  calc
+    _ ≤ ‖embedPair (termAdvance N L j t) / (S : ℂ) -
+        stepCoefficient N L j * (embedPair t / (S : ℂ))‖ +
+        ‖stepCoefficient N L j *
+          (embedPair t / (S : ℂ) - newtonTerm N L j Complex.I)‖ := norm_add_le _ _
+    _ ≤ 2 / (S : ℝ) + (1 / 4) * (3 / (S : ℝ)) := by
+      rw [norm_mul]
+      exact add_le_add (termAdvance_rounding N L j t S hS)
+        (mul_le_mul hc ht (norm_nonneg _) (by norm_num))
+    _ = (11 / 4 : ℝ) / (S : ℝ) := by ring
+    _ ≤ 3 / (S : ℝ) := div_le_div_of_nonneg_right (by norm_num) hSR.le
+
+end D5Newton
+
+
+/- Component TermLoopError -/
+
+/- Finite accumulation of the rounded term errors. This source is a research
+draft until its exact complete check passes. -/
+noncomputable section
+namespace D5Newton
+
+def pairAdd (z w : ℤ × ℤ) : ℤ × ℤ := (z.1 + w.1, z.2 + w.2)
+
+lemma embedPair_add (z w : ℤ × ℤ) :
+    embedPair (pairAdd z w) = embedPair z + embedPair w := by
+  simp only [embedPair, pairAdd, Int.cast_add]
+  ring
+
+lemma pairAdd_error (x y : ℤ × ℤ) (a b : ℂ) (S : ℤ) :
+    ‖embedPair (pairAdd x y) / (S : ℂ) - (a + b)‖ ≤
+      ‖embedPair x / (S : ℂ) - a‖ + ‖embedPair y / (S : ℂ) - b‖ := by
+  rw [embedPair_add, add_div]
+  have hid : (embedPair x / (S : ℂ) + embedPair y / (S : ℂ)) - (a + b) =
+      (embedPair x / (S : ℂ) - a) + (embedPair y / (S : ℂ) - b) := by ring
+  rw [hid]
+  exact norm_add_le _ _
+
+lemma newtonSum_succ (N L r : ℕ) (z : ℂ) :
+    newtonSum N L (r + 1) z = newtonSum N L r z + newtonTerm N L r z := by
+  exact Finset.sum_range_succ _ r
+
+theorem termLoop_error (N L fuel j : ℕ) (t total : ℤ × ℤ) (S : ℤ) (hS : 0 < S)
+    (hq : (L : ℝ) / ((N + 1 : ℕ) : ℝ) ≤ 1 / 4)
+    (ht : ‖embedPair t / (S : ℂ) - newtonTerm N L j Complex.I‖ ≤ 3 / (S : ℝ))
+    (hs : ‖embedPair total / (S : ℂ) - newtonSum N L (j + 1) Complex.I‖ ≤
+      3 * ((j + 1 : ℕ) : ℝ) / (S : ℝ)) :
+    ‖embedPair (D5NewtonData.termLoop N L fuel j t total) / (S : ℂ) -
+      newtonSum N L (j + fuel + 1) Complex.I‖ ≤
+        3 * ((j + fuel + 1 : ℕ) : ℝ) / (S : ℝ) := by
+  induction fuel generalizing j t total with
+  | zero => simpa only [D5NewtonData.termLoop, Nat.add_zero] using hs
+  | succ fuel ih =>
+    let t' := termAdvance N L j t
+    let total' := pairAdd total t'
+    have ht' : ‖embedPair t' / (S : ℂ) - newtonTerm N L (j + 1) Complex.I‖ ≤
+        3 / (S : ℝ) := termAdvance_error N L j t S hS hq ht
+    have hs' : ‖embedPair total' / (S : ℂ) -
+        newtonSum N L (j + 1 + 1) Complex.I‖ ≤
+          3 * ((j + 1 + 1 : ℕ) : ℝ) / (S : ℝ) := by
+      rw [newtonSum_succ]
+      calc
+        _ ≤ ‖embedPair total / (S : ℂ) - newtonSum N L (j + 1) Complex.I‖ +
+            ‖embedPair t' / (S : ℂ) - newtonTerm N L (j + 1) Complex.I‖ :=
+          pairAdd_error total t' _ _ S
+        _ ≤ 3 * ((j + 1 : ℕ) : ℝ) / (S : ℝ) + 3 / (S : ℝ) := add_le_add hs ht'
+        _ = _ := by push_cast; ring
+    have hloop : D5NewtonData.termLoop N L (fuel + 1) j t total =
+        D5NewtonData.termLoop N L fuel (j + 1) t' total' := rfl
+    rw [hloop]
+    simpa only [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
+      ih (j + 1) t' total' ht' hs'
+
+theorem termSum_error (N L R : ℕ) (hR : 1 ≤ R)
+    (hq : (L : ℝ) / ((N + 1 : ℕ) : ℝ) ≤ 1 / 4) :
+    ‖embedPair (D5NewtonData.termSum N L R) / (D5NewtonData.scale : ℂ) -
+      newtonSum N L R Complex.I‖ ≤
+        3 * (R : ℝ) / (D5NewtonData.scale : ℝ) := by
+  let S : ℤ := D5NewtonData.scale
+  have hS : 0 < S := by norm_num [S, D5NewtonData.scale]
+  have hSR : 0 < (S : ℝ) := by exact_mod_cast hS
+  have hSC : (S : ℂ) ≠ 0 := by exact_mod_cast ne_of_gt hS
+  have hembed : embedPair (S, 0) / (S : ℂ) = 1 := by simp [embedPair, hSC]
+  have ht0 : ‖embedPair (S, 0) / (S : ℂ) - newtonTerm N L 0 Complex.I‖ ≤
+      3 / (S : ℝ) := by
+    rw [hembed]
+    norm_num [newtonTerm, asc] <;> positivity
+  have hs0 : ‖embedPair (S, 0) / (S : ℂ) - newtonSum N L 1 Complex.I‖ ≤
+      3 * ((0 + 1 : ℕ) : ℝ) / (S : ℝ) := by
+    rw [hembed]
+    norm_num [newtonSum, newtonTerm, asc] <;> positivity
+  have h := termLoop_error N L (R - 1) 0 (S, 0) (S, 0) S hS hq ht0 hs0
+  have he : 0 + (R - 1) + 1 = R := by omega
+  rw [he] at h
+  have hR0 : R ≠ 0 := by omega
+  simpa only [D5NewtonData.termSum, if_neg hR0] using h
+
+end D5Newton
+
+
+/- Component TailBudget -/
+
+/- Explicit fixed-point block error budget. Research draft until checked.
+The only exponent comparison is finite: R*k >=292. -/
+noncomputable section
+namespace D5Newton
+
+lemma geometric_power_budget (q : ℝ) (hq : 0 ≤ q) (hq4 : q ≤ 1 / 4)
+    (R k : ℕ) (hk : q ≤ 1 / (2 : ℝ) ^ k) (hRk : 292 ≤ R * k) :
+    q ^ R / (1 - q) ≤ (1 / (2 : ℝ) ^ 292) / (3 / 4) := by
+  have hpow : q ^ R ≤ 1 / (2 : ℝ) ^ (k * R) := by
+    simpa only [div_pow, one_pow, pow_mul] using pow_le_pow_left₀ hq hk R
+  have hexp : (2 : ℝ) ^ 292 ≤ (2 : ℝ) ^ (k * R) :=
+    pow_le_pow_right₀ (by norm_num) (by simpa only [Nat.mul_comm] using hRk)
+  have hpow' : q ^ R ≤ 1 / (2 : ℝ) ^ 292 :=
+    hpow.trans (one_div_le_one_div_of_le (by positivity) hexp)
+  have hden : 3 / 4 ≤ 1 - q := by linarith
+  calc
+    _ ≤ (1 / (2 : ℝ) ^ 292) / (1 - q) :=
+      div_le_div_of_nonneg_right hpow' (by linarith)
+    _ ≤ _ := div_le_div_of_nonneg_left (by positivity) (by norm_num) hden
+
+lemma quotient_le_inverse_power (N L k : ℕ) (hk : 2 ^ k * L ≤ N + 1) :
+    (L : ℝ) / ((N + 1 : ℕ) : ℝ) ≤ 1 / (2 : ℝ) ^ k := by
+  have hN : 0 < ((N + 1 : ℕ) : ℝ) := by positivity
+  have hP : 0 < (2 : ℝ) ^ k := by positivity
+  apply (div_le_div_iff₀ hN hP).mpr
+  have hcast : (2 : ℝ) ^ k * (L : ℝ) ≤ ((N + 1 : ℕ) : ℝ) := by
+    exact_mod_cast hk
+  simpa only [one_mul, mul_one, mul_comm] using hcast
+
+theorem block_truncation_budget (N L R k : ℕ) (hR : 1 ≤ R) (hR256 : R ≤ 256)
+    (hRL : R ≤ L + 1) (hquarter : 4 * L ≤ N + 1)
+    (hk : 2 ^ k * L ≤ N + 1) (hRk : 292 ≤ R * k ∨ R = L + 1) :
+    ‖embedPair (D5NewtonData.termSum N L R) / (D5NewtonData.scale : ℂ) -
+      block N L Complex.I‖ ≤ (2 : ℝ) ^ 29 / (D5NewtonData.scale : ℝ) := by
+  let q : ℝ := (L : ℝ) / ((N + 1 : ℕ) : ℝ)
+  have hq : 0 ≤ q := by dsimp [q]; positivity
+  have hq4 : q ≤ 1 / 4 := by
+    apply (div_le_div_iff₀ (by positivity : 0 < ((N + 1 : ℕ) : ℝ))
+      (by norm_num : (0 : ℝ) < 4)).mpr
+    have hcast : (4 : ℝ) * (L : ℝ) ≤ ((N + 1 : ℕ) : ℝ) := by exact_mod_cast hquarter
+    simpa only [one_mul, mul_one, mul_comm] using hcast
+  have hL : L < N + 1 := by
+    have h : q < 1 := by linarith
+    have := (div_lt_one (by positivity : 0 < ((N + 1 : ℕ) : ℝ))).mp h
+    exact_mod_cast this
+  have hS : 0 < (D5NewtonData.scale : ℝ) := by norm_num [D5NewtonData.scale]
+  have hterm := termSum_error N L R hR hq4
+  have hRreal : (R : ℝ) ≤ 256 := by exact_mod_cast hR256
+  have hsplit : (D5NewtonData.scale : ℝ) = (2 : ℝ)^292 * (2 : ℝ)^28 := by
+    dsimp only [D5NewtonData.scale]
+    push_cast
+    exact pow_add (2 : ℝ) 292 28
+  rcases hRk with hRk | hfull
+  · have htail := geometric_power_budget q hq hq4 R k
+      (quotient_le_inverse_power N L k hk) hRk
+    have hrem := newton_remainder_bound N L R hRL hL Complex.I (by simp)
+    have hid : embedPair (D5NewtonData.termSum N L R) / (D5NewtonData.scale : ℂ) -
+        block N L Complex.I =
+      (embedPair (D5NewtonData.termSum N L R) / (D5NewtonData.scale : ℂ) -
+        newtonSum N L R Complex.I) + (newtonSum N L R Complex.I - block N L Complex.I) := by
+      ring
+    rw [hid]
+    calc
+      _ ≤ ‖embedPair (D5NewtonData.termSum N L R) / (D5NewtonData.scale : ℂ) -
+          newtonSum N L R Complex.I‖ +
+          ‖newtonSum N L R Complex.I - block N L Complex.I‖ := norm_add_le _ _
+      _ ≤ 3 * (R : ℝ) / (D5NewtonData.scale : ℝ) + q ^ R / (1 - q) := by
+        exact add_le_add hterm (by simpa only [norm_sub_rev] using hrem)
+      _ ≤ 3 * 256 / (D5NewtonData.scale : ℝ) +
+          (1 / (2 : ℝ) ^ 292) / (3 / 4) :=
+        add_le_add (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hRreal (by norm_num)) hS.le)
+          htail
+      _ = (3 * 256 + (4 / 3 : ℝ) * (2 : ℝ)^28) / (D5NewtonData.scale : ℝ) := by
+        rw [hsplit]
+        field_simp [pow_ne_zero 292 (by norm_num : (2 : ℝ) ≠ 0),
+          pow_ne_zero 28 (by norm_num : (2 : ℝ) ≠ 0)] <;> ring
+      _ ≤ _ := div_le_div_of_nonneg_right (by norm_num) hS.le
+  · have hrem : newtonSum N L R Complex.I = block N L Complex.I := by
+      rw [hfull]
+      exact (block_eq_full_sum N L Complex.I).symm
+    rw [← hrem]
+    calc
+      _ ≤ 3 * (R : ℝ) / (D5NewtonData.scale : ℝ) := hterm
+      _ ≤ 3 * 256 / (D5NewtonData.scale : ℝ) :=
+        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hRreal (by norm_num)) hS.le
+      _ ≤ _ := div_le_div_of_nonneg_right (by norm_num) hS.le
+
+end D5Newton
+
+
+/- Component Invariant -/
+
+/- The state invariant for the finite certificate. Research draft until
+checked; no statement about all indices follows from this file alone. -/
+noncomputable section
+namespace D5Newton
+open D5NewtonData
+
+lemma scale_pos : 0 < D5NewtonData.scale := by norm_num [D5NewtonData.scale]
+lemma scale_real_pos : 0 < (D5NewtonData.scale : ℝ) := by exact_mod_cast scale_pos
+lemma scale_complex_ne_zero : (D5NewtonData.scale : ℂ) ≠ 0 := by
+  exact_mod_cast ne_of_gt scale_pos
+
+def stateValue (st : State) : ℂ :=
+  embedPair (st.2.1, st.2.2.1) / (D5NewtonData.scale : ℂ)
+
+def stateBudget (st : State) : ℝ :=
+  (errorRaw st.2.2.2 : ℝ) / (D5NewtonData.scale : ℝ)
+
+def StateInvariant (st : State) : Prop :=
+  ‖stateValue st / normalizedProduct st.1 - 1‖ ≤ stateBudget st
+
+lemma stateBudget_nonneg (st : State) : 0 ≤ stateBudget st := by
+  have hS := scale_real_pos
+  dsimp [stateBudget, errorRaw]
+  push_cast
+  positivity
+
+lemma next_rounding (st : State) (p : ℕ × ℕ × ℕ) :
+    ‖stateValue (next st p) - stateValue st *
+      (embedPair (termSum st.1 p.1 p.2.2) / (D5NewtonData.scale : ℂ))‖ ≤
+        2 / (D5NewtonData.scale : ℝ) := by
+  let t := termSum st.1 p.1 p.2.2
+  let u := pairMul (st.2.1, st.2.2.1) t
+  have h := norm_scaled_pairDiv_error u D5NewtonData.scale D5NewtonData.scale scale_pos scale_pos
+  have hid : embedPair u / (D5NewtonData.scale : ℂ) / (D5NewtonData.scale : ℂ) =
+      stateValue st * (embedPair t / (D5NewtonData.scale : ℂ)) := by
+    rw [embedPair_mul]
+    dsimp only [stateValue]
+    ring
+  change ‖stateValue (next st p) -
+    embedPair u / (D5NewtonData.scale : ℂ) / (D5NewtonData.scale : ℂ)‖ ≤
+      2 / (D5NewtonData.scale : ℝ) at h
+  rw [hid] at h
+  exact h
+
+lemma next_budget (st : State) (p : ℕ × ℕ × ℕ) :
+    stateBudget (next st p) = stateBudget st +
+      (2 : ℝ) ^ 32 / (D5NewtonData.scale : ℝ) := by
+  dsimp only [stateBudget, errorRaw, next]
+  push_cast
+  ring
+
+end D5Newton
+
+
+/- Component InteriorBounds -/
+
+/- Interior points of a certified half-open index block. This is a research
+draft until its complete kernel check passes. -/
+noncomputable section
+namespace D5Newton
+open D5NewtonData
+
+lemma scaledPair_re (z : ℤ × ℤ) (S : ℤ) :
+    (embedPair z / (S : ℂ)).re = (z.1 : ℝ) / (S : ℝ) := by
+  have hS : ((S : ℝ) : ℂ) = (S : ℂ) := by simp
+  rw [← hS, Complex.div_ofReal_re]
+  simp [embedPair]
+
+lemma scaledPair_im (z : ℤ × ℤ) (S : ℤ) :
+    (embedPair z / (S : ℂ)).im = (z.2 : ℝ) / (S : ℝ) := by
+  have hS : ((S : ℝ) : ℂ) = (S : ℂ) := by simp
+  rw [← hS, Complex.div_ofReal_im]
+  simp [embedPair]
+
+def minRaw (st : State) : ℤ := ((min st.2.1.natAbs st.2.2.1.natAbs : ℕ) : ℤ)
+
+lemma minRaw_coordinates (st : State) :
+    (minRaw st : ℝ) / (D5NewtonData.scale : ℝ) ≤ |(stateValue st).re| ∧
+      (minRaw st : ℝ) / (D5NewtonData.scale : ℝ) ≤ |(stateValue st).im| := by
+  have hx : minRaw st ≤ |st.2.1| := by
+    calc
+      _ ≤ (st.2.1.natAbs : ℤ) := by dsimp [minRaw]; exact_mod_cast Nat.min_le_left st.2.1.natAbs st.2.2.1.natAbs
+      _ = _ := Int.natCast_natAbs _
+  have hy : minRaw st ≤ |st.2.2.1| := by
+    calc
+      _ ≤ (st.2.2.1.natAbs : ℤ) := by dsimp [minRaw]; exact_mod_cast Nat.min_le_right st.2.1.natAbs st.2.2.1.natAbs
+      _ = _ := Int.natCast_natAbs _
+  have hxR : (minRaw st : ℝ) ≤ |(st.2.1 : ℝ)| := by exact_mod_cast hx
+  have hyR : (minRaw st : ℝ) ≤ |(st.2.2.1 : ℝ)| := by exact_mod_cast hy
+  constructor
+  · calc
+      _ ≤ |(st.2.1 : ℝ)| / (D5NewtonData.scale : ℝ) :=
+        div_le_div_of_nonneg_right hxR scale_real_pos.le
+      _ = _ := by rw [stateValue, scaledPair_re, abs_div, abs_of_pos scale_real_pos]
+  · calc
+      _ ≤ |(st.2.2.1 : ℝ)| / (D5NewtonData.scale : ℝ) :=
+        div_le_div_of_nonneg_right hyR scale_real_pos.le
+      _ = _ := by rw [stateValue, scaledPair_im, abs_div, abs_of_pos scale_real_pos]
+
+lemma fraction_one_sub_mono (a b : ℝ) (hab : a ≤ b) (hb : b < 1) :
+    a / (1 - a) ≤ b / (1 - b) := by
+  apply (div_le_div_iff₀ (by linarith : 0 < 1 - a) (by linarith : 0 < 1 - b)).mpr
+  nlinarith
+
+lemma fraction_one_sub_identity (a d : ℝ) (ha : 0 ≤ a) (hd : 0 < d) :
+    (a / (a + d)) / (1 - a / (a + d)) = a / d := by
+  have had : 0 < a + d := by linarith
+  field_simp [ne_of_gt hd, ne_of_gt had] <;> ring
+
+lemma normalizedProduct_change (N t : ℕ) (ht : t < N + 1) :
+    ‖normalizedProduct (N + t) - normalizedProduct N‖ ≤
+      2 * ((t : ℝ) / ((N + 1 : ℕ) : ℝ)) /
+        (1 - (t : ℝ) / ((N + 1 : ℕ) : ℝ)) := by
+  have hid : normalizedProduct (N + t) - normalizedProduct N =
+      normalizedProduct N * (block N t Complex.I - 1) := by
+    rw [normalizedProduct_add]
+    ring
+  rw [hid, norm_mul]
+  calc
+    _ ≤ 2 * ‖block N t Complex.I - 1‖ :=
+      mul_le_mul_of_nonneg_right (normalizedProduct_norm_bounds N).2 (norm_nonneg _)
+    _ ≤ 2 * (((t : ℝ) / ((N + 1 : ℕ) : ℝ)) /
+        (1 - (t : ℝ) / ((N + 1 : ℕ) : ℝ))) :=
+      mul_le_mul_of_nonneg_left (block_change_bound N t ht Complex.I (by simp)) (by norm_num)
+    _ = _ := by ring
+
+lemma coordinate_triangle (v z : ℂ) :
+    |v.re| ≤ |z.re| + ‖z - v‖ ∧ |v.im| ≤ |z.im| + ‖z - v‖ := by
+  constructor
+  · have he : |v.re - z.re| ≤ ‖z - v‖ := by
+      simpa only [Complex.sub_re, abs_sub_comm] using Complex.abs_re_le_norm (z - v)
+    calc
+      _ = |z.re + (v.re - z.re)| := by congr 1; ring
+      _ ≤ |z.re| + |v.re - z.re| := abs_add_le _ _
+      _ ≤ _ := add_le_add le_rfl he
+  · have he : |v.im - z.im| ≤ ‖z - v‖ := by
+      simpa only [Complex.sub_im, abs_sub_comm] using Complex.abs_im_le_norm (z - v)
+    calc
+      _ = |z.im + (v.im - z.im)| := by congr 1; ring
+      _ ≤ |z.im| + |v.im - z.im| := abs_add_le _ _
+      _ ≤ _ := add_le_add le_rfl he
+
+end D5Newton
+
+
+/- Component InitialPrefix -/
+
+/- Direct normalized rounding for the finite initial anchor. Research draft
+until checked. Integer data equality will be checked separately. -/
+noncomputable section
+namespace D5Newton
+
+def initialPair : ℕ → ℤ × ℤ
+  | 0 => (D5NewtonData.scale, 0)
+  | n + 1 => pairDiv (pairMul (initialPair n) (((n + 1 : ℕ) : ℤ), -1))
+      ((n + 1 : ℕ) : ℤ)
+
+def initialLoop : ℕ → ℕ → (ℤ × ℤ) → (ℤ × ℤ)
+  | 0, _, z => z
+  | fuel + 1, j, z => initialLoop fuel (j + 1)
+      (pairDiv (pairMul z (((j + 1 : ℕ) : ℤ), -1)) ((j + 1 : ℕ) : ℤ))
+
+lemma initialLoop_eq (fuel j : ℕ) :
+    initialLoop fuel j (initialPair j) = initialPair (j + fuel) := by
+  induction fuel generalizing j with
+  | zero => simp [initialLoop]
+  | succ fuel ih =>
+    rw [initialLoop]
+    change initialLoop fuel (j + 1) (initialPair (j + 1)) = initialPair (j + (fuel + 1))
+    simpa only [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using ih (j + 1)
+
+lemma initialPair_rounding (n : ℕ) :
+    ‖embedPair (initialPair (n + 1)) / (D5NewtonData.scale : ℂ) -
+      (embedPair (initialPair n) / (D5NewtonData.scale : ℂ)) *
+        (1 - Complex.I / ((n + 1 : ℕ) : ℂ))‖ ≤ 2 / (D5NewtonData.scale : ℝ) := by
+  have hS : 0 < D5NewtonData.scale := by norm_num [D5NewtonData.scale]
+  have hk : (0 : ℤ) < ((n + 1 : ℕ) : ℤ) := by positivity
+  have hkC : ((n + 1 : ℕ) : ℂ) ≠ 0 := by exact_mod_cast ne_of_gt hk
+  let u := pairMul (initialPair n) (((n + 1 : ℕ) : ℤ), -1)
+  have h := norm_scaled_pairDiv_error u ((n + 1 : ℕ) : ℤ) D5NewtonData.scale hk hS
+  have hid : embedPair u / (((n + 1 : ℕ) : ℤ) : ℂ) / (D5NewtonData.scale : ℂ) =
+      (embedPair (initialPair n) / (D5NewtonData.scale : ℂ)) *
+        (1 - Complex.I / ((n + 1 : ℕ) : ℂ)) := by
+    rw [embedPair_mul]
+    simp only [embedPair, Int.cast_natCast, Int.cast_neg, Int.cast_one]
+    field_simp [hkC] <;> ring
+  change ‖embedPair (initialPair (n + 1)) / (D5NewtonData.scale : ℂ) -
+    embedPair u / (((n + 1 : ℕ) : ℤ) : ℂ) / (D5NewtonData.scale : ℂ)‖ ≤
+      2 / (D5NewtonData.scale : ℝ) at h
+  rw [hid] at h
+  exact h
+
+theorem initialPair_relative (n : ℕ) :
+    ‖(embedPair (initialPair n) / (D5NewtonData.scale : ℂ)) /
+      normalizedProduct n - 1‖ ≤ 2 * (n : ℝ) / (D5NewtonData.scale : ℝ) := by
+  have hS : 0 < D5NewtonData.scale := by norm_num [D5NewtonData.scale]
+  have hSC : (D5NewtonData.scale : ℂ) ≠ 0 := by exact_mod_cast ne_of_gt hS
+  induction n with
+  | zero => simp [initialPair, embedPair, normalizedProduct, hSC]
+  | succ n ih =>
+    let v := embedPair (initialPair n) / (D5NewtonData.scale : ℂ)
+    let w := embedPair (initialPair (n + 1)) / (D5NewtonData.scale : ℂ)
+    let P := 1 - Complex.I / ((n + 1 : ℕ) : ℂ)
+    have hprod : 1 ≤ ‖normalizedProduct n * P‖ := by
+      simpa only [P, normalizedProduct_succ] using (normalizedProduct_norm_bounds (n + 1)).1
+    have h := relative_step (normalizedProduct n) P v P w
+      (2 * (n : ℝ) / (D5NewtonData.scale : ℝ)) ‖v‖ 0 (2 / (D5NewtonData.scale : ℝ))
+      (normalizedProduct_ne_zero n) hprod (norm_nonneg _) ih le_rfl (by simp)
+      (initialPair_rounding n)
+    have hbudget : 2 * (n : ℝ) / (D5NewtonData.scale : ℝ) + ‖v‖ * 0 +
+        2 / (D5NewtonData.scale : ℝ) =
+      2 * ((n + 1 : ℕ) : ℝ) / (D5NewtonData.scale : ℝ) := by push_cast; ring
+    rw [hbudget] at h
+    simpa only [v, w, P, normalizedProduct_succ] using h
+
+end D5Newton
+
+
+/- Component Seed -/
+
+
+noncomputable section
+namespace D5Newton
+open D5NewtonData
+
+def seed : State := (1024, 2379650609805332248160203187104196625090393305423389803832996720788837713485245133281623823135660, (-3330583632868660471433201196598038012345606138239365318392088079361574892290303003393484008320986), 0)
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+lemma initialPair1024 : initialPair 1024 = (2379650609805332248160203187104196625090393305423389803832996720788837713485245133281623823135660, (-3330583632868660471433201196598038012345606138239365318392088079361574892290303003393484008320986)) := by
+  have hd : initialLoop 1024 0 (D5NewtonData.scale, 0) = (2379650609805332248160203187104196625090393305423389803832996720788837713485245133281623823135660, (-3330583632868660471433201196598038012345606138239365318392088079361574892290303003393484008320986)) := by
+    decide +kernel
+  calc
+    initialPair 1024 = initialLoop 1024 0 (D5NewtonData.scale, 0) :=
+      (initialLoop_eq 1024 0).symm
+    _ = _ := hd
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+theorem seed_invariant : StateInvariant seed := by
+  have h := initialPair_relative 1024
+  rw [initialPair1024] at h
+  rw [show (2 : ℝ) * ((1024 : ℕ) : ℝ) = 2048 by norm_num] at h
+  simpa [StateInvariant, stateValue, stateBudget, seed, errorRaw] using h
+
+end D5Newton
+
+
+/- Component PhysicalInvariant -/
+
+/- A cap-independent physical induction, with a wider block counter.
+Research draft until its whole kernel check. -/
+noncomputable section
+namespace D5Newton
+open D5NewtonData
+
+lemma raw_budget_le_scale_65536 (b : ℕ) (hb : b ≤ 65536) : errorRaw b ≤ scale := by
+  have hbI : (b : ℤ) ≤ 65536 := by exact_mod_cast hb
+  dsimp only [errorRaw, scale]
+  norm_num [show (320 : ℕ) = 256 + 64 by decide, pow_add]
+  omega
+
+lemma stateBudget_le_one_65536 (st : State) (hb : st.2.2.2 ≤ 65536) : stateBudget st ≤ 1 := by
+  apply (div_le_one scale_real_pos).mpr
+  exact_mod_cast raw_budget_le_scale_65536 st.2.2.2 hb
+
+theorem next_invariant_physical (st : State) (p : ℕ × ℕ × ℕ)
+    (hb : st.2.2.2 ≤ 65536) (hquarter : 4 * p.1 ≤ st.1 + 1)
+    (hk : 2^p.2.1 * p.1 ≤ st.1 + 1) (hR : 1 ≤ p.2.2) (hR256 : p.2.2 ≤ 256)
+    (hRL : p.2.2 ≤ p.1 + 1) (hRk : 292 ≤ p.2.2 * p.2.1 ∨ p.2.2 = p.1 + 1)
+    (hi : StateInvariant st) : StateInvariant (next st p) := by
+  have hE : stateBudget st ≤ 1 := stateBudget_le_one_65536 st hb
+  have hv : ‖stateValue st‖ ≤ 4 := approximate_norm_le_four
+    (normalizedProduct st.1) (stateValue st) (stateBudget st)
+      (normalizedProduct_ne_zero st.1) (normalizedProduct_norm_bounds st.1).2 hi hE
+  have ht := block_truncation_budget st.1 p.1 p.2.2 p.2.1 hR hR256 hRL hquarter hk hRk
+  have hprod : 1 ≤ ‖normalizedProduct st.1 * block st.1 p.1 Complex.I‖ := by
+    rw [← normalizedProduct_add]
+    exact (normalizedProduct_norm_bounds (st.1 + p.1)).1
+  have hr := relative_step (normalizedProduct st.1) (block st.1 p.1 Complex.I)
+    (stateValue st) (embedPair (termSum st.1 p.1 p.2.2) / (D5NewtonData.scale : ℂ))
+    (stateValue (next st p)) (stateBudget st) 4
+    ((2 : ℝ)^29 / (D5NewtonData.scale : ℝ)) (2 / (D5NewtonData.scale : ℝ))
+    (normalizedProduct_ne_zero st.1) hprod (by norm_num) hi hv ht (next_rounding st p)
+  unfold StateInvariant
+  rw [show (next st p).1 = st.1 + p.1 by rfl, normalizedProduct_add]
+  apply hr.trans
+  rw [next_budget]
+  have hdelta : 4 * ((2 : ℝ)^29 / (D5NewtonData.scale : ℝ)) +
+      2 / (D5NewtonData.scale : ℝ) ≤ (2 : ℝ)^32 / (D5NewtonData.scale : ℝ) := by
+    calc
+      _ = (4 * (2 : ℝ)^29 + 2) / (D5NewtonData.scale : ℝ) := by ring
+      _ ≤ _ := div_le_div_of_nonneg_right (by norm_num) scale_real_pos.le
+  linarith
+
+
+end D5Newton
+
+
+/- Component PhysicalInterior -/
+
+noncomputable section
+namespace D5Newton
+open D5NewtonData
+
+theorem interior_state_distance_physical (st : State) (p : ℕ × ℕ × ℕ)
+    (hL : 1 ≤ p.1) (hquarter : 4 * p.1 ≤ st.1 + 1)
+    (hi : StateInvariant st) (t : ℕ) (ht : t < p.1) :
+    ‖normalizedProduct (st.1 + t) - stateValue st‖ ≤
+      2 * ((p.1 - 1 : ℕ) : ℝ) / ((st.1 + 2 - p.1 : ℕ) : ℝ) + 2 * stateBudget st := by
+  have htN : t < st.1 + 1 := by omega
+  have ha : p.1 - 1 < st.1 + 1 := by omega
+  have hd : 0 < st.1 + 2 - p.1 := by omega
+  have he : (p.1 - 1) + (st.1 + 2 - p.1) = st.1 + 1 := by omega
+  have heR : ((p.1 - 1 : ℕ) : ℝ) + ((st.1 + 2 - p.1 : ℕ) : ℝ) =
+      ((st.1 + 1 : ℕ) : ℝ) := by exact_mod_cast he
+  let q : ℝ := ((p.1 - 1 : ℕ) : ℝ) / ((st.1 + 1 : ℕ) : ℝ)
+  have hq : q < 1 := by
+    apply (div_lt_one (by positivity : 0 < ((st.1 + 1 : ℕ) : ℝ))).mpr
+    exact_mod_cast ha
+  have hqt : (t : ℝ) / ((st.1 + 1 : ℕ) : ℝ) ≤ q :=
+    div_le_div_of_nonneg_right (by exact_mod_cast (show t ≤ p.1 - 1 by omega)) (by positivity)
+  have hratio : q / (1 - q) =
+      ((p.1 - 1 : ℕ) : ℝ) / ((st.1 + 2 - p.1 : ℕ) : ℝ) := by
+    dsimp [q]
+    rw [← heR]
+    exact fraction_one_sub_identity _ _ (by positivity) (by exact_mod_cast hd)
+  have hchange := normalizedProduct_change st.1 t htN
+  have hchange' : ‖normalizedProduct (st.1 + t) - normalizedProduct st.1‖ ≤
+      2 * ((p.1 - 1 : ℕ) : ℝ) / ((st.1 + 2 - p.1 : ℕ) : ℝ) := by
+    calc
+      _ ≤ 2 * (((t : ℝ) / ((st.1 + 1 : ℕ) : ℝ)) /
+          (1 - (t : ℝ) / ((st.1 + 1 : ℕ) : ℝ))) := by simpa only [mul_div_assoc] using hchange
+      _ ≤ 2 * (q / (1 - q)) := mul_le_mul_of_nonneg_left
+        (fraction_one_sub_mono _ _ hqt hq) (by norm_num)
+      _ = _ := by rw [hratio]; ring
+  have herr := absolute_error_of_relative (normalizedProduct st.1) (stateValue st)
+    (stateBudget st) (normalizedProduct_ne_zero st.1) (normalizedProduct_norm_bounds st.1).2
+      (stateBudget_nonneg st) hi
+  have hid : normalizedProduct (st.1 + t) - stateValue st =
+      (normalizedProduct (st.1 + t) - normalizedProduct st.1) +
+        (normalizedProduct st.1 - stateValue st) := by ring
+  rw [hid]
+  calc
+    _ ≤ ‖normalizedProduct (st.1 + t) - normalizedProduct st.1‖ +
+        ‖normalizedProduct st.1 - stateValue st‖ := norm_add_le _ _
+    _ ≤ _ := add_le_add hchange' (by simpa only [norm_sub_rev] using herr)
+
+lemma safe_margin_physical (st : State) (p : ℕ × ℕ × ℕ)
+    (hL : 1 ≤ p.1) (hquarter : 4 * p.1 ≤ st.1 + 1) (hs : safe st p.1 = true) :
+    2 / ((2 : ℤ) ^ quotientBits st.1 : ℝ) +
+      2 * ((p.1 - 1 : ℕ) : ℝ) / ((st.1 + 2 - p.1 : ℕ) : ℝ) + 2 * stateBudget st <
+        (minRaw st : ℝ) / (D5NewtonData.scale : ℝ) := by
+  have hdNat : 0 < st.1 + 2 - p.1 := by omega
+  let c : ℝ := (minRaw st : ℝ)
+  let e : ℝ := (errorRaw st.2.2.2 : ℝ)
+  let a : ℝ := ((p.1 - 1 : ℕ) : ℝ)
+  let d : ℝ := ((st.1 + 2 - p.1 : ℕ) : ℝ)
+  let Q : ℝ := ((2 : ℤ) ^ quotientBits st.1 : ℝ)
+  let S : ℝ := (D5NewtonData.scale : ℝ)
+  have hd : 0 < d := by
+    dsimp only [d]
+    exact_mod_cast hdNat
+  have hQ : 0 < Q := by dsimp [Q]; positivity
+  have hS : 0 < S := scale_real_pos
+  have hsafe := of_decide_eq_true hs
+  have hsafeR : 2 * S * a * Q + 2 * S * d < (c - 2 * e) * d * Q := by
+    dsimp only [c, e, a, d, Q, S, minRaw]
+    exact_mod_cast hsafe
+  have hid : c / S - 2 * a / d - 2 * e / S - 2 / Q =
+      ((c - 2 * e) * d * Q - 2 * S * a * Q - 2 * S * d) / (S * d * Q) := by
+    field_simp [ne_of_gt hS, ne_of_gt hd, ne_of_gt hQ] <;> ring
+  have hnum : 0 < (c - 2 * e) * d * Q - 2 * S * a * Q - 2 * S * d := by
+    nlinarith [hsafeR]
+  have hpos : 0 < c / S - 2 * a / d - 2 * e / S - 2 / Q := by
+    rw [hid]
+    exact div_pos hnum (mul_pos (mul_pos hS hd) hQ)
+  change 2 / Q + 2 * a / d + 2 * (e / S) < c / S
+  rw [show 2 * (e / S) = 2 * e / S by ring]
+  linarith only [hpos]
+
+theorem interior_coordinate_bounds_physical (st : State) (p : ℕ × ℕ × ℕ)
+    (hL : 1 ≤ p.1) (hquarter : 4 * p.1 ≤ st.1 + 1) (hs : safe st p.1 = true)
+    (hi : StateInvariant st) (t : ℕ) (ht : t < p.1) :
+    2 / ((2 : ℤ) ^ quotientBits st.1 : ℝ) < |(normalizedProduct (st.1 + t)).re| ∧
+      2 / ((2 : ℤ) ^ quotientBits st.1 : ℝ) < |(normalizedProduct (st.1 + t)).im| := by
+  have hm := safe_margin_physical st p hL hquarter hs
+  obtain ⟨hx, hy⟩ := minRaw_coordinates st
+  have hd := interior_state_distance_physical st p hL hquarter hi t ht
+  obtain ⟨hr, him⟩ := coordinate_triangle (stateValue st) (normalizedProduct (st.1 + t))
+  constructor <;> linarith
+
+
+end D5Newton
+
+
+/- Component Range230Computation -/
+
+/- Same rounded Newton terms and scale, with an extended final index band
+and a larger block-counter allowance. Research draft, not a certificate. -/
+namespace D5Newton230Data
+open D5NewtonData
+
+abbrev State := D5NewtonData.State
+
+def bandUpper (n : Nat) : Nat :=
+  if n ≤ 2^18 then 2^18 else
+  if n ≤ 2^34 then 2^34 else
+  if n ≤ 2^65 then 2^65 else
+  if n ≤ 2^128 then 2^128 else
+  if n ≤ 2^144 then 2^144 else 2^230
+
+def initialLength (st : State) : Nat :=
+  let n := st.1
+  let c := min st.2.1.natAbs st.2.2.1.natAbs
+  max 1 (min ((n + 1) * c / (4 * 2^320) + 1)
+    (min ((n + 1) / 4) (bandUpper n - n + 1)))
+
+def parameters (st : State) : Nat × Nat × Nat :=
+  let L := initialLength st
+  let k := Nat.log2 ((st.1 + 1) / L)
+  let R := min ((292 + k - 1) / k) (L + 1)
+  (L, k, R)
+
+def valid (st : State) (p : Nat × Nat × Nat) : Bool :=
+  let n := st.1
+  let L := p.1
+  let k := p.2.1
+  let R := p.2.2
+  decide (1024 ≤ n ∧ n ≤ 2^230 ∧ st.2.2.2 < 65536 ∧
+    1 ≤ L ∧ n + L ≤ bandUpper n + 1 ∧ 4 * L ≤ n + 1 ∧
+    2 ≤ k ∧ 2^k * L ≤ n + 1 ∧ 1 ≤ R ∧ R ≤ 256 ∧
+    R ≤ L + 1 ∧ (292 ≤ R * k ∨ R = L + 1)) && safe st L
+
+def chunk : Nat → State → State → Bool
+  | 0, st, dest => decide (st = dest)
+  | fuel + 1, st, dest =>
+    let p := parameters st
+    if valid st p then chunk fuel (next st p) dest else false
+
+structure CheckedPiece where
+  fuel : Nat
+  source : State
+  dest : State
+  verified : chunk fuel source dest = true
+
+def chainCompatible : State → List CheckedPiece → Bool
+  | _, [] => true
+  | st, c :: cs => decide (c.source = st) && chainCompatible c.dest cs
+
+def lastState : State → List CheckedPiece → State
+  | st, [] => st
+  | _, c :: cs => lastState c.dest cs
+
+end D5Newton230Data
+
+
+/- Component Range230Semantics -/
+
+
+/- Draft extended-band semantics. No new range is proved until its arithmetic
+quota and every closed piece have also passed the kernel. -/
+noncomputable section
+namespace D5Newton230
+open D5Newton D5Newton230Data Arxiv.«2607.05739»
+
+lemma valid_bounds (st : State) (p : ℕ × ℕ × ℕ) (hvalid : valid st p = true) :
+    1024 ≤ st.1 ∧ st.1 ≤ 2^230 ∧ st.2.2.2 < 65536 ∧
+    1 ≤ p.1 ∧ st.1 + p.1 ≤ bandUpper st.1 + 1 ∧ 4 * p.1 ≤ st.1 + 1 ∧
+    2 ≤ p.2.1 ∧ 2^p.2.1 * p.1 ≤ st.1 + 1 ∧ 1 ≤ p.2.2 ∧ p.2.2 ≤ 256 ∧
+    p.2.2 ≤ p.1 + 1 ∧ (292 ≤ p.2.2 * p.2.1 ∨ p.2.2 = p.1 + 1) := by
+  exact of_decide_eq_true (Bool.and_eq_true_iff.mp hvalid).1
+
+lemma valid_safe (st : State) (p : ℕ × ℕ × ℕ) (hvalid : valid st p = true) :
+    D5NewtonData.safe st p.1 = true := (Bool.and_eq_true_iff.mp hvalid).2
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+theorem next_invariant (st : State) (p : ℕ × ℕ × ℕ)
+    (hvalid : valid st p = true) (hi : StateInvariant st) :
+    StateInvariant (D5NewtonData.next st p) := by
+  obtain ⟨_, _, hb, _, _, hquarter, _, hk, hR, hR256, hRL, hRk⟩ := valid_bounds st p hvalid
+  exact next_invariant_physical st p (by omega) hquarter hk hR hR256 hRL hRk hi
+
+def QuotaProperty : Prop :=
+  ∀ (st : State) (p : ℕ × ℕ × ℕ), valid st p = true →
+    ∀ n : ℕ, st.1 ≤ n → n < st.1 + p.1 →
+      ∀ m : ℤ, B n = A n * m → (2 : ℤ) ^ D5NewtonData.quotientBits st.1 ≤ |m|
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+theorem noninteger_in_block (quota : QuotaProperty) (st : State) (p : ℕ × ℕ × ℕ)
+    (hvalid : valid st p = true) (hi : StateInvariant st) (n : ℕ)
+    (hnlo : st.1 ≤ n) (hnhi : n < st.1 + p.1) : ¬IsIntegerValue n := by
+  obtain ⟨_, _, _, hL, _, hquarter, _, _, _, _, _, _⟩ := valid_bounds st p hvalid
+  have ht : n - st.1 < p.1 := by omega
+  have he : st.1 + (n - st.1) = n := by omega
+  obtain ⟨hre, him⟩ := interior_coordinate_bounds_physical st p hL hquarter
+    (valid_safe st p hvalid) hi (n - st.1) ht
+  rw [he] at hre him
+  apply noninteger_of_coordinate_bounds n
+    (((2 : ℤ) ^ D5NewtonData.quotientBits st.1) : ℝ) (by positivity) _ hre him
+  intro m hm
+  exact_mod_cast quota st p hvalid n hnlo hnhi m hm
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+theorem chunk_sound (quota : QuotaProperty) (fuel : ℕ) (st dest : State)
+    (hc : chunk fuel st dest = true) (hi : StateInvariant st) :
+    StateInvariant dest ∧
+      ∀ n : ℕ, st.1 ≤ n → n < dest.1 → ¬IsIntegerValue n := by
+  induction fuel generalizing st dest with
+  | zero =>
+    have he : st = dest := of_decide_eq_true hc
+    subst dest
+    refine ⟨hi, ?_⟩
+    intro n hnlo hnhi
+    omega
+  | succ fuel ih =>
+    change (if valid st (parameters st) then
+      chunk fuel (D5NewtonData.next st (parameters st)) dest else false) = true at hc
+    split_ifs at hc with hv
+    · have hnInv := next_invariant st (parameters st) hv hi
+      obtain ⟨hend, htail⟩ := ih (D5NewtonData.next st (parameters st)) dest hc hnInv
+      refine ⟨hend, ?_⟩
+      intro n hnlo hnhi
+      by_cases hlocal : n < st.1 + (parameters st).1
+      · exact noninteger_in_block quota st (parameters st) hv hi n hnlo hlocal
+      · apply htail n _ hnhi
+        change st.1 + (parameters st).1 ≤ n
+        omega
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+theorem chain_sound (quota : QuotaProperty) (pieces : List CheckedPiece)
+    (st : State) (hc : chainCompatible st pieces = true) (hi : StateInvariant st) :
+    StateInvariant (lastState st pieces) ∧
+      ∀ n : ℕ, st.1 ≤ n → n < (lastState st pieces).1 → ¬IsIntegerValue n := by
+  induction pieces generalizing st with
+  | nil =>
+    refine ⟨hi, ?_⟩
+    intro n hnlo hnhi
+    change n < st.1 at hnhi
+    omega
+  | cons c cs ih =>
+    change (decide (c.source = st) && chainCompatible c.dest cs) = true at hc
+    obtain ⟨hsource, hcs⟩ := Bool.and_eq_true_iff.mp hc
+    have hs : c.source = st := of_decide_eq_true hsource
+    have hsourceInv : StateInvariant c.source := by simpa only [hs] using hi
+    obtain ⟨hdest, hpart⟩ := chunk_sound quota c.fuel c.source c.dest c.verified hsourceInv
+    obtain ⟨hlast, htail⟩ := ih c.dest hcs hdest
+    refine ⟨hlast, ?_⟩
+    intro n hnlo hnhi
+    by_cases hlocal : n < c.dest.1
+    · exact hpart n (by simpa only [hs] using hnlo) hlocal
+    · exact htail n (by omega) hnhi
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+theorem finite_from_checked_chain (quota : QuotaProperty) (cap : ℕ)
+    (pieces : List CheckedPiece) (hc : chainCompatible seed pieces = true)
+    (hfinal : cap < (lastState seed pieces).1) :
+    ∀ n : ℕ, 1024 ≤ n → n ≤ cap → ¬IsIntegerValue n := by
+  have h := (chain_sound quota pieces seed hc seed_invariant).2
+  intro n hn hcap
+  exact h n hn (hcap.trans_lt hfinal)
+
+end D5Newton230
+
+
+/- Component PrimeArithmetic -/
+
+
+
+/- Independent finite witnesses. Public Mathlib Lucas criterion is by Bolton Bailey;
+modular reduction proof generation is from Mathlib's reduce_mod_char tactic.
+No private lemma from any reduction is referenced or copied. -/
+namespace D5ArctanPhase
+
+def d5serial_lucas_from_factors : PLift (∀ (p g : ℕ) (fs : List ℕ) (_hprod : fs.prod= p-1)
+    (_hprime : ∀ q ∈ fs, q.Prime)
+    (_hfull : (g:ZMod p)^(p-1)=1)
+    (_htest : ∀ q ∈ fs, (g:ZMod p)^((p-1)/q)≠1),
+  p.Prime) := ⟨by
+  intro p g fs hprod hprime hfull htest
+  apply lucas_primality p (g:ZMod p) hfull
+  intro q hq hd
+  apply htest q
+  exact mem_list_primes_of_dvd_prod (Nat.prime_iff.mp hq)
+    (fun t ht => Nat.prime_iff.mp (hprime t ht)) (by simpa only [hprod] using hd)
+⟩
+
+structure d5cert_lucas_from_factors : Prop where
+  down :
+    ∀ (p g : ℕ) (fs : List ℕ) (_hprod : fs.prod= p-1)
+        (_hprime : ∀ q ∈ fs, q.Prime)
+        (_hfull : (g:ZMod p)^(p-1)=1)
+        (_htest : ∀ q ∈ fs, (g:ZMod p)^((p-1)/q)≠1),
+      p.Prime
+
+theorem d5checked_lucas_from_factors : d5cert_lucas_from_factors := ⟨d5serial_lucas_from_factors.down⟩
+
+lemma lucas_from_factors (p g : ℕ) (fs : List ℕ) (hprod : fs.prod= p-1)
+    (hprime : ∀ q ∈ fs, q.Prime)
+    (hfull : (g:ZMod p)^(p-1)=1)
+    (htest : ∀ q ∈ fs, (g:ZMod p)^((p-1)/q)≠1) : p.Prime := by
+  exact @d5cert_lucas_from_factors.down d5checked_lucas_from_factors p g fs hprod hprime hfull htest
+
+def d5serial_mul_dvd_via_bezout : PLift (∀ (p q u v z : ℤ) (_hb : u*p+v*q=1)
+    (_hp : p ∣ z) (_hq : q ∣ z),
+  p*q ∣ z) := ⟨by
+  intro p q u v z hb hp hq
+  obtain ⟨a,ha⟩ := hp
+  obtain ⟨b,hb'⟩ := hq
+  refine ⟨u*b+v*a,?_⟩
+  linear_combination -z*hb+u*p*hb'+v*q*ha
+⟩
+
+structure d5cert_mul_dvd_via_bezout : Prop where
+  down :
+    ∀ (p q u v z : ℤ) (_hb : u*p+v*q=1)
+        (_hp : p ∣ z) (_hq : q ∣ z),
+      p*q ∣ z
+
+theorem d5checked_mul_dvd_via_bezout : d5cert_mul_dvd_via_bezout := ⟨d5serial_mul_dvd_via_bezout.down⟩
+
+lemma mul_dvd_via_bezout (p q u v z : ℤ) (hb : u*p+v*q=1)
+    (hp : p ∣ z) (hq : q ∣ z) : p*q ∣ z := by
+  exact @d5cert_mul_dvd_via_bezout.down d5checked_mul_dvd_via_bezout p q u v z hb hp hq
+
+def d5serial_residue_min_abs : PLift (∀ (M R L m : ℤ) (_hL : 0 ≤ L) (_hlo : L ≤ R)
+    (_hhi : L ≤ M-R) (_hd : M ∣ m-R),
+  L ≤ |m|) := ⟨by
+  intro M R L m hL hlo hhi hd
+  have hM : 0 ≤ M := by linarith
+  obtain ⟨k,hk⟩ := hd
+  by_cases h : 0 ≤ k
+  · have hm : R ≤ m := by nlinarith only [hk,mul_nonneg hM h]
+    exact hlo.trans (hm.trans (le_abs_self m))
+  · have hk' : k ≤ -1 := by omega
+    have hm : m ≤ R-M := by nlinarith only [hk,mul_nonneg hM (show 0 ≤ -1-k by omega)]
+    exact hhi.trans ((by linarith : M-R ≤ -m).trans (neg_le_abs m))
+⟩
+
+structure d5cert_residue_min_abs : Prop where
+  down :
+    ∀ (M R L m : ℤ) (_hL : 0 ≤ L) (_hlo : L ≤ R)
+        (_hhi : L ≤ M-R) (_hd : M ∣ m-R),
+      L ≤ |m|
+
+theorem d5checked_residue_min_abs : d5cert_residue_min_abs := ⟨d5serial_residue_min_abs.down⟩
+
+lemma residue_min_abs (M R L m : ℤ) (hL : 0 ≤ L) (hlo : L ≤ R)
+    (hhi : L ≤ M-R) (hd : M ∣ m-R) : L ≤ |m| := by
+  exact @d5cert_residue_min_abs.down d5checked_residue_min_abs M R L m hL hlo hhi hd
+
+def d5serial_crt_min_abs : PLift (∀ (p q a b R L u v m : ℤ) (_hb : u*p+v*q=1)
+    (_hR1 : p ∣ R-a) (_hR2 : q ∣ R-b) (_hL : 0 ≤ L)
+    (_hlo : L ≤ R) (_hhi : L ≤ p*q-R)
+    (_h1 : p ∣ m-a) (_h2 : q ∣ m-b),
+  L ≤ |m|) := ⟨by
+  intro p q a b R L u v m hb hR1 hR2 hL hlo hhi h1 h2
+  have hp : p ∣ m-R := by
+    obtain ⟨x,hx⟩ := h1
+    obtain ⟨y,hy⟩ := hR1
+    exact ⟨x-y,by linear_combination hx-hy⟩
+  have hq : q ∣ m-R := by
+    obtain ⟨x,hx⟩ := h2
+    obtain ⟨y,hy⟩ := hR2
+    exact ⟨x-y,by linear_combination hx-hy⟩
+  exact residue_min_abs _ _ _ _ hL hlo hhi
+    (mul_dvd_via_bezout p q u v (m-R) hb hp hq)
+⟩
+
+structure d5cert_crt_min_abs : Prop where
+  down :
+    ∀ (p q a b R L u v m : ℤ) (_hb : u*p+v*q=1)
+        (_hR1 : p ∣ R-a) (_hR2 : q ∣ R-b) (_hL : 0 ≤ L)
+        (_hlo : L ≤ R) (_hhi : L ≤ p*q-R)
+        (_h1 : p ∣ m-a) (_h2 : q ∣ m-b),
+      L ≤ |m|
+
+theorem d5checked_crt_min_abs : d5cert_crt_min_abs := ⟨d5serial_crt_min_abs.down⟩
+
+lemma crt_min_abs (p q a b R L u v m : ℤ) (hb : u*p+v*q=1)
+    (hR1 : p ∣ R-a) (hR2 : q ∣ R-b) (hL : 0 ≤ L)
+    (hlo : L ≤ R) (hhi : L ≤ p*q-R)
+    (h1 : p ∣ m-a) (h2 : q ∣ m-b) : L ≤ |m| := by
+  exact @d5cert_crt_min_abs.down d5checked_crt_min_abs p q a b R L u v m hb hR1 hR2 hL hlo hhi h1 h2
+
+
+set_option maxHeartbeats 4000000 in
+def d5serial_prime_0_0 : PLift (Nat.Prime 614657) := ⟨by
+  apply lucas_from_factors 614657 3 (List.replicate 8 2 ++ List.replicate 4 7)
+  · decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl <;> decide +kernel
+  · reduce_mod_char <;> decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl <;> (reduce_mod_char <;> decide +kernel)
+⟩
+
+structure d5cert_prime_0_0 : Prop where
+  down :
+    Nat.Prime 614657
+
+theorem d5checked_prime_0_0 : d5cert_prime_0_0 := ⟨d5serial_prime_0_0.down⟩
+
+theorem prime_0_0 : Nat.Prime 614657 := by
+  exact @d5cert_prime_0_0.down d5checked_prime_0_0
+
+set_option maxHeartbeats 4000000 in
+def d5serial_prime_0_1 : PLift (Nat.Prime 665857) := ⟨by
+  apply lucas_from_factors 665857 5 (List.replicate 8 2 ++ List.replicate 2 3 ++ List.replicate 2 17)
+  · decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl | rfl <;> decide +kernel
+  · reduce_mod_char <;> decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl | rfl <;> (reduce_mod_char <;> decide +kernel)
+⟩
+
+structure d5cert_prime_0_1 : Prop where
+  down :
+    Nat.Prime 665857
+
+theorem d5checked_prime_0_1 : d5cert_prime_0_1 := ⟨d5serial_prime_0_1.down⟩
+
+theorem prime_0_1 : Nat.Prime 665857 := by
+  exact @d5cert_prime_0_1.down d5checked_prime_0_1
+
+def d5serial_crt_bound_0 : PLift (∀ (m : ℤ) (_h1 : (614657:ℤ) ∣ m-784)
+    (_h2 : (665857:ℤ) ∣ m-816),
+  (2:ℤ)^32 ≤ |m|) := ⟨by
+  intro m h1 h2
+  apply crt_min_abs 614657 665857 784 816 49368636367 ((2:ℤ)^32) 23318 (-21525) m
+  all_goals first | exact h1 | exact h2 | decide +kernel
+⟩
+
+structure d5cert_crt_bound_0 : Prop where
+  down :
+    ∀ (m : ℤ) (_h1 : (614657:ℤ) ∣ m-784)
+        (_h2 : (665857:ℤ) ∣ m-816),
+      (2:ℤ)^32 ≤ |m|
+
+theorem d5checked_crt_bound_0 : d5cert_crt_bound_0 := ⟨d5serial_crt_bound_0.down⟩
+
+theorem crt_bound_0 (m : ℤ) (h1 : (614657:ℤ) ∣ m-784)
+    (h2 : (665857:ℤ) ∣ m-816) : (2:ℤ)^32 ≤ |m| := by
+  exact @d5cert_crt_bound_0.down d5checked_crt_bound_0 m h1 h2
+
+set_option maxHeartbeats 4000000 in
+def d5serial_prime_1_0 : PLift (Nat.Prime 53794308097) := ⟨by
+  apply lucas_from_factors 53794308097 10 (List.replicate 18 2 ++ List.replicate 2 3 ++ List.replicate 2 151)
+  · decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl | rfl <;> decide +kernel
+  · reduce_mod_char <;> decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl | rfl <;> (reduce_mod_char <;> decide +kernel)
+⟩
+
+structure d5cert_prime_1_0 : Prop where
+  down :
+    Nat.Prime 53794308097
+
+theorem d5checked_prime_1_0 : d5cert_prime_1_0 := ⟨d5serial_prime_1_0.down⟩
+
+theorem prime_1_0 : Nat.Prime 53794308097 := by
+  exact @d5cert_prime_1_0.down d5checked_prime_1_0
+
+set_option maxHeartbeats 4000000 in
+def d5serial_prime_1_1 : PLift (Nat.Prime 64751927297) := ⟨by
+  apply lucas_from_factors 64751927297 5 (List.replicate 18 2 ++ List.replicate 2 7 ++ List.replicate 2 71)
+  · decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl | rfl <;> decide +kernel
+  · reduce_mod_char <;> decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl | rfl <;> (reduce_mod_char <;> decide +kernel)
+⟩
+
+structure d5cert_prime_1_1 : Prop where
+  down :
+    Nat.Prime 64751927297
+
+theorem d5checked_prime_1_1 : d5cert_prime_1_1 := ⟨d5serial_prime_1_1.down⟩
+
+theorem prime_1_1 : Nat.Prime 64751927297 := by
+  exact @d5cert_prime_1_1.down d5checked_prime_1_1
+
+def d5serial_crt_bound_1 : PLift (∀ (m : ℤ) (_h1 : (53794308097:ℤ) ∣ m-231936)
+    (_h2 : (64751927297:ℤ) ∣ m-254464),
+  (2:ℤ)^64 ≤ |m|) := ⟨by
+  intro m h1 h2
+  apply crt_min_abs 53794308097 64751927297 231936 254464 1598651703805290092462 ((2:ℤ)^64) 60574033812 (-50323416979) m
+  all_goals first | exact h1 | exact h2 | decide +kernel
+⟩
+
+structure d5cert_crt_bound_1 : Prop where
+  down :
+    ∀ (m : ℤ) (_h1 : (53794308097:ℤ) ∣ m-231936)
+        (_h2 : (64751927297:ℤ) ∣ m-254464),
+      (2:ℤ)^64 ≤ |m|
+
+theorem d5checked_crt_bound_1 : d5cert_crt_bound_1 := ⟨d5serial_crt_bound_1.down⟩
+
+theorem crt_bound_1 (m : ℤ) (h1 : (53794308097:ℤ) ∣ m-231936)
+    (h2 : (64751927297:ℤ) ∣ m-254464) : (2:ℤ)^64 ≤ |m| := by
+  exact @d5cert_crt_bound_1.down d5checked_crt_bound_1 m h1 h2
+
+set_option maxHeartbeats 4000000 in
+def d5serial_prime_2_0 : PLift (Nat.Prime 254031166481367040001) := ⟨by
+  apply lucas_from_factors 254031166481367040001 3 (List.replicate 50 2 ++ List.replicate 4 5 ++ List.replicate 2 19)
+  · decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl | rfl <;> decide +kernel
+  · reduce_mod_char <;> decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl | rfl <;> (reduce_mod_char <;> decide +kernel)
+⟩
+
+structure d5cert_prime_2_0 : Prop where
+  down :
+    Nat.Prime 254031166481367040001
+
+theorem d5checked_prime_2_0 : d5cert_prime_2_0 := ⟨d5serial_prime_2_0.down⟩
+
+theorem prime_2_0 : Nat.Prime 254031166481367040001 := by
+  exact @d5cert_prime_2_0.down d5checked_prime_2_0
+
+set_option maxHeartbeats 4000000 in
+def d5serial_prime_2_1 : PLift (Nat.Prime 278107410089289711617) := ⟨by
+  apply lucas_from_factors 278107410089289711617 3 (List.replicate 50 2 ++ List.replicate 2 7 ++ List.replicate 2 71)
+  · decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl | rfl <;> decide +kernel
+  · reduce_mod_char <;> decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl | rfl <;> (reduce_mod_char <;> decide +kernel)
+⟩
+
+structure d5cert_prime_2_1 : Prop where
+  down :
+    Nat.Prime 278107410089289711617
+
+theorem d5checked_prime_2_1 : d5cert_prime_2_1 := ⟨d5serial_prime_2_1.down⟩
+
+theorem prime_2_1 : Nat.Prime 278107410089289711617 := by
+  exact @d5cert_prime_2_1.down d5checked_prime_2_1
+
+def d5serial_crt_bound_2 : PLift (∀ (m : ℤ) (_h1 : (254031166481367040001:ℤ) ∣ m-15938355200)
+    (_h2 : (278107410089289711617:ℤ) ∣ m-16676552704),
+  (2:ℤ)^100 ≤ |m|) := ⟨by
+  intro m h1 h2
+  apply crt_min_abs 254031166481367040001 278107410089289711617 15938355200 16676552704 13664418274711087450310832561928655696597 ((2:ℤ)^100) 225136427986143574544 (-205645974698790910479) m
+  all_goals first | exact h1 | exact h2 | decide +kernel
+⟩
+
+structure d5cert_crt_bound_2 : Prop where
+  down :
+    ∀ (m : ℤ) (_h1 : (254031166481367040001:ℤ) ∣ m-15938355200)
+        (_h2 : (278107410089289711617:ℤ) ∣ m-16676552704),
+      (2:ℤ)^100 ≤ |m|
+
+theorem d5checked_crt_bound_2 : d5cert_crt_bound_2 := ⟨d5serial_crt_bound_2.down⟩
+
+theorem crt_bound_2 (m : ℤ) (h1 : (254031166481367040001:ℤ) ∣ m-15938355200)
+    (h2 : (278107410089289711617:ℤ) ∣ m-16676552704) : (2:ℤ)^100 ≤ |m| := by
+  exact @d5cert_crt_bound_2.down d5checked_crt_bound_2 m h1 h2
+
+set_option maxHeartbeats 4000000 in
+def d5serial_prime_3_0 : PLift (Nat.Prime 894243326461160688323664730299931033601) := ⟨by
+  apply lucas_from_factors 894243326461160688323664730299931033601 3 (List.replicate 112 2 ++ List.replicate 2 5 ++ List.replicate 2 83)
+  · decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl | rfl <;> decide +kernel
+  · reduce_mod_char <;> decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl | rfl <;> (reduce_mod_char <;> decide +kernel)
+⟩
+
+structure d5cert_prime_3_0 : Prop where
+  down :
+    Nat.Prime 894243326461160688323664730299931033601
+
+theorem d5checked_prime_3_0 : d5cert_prime_3_0 := ⟨d5serial_prime_3_0.down⟩
+
+theorem prime_3_0 : Nat.Prime 894243326461160688323664730299931033601 := by
+  exact @d5cert_prime_3_0.down d5checked_prime_3_0
+
+set_option maxHeartbeats 4000000 in
+def d5serial_prime_3_1 : PLift (Nat.Prime 1251764118952434779513760585544709963777) := ⟨by
+  apply lucas_from_factors 1251764118952434779513760585544709963777 3 (List.replicate 112 2 ++ List.replicate 2 491)
+  · decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl <;> decide +kernel
+  · reduce_mod_char <;> decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl <;> (reduce_mod_char <;> decide +kernel)
+⟩
+
+structure d5cert_prime_3_1 : Prop where
+  down :
+    Nat.Prime 1251764118952434779513760585544709963777
+
+theorem d5checked_prime_3_1 : d5cert_prime_3_1 := ⟨d5serial_prime_3_1.down⟩
+
+theorem prime_3_1 : Nat.Prime 1251764118952434779513760585544709963777 := by
+  exact @d5cert_prime_3_1.down d5checked_prime_3_1
+
+def d5serial_crt_bound_3 : PLift (∀ (m : ℤ) (_h1 : (894243326461160688323664730299931033601:ℤ) ∣ m-29903901525740093440)
+    (_h2 : (1251764118952434779513760585544709963777:ℤ) ∣ m-35380278672622616576),
+  (2:ℤ)^160 ≤ |m|) := ⟨by
+  intro m h1 h2
+  apply crt_min_abs 894243326461160688323664730299931033601 1251764118952434779513760585544709963777 29903901525740093440 35380278672622616576 894516951220713581253010664887375986862209378880568525299932975312348861121634 ((2:ℤ)^160) 235296604385984712316233926726867390807 (-168092706145968438320163712737771688278) m
+  all_goals first | exact h1 | exact h2 | decide +kernel
+⟩
+
+structure d5cert_crt_bound_3 : Prop where
+  down :
+    ∀ (m : ℤ) (_h1 : (894243326461160688323664730299931033601:ℤ) ∣ m-29903901525740093440)
+        (_h2 : (1251764118952434779513760585544709963777:ℤ) ∣ m-35380278672622616576),
+      (2:ℤ)^160 ≤ |m|
+
+theorem d5checked_crt_bound_3 : d5cert_crt_bound_3 := ⟨d5serial_crt_bound_3.down⟩
+
+theorem crt_bound_3 (m : ℤ) (h1 : (894243326461160688323664730299931033601:ℤ) ∣ m-29903901525740093440)
+    (h2 : (1251764118952434779513760585544709963777:ℤ) ∣ m-35380278672622616576) : (2:ℤ)^160 ≤ |m| := by
+  exact @d5cert_crt_bound_3.down d5checked_crt_bound_3 m h1 h2
+
+set_option maxHeartbeats 4000000 in
+def d5serial_prime_4_0 : PLift (Nat.Prime 52614058943912505055332653977786188707613571547137) := ⟨by
+  apply lucas_from_factors 52614058943912505055332653977786188707613571547137 5 (List.replicate 162 2 ++ List.replicate 2 3)
+  · decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl <;> decide +kernel
+  · reduce_mod_char <;> decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl <;> (reduce_mod_char <;> decide +kernel)
+⟩
+
+structure d5cert_prime_4_0 : Prop where
+  down :
+    Nat.Prime 52614058943912505055332653977786188707613571547137
+
+theorem d5checked_prime_4_0 : d5cert_prime_4_0 := ⟨d5serial_prime_4_0.down⟩
+
+theorem prime_4_0 : Nat.Prime 52614058943912505055332653977786188707613571547137 := by
+  exact @d5cert_prime_4_0.down d5checked_prime_4_0
+
+set_option maxHeartbeats 4000000 in
+def d5serial_prime_4_1 : PLift (Nat.Prime 6366301132213413111695251131312128833621242157203457) := ⟨by
+  apply lucas_from_factors 6366301132213413111695251131312128833621242157203457 7 (List.replicate 162 2 ++ List.replicate 2 3 ++ List.replicate 2 11)
+  · decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl | rfl <;> decide +kernel
+  · reduce_mod_char <;> decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl | rfl <;> (reduce_mod_char <;> decide +kernel)
+⟩
+
+structure d5cert_prime_4_1 : Prop where
+  down :
+    Nat.Prime 6366301132213413111695251131312128833621242157203457
+
+theorem d5checked_prime_4_1 : d5cert_prime_4_1 := ⟨d5serial_prime_4_1.down⟩
+
+theorem prime_4_1 : Nat.Prime 6366301132213413111695251131312128833621242157203457 := by
+  exact @d5cert_prime_4_1.down d5checked_prime_4_1
+
+def d5serial_crt_bound_4 : PLift (∀ (m : ℤ) (_h1 : (52614058943912505055332653977786188707613571547137:ℤ) ∣ m-7253554917687775048237056)
+    (_h2 : (6366301132213413111695251131312128833621242157203457:ℤ) ∣ m-79789104094565525530607616),
+  (2:ℤ)^200 ≤ |m|) := ⟨by
+  intro m h1 h2
+  apply crt_min_abs 52614058943912505055332653977786188707613571547137 6366301132213413111695251131312128833621242157203457 7253554917687775048237056 79789104094565525530607616 3848192907087321069832421956618076527472259927395178484355862679255443832832 ((2:ℤ)^200) 2493467943450253468747306693097250459834986511571355 (-20607173086365731146671956141299590577148648855962) m
+  all_goals first | exact h1 | exact h2 | decide +kernel
+⟩
+
+structure d5cert_crt_bound_4 : Prop where
+  down :
+    ∀ (m : ℤ) (_h1 : (52614058943912505055332653977786188707613571547137:ℤ) ∣ m-7253554917687775048237056)
+        (_h2 : (6366301132213413111695251131312128833621242157203457:ℤ) ∣ m-79789104094565525530607616),
+      (2:ℤ)^200 ≤ |m|
+
+theorem d5checked_crt_bound_4 : d5cert_crt_bound_4 := ⟨d5serial_crt_bound_4.down⟩
+
+theorem crt_bound_4 (m : ℤ) (h1 : (52614058943912505055332653977786188707613571547137:ℤ) ∣ m-7253554917687775048237056)
+    (h2 : (6366301132213413111695251131312128833621242157203457:ℤ) ∣ m-79789104094565525530607616) : (2:ℤ)^200 ≤ |m| := by
+  exact @d5cert_crt_bound_4.down d5checked_crt_bound_4 m h1 h2
+
+set_option maxHeartbeats 4000000 in
+def d5serial_prime_5_0 : PLift (Nat.Prime 3043525229221302695569831000058075494016068257075869315249587250790401) := ⟨by
+  apply lucas_from_factors 3043525229221302695569831000058075494016068257075869315249587250790401 3 (List.replicate 218 2 ++ List.replicate 2 5 ++ List.replicate 2 17)
+  · decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl | rfl <;> decide +kernel
+  · reduce_mod_char <;> decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl | rfl <;> (reduce_mod_char <;> decide +kernel)
+⟩
+
+structure d5cert_prime_5_0 : Prop where
+  down :
+    Nat.Prime 3043525229221302695569831000058075494016068257075869315249587250790401
+
+theorem d5checked_prime_5_0 : d5cert_prime_5_0 := ⟨d5serial_prime_5_0.down⟩
+
+theorem prime_5_0 : Nat.Prime 3043525229221302695569831000058075494016068257075869315249587250790401 := by
+  exact @d5cert_prime_5_0.down d5checked_prime_5_0
+
+set_option maxHeartbeats 4000000 in
+def d5serial_prime_5_1 : PLift (Nat.Prime 3225188932349563842623739597812406989766162296641816532163273687040001) := ⟨by
+  apply lucas_from_factors 3225188932349563842623739597812406989766162296641816532163273687040001 3 (List.replicate 216 2 ++ List.replicate 4 5 ++ List.replicate 2 7)
+  · decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl | rfl <;> decide +kernel
+  · reduce_mod_char <;> decide +kernel
+  · intro q hq
+    simp only [List.mem_append,List.mem_replicate,or_assoc] at hq
+    norm_num at hq
+    rcases hq with rfl | rfl | rfl <;> (reduce_mod_char <;> decide +kernel)
+⟩
+
+structure d5cert_prime_5_1 : Prop where
+  down :
+    Nat.Prime 3225188932349563842623739597812406989766162296641816532163273687040001
+
+theorem d5checked_prime_5_1 : d5cert_prime_5_1 := ⟨d5serial_prime_5_1.down⟩
+
+theorem prime_5_1 : Nat.Prime 3225188932349563842623739597812406989766162296641816532163273687040001 := by
+  exact @d5cert_prime_5_1.down d5checked_prime_5_1
+
+def d5serial_crt_bound_5 : PLift (∀ (m : ℤ) (_h1 : (3043525229221302695569831000058075494016068257075869315249587250790401:ℤ) ∣ m-55168154121932543553136523497963520)
+    (_h2 : (3225188932349563842623739597812406989766162296641816532163273687040001:ℤ) ∣ m-56790746890224677187052303600844800),
+  (2:ℤ)^256 ≤ |m|) := ⟨by
+  intro m h1 h2
+  apply crt_min_abs 3043525229221302695569831000058075494016068257075869315249587250790401 3225188932349563842623739597812406989766162296641816532163273687040001 55168154121932543553136523497963520 56790746890224677187052303600844800 9673683828312501548555488339826863008169855584781876669797046652345333551123849719582766533465277485207783576515924658815497272161420242292 ((2:ℤ)^256) 607644291602091738465342243066105664738552316758603114755399390311902 (-573417796809810652788518884068912774234911410753424653597748322612701) m
+  all_goals first | exact h1 | exact h2 | decide +kernel
+⟩
+
+structure d5cert_crt_bound_5 : Prop where
+  down :
+    ∀ (m : ℤ) (_h1 : (3043525229221302695569831000058075494016068257075869315249587250790401:ℤ) ∣ m-55168154121932543553136523497963520)
+        (_h2 : (3225188932349563842623739597812406989766162296641816532163273687040001:ℤ) ∣ m-56790746890224677187052303600844800),
+      (2:ℤ)^256 ≤ |m|
+
+theorem d5checked_crt_bound_5 : d5cert_crt_bound_5 := ⟨d5serial_crt_bound_5.down⟩
+
+theorem crt_bound_5 (m : ℤ) (h1 : (3043525229221302695569831000058075494016068257075869315249587250790401:ℤ) ∣ m-55168154121932543553136523497963520)
+    (h2 : (3225188932349563842623739597812406989766162296641816532163273687040001:ℤ) ∣ m-56790746890224677187052303600844800) : (2:ℤ)^256 ≤ |m| := by
+  exact @d5cert_crt_bound_5.down d5checked_crt_bound_5 m h1 h2
+
+end D5ArctanPhase
+
+
+namespace D5ArctanPhase
+open Arxiv.«2607.05739»
+def SignedResidueProperty : Prop := ∀ {n p k : ℕ}, p.Prime → 1 ≤ k → k ≤ n →
+  n+k< p → p ∣ 1+k^2 → ∀ {m : ℤ}, B n= A n*m → (m:ZMod p)=(k:ZMod p)
+end D5ArctanPhase
+
+
+
+/- Component Range230Quota -/
+
+/- Same twelve already proved primes, with their actual size hypotheses
+rechecked at the larger final cap. Draft until complete kernel validation. -/
+namespace D5Newton230
+open D5Newton230Data D5ArctanPhase Arxiv.«2607.05739»
+
+lemma integer_congruence_iff (p : ℕ) (m : ℤ) (a : ℕ) :
+    (m : ZMod p) = (a : ZMod p) ↔ (p : ℤ) ∣ m - (a : ℤ) := by
+  constructor
+  · intro h
+    apply (ZMod.intCast_zmod_eq_zero_iff_dvd (m - (a : ℤ)) p).mp
+    simpa only [Int.cast_sub, Int.cast_natCast, sub_eq_zero] using h
+  · intro h
+    have hz := (ZMod.intCast_zmod_eq_zero_iff_dvd (m - (a : ℤ)) p).mpr h
+    simpa only [Int.cast_sub, Int.cast_natCast, sub_eq_zero] using hz
+
+theorem quotient_lower_0 (residue : SignedResidueProperty) (n : ℕ) (hnlo : 1024 ≤ n) (hnhi : n ≤ 262144)
+    (m : ℤ) (hm : B n= A n*m) : (2:ℤ)^32 ≤ |m| := by
+  apply crt_bound_0 m
+  · apply (integer_congruence_iff 614657 m 784).mp
+    exact residue prime_0_0 (by decide) (by omega) (by omega) (by decide +kernel) hm
+  · apply (integer_congruence_iff 665857 m 816).mp
+    exact residue prime_0_1 (by decide) (by omega) (by omega) (by decide +kernel) hm
+
+theorem quotient_lower_1 (residue : SignedResidueProperty) (n : ℕ) (hnlo : 262144 ≤ n) (hnhi : n ≤ 17179869184)
+    (m : ℤ) (hm : B n= A n*m) : (2:ℤ)^64 ≤ |m| := by
+  apply crt_bound_1 m
+  · apply (integer_congruence_iff 53794308097 m 231936).mp
+    exact residue prime_1_0 (by decide) (by omega) (by omega) (by decide +kernel) hm
+  · apply (integer_congruence_iff 64751927297 m 254464).mp
+    exact residue prime_1_1 (by decide) (by omega) (by omega) (by decide +kernel) hm
+
+theorem quotient_lower_2 (residue : SignedResidueProperty) (n : ℕ) (hnlo : 17179869184 ≤ n) (hnhi : n ≤ 36893488147419103232)
+    (m : ℤ) (hm : B n= A n*m) : (2:ℤ)^100 ≤ |m| := by
+  apply crt_bound_2 m
+  · apply (integer_congruence_iff 254031166481367040001 m 15938355200).mp
+    exact residue prime_2_0 (by decide) (by omega) (by omega) (by decide +kernel) hm
+  · apply (integer_congruence_iff 278107410089289711617 m 16676552704).mp
+    exact residue prime_2_1 (by decide) (by omega) (by omega) (by decide +kernel) hm
+
+theorem quotient_lower_3 (residue : SignedResidueProperty) (n : ℕ) (hnlo : 36893488147419103232 ≤ n) (hnhi : n ≤ 340282366920938463463374607431768211456)
+    (m : ℤ) (hm : B n= A n*m) : (2:ℤ)^160 ≤ |m| := by
+  apply crt_bound_3 m
+  · apply (integer_congruence_iff 894243326461160688323664730299931033601 m 29903901525740093440).mp
+    exact residue prime_3_0 (by decide) (by omega) (by omega) (by decide +kernel) hm
+  · apply (integer_congruence_iff 1251764118952434779513760585544709963777 m 35380278672622616576).mp
+    exact residue prime_3_1 (by decide) (by omega) (by omega) (by decide +kernel) hm
+
+theorem quotient_lower_4 (residue : SignedResidueProperty) (n : ℕ) (hnlo : 340282366920938463463374607431768211456 ≤ n) (hnhi : n ≤ 22300745198530623141535718272648361505980416)
+    (m : ℤ) (hm : B n= A n*m) : (2:ℤ)^200 ≤ |m| := by
+  apply crt_bound_4 m
+  · apply (integer_congruence_iff 52614058943912505055332653977786188707613571547137 m 7253554917687775048237056).mp
+    exact residue prime_4_0 (by decide) (by omega) (by omega) (by decide +kernel) hm
+  · apply (integer_congruence_iff 6366301132213413111695251131312128833621242157203457 m 79789104094565525530607616).mp
+    exact residue prime_4_1 (by decide) (by omega) (by omega) (by decide +kernel) hm
+
+theorem quotient_lower_5 (residue : SignedResidueProperty) (n : ℕ) (hnlo : 22300745198530623141535718272648361505980416 ≤ n) (hnhi : n ≤ 2^230)
+    (m : ℤ) (hm : B n= A n*m) : (2:ℤ)^256 ≤ |m| := by
+  apply crt_bound_5 m
+  · apply (integer_congruence_iff 3043525229221302695569831000058075494016068257075869315249587250790401 m 55168154121932543553136523497963520).mp
+    exact residue prime_5_0 (by decide) (by omega) (by omega) (by decide +kernel) hm
+  · apply (integer_congruence_iff 3225188932349563842623739597812406989766162296641816532163273687040001 m 56790746890224677187052303600844800).mp
+    exact residue prime_5_1 (by decide) (by omega) (by omega) (by decide +kernel) hm
+
+theorem all_quotient_bounds (residue : SignedResidueProperty) (n : ℕ)
+    (hn : 1024 ≤ n) (hcap : n ≤ 2^230) (m : ℤ) (hm : B n = A n * m) :
+    (2 : ℤ) ^ D5NewtonData.quotientBits n ≤ |m| := by
+  unfold D5NewtonData.quotientBits
+  split_ifs with h0 h1 h2 h3 h4
+  · exact quotient_lower_0 residue n hn h0 m hm
+  · exact quotient_lower_1 residue n (by omega) h1 m hm
+  · exact quotient_lower_2 residue n (by omega) h2 m hm
+  · exact quotient_lower_3 residue n (by omega) h3 m hm
+  · exact quotient_lower_4 residue n (by omega) h4 m hm
+  · exact quotient_lower_5 residue n (by omega) hcap m hm
+
+lemma bandUpper_le_cap (N : ℕ) : bandUpper N ≤ 2^230 := by
+  unfold bandUpper
+  split_ifs <;> decide +kernel
+
+lemma band_selector_eq (N n : ℕ) (hlo : N ≤ n) (hhi : n ≤ bandUpper N) :
+    D5NewtonData.quotientBits n = D5NewtonData.quotientBits N := by
+  unfold bandUpper at hhi
+  unfold D5NewtonData.quotientBits
+  split_ifs at * <;> omega
+
+theorem quota_from_signed (residue : SignedResidueProperty) : QuotaProperty := by
+  intro st p hvalid n hnlo hnhi m hm
+  obtain ⟨hN, _hcap, _hb, _hL, hband, _hquarter, _hk2, _hk, _hR, _hR256, _hRL, _hRk⟩ :=
+    valid_bounds st p hvalid
+  have hnband : n ≤ bandUpper st.1 := by omega
+  have hn : 1024 ≤ n := hN.trans hnlo
+  have hncap : n ≤ 2^230 := hnband.trans (bandUpper_le_cap st.1)
+  rw [← band_selector_eq st.1 n hnlo hnband]
+  exact all_quotient_bounds residue n hn hncap m hm
+
+
+end D5Newton230
+
+
+/- Component Prefix -/
+
+noncomputable section
+
+
+/- Independently check the short prefix with exact Gaussian coordinates.
+This avoids the rounded-coordinate window theorem for the small prefix only.
+Research module: the definitions imported above exactly match the public ones.
+-/
+namespace D5ArctanExact
+open Arxiv.«2607.05739»
 
 def step (k : ℕ) (z : ℤ × ℤ) : ℤ × ℤ :=
-  (z.1 / (k:ℤ) - z.2, z.1 + z.2 / (k:ℤ))
+  (z.1-(k:ℤ)*z.2,(k:ℤ)*z.1+z.2)
 
-def scan : ℕ → ℕ → (ℤ × ℤ) → (ℤ × ℤ) → Bool
-  | _, 0, z, last => decide (z = last)
-  | a, c+1, z, last =>
+def good (z : ℤ × ℤ) : Bool := decide (¬z.1∣z.2)
+
+def scan : ℕ → ℕ → (ℤ × ℤ) → Bool
+  | _,0,_ => true
+  | a,c+1,z =>
     let next := step (a+1) z
-    good (a+1) next && scan (a+1) c next last
+    good next && scan (a+1) c next
 
-lemma scan_sound (w : ℕ → ℤ × ℤ) (ws : ∀ j, w (j+1) = step (j+1) (w j))
-    {a c : ℕ} {z last : ℤ × ℤ} (ha : w a = z) (hc : scan a c z last = true) :
-    w (a+c) = last ∧ ∀ n, a < n → n ≤ a+c → good n (w n) = true := by
+def d5serial_scan_sound : PLift (∀ (w : ℕ → ℤ × ℤ) (_ws : ∀ j, w (j+1)= step (j+1) (w j))
+    {a c : ℕ} {z : ℤ × ℤ} (_ha : w a= z) (_hc : scan a c z= true),
+  ∀ n, a< n → n ≤ a+c → good (w n)= true) := ⟨by
+  intro w ws a c z ha hc
   induction c generalizing a z with
   | zero =>
-    have hz : z = last := of_decide_eq_true hc
-    constructor
-    · simpa using ha.trans hz
-    · intro n hn hle
-      omega
+    intro n hn hle
+    omega
   | succ c ih =>
-    have hh : good (a+1) (step (a+1) z) = true ∧
-        scan (a+1) c (step (a+1) z) last = true := Bool.and_eq_true_iff.mp hc
-    have hnext : w (a+1) = step (a+1) z := by rw [ws, ha]
-    obtain ⟨hfinal,hall⟩ := ih hnext hh.2
-    constructor
-    · convert hfinal using 1; congr 1; omega
-    · intro n hn hle
-      by_cases h : n = a+1
-      · rw [h, hnext]
-        exact hh.1
-      · exact hall n (by omega) (by omega)
+    have hh : good (step (a+1) z)= true ∧ scan (a+1) c (step (a+1) z)= true :=
+      Bool.and_eq_true_iff.mp hc
+    have hnext : w (a+1)= step (a+1) z := by rw [ws,ha]
+    have hall := ih hnext hh.2
+    intro n hn hle
+    by_cases h : n= a+1
+    · rw [h,hnext]
+      exact hh.1
+    · exact hall n (by omega) (by omega)
+⟩
 
-def w : ℕ → ℤ × ℤ := Nat.rec ((2:ℤ)^60,0) (fun j z => step (j+1) z)
+structure d5cert_scan_sound : Prop where
+  down :
+    ∀ (w : ℕ → ℤ × ℤ) (_ws : ∀ j, w (j+1)= step (j+1) (w j))
+        {a c : ℕ} {z : ℤ × ℤ} (_ha : w a= z) (_hc : scan a c z= true),
+      ∀ n, a< n → n ≤ a+c → good (w n)= true
 
-lemma fixed_sound {a c : ℕ} {z last : ℤ × ℤ} (ha : w a = z)
-    (hc : scan a c z last = true) :
-    w (a+c) = last ∧ ∀ n, a < n → n ≤ a+c → good n (w n) = true :=
-  scan_sound w (fun _ => rfl) ha hc
+theorem d5checked_scan_sound : d5cert_scan_sound := ⟨d5serial_scan_sound.down⟩
 
-lemma join {P : ℕ → Prop} {a b c : ℕ}
-    (hab : ∀ n, a < n → n ≤ b → P n) (hbc : ∀ n, b < n → n ≤ c → P n) :
-    ∀ n, a < n → n ≤ c → P n := by
-  intro n hn hle
-  by_cases h : n ≤ b
-  · exact hab n hn h
-  · exact hbc n (by omega) hle
+lemma scan_sound (w : ℕ → ℤ × ℤ) (ws : ∀ j, w (j+1)= step (j+1) (w j))
+    {a c : ℕ} {z : ℤ × ℤ} (ha : w a= z) (hc : scan a c z= true) : ∀ n, a< n → n ≤ a+c → good (w n)= true := by
+  exact @d5cert_scan_sound.down d5checked_scan_sound w ws a c z ha hc
+
+def coords (n : ℕ) : ℤ × ℤ := (A n,B n)
+
+def d5serial_coords_step : PLift (∀ (n : ℕ),
+  coords (n+1)= step (n+1) (coords n)) := ⟨by
+  intro n
+  have h := D5ArctanPhase.canonical_recurrences n
+  apply Prod.ext
+  · change A (n+1)= A n-((n+1:ℕ):ℤ)*B n
+    simpa only [Nat.cast_succ] using h.1
+  · change B (n+1)=((n+1:ℕ):ℤ)*A n+B n
+    simpa only [Nat.cast_succ] using h.2
+⟩
+
+structure d5cert_coords_step : Prop where
+  down :
+    ∀ (n : ℕ),
+      coords (n+1)= step (n+1) (coords n)
+
+theorem d5checked_coords_step : d5cert_coords_step := ⟨d5serial_coords_step.down⟩
+
+lemma coords_step (n : ℕ) : coords (n+1)= step (n+1) (coords n) := by
+  exact @d5cert_coords_step.down d5checked_coords_step n
+
+def d5serial_initial_four : PLift (coords 4=(-10,-40)) := ⟨by
+  decide +kernel
+⟩
+
+structure d5cert_initial_four : Prop where
+  down :
+    coords 4=(-10,-40)
+
+theorem d5checked_initial_four : d5cert_initial_four := ⟨d5serial_initial_four.down⟩
+
+lemma initial_four : coords 4=(-10,-40) := by
+  exact @d5cert_initial_four.down d5checked_initial_four
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+def prefix_certificate : PLift (scan 4 1024 (-10,-40)= true) := ⟨by decide +kernel⟩
+
+def d5serial_initial_interval : PLift (∀ (n : ℕ) (_hn : 5 ≤ n) (_hN : n ≤ 1028),
+  ¬IsIntegerValue n) := ⟨by
+  intro n hn hN
+  have h := scan_sound coords coords_step initial_four prefix_certificate.down n
+    (by omega) (by omega)
+  change ¬(A n∣B n)
+  exact of_decide_eq_true h
+⟩
+
+structure d5cert_initial_interval : Prop where
+  down :
+    ∀ (n : ℕ) (_hn : 5 ≤ n) (_hN : n ≤ 1028),
+      ¬IsIntegerValue n
+
+theorem d5checked_initial_interval : d5cert_initial_interval := ⟨d5serial_initial_interval.down⟩
+
+theorem initial_interval (n : ℕ) (hn : 5 ≤ n) (hN : n ≤ 1028) : ¬IsIntegerValue n := by
+  exact @d5cert_initial_interval.down d5checked_initial_interval n hn hN
+
+end D5ArctanExact
 
 
-def R (a b : ℕ) (last : ℤ × ℤ) : Prop :=
-  w b = last ∧ ∀ n, a < n → n ≤ b → good n (w n) = true
 
 
--- Independent interval certificates. Public error bound: @mattdorman PR7215.
-def J (a b : ℕ) : Prop := ∀ n, a < n → n ≤ b → good n (w n) = true
-def s0 : ℤ × ℤ := (-480383960252852907, -1921535841011411627)
-def s1 : ℤ × ℤ := (1277428938211187766, -1802712497106050205)
-def s2 : ℤ × ℤ := (-164430039712273116, -2203843990668048790)
-def s3 : ℤ × ℤ := (-1019044938896828215, -1961199903905361944)
-def s4 : ℤ × ℤ := (-1533098297970607641, -1592094149515845201)
-def s5 : ℤ × ℤ := (-1847190795490360466, -1213786803735583646)
-def s6 : ℤ × ℤ := (-2036557245560586728, -859060883613244374)
-def s7 : ℤ × ℤ := (-2144278150605178994, -536409985296728321)
-def s8 : ℤ × ℤ := (-2196604340136308804, -246330940301801467)
-def s9 : ℤ × ℤ := (-2210347735113329866, 13365930463142416)
-def s10 : ℤ × ℤ := (-2196708984328817441, 245638681844419408)
-def s11 : ℤ × ℤ := (-2163390318467684987, 453491337953709160)
-def s12 : ℤ × ℤ := (-2115825968649639715, 639709819727574026)
-def s13 : ℤ × ℤ := (-2057931421860051877, 806781885437182552)
-def s14 : ℤ × ℤ := (-1992577119295250580, 956891514869598460)
-def s15 : ℤ × ℤ := (-1921897629477090468, 1091941920170707481)
-def s16 : ℤ × ℤ := (-1847499022069851833, 1213587610650382830)
-def s17 : ℤ × ℤ := (-1770601284105088373, 1323267225874434551)
-def s18 : ℤ × ℤ := (-1692138160907940071, 1422233837394837942)
-def s19 : ℤ × ℤ := (-1612828427566235190, 1511581639341386009)
-def s20 : ℤ × ℤ := (-1533227586579112240, 1592268918257262636)
-def s21 : ℤ × ℤ := (-1453765904563861747, 1665137589237058136)
-def s22 : ℤ × ℤ := (-1374776755687556578, 1730929719055726979)
-def s23 : ℤ × ℤ := (-1296517984046303257, 1790301472858135811)
-def s24 : ℤ × ℤ := (-1219188170309877311, 1843834887689803196)
-def s25 : ℤ × ℤ := (-1142939133191550354, 1892047825867808068)
-def s26 : ℤ × ℤ := (-1067885617847775262, 1935402408595799912)
-def s27 : ℤ × ℤ := (-994112861159369202, 1974312181556926369)
-def s28 : ℤ × ℤ := (-921682539696803218, 2009148221679220406)
-def s29 : ℤ × ℤ := (-850637475142980212, 2040244358197163403)
-def s30 : ℤ × ℤ := (-781005377602340843, 2067901651062313991)
-def s31 : ℤ × ℤ := (-712801838545440855, 2092392244925573948)
-def s32 : ℤ × ℤ := (-646032734630550263, 2113962696515072114)
-def s33 : ℤ × ℤ := (-580696166147334954, 2132836856514404884)
-def s34 : ℤ × ℤ := (-516784025744302617, 2149218373348998608)
-def s35 : ℤ × ℤ := (-454283271894720102, 2163292875059080186)
-def s36 : ℤ × ℤ := (-393176965417794293, 2175229876217243810)
-def s37 : ℤ × ℤ := (-333445115002617499, 2185184449261561050)
-def s38 : ℤ × ℤ := (-275065368137339307, 2193298693356717023)
-def s39 : ℤ × ℤ := (-218013576433447983, 2199703028719028283)
-def s40 : ℤ × ℤ := (-162264258544009930, 2204517340047051181)
-def s41 : ℤ × ℤ := (-107790979324959313, 2207851989126780812)
-def s42 : ℤ × ℤ := (-54566660294968227, 2209808713698991136)
-def s43 : ℤ × ℤ := (-2563833596844492, 2210481427180685877)
-def s44 : ℤ × ℤ := (48245150611725916, 2209956931737440653)
-def s45 : ℤ × ℤ := (97887955232982551, 2208315555439130960)
-def s46 : ℤ × ℤ := (146392119130771862, 2205631722741531706)
-def s47 : ℤ × ℤ := (193784946404977958, 2201974466274273336)
-def s48 : ℤ × ℤ := (240093417545036003, 2197407886843736275)
-def s49 : ℤ × ℤ := (285344118750427902, 2191991567646513068)
-def s50 : ℤ × ℤ := (329563186344213456, 2185780947909401147)
-def s51 : ℤ × ℤ := (372776263728380736, 2178827660504302015)
-def s52 : ℤ × ℤ := (415008468759284284, 2171179837513322573)
-def s53 : ℤ × ℤ := (456284369775327047, 2162882387226198450)
-def s54 : ℤ × ℤ := (496627968801427732, 2153977245626720520)
-def s55 : ℤ × ℤ := (536062690697006529, 2144503605056976277)
-def s56 : ℤ × ℤ := (574611377215319136, 2134498122429401514)
-def s57 : ℤ × ℤ := (612296285109321817, 2123995109079717759)
-def s58 : ℤ × ℤ := (649139087558817268, 2113026704112784236)
-def s59 : ℤ × ℤ := (685160878310257161, 2101623032883129026)
-def s60 : ℤ × ℤ := (720382178018211859, 2089812352068140648)
-def s61 : ℤ × ℤ := (754822942359395530, 2077621182630941264)
-def s62 : ℤ × ℤ := (788502571558905729, 2065074431828722783)
-def s63 : ℤ × ℤ := (821439921026182827, 2052195505298156931)
-def s64 : ℤ × ℤ := (853653312846915800, 2039006410140128125)
-def s65 : ℤ × ℤ := (885160547918203683, 2025527849829547975)
-def s66 : ℤ × ℤ := (915978918548961239, 2011779311690728145)
-def s67 : ℤ × ℤ := (946125221376855696, 1997779147603288086)
-def s68 : ℤ × ℤ := (975615770477833517, 1983544648536622658)
-def s69 : ℤ × ℤ := (1004466410565252464, 1969092113451490278)
-def s70 : ℤ × ℤ := (1032692530193370910, 1954436913054385129)
-def s71 : ℤ × ℤ := (1060309074894961185, 1939593548843232002)
-def s72 : ℤ × ℤ := (1087330560195525699, 1924575707840896125)
-def s73 : ℤ × ℤ := (1113771084457354514, 1909396313375433025)
-def s74 : ℤ × ℤ := (1139644341515768986, 1894067572232390659)
-def s75 : ℤ × ℤ := (1164963633077595692, 1878601018474360135)
-def s76 : ℤ × ℤ := (1189741880858421170, 1863007554195953251)
-def s77 : ℤ × ℤ := (1213991638440668683, 1847297487458113571)
-def s78 : ℤ × ℤ := (1237725102839165008, 1831480567623838086)
-def s79 : ℤ × ℤ := (1260954125764755937, 1815566018297726010)
-def s80 : ℤ × ℤ := (1283690224579794407, 1799562568054045595)
-def s81 : ℤ × ℤ := (1305944592942055242, 1783478479122008121)
-def s82 : ℤ × ℤ := (1327728111135906787, 1767321574182476431)
-def s83 : ℤ × ℤ := (1349051356091458178, 1751099261417251950)
-def s84 : ℤ × ℤ := (1369924611093959048, 1734818557940232035)
-def s85 : ℤ × ℤ := (1390357875187005687, 1718486111728984410)
-def s86 : ℤ × ℤ := (1410360872274145357, 1702108222165531181)
-def s87 : ℤ × ℤ := (1429943059924305061, 1685690859286272630)
-def s88 : ℤ × ℤ := (1449113637887131787, 1669239681832920398)
-def s89 : ℤ × ℤ := (1467881556324846768, 1652760054188970874)
-def s90 : ℤ × ℤ := (1486255523767605653, 1636257062279561925)
-def s91 : ℤ × ℤ := (1504244014799642432, 1619735528506456295)
-def s92 : ℤ × ℤ := (1521855277483670850, 1603200025784325071)
-def s93 : ℤ × ℤ := (1539097340531139811, 1586654890739415479)
-def s94 : ℤ × ℤ := (1555978020225997645, 1570104236127032625)
-def s95 : ℤ × ℤ := (1572504927109628436, 1553551962520002951)
-def s96 : ℤ × ℤ := (1588685472434586680, 1537001769316383652)
-def s97 : ℤ × ℤ := (1604526874394685171, 1520457165111102456)
-def s98 : ℤ × ℤ := (1620036164138889886, 1503921477472926744)
-def s99 : ℤ × ℤ := (1635220191576350198, 1487397862165143810)
-def s100 : ℤ × ℤ := (1650085630979749756, 1470889311845561237)
-def s101 : ℤ × ℤ := (1664638986394003405, 1454398664278884794)
-def s102 : ℤ × ℤ := (1678886596857155783, 1437928610092183189)
-def s103 : ℤ × ℤ := (1692834641440157329, 1421481700101985988)
-def s104 : ℤ × ℤ := (1706489144112008564, 1405060352239566387)
-def s105 : ℤ × ℤ := (1719855978436573647, 1388666858099120626)
-def s106 : ℤ × ℤ := (1732940872107171944, 1372303389131857748)
-def s107 : ℤ × ℤ := (1745749411324864116, 1355972002507443803)
-def s108 : ℤ × ℤ := (1758287045026155993, 1339674646662794469)
-def s109 : ℤ × ℤ := (1770559088965652785, 1323413166556867881)
-def s110 : ℤ × ℤ := (1782570729659006698, 1307189308648867685)
-def s111 : ℤ × ℤ := (1794327028191315186, 1291004725616115811)
-def s112 : ℤ × ℤ := (1805832923895943952, 1274860980826788246)
-def s113 : ℤ × ℤ := (1817093237908570332, 1258759552581718252)
-def s114 : ℤ × ℤ := (1828112676601067525, 1242701838138554034)
-def s115 : ℤ × ℤ := (1838895834899680386, 1226689157530705713)
-def s116 : ℤ × ℤ := (1849447199491777576, 1210722757192725375)
-def s117 : ℤ × ℤ := (1859771151925304563, 1194803813403027954)
-def s118 : ℤ × ℤ := (1869871971604905603, 1178933435554176377)
-def s119 : ℤ × ℤ := (1879753838688532703, 1163112669260318037)
-def s120 : ℤ × ℤ := (1889420836888212835, 1147342499310766229)
-def s121 : ℤ × ℤ := (1898876956178504491, 1131623852478168078)
-def s122 : ℤ × ℤ := (1908126095416037885, 1115957600189185923)
-def s123 : ℤ × ℤ := (1917172064873402485, 1100344561065138266)
-def s124 : ℤ × ℤ := (1926018588690518579, 1084785503339599294)
-def s125 : ℤ × ℤ := (1934669307246507931, 1069281147159536880)
-def s126 : ℤ × ℤ := (1943127779454961271, 1053832166776179301)
-def s127 : ℤ × ℤ := (1951397484985387532, 1038439192631434992)
-def s128 : ℤ × ℤ := (1959481826413520915, 1023102813345349318)
-def s129 : ℤ × ℤ := (1967384131303058068, 1007823577609762589)
-def s130 : ℤ × ℤ := (1975107654221296479, 992601995993035116)
-def s131 : ℤ × ℤ := (1982655578691049962, 977438542660425619)
-def s132 : ℤ × ℤ := (1990031019081123205, 962333657014447495)
-def s133 : ℤ × ℤ := (1997237022437539744, 947287745259281618)
-def s134 : ℤ × ℤ := (2004276570257631599, 932301181893095139)
-def s135 : ℤ × ℤ := (2011152580209016856, 917374311131899405)
-def s136 : ℤ × ℤ := (2017867907795413483, 902507448268377980)
-def s137 : ℤ × ℤ := (2024425347971161532, 887700880968925935)
-def s138 : ℤ × ℤ := (2030827636706253776, 872954870511963030)
-def s139 : ℤ × ℤ := (2037077452503605492, 858269652970415836)
-def s140 : ℤ × ℤ := (2043177417870227049, 843645440341106728)
-def s141 : ℤ × ℤ := (2049130100743899419, 829082421623639324)
-def s142 : ℤ × ℤ := (2054938015876891249, 814580763851230852)
-def s143 : ℤ × ℤ := (2060603626178196959, 800140613075810997)
-def s144 : ℤ × ℤ := (2066129344015719598, 785762095309583425)
-def s145 : ℤ × ℤ := (2071517532479767313, 771445317425130525)
-def s146 : ℤ × ℤ := (2076770506609180614, 757190368016031684)
-def s147 : ℤ × ℤ := (2081890534581358114, 742997318219863638)
-def s148 : ℤ × ℤ := (2086879838867399876, 728866222505353260)
-def s149 : ℤ × ℤ := (2091740597353542336, 714797119425362338)
-def s150 : ℤ × ℤ := (2096474944430014250, 700790032337297255)
-def s151 : ℤ × ℤ := (2101084972048401450, 686844970092454970)
-def s152 : ℤ × ℤ := (2105572730748566780, 672961927695740185)
-def s153 : ℤ × ℤ := (2109940230656133784, 659140886937115498)
-def s154 : ℤ × ℤ := (2114189442451504374, 645381816996078090)
-def s155 : ℤ × ℤ := (2118322298311345782, 631684675020391848)
-def s156 : ℤ × ℤ := (2122340692823446926, 618049406680242038)
-def s157 : ℤ × ℤ := (2126246483875811947, 604475946698922516)
-def s158 : ℤ × ℤ := (2130041493520826642, 590964219361110358)
-def s159 : ℤ × ℤ := (2133727508815303015, 577514138999730694)
-def s160 : ℤ × ℤ := (2137306282637178586, 564125610462366479)
-def s161 : ℤ × ℤ := (2140779534479617955, 550798529558120404)
-def s162 : ℤ × ℤ := (2144148951223238303, 537532783485793308)
-def s163 : ℤ × ℤ := (2147416187887153978, 524328251244201194)
-def s164 : ℤ × ℤ := (2150582868359510535, 511184804025413794)
-def s165 : ℤ × ℤ := (2153650586108154811, 498102305591660471)
-def s166 : ℤ × ℤ := (2156620904872064740, 485080612636613541)
-def s167 : ℤ × ℤ := (2159495359334140460, 472119575131725740)
-def s168 : ℤ × ℤ := (2162275455775936843, 459219036658266931)
-def s169 : ℤ × ℤ := (2164962672714897820, 446378834725674466)
-def s170 : ℤ × ℤ := (2167558461524632554, 433598801076803685)
-def s171 : ℤ × ℤ := (2170064247038755321, 420878761980637041)
-def s172 : ℤ × ℤ := (2172481428138792214, 408218538512985440)
-def s173 : ℤ × ℤ := (2174811378326641249, 395617946825689927)
-def s174 : ℤ × ℤ := (2177055446282054564, 383076798404809496)
-def s175 : ℤ × ℤ := (2179214956405596526, 370594900318257982)
-def s176 : ℤ × ℤ := (2181291209347514833, 358172055453332365)
-def s177 : ℤ × ℤ := (2183285482522948150, 345808062744554646)
-def s178 : ℤ × ℤ := (2185199030613877877, 333502717392230743)
-def s179 : ℤ × ℤ := (2187033086058219441, 321255811072111227)
-def s180 : ℤ × ℤ := (2188788859526433902, 309067132136522387)
-def s181 : ℤ × ℤ := (2190467540386028838, 296936465807318733)
-def s182 : ℤ × ℤ := (2192070297154304443, 284863594360993601)
-def s183 : ℤ × ℤ := (2193598277939689346, 272848297306268646)
-def s184 : ℤ × ℤ := (2195052610871999080, 260890351554469705)
-def s185 : ℤ × ℤ := (2196434404521939098, 248989531582982675)
-def s186 : ℤ × ℤ := (2197744748310163752, 237145609592070473)
-def s187 : ℤ × ℤ := (2198984712906192175, 225358355655319683)
-def s188 : ℤ × ℤ := (2200155350617472776, 213627537863974173)
-def s189 : ℤ × ℤ := (2201257695768877521, 201952922465401745)
-def s190 : ℤ × ℤ := (2202292765072899212, 190334273995929375)
-def s191 : ℤ × ℤ := (2203261557990815533, 178771355408272472)
-def s192 : ℤ × ℤ := (2204165057085074781, 167263928193774065)
-def s193 : ℤ × ℤ := (2205004228363151150, 155811752499660702)
-def s194 : ℤ × ℤ := (2205780021613108182, 144414587241512837)
-def s195 : ℤ × ℤ := (2206493370731102728, 133072190211139666)
-def s196 : ℤ × ℤ := (2207145194041052952, 121784318180039874)
-def s197 : ℤ × ℤ := (2207736394606688363, 110550726998622423)
-def s198 : ℤ × ℤ := (2208267860536191770, 99371171691354294)
-def s199 : ℤ × ℤ := (2208740465279637174, 88245406547995157)
-def s200 : ℤ × ℤ := (2209155067919421015, 77173185211072037)
-def s201 : ℤ × ℤ := (2209512513453877989, 66154260759741255)
-def s202 : ℤ × ℤ := (2209813633074266877, 55188385790178252)
-def s203 : ℤ × ℤ := (2210059244435306046, 44275312492630901)
-def s204 : ℤ × ℤ := (2210250151919432469, 33414792725265474)
-def s205 : ℤ × ℤ := (2210387146894953477, 22606578084929978)
-def s206 : ℤ × ℤ := (2210471007968254462, 11850419974954022)
-def s207 : ℤ × ℤ := (2210502501230221293, 1146069670099882)
-def s208 : ℤ × ℤ := (2210482380497031430, -9506721621225751)
-def s209 : ℤ × ℤ := (2210411387545462554, -20108202697393176)
-def s210 : ℤ × ℤ := (2210290252342863756, -30658622306503721)
-def s211 : ℤ × ℤ := (2210119693271929413, -41158229091778751)
-def s212 : ℤ × ℤ := (2209900417350411860, -51607271539290467)
-def s213 : ℤ × ℤ := (2209633120445905318, -62005997927944947)
-def s214 : ℤ × ℤ := (2209318487485828635, -72354656281631168)
-def s215 : ℤ × ℤ := (2208957192662731784, -82653494323453405)
-def s216 : ℤ × ℤ := (2208549899635046636, -92902759431967810)
-def s217 : ℤ × ℤ := (2208097261723398989, -103102698599346336)
-def s218 : ℤ × ℤ := (2207599922102595944, -113253558391395266)
-def s219 : ℤ × ℤ := (2207058513989398872, -123355584909357521)
-def s220 : ℤ × ℤ := (2206473660826189172, -133409023753431152)
-def s221 : ℤ × ℤ := (2205845976460631018, -143414119987938874)
-def s222 : ℤ × ℤ := (2205176065321432201, -153371118108086249)
-def s223 : ℤ × ℤ := (2204464522590301368, -163280262008248022)
-def s224 : ℤ × ℤ := (2203711934370196733, -173141794951725183)
-def s225 : ℤ × ℤ := (2202918877849959443, -182955959541916799)
-def s226 : ℤ × ℤ := (2202085921465421231, -192722997694853342)
-def s227 : ℤ × ℤ := (2201213625057074033, -202443150613040045)
-def s228 : ℤ × ℤ := (2200302540024386560, -212116658760560785)
-def s229 : ℤ × ℤ := (2199353209476850465, -221743761839394789)
-def s230 : ℤ × ℤ := (2198366168381836462, -231324698766900593)
-def s231 : ℤ × ℤ := (2197341943709338253, -240859707654423165)
-def s232 : ℤ × ℤ := (2196281054573680580, -250349025786981522)
-def s233 : ℤ × ℤ := (2195184012372264720, -259792889603996450)
-def s234 : ℤ × ℤ := (2194051320921423542, -269191534681018905)
-def s235 : ℤ × ℤ := (2192883476589455615, -278545195712421138)
-def s236 : ℤ × ℤ := (2191680968426906491, -287854106495014517)
-def s237 : ℤ × ℤ := (2190444278294162987, -297118499912558780)
-def s238 : ℤ × ℤ := (2189173880986424613, -306338607921129070)
-def s239 : ℤ × ℤ := (2187870244356114841, -315514661535308462)
-def s240 : ℤ × ℤ := (2186533829432792766, -324646890815174520)
-def s241 : ℤ × ℤ := (2185165090540624233, -333735524854049930)
-def s242 : ℤ × ℤ := (2183764475413470263, -342780791766988233)
-def s243 : ℤ × ℤ := (2182332425307648421, -351782918679966703)
-def s244 : ℤ × ℤ := (2180869375112421814, -360742131719759556)
-def s245 : ℤ × ℤ := (2179375753458268577, -369658656004465667)
-def s246 : ℤ × ℤ := (2177851982822983803, -378532715634665663)
-def s247 : ℤ × ℤ := (2176298479635663805, -387364533685184608)
-def s248 : ℤ × ℤ := (2174715654378621869, -396154332197436926)
-def s249 : ℤ × ℤ := (2173103911687283053, -404902332172331550)
-def s250 : ℤ × ℤ := (2171463650448104461, -413608753563715604)
-def s251 : ℤ × ℤ := (2169795263894566135, -422273815272335883)
-def s252 : ℤ × ℤ := (2168099139701276775, -430897735140298427)
-def s253 : ℤ × ℤ := (2166375660076236718, -439480729946006766)
-def s254 : ℤ × ℤ := (2164625201851300503, -448023015399560455)
-def s255 : ℤ × ℤ := (2162848136570879147, -456524806138595935)
-def s256 : ℤ × ℤ := (2161044830578922149, -464986315724552598)
-def s257 : ℤ × ℤ := (2159215645104217745, -473407756639347459)
-def s258 : ℤ × ℤ := (2157360936344048882, -481789340282442506)
-def s259 : ℤ × ℤ := (2155481055546241789, -490131276968289151)
-def s260 : ℤ × ℤ := (2153576349089642918, -498433775924135249)
-def s261 : ℤ × ℤ := (2151647158563058737, -506697045288180028)
-def s262 : ℤ × ℤ := (2149693820842692796, -514921292108063259)
-def s263 : ℤ × ℤ := (2147716668168112927, -523106722339675651)
-def s264 : ℤ × ℤ := (2145716028216780706, -531253540846277050)
-def s265 : ℤ × ℤ := (2143692224177175092, -539361951397910621)
-def s266 : ℤ × ℤ := (2141645574820540486, -547432156671100818)
-def s267 : ℤ × ℤ := (2139576394571289296, -555464358248823742)
-def s268 : ℤ × ℤ := (2137484993576088251, -563458756620738799)
-def s269 : ℤ × ℤ := (2135371677771656953, -571415551183670809)
-def s270 : ℤ × ℤ := (2133236748951306125, -579334940242332540)
-def s271 : ℤ × ℤ := (2131080504830243089, -587217121010277538)
-def s272 : ℤ × ℤ := (2128903239109670509, -595062289611073648)
-def s273 : ℤ × ℤ := (2126705241539704392, -602870641079688264)
-def s274 : ℤ × ℤ := (2124486797981136406, -610642369364075849)
-def s275 : ℤ × ℤ := (2122248190466065087, -618377667326959782)
-def s276 : ℤ × ℤ := (2119989697257419801, -626076726747799758)
-def s277 : ℤ × ℤ := (2117711592907401055, -633739738324937017)
-def s278 : ℤ × ℤ := (2115414148314859587, -641366891677909438)
-def s279 : ℤ × ℤ := (2113097630781636812, -648958375349929501)
-def s280 : ℤ × ℤ := (2110762304067888328, -656514376810517398)
-def s281 : ℤ × ℤ := (2108408428446411554, -664035082458282795)
-def s282 : ℤ × ℤ := (2106036260755998227, -671520677623848463)
-def s283 : ℤ × ℤ := (2103646054453832026, -678971346572909199)
-def s284 : ℤ × ℤ := (2101238059666951256, -686387272509420159)
-def s285 : ℤ × ℤ := (2098812523242795380, -693768637578908271)
-def s286 : ℤ × ℤ := (2096369688798854737, -701115622871901185)
-def s287 : ℤ × ℤ := (2093909796771441552, -708428408427468115)
-def s288 : ℤ × ℤ := (2091433084463600264, -715707173236867275)
-def s289 : ℤ × ℤ := (2088939786092174675, -722952095247294757)
-def s290 : ℤ × ℤ := (2086430132834049137, -730163351365729616)
-def s291 : ℤ × ℤ := (2083904352871580420, -737341117462870782)
-def s292 : ℤ × ℤ := (2081362671437236714, -744485568377160827)
-def s293 : ℤ × ℤ := (2078805310857459553, -751596877918892186)
-def s294 : ℤ × ℤ := (2076232490595764580, -758675218874391695)
-def s295 : ℤ × ℤ := (2073644427295096104, -765720763010279050)
-def s296 : ℤ × ℤ := (2071041334819450407, -772733681077795358)
-def s297 : ℤ × ℤ := (2068423424294782634, -779714142817197836)
-def s298 : ℤ × ℤ := (2065790904149211161, -786662316962217071)
-def s299 : ℤ × ℤ := (2063143980152533490, -793578371244572978)
-def s300 : ℤ × ℤ := (2060482855455067320, -800462472398546291)
-def s301 : ℤ × ℤ := (2057807730625830119, -807314786165602121)
-def s302 : ℤ × ℤ := (2055118803690069980, -814135477299062424)
-def s303 : ℤ × ℤ := (2052416270166160703, -820924709568824187)
-def s304 : ℤ × ℤ := (2049700323101873450, -827682645766120437)
-def s305 : ℤ × ℤ := (2046971153110037087, -834409447708321190)
-def s306 : ℤ × ℤ := (2044228948403599048, -841105276243771661)
-def s307 : ℤ × ℤ := (2041473894830098553, -847770291256664801)
-def s308 : ℤ × ℤ := (2038706175905563253, -854404651671945979)
-def s309 : ℤ × ℤ := (2035925972847840653, -861008515460246843)
-def s310 : ℤ × ℤ := (2033133464609375006, -867582039642846639)
-def s311 : ℤ × ℤ := (2030328827909440460, -874125380296658032)
-def s312 : ℤ × ℤ := (2027512237265840730, -880638692559235573)
-def s313 : ℤ × ℤ := (2024683865026085503, -887122130633804826)
-def s314 : ℤ × ℤ := (2021843881398053611, -893575847794309613)
-def s315 : ℤ × ℤ := (2018992454480152614, -899999996390475936)
-def s316 : ℤ × ℤ := (2016129750290984260, -906394727852890342)
-def s317 : ℤ × ℤ := (2013255932798525410, -912760192698091047)
-def s318 : ℤ × ℤ := (2010371163948833230, -919096540533670119)
-def s319 : ℤ × ℤ := (2007475603694283762, -925403920063384839)
-def s320 : ℤ × ℤ := (2004569410021352594, -931682479092276821)
-def s321 : ℤ × ℤ := (2001652738977946161, -937932364531797169)
-def s322 : ℤ × ℤ := (1998725744700291962, -944153722404936395)
-def s323 : ℤ × ℤ := (1995788579439396050, -950346697851357306)
-def s324 : ℤ × ℤ := (1992841393587075723, -956511435132529882)
-def s325 : ℤ × ℤ := (1989884335701575252, -962648077636866497)
-def s326 : ℤ × ℤ := (1986917552532772305, -968756767884856335)
-def s327 : ℤ × ℤ := (1983941189046982800, -974837647534197853)
-def s328 : ℤ × ℤ := (1980955388451371156, -980890857384927872)
-def s329 : ℤ × ℤ := (1977960292217973613, -986916537384546451)
-def s330 : ℤ × ℤ := (1974956040107341427, -992914826633136272)
-def s331 : ℤ × ℤ := (1971942770191810716, -998885863388475538)
-def s332 : ℤ × ℤ := (1968920618878406170, -1004829785071143447)
-def s333 : ℤ × ℤ := (1965889720931384915, -1010746728269617122)
-def s334 : ℤ × ℤ := (1962850209494427029, -1016636828745359322)
-def s335 : ℤ × ℤ := (1959802216112479287, -1022500221437895868)
-def s336 : ℤ × ℤ := (1956745870753258187, -1028337040469881952)
-def s337 : ℤ × ℤ := (1953681301828418483, -1034147419152156695)
-def s338 : ℤ × ℤ := (1950608636214393071, -1039931489988784899)
-def s339 : ℤ × ℤ := (1947527999272910248, -1045689384682085510)
-def s340 : ℤ × ℤ := (1944439514871194062, -1051421234137646034)
-def s341 : ℤ × ℤ := (1941343305401853154, -1057127168469322088)
-def s342 : ℤ × ℤ := (1938239491802463954, -1062807317004221555)
-def s343 : ℤ × ℤ := (1935128193574853422, -1068461808287672798)
-def s344 : ℤ × ℤ := (1932009528804086617, -1074090770088176169)
-def s345 : ℤ × ℤ := (1928883614177164418, -1079694329402338455)
-def s346 : ℤ × ℤ := (1925750565001436310, -1085272612459789453)
-def s347 : ℤ × ℤ := (1922610495222733382, -1090825744728080499)
-def s348 : ℤ × ℤ := (1919463517443226404, -1096353850917564215)
-def s349 : ℤ × ℤ := (1916309742939013541, -1101857054986255128)
-def s350 : ℤ × ℤ := (1913149281677442743, -1107335480144670649)
-def s351 : ℤ × ℤ := (1909982242334173177, -1112789248860652169)
-def s352 : ℤ × ℤ := (1906808732309980288, -1118218482864165563)
-def s353 : ℤ × ℤ := (1903628857747308906, -1123623303152081012)
-def s354 : ℤ × ℤ := (1900442723546578711, -1129003829992931818)
-def s355 : ℤ × ℤ := (1897250433382246330, -1134360182931651520)
-def s356 : ℤ × ℤ := (1894052089718628325, -1139692480794289333)
-def s357 : ℤ × ℤ := (1890847793825488910, -1145000841692703574)
-def s358 : ℤ × ℤ := (1887637645793396683, -1150285383029232632)
-def s359 : ℤ × ℤ := (1884421744548854121, -1155546221501343365)
-def s360 : ℤ × ℤ := (1881200187869203776, -1160783473106256556)
-def s361 : ℤ × ℤ := (1877973072397314929, -1165997253145549289)
-def s362 : ℤ × ℤ := (1874740493656054414, -1171187676229734088)
-def s363 : ℤ × ℤ := (1871502546062545265, -1176354856282814331)
-def s364 : ℤ × ℤ := (1868259322942216658, -1181498906546816205)
-def s365 : ℤ × ℤ := (1865010916542648844, -1186619939586296413)
-def s366 : ℤ × ℤ := (1861757418047216298, -1191718067292826181)
-def s367 : ℤ × ℤ := (1858498917588532564, -1196793400889450760)
-def s368 : ℤ × ℤ := (1855235504261700002, -1201846050935124758)
-def s369 : ℤ × ℤ := (1851967266137367984, -1206876127329122930)
-def s370 : ℤ × ℤ := (1848694290274602252, -1211883739315426320)
-def s371 : ℤ × ℤ := (1845416662733568837, -1216868995487083709)
-def s372 : ℤ × ℤ := (1842134468588035683, -1221832003790548342)
-def s373 : ℤ × ℤ := (1838847791937694706, -1226772871529989724)
-def s374 : ℤ × ℤ := (1835556715920307496, -1231691705371580306)
-def s375 : ℤ × ℤ := (1832261322723677400, -1236588611347757394)
-def s376 : ℤ × ℤ := (1828961693597450922, -1241463694861459775)
-def s377 : ℤ × ℤ := (1825657908864751056, -1246317060690339259)
-def s378 : ℤ × ℤ := (1822350047933645587, -1251148812990947026)
-def s379 : ℤ × ℤ := (1819038189308452757, -1255959055302894830)
-def s380 : ℤ × ℤ := (1815722410600887041, -1260747890552990829)
-def s381 : ℤ × ℤ := (1812402788541047698, -1265515421059350246)
-def s382 : ℤ × ℤ := (1809079398988252551, -1270261748535480714)
-def s383 : ℤ × ℤ := (1805752316941719337, -1274986974094342405)
-def s384 : ℤ × ℤ := (1802421616551097533, -1279691198252382794)
-def s385 : ℤ × ℤ := (1799087371126852526, -1284374520933546144)
-def s386 : ℤ × ℤ := (1795749653150504855, -1289037041473257882)
-def s387 : ℤ × ℤ := (1792408534284726710, -1293678858622383619)
-def s388 : ℤ × ℤ := (1789064085383297856, -1298300070551162940)
-def s389 : ℤ × ℤ := (1785716376500923498, -1302900774853118065)
-def s390 : ℤ × ℤ := (1782365476902915994, -1307481068548937435)
-def s391 : ℤ × ℤ := (1779011455074742735, -1312041048090334003)
-def s392 : ℤ × ℤ := (1775654378731442269, -1316580809363878677)
-def s393 : ℤ × ℤ := (1772294314826910705, -1321100447694808633)
-def s394 : ℤ × ℤ := (1768931329563060531, -1325600057850810689)
-def s395 : ℤ × ℤ := (1765565488398853768, -1330079734045779820)
-def s396 : ℤ × ℤ := (1762196856059211342, -1334539569943552752)
-def s397 : ℤ × ℤ := (1758825496543800973, -1338979658661617010)
-def s398 : ℤ × ℤ := (1755451473135704991, -1343400092774794920)
-def s399 : ℤ × ℤ := (1752074848409970267, -1347800964318903345)
-def s400 : ℤ × ℤ := (1748695684242042076, -1352182364794388713)
-def s401 : ℤ × ℤ := (1745314041816083467, -1356544385169937406)
-def s402 : ℤ × ℤ := (1741929981633182227, -1360887115886062156)
-def s403 : ℤ × ℤ := (1738543563519446938, -1365210646858663786)
-def s404 : ℤ × ℤ := (1735154846633993884, -1369515067482569007)
-def s405 : ℤ × ℤ := (1731763889476826613, -1373800466635043867)
-def s406 : ℤ × ℤ := (1728370749896609625, -1378066932679283359)
-def s407 : ℤ × ℤ := (1724975485098337908, -1382314553467876992)
-def s408 : ℤ × ℤ := (1721578151650903877, -1386543416346250663)
-def s409 : ℤ × ℤ := (1718178805494563453, -1390753608156084606)
-def s410 : ℤ × ℤ := (1714777501948302318, -1394945215238707859)
-def s411 : ℤ × ℤ := (1711374295717104631, -1399118323438469211)
-def s412 : ℤ × ℤ := (1707969240899124892, -1403273018106084683)
-def s413 : ℤ × ℤ := (1704562390992765086, -1407409384101961731)
-def s414 : ℤ × ℤ := (1701153798903658010, -1411527505799500249)
-def s415 : ℤ × ℤ := (1697743516951558548, -1415627467088370474)
-def s416 : ℤ × ℤ := (1694331596877144137, -1419709351377767986)
-def s417 : ℤ × ℤ := (1690918089848725807, -1423773241599645724)
-def s418 : ℤ × ℤ := (1687503046468871141, -1427819220211923458)
-def s419 : ℤ × ℤ := (1684086516780940401, -1431847369201674381)
-def s420 : ℤ × ℤ := (1680668550275537303, -1435857770088289490)
-def s421 : ℤ × ℤ := (1677249195896875485, -1439850503926619328)
-def s422 : ℤ × ℤ := (1673828502049062060, -1443825651310093653)
-def s423 : ℤ × ℤ := (1670406516602299498, -1447783292373818802)
-def s424 : ℤ × ℤ := (1666983286899006892, -1451723506797653120)
-def s425 : ℤ × ℤ := (1663558859759862049, -1455646373809260612)
-def s426 : ℤ × ℤ := (1660133281489765287, -1459551972187142514)
-def s427 : ℤ × ℤ := (1656706597883726371, -1463440380263647499)
-def s428 : ℤ × ℤ := (1653278854232675377, -1467311675927960252)
-def s429 : ℤ × ℤ := (1649850095329199087, -1471165936629068631)
-def s430 : ℤ × ℤ := (1646420365473203479, -1475003239378709547)
-def s431 : ℤ × ℤ := (1642989708477503774, -1478823660754293772)
-def s432 : ℤ × ℤ := (1639558167673342837, -1482627276901809718)
-def s433 : ℤ × ℤ := (1636125785915839211, -1486414163538706165)
-def s434 : ℤ × ℤ := (1632692605589365582, -1490184395956754465)
-def s435 : ℤ × ℤ := (1629258668612858949, -1493938049024889935)
-def s436 : ℤ × ℤ := (1625824016445063128, -1497675197192032834)
-def s437 : ℤ × ℤ := (1622388690089704848, -1501395914489888892)
-def s438 : ℤ × ℤ := (1618952730100604401, -1505100274535729682)
-def s439 : ℤ × ℤ := (1615516176586721546, -1508788350535152785)
-def s440 : ℤ × ℤ := (1612079069217137841, -1512460215284821958)
-def s441 : ℤ × ℤ := (1608641447225976276, -1516115941175187550)
-def s442 : ℤ × ℤ := (1605203349417258899, -1519755600193187041)
-def s443 : ℤ × ℤ := (1601764814169703649, -1523379263924926042)
-def s444 : ℤ × ℤ := (1598325879441460912, -1526987003558339890)
-def s445 : ℤ × ℤ := (1594886582774790946, -1530578889885835734)
-def s446 : ℤ × ℤ := (1591446961300682936, -1534154993306915511)
-def s447 : ℤ × ℤ := (1588007051743416324, -1537715383830779805)
-def s448 : ℤ × ℤ := (1584566890425065511, -1541260131078912742)
-def s449 : ℤ × ℤ := (1581126513269948548, -1544789304287648104)
-def s450 : ℤ × ℤ := (1577685955809020646, -1548302972310716593)
-def s451 : ℤ × ℤ := (1574245253184213280, -1551801203621774627)
-def s452 : ℤ × ℤ := (1570804440152719710, -1555284066316914749)
-def s453 : ℤ × ℤ := (1567363551091227601, -1558751628117157441)
-def s454 : ℤ × ℤ := (1563922620000099386, -1562203956370925108)
-def s455 : ℤ × ℤ := (1560481680507501540, -1565641118056497678)
-def s456 : ℤ × ℤ := (1557040765873482719, -1569063179784450410)
-def s457 : ℤ × ℤ := (1553599908994002261, -1572470207800073830)
-def s458 : ℤ × ℤ := (1550159142404909233, -1575862267985776048)
-def s459 : ℤ × ℤ := (1546718498285872856, -1579239425863467355)
-def s460 : ℤ × ℤ := (1543278008464265092, -1582601746596927514)
-def s461 : ℤ × ℤ := (1539837704418995819, -1585949294994155657)
-def s462 : ℤ × ℤ := (1536397617284301577, -1589282135509703059)
-def s463 : ℤ × ℤ := (1532957777853488056, -1592600332246988645)
-def s464 : ℤ × ℤ := (1529518216582627454, -1595903948960597801)
-def s465 : ℤ × ℤ := (1526078963594211065, -1599193049058564159)
-def s466 : ℤ × ℤ := (1522640048680757714, -1602467695604634795)
-def s467 : ℤ × ℤ := (1519201501308378633, -1605727951320518690)
-def s468 : ℤ × ℤ := (1515763350620299490, -1608973878588118906)
-def s469 : ℤ × ℤ := (1512325625440340147, -1612205539451748283)
-def s470 : ℤ × ℤ := (1508888354276352467, -1615422995620328914)
-def s471 : ℤ × ℤ := (1505451565323617071, -1618626308469575635)
-def s472 : ℤ × ℤ := (1502015286468199500, -1621815539044163268)
-def s473 : ℤ × ℤ := (1498579545290266090, -1624990748059878305)
-def s474 : ℤ × ℤ := (1495144369067360543, -1628151995905754573)
-def s475 : ℤ × ℤ := (1491709784777641396, -1631299342646193408)
-def s476 : ℤ × ℤ := (1488275819103080854, -1634432848023068276)
-def s477 : ℤ × ℤ := (1484842498432625932, -1637552571457813897)
-def s478 : ℤ × ℤ := (1481409848865321954, -1640658572053500209)
-def s479 : ℤ × ℤ := (1477977896213399073, -1643750908596891008)
-def s480 : ℤ × ℤ := (1474546666005322538, -1646829639560487666)
-def s481 : ℤ × ℤ := (1471116183488806680, -1649894823104557775)
-def s482 : ℤ × ℤ := (1467686473633793674, -1652946517079149033)
-def s483 : ℤ × ℤ := (1464257561135397143, -1655984779026088304)
-def s484 : ℤ × ℤ := (1460829470416811167, -1659009666180966224)
-def s485 : ℤ × ℤ := (1457402225632185279, -1662021235475107023)
-def s486 : ℤ × ℤ := (1453975850669465820, -1665019543537524191)
-def s487 : ℤ × ℤ := (1450550369153203966, -1668004646696861828)
-def s488 : ℤ × ℤ := (1447125804447331164, -1670976600983321649)
-def s489 : ℤ × ℤ := (1443702179657902010, -1673935462130576068)
-def s490 : ℤ × ℤ := (1440279517635805420, -1676881285577667269)
-def s491 : ℤ × ℤ := (1436857840979444187, -1679814126470892327)
-def s492 : ℤ × ℤ := (1433437172037383574, -1682734039665674749)
-def s493 : ℤ × ℤ := (1430017532910969033, -1685641079728422200)
-def s494 : ℤ × ℤ := (1426598945456913833, -1688535300938370744)
-def s495 : ℤ × ℤ := (1423181431289856753, -1691416757289415670)
-def s496 : ℤ × ℤ := (1419765011784890256, -1694285502491928889)
-def s497 : ℤ × ℤ := (1416349708080059611, -1697141589974563204)
-def s498 : ℤ × ℤ := (1412935541078833209, -1699985072886043366)
-def s499 : ℤ × ℤ := (1409522531452544611, -1702816004096944060)
-def s500 : ℤ × ℤ := (1406110699642806518, -1705634436201455099)
-def s501 : ℤ × ℤ := (1402700065863897149, -1708440421519133572)
-def s502 : ℤ × ℤ := (1399290650105119371, -1711234012096643464)
-def s503 : ℤ × ℤ := (1395882472133132901, -1714015259709482522)
-def s504 : ℤ × ℤ := (1392475551494259879, -1716784215863696486)
-def s505 : ℤ × ℤ := (1389069907516764283, -1719540931797581146)
-def s506 : ℤ × ℤ := (1385665559313105336, -1722285458483371755)
-def s507 : ℤ × ℤ := (1382262525782165464, -1725017846628920365)
-def s508 : ℤ × ℤ := (1378860825611452943, -1727738146679360961)
-def s509 : ℤ × ℤ := (1375460477279279601, -1730446408818762528)
-def s510 : ℤ × ℤ := (1372061499056914026, -1733142682971770099)
-def s511 : ℤ × ℤ := (1368663909010710333, -1735827018805233986)
-def s512 : ℤ × ℤ := (1365267725004213080, -1738499465729827276)
-def s513 : ℤ × ℤ := (1361872964700238447, -1741160072901651382)
-def s514 : ℤ × ℤ := (1358479645562931975, -1743808889223830364)
-def s515 : ℤ × ℤ := (1355087784859803399, -1746445963348093371)
-def s516 : ℤ × ℤ := (1351697399663738399, -1749071343676345973)
-def s517 : ℤ × ℤ := (1348308506854988187, -1751685078362229882)
-def s518 : ℤ × ℤ := (1344921123123136630, -1754287215312671596)
-def s519 : ℤ × ℤ := (1341535264969045419, -1756877802189419850)
-def s520 : ℤ × ℤ := (1338150948706777765, -1759456886410571975)
-def s521 : ℤ × ℤ := (1334768190465500523, -1762024515152089268)
-def s522 : ℤ × ℤ := (1331387006191365181, -1764580735349301448)
-def s523 : ℤ × ℤ := (1328007411649368100, -1767125593698400349)
-def s524 : ℤ × ℤ := (1324629422425190080, -1769659136657922818)
-def s525 : ℤ × ℤ := (1321253053927015493, -1772181410450223008)
-def s526 : ℤ × ℤ := (1317878321387331469, -1774692461062934089)
-def s527 : ℤ × ℤ := (1314505239864707096, -1777192334250419444)
-def s528 : ℤ × ℤ := (1311133824245553109, -1779681075535213555)
-def s529 : ℤ × ℤ := (1307764089245862193, -1782158730209452462)
-def s530 : ℤ × ℤ := (1304396049412930044, -1784625343336294034)
-def s531 : ℤ × ℤ := (1301029719127057761, -1787080959751328092)
-def s532 : ℤ × ℤ := (1297665112603235363, -1789525624063976433)
-def s533 : ℤ × ℤ := (1294302243892807070, -1791959380658882863)
-def s534 : ℤ × ℤ := (1290941126885118184, -1794382273697293297)
-def s535 : ℤ × ℤ := (1287581775309144174, -1796794347118426015)
-def s536 : ℤ × ℤ := (1284224202735101860, -1799195644640832118)
-def s537 : ℤ × ℤ := (1280868422576043182, -1801586209763746377)
-def s538 : ℤ × ℤ := (1277514448089431471, -1803966085768428395)
-def s539 : ℤ × ℤ := (1274162292378700845, -1806335315719494248)
-def s540 : ℤ × ℤ := (1270811968394798375, -1808693942466238634)
-def s541 : ℤ × ℤ := (1267463488937709892, -1811042008643947657)
-def s542 : ℤ × ℤ := (1264116866657969025, -1813379556675202340)
-def s543 : ℤ × ℤ := (1260772114058150036, -1815706628771172772)
-def s544 : ℤ × ℤ := (1257429243494344575, -1818023266932903137)
-def s545 : ℤ × ℤ := (1254088267177622539, -1820329512952587736)
-def s546 : ℤ × ℤ := (1250749197175477040, -1822625408414837804)
-def s547 : ℤ × ℤ := (1247412045413254056, -1824910994697939513)
-def s548 : ℤ × ℤ := (1244076823675566638, -1827186312975102985)
-def s549 : ℤ × ℤ := (1240743543607693956, -1829451404215702528)
-def s550 : ℤ × ℤ := (1237412216716965394, -1831706309186508136)
-def s551 : ℤ × ℤ := (1234082854374129804, -1833951068452908272)
-def s552 : ℤ × ℤ := (1230755467814710164, -1836185722380124001)
-def s553 : ℤ × ℤ := (1227430068140343813, -1838410311134414727)
-def s554 : ℤ × ℤ := (1224106666320108338, -1840624874684275242)
-def s555 : ℤ × ℤ := (1220785273191833391, -1842829452801624460)
-def s556 : ℤ × ℤ := (1217465899463398614, -1845024085062985857)
-def s557 : ℤ × ℤ := (1214148555714017732, -1847208810850659506)
-def s558 : ℤ × ℤ := (1210833252395509004, -1849383669353885998)
-def s559 : ℤ × ℤ := (1207519999833552314, -1851548699570002123)
-def s560 : ℤ × ℤ := (1204208808228932921, -1853703940305588457)
-def s561 : ℤ × ℤ := (1200899687658772023, -1855849430177609065)
-def s562 : ℤ × ℤ := (1197592648077744469, -1857985207614542999)
-def s563 : ℤ × ℤ := (1194287699319283534, -1860111310857508119)
-def s564 : ℤ × ℤ := (1190984851096772988, -1862227777961376958)
-def s565 : ℤ × ℤ := (1187684113004726837, -1864334646795884708)
-def s566 : ℤ × ℤ := (1184385494519956370, -1866431955046729689)
-def s567 : ℤ × ℤ := (1181089005002725291, -1868519740216666060)
-def s568 : ℤ × ℤ := (1177794653697892516, -1870598039626588862)
-def s569 : ℤ × ℤ := (1174502449736043153, -1872666890416611631)
-def s570 : ℤ × ℤ := (1171212402134607542, -1874726329547136467)
-def s571 : ℤ × ℤ := (1167924519798968843, -1876776393799916639)
-def s572 : ℤ × ℤ := (1164638811523558789, -1878817119779111897)
-def s573 : ℤ × ℤ := (1161355285992942254, -1880848543912336488)
-def s574 : ℤ × ℤ := (1158073951782890414, -1882870702451699776)
-def s575 : ℤ × ℤ := (1154794817361442889, -1884883631474839775)
-def s576 : ℤ × ℤ := (1151517891089958722, -1886887366885949630)
-def s577 : ℤ × ℤ := (1148243181224156616, -1888881944416796720)
-def s578 : ℤ × ℤ := (1144970695915144301, -1890867399627735048)
-def s579 : ℤ × ℤ := (1141700443210437196, -1892843767908710428)
-def s580 : ℤ × ℤ := (1138432431054966809, -1894811084480258886)
-def s581 : ℤ × ℤ := (1135166667292078511, -1896769384394498102)
-def s582 : ℤ × ℤ := (1131903159664519018, -1898718702536112084)
-def s583 : ℤ × ℤ := (1128641915815413926, -1900659073623329040)
-def s584 : ℤ × ℤ := (1125382943289235002, -1902590532208892560)
-def s585 : ℤ × ℤ := (1122126249532757579, -1904513112681026153)
-def s586 : ℤ × ℤ := (1118871841896008178, -1906426849264391106)
-def s587 : ℤ × ℤ := (1115619727633202480, -1908331776021037906)
-def s588 : ℤ × ℤ := (1112369913903673502, -1910227926851351019)
-def s589 : ℤ × ℤ := (1109122407772790517, -1912115335494987309)
-def s590 : ℤ × ℤ := (1105877216212868465, -1913994035531807969)
-def s591 : ℤ × ℤ := (1102634346104068073, -1915864060382804169)
-def s592 : ℤ × ℤ := (1099393804235286924, -1917725443311016367)
-def s593 : ℤ × ℤ := (1096155597305041343, -1919578217422447292)
-def s594 : ℤ × ℤ := (1092919731922339358, -1921422415666968849)
-def s595 : ℤ × ℤ := (1089686214607544830, -1923258070839222753)
-def s596 : ℤ × ℤ := (1086455051793232762, -1925085215579515063)
-def s597 : ℤ × ℤ := (1083226249825036046, -1926903882374704638)
-def s598 : ℤ × ℤ := (1079999814962483502, -1928714103559085628)
-def s599 : ℤ × ℤ := (1076775753379829507, -1930515911315263921)
-def s600 : ℤ × ℤ := (1073554071166875372, -1932309337675027698)
-def s601 : ℤ × ℤ := (1070334774329782184, -1934094414520212013)
-def s602 : ℤ × ℤ := (1067117868791875696, -1935871173583557697)
-def s603 : ℤ × ℤ := (1063903360394442959, -1937639646449564301)
-def s604 : ℤ × ℤ := (1060691254897521029, -1939399864555337364)
-def s605 : ℤ × ℤ := (1057481557980677744, -1941151859191429917)
-def s606 : ℤ × ℤ := (1054274275243784615, -1942895661502678477)
-def s607 : ℤ × ℤ := (1051069412207782046, -1944631302489033203)
-def s608 : ℤ × ℤ := (1047866974315436820, -1946358813006382576)
-def s609 : ℤ × ℤ := (1044666966932092100, -1948078223767372602)
-def s610 : ℤ × ℤ := (1041469395346409812, -1949789565342220343)
-def s611 : ℤ × ℤ := (1038274264771105782, -1951492868159522217)
-def s612 : ℤ × ℤ := (1035081580343677373, -1953188162507056724)
-def s613 : ℤ × ℤ := (1031891347127124030, -1954875478532581844)
-def s614 : ℤ × ℤ := (1028703570110660532, -1956554846244627129)
-def s615 : ℤ × ℤ := (1025518254210423256, -1958226295513280478)
-def s616 : ℤ × ℤ := (1022335404270169326, -1959889856070969674)
-def s617 : ℤ × ℤ := (1019155025061968961, -1961545557513238757)
-def s618 : ℤ × ℤ := (1015977121286890802, -1963193429299519080)
-def s619 : ℤ × ℤ := (1012801697575680631, -1964833500753895381)
-def s620 : ℤ × ℤ := (1009628758489433221, -1966465801065866790)
-def s621 : ℤ × ℤ := (1006458308520257658, -1968090359291102550)
-def s622 : ℤ × ℤ := (1003290352091936076, -1969707204352193013)
-def s623 : ℤ × ℤ := (1000124893560575843, -1971316365039395481)
-def s624 : ℤ × ℤ := (996961937215255395, -1972917870011375110)
-def s625 : ℤ × ℤ := (993801487278663676, -1974511747795941012)
-def s626 : ℤ × ℤ := (990643547907733293, -1976098026790777370)
-def s627 : ℤ × ℤ := (987488123194267467, -1977676735264169824)
-def s628 : ℤ × ℤ := (984335217165560912, -1979247901355727008)
-def s629 : ℤ × ℤ := (981184833785014443, -1980811553077097328)
-def s630 : ℤ × ℤ := (978036976952743731, -1982367718312681076)
-def s631 : ℤ × ℤ := (974891650506182032, -1983916424820337761)
-def s632 : ℤ × ℤ := (971748858220677109, -1985457700232088863)
-def s633 : ℤ × ℤ := (968608603810082175, -1986991572054815977)
-def s634 : ℤ × ℤ := (965470890927341189, -1988518067670954307)
-def s635 : ℤ × ℤ := (962335723165068500, -1990037214339181676)
-def s636 : ℤ × ℤ := (959203104056122646, -1991549039195103017)
-def s637 : ℤ × ℤ := (956073037074174835, -1993053569251930343)
-def s638 : ℤ × ℤ := (952945525634271677, -1994550831401158313)
-def s639 : ℤ × ℤ := (949820573093392616, -1996040852413235360)
-def s640 : ℤ × ℤ := (946698182751001826, -1997523658938230457)
-def s641 : ℤ × ℤ := (943578357849594880, -1998999277506495525)
-def s642 : ℤ × ℤ := (940461101575240037, -2000467734529323518)
-def s643 : ℤ × ℤ := (937346417058114364, -2001929056299602231)
-def s644 : ℤ × ℤ := (934234307373034655, -2003383268992463928)
-def s645 : ℤ × ℤ := (931124775539983178, -2004830398665930518)
-def s646 : ℤ × ℤ := (928017824524628464, -2006270471261554924)
-def s647 : ℤ × ℤ := (924913457238840907, -2007703512605057922)
-def s648 : ℤ × ℤ := (921811676541203668, -2009129548406961097)
-def s649 : ℤ × ℤ := (918712485237518359, -2010548604263215543)
-def s650 : ℤ × ℤ := (915615886081306035, -2011960705655826634)
-def s651 : ℤ × ℤ := (912521881774303466, -2013365877953474684)
-def s652 : ℤ × ℤ := (909430474966954425, -2014764146412131608)
-def s653 : ℤ × ℤ := (906341668258896460, -2016155536175673583)
-def s654 : ℤ × ℤ := (903255464199442906, -2017540072276489854)
-def s655 : ℤ × ℤ := (900171865288060341, -2018917779636087535)
-def s656 : ℤ × ℤ := (897090873974841434, -2020288683065692533)
-def s657 : ℤ × ℤ := (894012492660973268, -2021652807266846629)
-def s658 : ℤ × ℤ := (890936723699201343, -2023010176832000756)
-def s659 : ℤ × ℤ := (887863569394288946, -2024360816245104458)
-def s660 : ℤ × ℤ := (884793032003472250, -2025704749882191478)
-def s661 : ℤ × ℤ := (881725113736911156, -2027042002011961743)
-def s662 : ℤ × ℤ := (878659816758135672, -2028372596796359555)
-def s663 : ℤ × ℤ := (875597143184488248, -2029696558291148089)
-def s664 : ℤ × ℤ := (872537095087561764, -2031013910446480256)
-def s665 : ℤ × ℤ := (869479674493633458, -2032324677107465931)
-def s666 : ℤ × ℤ := (866424883384094738, -2033628882014735407)
-def s667 : ℤ × ℤ := (863372723695876812, -2034926548804999576)
-def s668 : ℤ × ℤ := (860323197321872465, -2036217701011606240)
-def s669 : ℤ × ℤ := (857276306111353669, -2037502362065093155)
-def s670 : ℤ × ℤ := (854232051870385527, -2038780555293737266)
-def s671 : ℤ × ℤ := (851190436362235966, -2040052303924100794)
-def s672 : ℤ × ℤ := (848151461307781784, -2041317631081573548)
-def s673 : ℤ × ℤ := (845115128385910868, -2042576559790912047)
-def s674 : ℤ × ℤ := (842081439233920576, -2043829112976775156)
-def s675 : ℤ × ℤ := (839050395447912372, -2045075313464256262)
-def s676 : ℤ × ℤ := (836021998583182804, -2046315183979412152)
-def s677 : ℤ × ℤ := (832996250154610713, -2047548747149788640)
-def s678 : ℤ × ℤ := (829973151637040967, -2048776025504942728)
-def s679 : ℤ × ℤ := (826952704465664430, -2049997041476961620)
-def s680 : ℤ × ℤ := (823934910036394497, -2051211817400978334)
-def s681 : ℤ × ℤ := (820919769706240066, -2052420375515684249)
-def s682 : ℤ × ℤ := (817907284793674967, -2053622737963838244)
-def s683 : ℤ × ℤ := (814897456579004115, -2054818926792772826)
-def s684 : ℤ × ℤ := (811890286304726009, -2056008963954896974)
-def s685 : ℤ × ℤ := (808885775175892041, -2057192871308195846)
-def s686 : ℤ × ℤ := (805883924360462332, -2058370670616727415)
-def s687 : ℤ × ℤ := (802884734989658335, -2059542383551115985)
-def s688 : ℤ × ℤ := (799888208158312192, -2060708031689042601)
-def s689 : ℤ × ℤ := (796894344925212640, -2061867636515732388)
-def s690 : ℤ × ℤ := (793903146313447999, -2063021219424438934)
-def s691 : ℤ × ℤ := (790914613310745746, -2064168801716925652)
-def s692 : ℤ × ℤ := (787928746869809008, -2065310404603944010)
-def s693 : ℤ × ℤ := (784945547908650045, -2066446049205708950)
-def s694 : ℤ × ℤ := (781965017310920421, -2067575756552371295)
-def s695 : ℤ × ℤ := (778987155926238309, -2068699547584487217)
-def s696 : ℤ × ℤ := (776011964570512762, -2069817443153484856)
-def s697 : ℤ × ℤ := (773039444026264817, -2070929464022128000)
-def s698 : ℤ × ℤ := (770069595042945856, -2072035630864976886)
-def s699 : ℤ × ℤ := (767102418337252858, -2073135964268846166)
-def s700 : ℤ × ℤ := (764137914593440888, -2074230484733260174)
-def s701 : ℤ × ℤ := (761176084463632590, -2075319212670905132)
-def s702 : ℤ × ℤ := (758216928568124810, -2076402168408078798)
-def s703 : ℤ × ℤ := (755260447495692618, -2077479372185137253)
-def s704 : ℤ × ℤ := (752306641803890231, -2078550844156938985)
-def s705 : ℤ × ℤ := (749355512019349417, -2079616604393286180)
-def s706 : ℤ × ℤ := (746407058638075022, -2080676672879363348)
-def s707 : ℤ × ℤ := (743461282125737880, -2081731069516173289)
-def s708 : ℤ × ℤ := (740518182917964914, -2082779814120970348)
-def s709 : ℤ × ℤ := (737577761420626727, -2083822926427690967)
-def s710 : ℤ × ℤ := (734640018010122403, -2084860426087381791)
-def s711 : ℤ × ℤ := (731704953033661925, -2085892332668624966)
-def s712 : ℤ × ℤ := (728772566809545739, -2086918665657960919)
-def s713 : ℤ × ℤ := (725842859627442001, -2087939444460308584)
-def s714 : ℤ × ℤ := (722915831748661154, -2088954688399383001)
-def s715 : ℤ × ℤ := (719991483406428028, -2089964416718110512)
-def s716 : ℤ × ℤ := (717069814806151498, -2090968648579041246)
-def s717 : ℤ × ℤ := (714150826125691687, -2091967403064759226)
-def s718 : ℤ × ℤ := (711234517515624647, -2092960699178289986)
-def s719 : ℤ × ℤ := (708320889099504785, -2093948555843505706)
-def s720 : ℤ × ℤ := (705409940974124736, -2094930991905527830)
-def s721 : ℤ × ℤ := (702501673209773010, -2095908026131127295)
-def s722 : ℤ × ℤ := (699596085850489230, -2096879677209122395)
-def s723 : ℤ × ℤ := (696693178914317051, -2097845963750774173)
-def s724 : ℤ × ℤ := (693792952393554871, -2098806904290179472)
-def s725 : ℤ × ℤ := (690895406255004160, -2099762517284661544)
-def s726 : ℤ × ℤ := (688000540440215553, -2100712821115158389)
-def s727 : ℤ × ℤ := (685108354865732848, -2101657834086608778)
-def s728 : ℤ × ℤ := (682218849423334622, -2102597574428335819)
-def s729 : ℤ × ℤ := (679332023980273747, -2103532060294428376)
-def s730 : ℤ × ℤ := (676447878379514827, -2104461309764120074)
-def s731 : ℤ × ℤ := (673566412439969304, -2105385340842166197)
-def s732 : ℤ × ℤ := (670687625956728581, -2106304171459218109)
-def s733 : ℤ × ℤ := (667811518701295010, -2107217819472195665)
-def s734 : ℤ × ℤ := (664938090421810780, -2108126302664657164)
-def s735 : ℤ × ℤ := (662067340843284820, -2109029638747167299)
-def s736 : ℤ × ℤ := (659199269667817546, -2109927845357662841)
-def s737 : ℤ × ℤ := (656333876574823631, -2110820940061816089)
-def s738 : ℤ × ℤ := (653471161221252844, -2111708940353396216)
-def s739 : ℤ × ℤ := (650611123241808803, -2112591863654628446)
-def s740 : ℤ × ℤ := (647753762249165853, -2113469727316551095)
-def s741 : ℤ × ℤ := (644899077834183857, -2114342548619370539)
-def s742 : ℤ × ℤ := (642047069566121294, -2115210344772813988)
-def s743 : ℤ × ℤ := (639197736992846225, -2116073132916480239)
-def s744 : ℤ × ℤ := (636351079641045492, -2116930930120188333)
-def s745 : ℤ × ℤ := (633507097016431994, -2117783753384324154)
-def s746 : ℤ × ℤ := (630665788603950147, -2118631619640184978)
-def s747 : ℤ × ℤ := (627827153867979466, -2119474545750321984)
-def s748 : ℤ × ℤ := (624991192252536384, -2120312548508880706)
-def s749 : ℤ × ℤ := (622157903181474195, -2121145644641939619)
-def s750 : ℤ × ℤ := (619327286058681288, -2121973850807846541)
-def s751 : ℤ × ℤ := (616499340268277542, -2122797183597553199)
-def s752 : ℤ × ℤ := (613674065174809076, -2123615659534947766)
-def s753 : ℤ × ℤ := (610851460123441114, -2124429295077185440)
-def s754 : ℤ × ℤ := (608031524440149226, -2125238106615017147)
-def s755 : ℤ × ℤ := (605214257431908943, -2126042110473116213)
-def s756 : ℤ × ℤ := (602399658386883503, -2126841322910403270)
-def s757 : ℤ × ℤ := (599587726574610074, -2127635760120369098)
-def s758 : ℤ × ℤ := (596778461246184226, -2128425438231395704)
-def s759 : ℤ × ℤ := (593971861634442870, -2129210373307075486)
-def s760 : ℤ × ℤ := (591167926954145486, -2129990581346528508)
-def s761 : ℤ × ℤ := (588366656402153758, -2130766078284717974)
-def s762 : ℤ × ℤ := (585568049157609663, -2131536879992763809)
-def s763 : ℤ × ℤ := (582772104382111934, -2132303002278254516)
-def s764 : ℤ × ℤ := (579978821219890973, -2133064460885557058)
-def s765 : ℤ × ℤ := (577188198797982212, -2133821271496125137)
-def s766 : ℤ × ℤ := (574400236226397979, -2134573449728805517)
-def s767 : ℤ × ℤ := (571614932598297791, -2135321011140142658)
-def s768 : ℤ × ℤ := (568832286990157138, -2136063971224681587)
-def s769 : ℤ × ℤ := (566052298461934890, -2136802345415268964)
-def s770 : ℤ × ℤ := (563274966057239005, -2137536149083352508)
-def s771 : ℤ × ℤ := (560500288803491025, -2138265397539278551)
-def s772 : ℤ × ℤ := (557728265712088959, -2138990106032588011)
-def s773 : ℤ × ℤ := (554958895778568754, -2139710289752310576)
-def s774 : ℤ × ℤ := (552192177982764387, -2140425963827257259)
-def s775 : ℤ × ℤ := (549428111288966519, -2141137143326311135)
-def s776 : ℤ × ℤ := (546666694646079785, -2141843843258716599)
-def s777 : ℤ × ℤ := (543907926987778570, -2142546078574366830)
-def s778 : ℤ × ℤ := (541151807232661666, -2143243864164089721)
-def s779 : ℤ × ℤ := (538398334284405302, -2143937214859931943)
-def s780 : ℤ × ℤ := (535647507031914972, -2144626145435441650)
-def s781 : ℤ × ℤ := (532899324349475923, -2145310670605949401)
-def s782 : ℤ × ℤ := (530153785096902315, -2145990805028847558)
-def s783 : ℤ × ℤ := (527410888119684985, -2146666563303868015)
-def s784 : ℤ × ℤ := (524670632249138137, -2147337959973358440)
-def s785 : ℤ × ℤ := (521933016302544425, -2148005009522556791)
-def s786 : ℤ × ℤ := (519198039083299017, -2148667726379864472)
-def s787 : ℤ × ℤ := (516465699381052328, -2149326124917117753)
-def s788 : ℤ × ℤ := (513735995971851451, -2149980219449857771)
-def s789 : ℤ × ℤ := (511008927618280476, -2150630024237598856)
-def s790 : ℤ × ℤ := (508284493069599375, -2151275553484095556)
-def s791 : ℤ × ℤ := (505562691061881867, -2151916821337607877)
-def s792 : ℤ × ℤ := (502843520318151990, -2152553841891165291)
-def s793 : ℤ × ℤ := (500126979548519489, -2153186629182829046)
-def s794 : ℤ × ℤ := (497413067450314029, -2153815197195953079)
-def s795 : ℤ × ℤ := (494701782708218229, -2154439559859443399)
-def s796 : ℤ × ℤ := (491993123994399491, -2155059731048016157)
-def s797 : ℤ × ℤ := (489287089968640874, -2155675724582454064)
-def s798 : ℤ × ℤ := (486583679278470460, -2156287554229861480)
-def s799 : ℤ × ℤ := (483882890559289978, -2156895233703918057)
-def s800 : ℤ × ℤ := (481184722434502043, -2157498776665130959)
-def s801 : ℤ × ℤ := (478489173515636475, -2158098196721085523)
-def s802 : ℤ × ℤ := (475796242402475326, -2158693507426694795)
-def s803 : ℤ × ℤ := (473105927683176979, -2159284722284447466)
-def s804 : ℤ × ℤ := (470418227934399048, -2159871854744654379)
-def s805 : ℤ × ℤ := (467733141721420382, -2160454918205693839)
-def s806 : ℤ × ℤ := (465050667598261696, -2161033926014255369)
-def s807 : ℤ × ℤ := (462370804107805546, -2161608891465582259)
-def s808 : ℤ × ℤ := (459693549781914932, -2162179827803712649)
-def s809 : ℤ × ℤ := (457018903141551063, -2162746748221719284)
-def s810 : ℤ × ℤ := (454346862696890018, -2163309665861947961)
-def s811 : ℤ × ℤ := (451677426947438434, -2163868593816254746)
-def s812 : ℤ × ℤ := (449010594382148136, -2164423545126241579)
-def s813 : ℤ × ℤ := (446346363479529811, -2164974532783490916)
-def s814 : ℤ × ℤ := (443684732707765714, -2165521569729798819)
-def s815 : ℤ × ℤ := (441025700524821361, -2166064668857406918)
-def s816 : ℤ × ℤ := (438369265378556261, -2166603843009232923)
-def s817 : ℤ × ℤ := (435715425706833708, -2167139104979100017)
-def s818 : ℤ × ℤ := (433064179937629583, -2167670467511964865)
-def s819 : ℤ × ℤ := (430415526489140214, -2168197943304144459)
-def s820 : ℤ × ℤ := (427769463769889436, -2168721545003541649)
-def s821 : ℤ × ℤ := (425125990178834490, -2169241285209869403)
-def s822 : ℤ × ℤ := (422485104105471184, -2169757176474873885)
-def s823 : ℤ × ℤ := (419846803929938046, -2170269231302556309)
-def s824 : ℤ × ℤ := (417211088023119754, -2170777462149393520)
-def s825 : ℤ × ℤ := (414577954746749346, -2171281881424557423)
-def s826 : ℤ × ℤ := (411947402453509878, -2171782501490133162)
-def s827 : ℤ × ℤ := (409319429487134968, -2172279334661336093)
-def s828 : ℤ × ℤ := (406694034182508643, -2172772393206727630)
-def s829 : ℤ × ℤ := (404071214865764187, -2173261689348429826)
-def s830 : ℤ × ℤ := (401450969854382229, -2173747235262338874)
-def s831 : ℤ × ℤ := (398833297457288000, -2174229043078337321)
-def s832 : ℤ × ℤ := (396218195974947570, -2174707124880505221)
-def s833 : ℤ × ℤ := (393605663699463468, -2175181492707330136)
-def s834 : ℤ × ℤ := (390995698914669413, -2175652158551915909)
-def s835 : ℤ × ℤ := (388388299896224133, -2176119134362190358)
-def s836 : ℤ × ℤ := (385783464911704551, -2176582432041111843)
-def s837 : ℤ × ℤ := (383181192220697948, -2177042063446874693)
-def s838 : ℤ × ℤ := (380581480074893527, -2177498040393113482)
-def s839 : ℤ × ℤ := (377984326718173131, -2177950374649106276)
-def s840 : ℤ × ℤ := (375389730386701103, -2178399077939976723)
-def s841 : ℤ × ℤ := (372797689309013430, -2178844161946895089)
-def s842 : ℤ × ℤ := (370208201706106131, -2179285638307278071)
-def s843 : ℤ × ℤ := (367621265791522897, -2179723518614987745)
-def s844 : ℤ × ℤ := (365036879771441920, -2180157814420529243)
-def s845 : ℤ × ℤ := (362455041844761992, -2180588537231247499)
-def s846 : ℤ × ℤ := (359875750203187912, -2181015698511522865)
-def s847 : ℤ × ℤ := (357299003031315098, -2181439309682965604)
-def s848 : ℤ × ℤ := (354724798506713462, -2181859382124609560)
-def s849 : ℤ × ℤ := (352153134800010682, -2182275927173104533)
-def s850 : ℤ × ℤ := (349584010074974566, -2182688956122907748)
-def s851 : ℤ × ℤ := (347017422488594862, -2183098480226474296)
-def s852 : ℤ × ℤ := (344453370191164328, -2183504510694446509)
-def s853 : ℤ × ℤ := (341891851326359100, -2183907058695842351)
-def s854 : ℤ × ℤ := (339332864031318322, -2184306135358242754)
-def s855 : ℤ × ℤ := (336776406436723101, -2184701751767978047)
-def s856 : ℤ × ℤ := (334222476666874888, -2185093918970313299)
-def s857 : ℤ × ℤ := (331671072839773079, -2185482647969632625)
-def s858 : ℤ × ℤ := (329122193067191989, -2185867949729622696)
-def s859 : ℤ × ℤ := (326575835454757129, -2186249835173455062)
-def s860 : ℤ × ℤ := (324031998102020860, -2186628315183967672)
-def s861 : ℤ × ℤ := (321490679102537403, -2187003400603845293)
-def s862 : ℤ × ℤ := (318951876543937214, -2187375102235798990)
-def s863 : ℤ × ℤ := (316415588508000635, -2187743430842744789)
-def s864 : ℤ × ℤ := (313881813070731038, -2188108397147981204)
-def s865 : ℤ × ℤ := (311350548302427226, -2188470011835365905)
-def s866 : ℤ × ℤ := (308821792267755349, -2188828285549491549)
-def s867 : ℤ × ℤ := (306295543025820036, -2189183228895860424)
-def s868 : ℤ × ℤ := (303771798630234996, -2189534852441058430)
-def s869 : ℤ × ℤ := (301250557129193143, -2189883166712927994)
-def s870 : ℤ × ℤ := (298731816565535800, -2190228182200740094)
-def s871 : ℤ × ℤ := (296215574976821660, -2190569909355365437)
-def s872 : ℤ × ℤ := (293701830395394909, -2190908358589444671)
-def s873 : ℤ × ℤ := (291190580848452865, -2191243540277557628)
-def s874 : ℤ × ℤ := (288681824358113089, -2191575464756391866)
-def s875 : ℤ × ℤ := (286175558941479748, -2191904142324910228)
-def s876 : ℤ × ℤ := (283671782610709578, -2192229583244517414)
-def s877 : ℤ × ℤ := (281170493373077257, -2192551797739225841)
-def s878 : ℤ × ℤ := (278671689231040092, -2192870795995820526)
-def s879 : ℤ × ℤ := (276175368182302249, -2193186588164023193)
-def s880 : ℤ × ℤ := (273681528219878451, -2193499184356655408)
-def s881 : ℤ × ℤ := (271190167332157117, -2193808594649800997)
-def s882 : ℤ × ℤ := (268701283502962895, -2194114829082967467)
-def s883 : ℤ × ℤ := (266214874711618722, -2194417897659246691)
-def s884 : ℤ × ℤ := (263730938933007326, -2194717810345474718)
-def s885 : ℤ × ℤ := (261249474137632188, -2195014577072390724)
-def s886 : ℤ × ℤ := (258770478291678044, -2195308207734795150)
-def s887 : ℤ × ℤ := (256293949357070801, -2195598712191707079)
-def s888 : ℤ × ℤ := (253819885291536941, -2195886100266520665)
-def s889 : ℤ × ℤ := (251348284048662444, -2196170381747160905)
-def s890 : ℤ × ℤ := (248879143577951252, -2196451566386238442)
-def s891 : ℤ × ℤ := (246412461824883064, -2196729663901203674)
-def s892 : ℤ × ℤ := (243948236730970824, -2197004683974500052)
-def s893 : ℤ × ℤ := (241486466233817634, -2197276636253716510)
-def s894 : ℤ × ℤ := (239027148267173154, -2197545530351739168)
-def s895 : ℤ × ℤ := (236570280760989574, -2197811375846902273)
-def s896 : ℤ × ℤ := (234115861641477031, -2198074182283138303)
-def s897 : ℤ × ℤ := (231663888831158659, -2198333959170127303)
-def s898 : ℤ × ℤ := (229214360248925037, -2198590715983445452)
-def s899 : ℤ × ℤ := (226767273810088295, -2198844462164712983)
-def s900 : ℤ × ℤ := (224322627426435647, -2199095207121741042)
-def s901 : ℤ × ℤ := (221880419006282535, -2199342960228678175)
-def s902 : ℤ × ℤ := (219440646454525276, -2199587730826155706)
-def s903 : ℤ × ℤ := (217003307672693304, -2199829528221432700)
-def s904 : ℤ × ℤ := (214568400559000907, -2200068361688539821)
-def s905 : ℤ × ℤ := (212135923008398550, -2200304240468422778)
-def s906 : ℤ × ℤ := (209705872912623771, -2200537173769084868)
-def s907 : ℤ × ℤ := (207278248160251610, -2200767170765728817)
-def s908 : ℤ × ℤ := (204853046636744549, -2200994240600897824)
-def s909 : ℤ × ℤ := (202430266224502206, -2201218392384616116)
-def s910 : ℤ × ℤ := (200009904802910408, -2201439635194528504)
-def s911 : ℤ × ℤ := (197591960248389907, -2201657978076039329)
-def s912 : ℤ × ℤ := (195176430434444754, -2201873430042450815)
-def s913 : ℤ × ℤ := (192763313231710140, -2202086000075100575)
-def s914 : ℤ × ℤ := (190352606507999851, -2202295697123498419)
-def s915 : ℤ × ℤ := (187944308128353412, -2202502530105462567)
-def s916 : ℤ × ℤ := (185538415955082659, -2202706507907255133)
-def s917 : ℤ × ℤ := (183134927847818087, -2202907639383716790)
-def s918 : ℤ × ℤ := (180733841663554659, -2203105933358400948)
-def s919 : ℤ × ℤ := (178335155256697310, -2203301398623707140)
-def s920 : ℤ × ℤ := (175938866479105990, -2203494043941013751)
-def s921 : ℤ × ℤ := (173544973180140370, -2203683878040810107)
-def s922 : ℤ × ℤ := (171153473206704116, -2203870909622827810)
-def s923 : ℤ × ℤ := (168764364403288859, -2204055147356171484)
-def s924 : ℤ × ℤ := (166377644612017719, -2204236599879448885)
-def s925 : ℤ × ℤ := (163993311672688441, -2204415275800900270)
-def s926 : ℤ × ℤ := (161611363422816209, -2204591183698527193)
-def s927 : ℤ × ℤ := (159231797697676071, -2204764332120220536)
-def s928 : ℤ × ℤ := (156854612330345019, -2204934729583888073)
-def s929 : ℤ × ℤ := (154479805151743593, -2205102384577581164)
-def s930 : ℤ × ℤ := (152107373990677331, -2205267305559621127)
-def s931 : ℤ × ℤ := (149737316673877652, -2205429500958724622)
-def s932 : ℤ × ℤ := (147369631026042552, -2205588979174128634)
-def s933 : ℤ × ℤ := (145004314869876784, -2205745748575714770)
-def s934 : ℤ × ℤ := (142641366026131874, -2205899817504132937)
-def s935 : ℤ × ℤ := (140280782313645625, -2206051194270924397)
-def s936 : ℤ × ℤ := (137922561549381394, -2206199887158644156)
-def s937 : ℤ × ℤ := (135566701548466963, -2206345904420982848)
-def s938 : ℤ × ℤ := (133213200124233098, -2206489254282887944)
-def s939 : ℤ × ℤ := (130862055088251762, -2206629944940684309)
-def s940 : ℤ × ℤ := (128513264250374032, -2206767984562194279)
-def s941 : ℤ × ℤ := (126166825418767627, -2206903381286857053)
-def s942 : ℤ × ℤ := (123822736399954151, -2207036143225847514)
-def s943 : ℤ × ℤ := (121480994998846013, -2207166278462194424)
-def s944 : ℤ × ℤ := (119141599018783056, -2207293795050898073)
-def s945 : ℤ × ℤ := (116804546261568765, -2207418701019047437)
-def s946 : ℤ × ℤ := (114469834527506262, -2207541004365936452)
-def s947 : ℤ × ℤ := (112137461615433916, -2207660713063180087)
-def s948 : ℤ × ℤ := (109807425322760749, -2207777835054829598)
-def s949 : ℤ × ℤ := (107479723445501350, -2207892378257487273)
-def s950 : ℤ × ℤ := (105154353778310750, -2208004350560420638)
-def s951 : ℤ × ℤ := (102831314114518711, -2208113759825676089)
-def s952 : ℤ × ℤ := (100510602246163880, -2208220613888191905)
-def s953 : ℤ × ℤ := (98192215964027667, -2208324920555910785)
-def s954 : ℤ × ℤ := (95876153057667685, -2208426687609891791)
-def s955 : ℤ × ℤ := (93562411315451077, -2208525922804421723)
-def s956 : ℤ × ℤ := (91250988524587393, -2208622633867126022)
-def s957 : ℤ × ℤ := (88941882471161261, -2208716828499078977)
-def s958 : ℤ × ℤ := (86635090940164794, -2208808514374913591)
-def s959 : ℤ × ℤ := (84330611715529604, -2208897699142930709)
-def s960 : ℤ × ℤ := (82028442580158737, -2208984390425207780)
-def s961 : ℤ × ℤ := (79728581315958014, -2209068595817706957)
-def s962 : ℤ × ℤ := (77431025703867480, -2209150322890382747)
-def s963 : ℤ × ℤ := (75135773523892244, -2209229579187289111)
-def s964 : ℤ × ℤ := (72842822555133303, -2209306372226685986)
-def s965 : ℤ × ℤ := (70552170575817833, -2209380709501145404)
-def s966 : ℤ × ℤ := (68263815363329512, -2209452598477656970)
-def s967 : ℤ × ℤ := (65977754694238297, -2209522046597732923)
-def s968 : ℤ × ℤ := (63693986344330185, -2209589061277512650)
-def s969 : ℤ × ℤ := (61412508088636489, -2209653649907866604)
-def s970 : ℤ × ℤ := (59133317701462996, -2209715819854499895)
-def s971 : ℤ × ℤ := (56856412956418898, -2209775578458055210)
-def s972 : ℤ × ℤ := (54581791626445325, -2209832933034215359)
-def s973 : ℤ × ℤ := (52309451483843780, -2209887890873805163)
-def s974 : ℤ × ℤ := (50039390300304129, -2209940459242893073)
-def s975 : ℤ × ℤ := (47771605846932588, -2209990645382892117)
-def s976 : ℤ × ℤ := (45506095894279280, -2210038456510660387)
-def s977 : ℤ × ℤ := (44241585480016666, -2210064132311630362)
-theorem seed : w 4 = s0 := by decide
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c0 : PLift (scan 4 1024 s0 s1 = true) := ⟨by decide +kernel⟩
-theorem b0 : R 4 1028 s1 := fixed_sound (a:=4) (c:=1024) seed c0.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c1 : PLift (scan 1028 1024 s1 s2 = true) := ⟨by decide +kernel⟩
-theorem b1 : R 1028 2052 s2 := fixed_sound (a:=1028) (c:=1024) b0.1 c1.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c2 : PLift (scan 2052 1024 s2 s3 = true) := ⟨by decide +kernel⟩
-theorem b2 : R 2052 3076 s3 := fixed_sound (a:=2052) (c:=1024) b1.1 c2.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c3 : PLift (scan 3076 1024 s3 s4 = true) := ⟨by decide +kernel⟩
-theorem b3 : R 3076 4100 s4 := fixed_sound (a:=3076) (c:=1024) b2.1 c3.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c4 : PLift (scan 4100 1024 s4 s5 = true) := ⟨by decide +kernel⟩
-theorem b4 : R 4100 5124 s5 := fixed_sound (a:=4100) (c:=1024) b3.1 c4.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c5 : PLift (scan 5124 1024 s5 s6 = true) := ⟨by decide +kernel⟩
-theorem b5 : R 5124 6148 s6 := fixed_sound (a:=5124) (c:=1024) b4.1 c5.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c6 : PLift (scan 6148 1024 s6 s7 = true) := ⟨by decide +kernel⟩
-theorem b6 : R 6148 7172 s7 := fixed_sound (a:=6148) (c:=1024) b5.1 c6.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c7 : PLift (scan 7172 1024 s7 s8 = true) := ⟨by decide +kernel⟩
-theorem b7 : R 7172 8196 s8 := fixed_sound (a:=7172) (c:=1024) b6.1 c7.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c8 : PLift (scan 8196 1024 s8 s9 = true) := ⟨by decide +kernel⟩
-theorem b8 : R 8196 9220 s9 := fixed_sound (a:=8196) (c:=1024) b7.1 c8.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c9 : PLift (scan 9220 1024 s9 s10 = true) := ⟨by decide +kernel⟩
-theorem b9 : R 9220 10244 s10 := fixed_sound (a:=9220) (c:=1024) b8.1 c9.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c10 : PLift (scan 10244 1024 s10 s11 = true) := ⟨by decide +kernel⟩
-theorem b10 : R 10244 11268 s11 := fixed_sound (a:=10244) (c:=1024) b9.1 c10.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c11 : PLift (scan 11268 1024 s11 s12 = true) := ⟨by decide +kernel⟩
-theorem b11 : R 11268 12292 s12 := fixed_sound (a:=11268) (c:=1024) b10.1 c11.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c12 : PLift (scan 12292 1024 s12 s13 = true) := ⟨by decide +kernel⟩
-theorem b12 : R 12292 13316 s13 := fixed_sound (a:=12292) (c:=1024) b11.1 c12.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c13 : PLift (scan 13316 1024 s13 s14 = true) := ⟨by decide +kernel⟩
-theorem b13 : R 13316 14340 s14 := fixed_sound (a:=13316) (c:=1024) b12.1 c13.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c14 : PLift (scan 14340 1024 s14 s15 = true) := ⟨by decide +kernel⟩
-theorem b14 : R 14340 15364 s15 := fixed_sound (a:=14340) (c:=1024) b13.1 c14.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c15 : PLift (scan 15364 1024 s15 s16 = true) := ⟨by decide +kernel⟩
-theorem b15 : R 15364 16388 s16 := fixed_sound (a:=15364) (c:=1024) b14.1 c15.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c16 : PLift (scan 16388 1024 s16 s17 = true) := ⟨by decide +kernel⟩
-theorem b16 : R 16388 17412 s17 := fixed_sound (a:=16388) (c:=1024) b15.1 c16.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c17 : PLift (scan 17412 1024 s17 s18 = true) := ⟨by decide +kernel⟩
-theorem b17 : R 17412 18436 s18 := fixed_sound (a:=17412) (c:=1024) b16.1 c17.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c18 : PLift (scan 18436 1024 s18 s19 = true) := ⟨by decide +kernel⟩
-theorem b18 : R 18436 19460 s19 := fixed_sound (a:=18436) (c:=1024) b17.1 c18.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c19 : PLift (scan 19460 1024 s19 s20 = true) := ⟨by decide +kernel⟩
-theorem b19 : R 19460 20484 s20 := fixed_sound (a:=19460) (c:=1024) b18.1 c19.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c20 : PLift (scan 20484 1024 s20 s21 = true) := ⟨by decide +kernel⟩
-theorem b20 : R 20484 21508 s21 := fixed_sound (a:=20484) (c:=1024) b19.1 c20.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c21 : PLift (scan 21508 1024 s21 s22 = true) := ⟨by decide +kernel⟩
-theorem b21 : R 21508 22532 s22 := fixed_sound (a:=21508) (c:=1024) b20.1 c21.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c22 : PLift (scan 22532 1024 s22 s23 = true) := ⟨by decide +kernel⟩
-theorem b22 : R 22532 23556 s23 := fixed_sound (a:=22532) (c:=1024) b21.1 c22.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c23 : PLift (scan 23556 1024 s23 s24 = true) := ⟨by decide +kernel⟩
-theorem b23 : R 23556 24580 s24 := fixed_sound (a:=23556) (c:=1024) b22.1 c23.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c24 : PLift (scan 24580 1024 s24 s25 = true) := ⟨by decide +kernel⟩
-theorem b24 : R 24580 25604 s25 := fixed_sound (a:=24580) (c:=1024) b23.1 c24.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c25 : PLift (scan 25604 1024 s25 s26 = true) := ⟨by decide +kernel⟩
-theorem b25 : R 25604 26628 s26 := fixed_sound (a:=25604) (c:=1024) b24.1 c25.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c26 : PLift (scan 26628 1024 s26 s27 = true) := ⟨by decide +kernel⟩
-theorem b26 : R 26628 27652 s27 := fixed_sound (a:=26628) (c:=1024) b25.1 c26.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c27 : PLift (scan 27652 1024 s27 s28 = true) := ⟨by decide +kernel⟩
-theorem b27 : R 27652 28676 s28 := fixed_sound (a:=27652) (c:=1024) b26.1 c27.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c28 : PLift (scan 28676 1024 s28 s29 = true) := ⟨by decide +kernel⟩
-theorem b28 : R 28676 29700 s29 := fixed_sound (a:=28676) (c:=1024) b27.1 c28.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c29 : PLift (scan 29700 1024 s29 s30 = true) := ⟨by decide +kernel⟩
-theorem b29 : R 29700 30724 s30 := fixed_sound (a:=29700) (c:=1024) b28.1 c29.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c30 : PLift (scan 30724 1024 s30 s31 = true) := ⟨by decide +kernel⟩
-theorem b30 : R 30724 31748 s31 := fixed_sound (a:=30724) (c:=1024) b29.1 c30.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c31 : PLift (scan 31748 1024 s31 s32 = true) := ⟨by decide +kernel⟩
-theorem b31 : R 31748 32772 s32 := fixed_sound (a:=31748) (c:=1024) b30.1 c31.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c32 : PLift (scan 32772 1024 s32 s33 = true) := ⟨by decide +kernel⟩
-theorem b32 : R 32772 33796 s33 := fixed_sound (a:=32772) (c:=1024) b31.1 c32.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c33 : PLift (scan 33796 1024 s33 s34 = true) := ⟨by decide +kernel⟩
-theorem b33 : R 33796 34820 s34 := fixed_sound (a:=33796) (c:=1024) b32.1 c33.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c34 : PLift (scan 34820 1024 s34 s35 = true) := ⟨by decide +kernel⟩
-theorem b34 : R 34820 35844 s35 := fixed_sound (a:=34820) (c:=1024) b33.1 c34.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c35 : PLift (scan 35844 1024 s35 s36 = true) := ⟨by decide +kernel⟩
-theorem b35 : R 35844 36868 s36 := fixed_sound (a:=35844) (c:=1024) b34.1 c35.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c36 : PLift (scan 36868 1024 s36 s37 = true) := ⟨by decide +kernel⟩
-theorem b36 : R 36868 37892 s37 := fixed_sound (a:=36868) (c:=1024) b35.1 c36.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c37 : PLift (scan 37892 1024 s37 s38 = true) := ⟨by decide +kernel⟩
-theorem b37 : R 37892 38916 s38 := fixed_sound (a:=37892) (c:=1024) b36.1 c37.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c38 : PLift (scan 38916 1024 s38 s39 = true) := ⟨by decide +kernel⟩
-theorem b38 : R 38916 39940 s39 := fixed_sound (a:=38916) (c:=1024) b37.1 c38.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c39 : PLift (scan 39940 1024 s39 s40 = true) := ⟨by decide +kernel⟩
-theorem b39 : R 39940 40964 s40 := fixed_sound (a:=39940) (c:=1024) b38.1 c39.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c40 : PLift (scan 40964 1024 s40 s41 = true) := ⟨by decide +kernel⟩
-theorem b40 : R 40964 41988 s41 := fixed_sound (a:=40964) (c:=1024) b39.1 c40.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c41 : PLift (scan 41988 1024 s41 s42 = true) := ⟨by decide +kernel⟩
-theorem b41 : R 41988 43012 s42 := fixed_sound (a:=41988) (c:=1024) b40.1 c41.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c42 : PLift (scan 43012 1024 s42 s43 = true) := ⟨by decide +kernel⟩
-theorem b42 : R 43012 44036 s43 := fixed_sound (a:=43012) (c:=1024) b41.1 c42.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c43 : PLift (scan 44036 1024 s43 s44 = true) := ⟨by decide +kernel⟩
-theorem b43 : R 44036 45060 s44 := fixed_sound (a:=44036) (c:=1024) b42.1 c43.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c44 : PLift (scan 45060 1024 s44 s45 = true) := ⟨by decide +kernel⟩
-theorem b44 : R 45060 46084 s45 := fixed_sound (a:=45060) (c:=1024) b43.1 c44.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c45 : PLift (scan 46084 1024 s45 s46 = true) := ⟨by decide +kernel⟩
-theorem b45 : R 46084 47108 s46 := fixed_sound (a:=46084) (c:=1024) b44.1 c45.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c46 : PLift (scan 47108 1024 s46 s47 = true) := ⟨by decide +kernel⟩
-theorem b46 : R 47108 48132 s47 := fixed_sound (a:=47108) (c:=1024) b45.1 c46.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c47 : PLift (scan 48132 1024 s47 s48 = true) := ⟨by decide +kernel⟩
-theorem b47 : R 48132 49156 s48 := fixed_sound (a:=48132) (c:=1024) b46.1 c47.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c48 : PLift (scan 49156 1024 s48 s49 = true) := ⟨by decide +kernel⟩
-theorem b48 : R 49156 50180 s49 := fixed_sound (a:=49156) (c:=1024) b47.1 c48.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c49 : PLift (scan 50180 1024 s49 s50 = true) := ⟨by decide +kernel⟩
-theorem b49 : R 50180 51204 s50 := fixed_sound (a:=50180) (c:=1024) b48.1 c49.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c50 : PLift (scan 51204 1024 s50 s51 = true) := ⟨by decide +kernel⟩
-theorem b50 : R 51204 52228 s51 := fixed_sound (a:=51204) (c:=1024) b49.1 c50.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c51 : PLift (scan 52228 1024 s51 s52 = true) := ⟨by decide +kernel⟩
-theorem b51 : R 52228 53252 s52 := fixed_sound (a:=52228) (c:=1024) b50.1 c51.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c52 : PLift (scan 53252 1024 s52 s53 = true) := ⟨by decide +kernel⟩
-theorem b52 : R 53252 54276 s53 := fixed_sound (a:=53252) (c:=1024) b51.1 c52.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c53 : PLift (scan 54276 1024 s53 s54 = true) := ⟨by decide +kernel⟩
-theorem b53 : R 54276 55300 s54 := fixed_sound (a:=54276) (c:=1024) b52.1 c53.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c54 : PLift (scan 55300 1024 s54 s55 = true) := ⟨by decide +kernel⟩
-theorem b54 : R 55300 56324 s55 := fixed_sound (a:=55300) (c:=1024) b53.1 c54.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c55 : PLift (scan 56324 1024 s55 s56 = true) := ⟨by decide +kernel⟩
-theorem b55 : R 56324 57348 s56 := fixed_sound (a:=56324) (c:=1024) b54.1 c55.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c56 : PLift (scan 57348 1024 s56 s57 = true) := ⟨by decide +kernel⟩
-theorem b56 : R 57348 58372 s57 := fixed_sound (a:=57348) (c:=1024) b55.1 c56.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c57 : PLift (scan 58372 1024 s57 s58 = true) := ⟨by decide +kernel⟩
-theorem b57 : R 58372 59396 s58 := fixed_sound (a:=58372) (c:=1024) b56.1 c57.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c58 : PLift (scan 59396 1024 s58 s59 = true) := ⟨by decide +kernel⟩
-theorem b58 : R 59396 60420 s59 := fixed_sound (a:=59396) (c:=1024) b57.1 c58.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c59 : PLift (scan 60420 1024 s59 s60 = true) := ⟨by decide +kernel⟩
-theorem b59 : R 60420 61444 s60 := fixed_sound (a:=60420) (c:=1024) b58.1 c59.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c60 : PLift (scan 61444 1024 s60 s61 = true) := ⟨by decide +kernel⟩
-theorem b60 : R 61444 62468 s61 := fixed_sound (a:=61444) (c:=1024) b59.1 c60.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c61 : PLift (scan 62468 1024 s61 s62 = true) := ⟨by decide +kernel⟩
-theorem b61 : R 62468 63492 s62 := fixed_sound (a:=62468) (c:=1024) b60.1 c61.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c62 : PLift (scan 63492 1024 s62 s63 = true) := ⟨by decide +kernel⟩
-theorem b62 : R 63492 64516 s63 := fixed_sound (a:=63492) (c:=1024) b61.1 c62.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c63 : PLift (scan 64516 1024 s63 s64 = true) := ⟨by decide +kernel⟩
-theorem b63 : R 64516 65540 s64 := fixed_sound (a:=64516) (c:=1024) b62.1 c63.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c64 : PLift (scan 65540 1024 s64 s65 = true) := ⟨by decide +kernel⟩
-theorem b64 : R 65540 66564 s65 := fixed_sound (a:=65540) (c:=1024) b63.1 c64.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c65 : PLift (scan 66564 1024 s65 s66 = true) := ⟨by decide +kernel⟩
-theorem b65 : R 66564 67588 s66 := fixed_sound (a:=66564) (c:=1024) b64.1 c65.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c66 : PLift (scan 67588 1024 s66 s67 = true) := ⟨by decide +kernel⟩
-theorem b66 : R 67588 68612 s67 := fixed_sound (a:=67588) (c:=1024) b65.1 c66.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c67 : PLift (scan 68612 1024 s67 s68 = true) := ⟨by decide +kernel⟩
-theorem b67 : R 68612 69636 s68 := fixed_sound (a:=68612) (c:=1024) b66.1 c67.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c68 : PLift (scan 69636 1024 s68 s69 = true) := ⟨by decide +kernel⟩
-theorem b68 : R 69636 70660 s69 := fixed_sound (a:=69636) (c:=1024) b67.1 c68.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c69 : PLift (scan 70660 1024 s69 s70 = true) := ⟨by decide +kernel⟩
-theorem b69 : R 70660 71684 s70 := fixed_sound (a:=70660) (c:=1024) b68.1 c69.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c70 : PLift (scan 71684 1024 s70 s71 = true) := ⟨by decide +kernel⟩
-theorem b70 : R 71684 72708 s71 := fixed_sound (a:=71684) (c:=1024) b69.1 c70.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c71 : PLift (scan 72708 1024 s71 s72 = true) := ⟨by decide +kernel⟩
-theorem b71 : R 72708 73732 s72 := fixed_sound (a:=72708) (c:=1024) b70.1 c71.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c72 : PLift (scan 73732 1024 s72 s73 = true) := ⟨by decide +kernel⟩
-theorem b72 : R 73732 74756 s73 := fixed_sound (a:=73732) (c:=1024) b71.1 c72.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c73 : PLift (scan 74756 1024 s73 s74 = true) := ⟨by decide +kernel⟩
-theorem b73 : R 74756 75780 s74 := fixed_sound (a:=74756) (c:=1024) b72.1 c73.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c74 : PLift (scan 75780 1024 s74 s75 = true) := ⟨by decide +kernel⟩
-theorem b74 : R 75780 76804 s75 := fixed_sound (a:=75780) (c:=1024) b73.1 c74.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c75 : PLift (scan 76804 1024 s75 s76 = true) := ⟨by decide +kernel⟩
-theorem b75 : R 76804 77828 s76 := fixed_sound (a:=76804) (c:=1024) b74.1 c75.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c76 : PLift (scan 77828 1024 s76 s77 = true) := ⟨by decide +kernel⟩
-theorem b76 : R 77828 78852 s77 := fixed_sound (a:=77828) (c:=1024) b75.1 c76.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c77 : PLift (scan 78852 1024 s77 s78 = true) := ⟨by decide +kernel⟩
-theorem b77 : R 78852 79876 s78 := fixed_sound (a:=78852) (c:=1024) b76.1 c77.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c78 : PLift (scan 79876 1024 s78 s79 = true) := ⟨by decide +kernel⟩
-theorem b78 : R 79876 80900 s79 := fixed_sound (a:=79876) (c:=1024) b77.1 c78.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c79 : PLift (scan 80900 1024 s79 s80 = true) := ⟨by decide +kernel⟩
-theorem b79 : R 80900 81924 s80 := fixed_sound (a:=80900) (c:=1024) b78.1 c79.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c80 : PLift (scan 81924 1024 s80 s81 = true) := ⟨by decide +kernel⟩
-theorem b80 : R 81924 82948 s81 := fixed_sound (a:=81924) (c:=1024) b79.1 c80.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c81 : PLift (scan 82948 1024 s81 s82 = true) := ⟨by decide +kernel⟩
-theorem b81 : R 82948 83972 s82 := fixed_sound (a:=82948) (c:=1024) b80.1 c81.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c82 : PLift (scan 83972 1024 s82 s83 = true) := ⟨by decide +kernel⟩
-theorem b82 : R 83972 84996 s83 := fixed_sound (a:=83972) (c:=1024) b81.1 c82.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c83 : PLift (scan 84996 1024 s83 s84 = true) := ⟨by decide +kernel⟩
-theorem b83 : R 84996 86020 s84 := fixed_sound (a:=84996) (c:=1024) b82.1 c83.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c84 : PLift (scan 86020 1024 s84 s85 = true) := ⟨by decide +kernel⟩
-theorem b84 : R 86020 87044 s85 := fixed_sound (a:=86020) (c:=1024) b83.1 c84.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c85 : PLift (scan 87044 1024 s85 s86 = true) := ⟨by decide +kernel⟩
-theorem b85 : R 87044 88068 s86 := fixed_sound (a:=87044) (c:=1024) b84.1 c85.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c86 : PLift (scan 88068 1024 s86 s87 = true) := ⟨by decide +kernel⟩
-theorem b86 : R 88068 89092 s87 := fixed_sound (a:=88068) (c:=1024) b85.1 c86.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c87 : PLift (scan 89092 1024 s87 s88 = true) := ⟨by decide +kernel⟩
-theorem b87 : R 89092 90116 s88 := fixed_sound (a:=89092) (c:=1024) b86.1 c87.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c88 : PLift (scan 90116 1024 s88 s89 = true) := ⟨by decide +kernel⟩
-theorem b88 : R 90116 91140 s89 := fixed_sound (a:=90116) (c:=1024) b87.1 c88.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c89 : PLift (scan 91140 1024 s89 s90 = true) := ⟨by decide +kernel⟩
-theorem b89 : R 91140 92164 s90 := fixed_sound (a:=91140) (c:=1024) b88.1 c89.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c90 : PLift (scan 92164 1024 s90 s91 = true) := ⟨by decide +kernel⟩
-theorem b90 : R 92164 93188 s91 := fixed_sound (a:=92164) (c:=1024) b89.1 c90.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c91 : PLift (scan 93188 1024 s91 s92 = true) := ⟨by decide +kernel⟩
-theorem b91 : R 93188 94212 s92 := fixed_sound (a:=93188) (c:=1024) b90.1 c91.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c92 : PLift (scan 94212 1024 s92 s93 = true) := ⟨by decide +kernel⟩
-theorem b92 : R 94212 95236 s93 := fixed_sound (a:=94212) (c:=1024) b91.1 c92.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c93 : PLift (scan 95236 1024 s93 s94 = true) := ⟨by decide +kernel⟩
-theorem b93 : R 95236 96260 s94 := fixed_sound (a:=95236) (c:=1024) b92.1 c93.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c94 : PLift (scan 96260 1024 s94 s95 = true) := ⟨by decide +kernel⟩
-theorem b94 : R 96260 97284 s95 := fixed_sound (a:=96260) (c:=1024) b93.1 c94.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c95 : PLift (scan 97284 1024 s95 s96 = true) := ⟨by decide +kernel⟩
-theorem b95 : R 97284 98308 s96 := fixed_sound (a:=97284) (c:=1024) b94.1 c95.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c96 : PLift (scan 98308 1024 s96 s97 = true) := ⟨by decide +kernel⟩
-theorem b96 : R 98308 99332 s97 := fixed_sound (a:=98308) (c:=1024) b95.1 c96.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c97 : PLift (scan 99332 1024 s97 s98 = true) := ⟨by decide +kernel⟩
-theorem b97 : R 99332 100356 s98 := fixed_sound (a:=99332) (c:=1024) b96.1 c97.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c98 : PLift (scan 100356 1024 s98 s99 = true) := ⟨by decide +kernel⟩
-theorem b98 : R 100356 101380 s99 := fixed_sound (a:=100356) (c:=1024) b97.1 c98.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c99 : PLift (scan 101380 1024 s99 s100 = true) := ⟨by decide +kernel⟩
-theorem b99 : R 101380 102404 s100 := fixed_sound (a:=101380) (c:=1024) b98.1 c99.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c100 : PLift (scan 102404 1024 s100 s101 = true) := ⟨by decide +kernel⟩
-theorem b100 : R 102404 103428 s101 := fixed_sound (a:=102404) (c:=1024) b99.1 c100.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c101 : PLift (scan 103428 1024 s101 s102 = true) := ⟨by decide +kernel⟩
-theorem b101 : R 103428 104452 s102 := fixed_sound (a:=103428) (c:=1024) b100.1 c101.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c102 : PLift (scan 104452 1024 s102 s103 = true) := ⟨by decide +kernel⟩
-theorem b102 : R 104452 105476 s103 := fixed_sound (a:=104452) (c:=1024) b101.1 c102.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c103 : PLift (scan 105476 1024 s103 s104 = true) := ⟨by decide +kernel⟩
-theorem b103 : R 105476 106500 s104 := fixed_sound (a:=105476) (c:=1024) b102.1 c103.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c104 : PLift (scan 106500 1024 s104 s105 = true) := ⟨by decide +kernel⟩
-theorem b104 : R 106500 107524 s105 := fixed_sound (a:=106500) (c:=1024) b103.1 c104.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c105 : PLift (scan 107524 1024 s105 s106 = true) := ⟨by decide +kernel⟩
-theorem b105 : R 107524 108548 s106 := fixed_sound (a:=107524) (c:=1024) b104.1 c105.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c106 : PLift (scan 108548 1024 s106 s107 = true) := ⟨by decide +kernel⟩
-theorem b106 : R 108548 109572 s107 := fixed_sound (a:=108548) (c:=1024) b105.1 c106.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c107 : PLift (scan 109572 1024 s107 s108 = true) := ⟨by decide +kernel⟩
-theorem b107 : R 109572 110596 s108 := fixed_sound (a:=109572) (c:=1024) b106.1 c107.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c108 : PLift (scan 110596 1024 s108 s109 = true) := ⟨by decide +kernel⟩
-theorem b108 : R 110596 111620 s109 := fixed_sound (a:=110596) (c:=1024) b107.1 c108.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c109 : PLift (scan 111620 1024 s109 s110 = true) := ⟨by decide +kernel⟩
-theorem b109 : R 111620 112644 s110 := fixed_sound (a:=111620) (c:=1024) b108.1 c109.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c110 : PLift (scan 112644 1024 s110 s111 = true) := ⟨by decide +kernel⟩
-theorem b110 : R 112644 113668 s111 := fixed_sound (a:=112644) (c:=1024) b109.1 c110.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c111 : PLift (scan 113668 1024 s111 s112 = true) := ⟨by decide +kernel⟩
-theorem b111 : R 113668 114692 s112 := fixed_sound (a:=113668) (c:=1024) b110.1 c111.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c112 : PLift (scan 114692 1024 s112 s113 = true) := ⟨by decide +kernel⟩
-theorem b112 : R 114692 115716 s113 := fixed_sound (a:=114692) (c:=1024) b111.1 c112.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c113 : PLift (scan 115716 1024 s113 s114 = true) := ⟨by decide +kernel⟩
-theorem b113 : R 115716 116740 s114 := fixed_sound (a:=115716) (c:=1024) b112.1 c113.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c114 : PLift (scan 116740 1024 s114 s115 = true) := ⟨by decide +kernel⟩
-theorem b114 : R 116740 117764 s115 := fixed_sound (a:=116740) (c:=1024) b113.1 c114.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c115 : PLift (scan 117764 1024 s115 s116 = true) := ⟨by decide +kernel⟩
-theorem b115 : R 117764 118788 s116 := fixed_sound (a:=117764) (c:=1024) b114.1 c115.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c116 : PLift (scan 118788 1024 s116 s117 = true) := ⟨by decide +kernel⟩
-theorem b116 : R 118788 119812 s117 := fixed_sound (a:=118788) (c:=1024) b115.1 c116.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c117 : PLift (scan 119812 1024 s117 s118 = true) := ⟨by decide +kernel⟩
-theorem b117 : R 119812 120836 s118 := fixed_sound (a:=119812) (c:=1024) b116.1 c117.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c118 : PLift (scan 120836 1024 s118 s119 = true) := ⟨by decide +kernel⟩
-theorem b118 : R 120836 121860 s119 := fixed_sound (a:=120836) (c:=1024) b117.1 c118.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c119 : PLift (scan 121860 1024 s119 s120 = true) := ⟨by decide +kernel⟩
-theorem b119 : R 121860 122884 s120 := fixed_sound (a:=121860) (c:=1024) b118.1 c119.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c120 : PLift (scan 122884 1024 s120 s121 = true) := ⟨by decide +kernel⟩
-theorem b120 : R 122884 123908 s121 := fixed_sound (a:=122884) (c:=1024) b119.1 c120.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c121 : PLift (scan 123908 1024 s121 s122 = true) := ⟨by decide +kernel⟩
-theorem b121 : R 123908 124932 s122 := fixed_sound (a:=123908) (c:=1024) b120.1 c121.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c122 : PLift (scan 124932 1024 s122 s123 = true) := ⟨by decide +kernel⟩
-theorem b122 : R 124932 125956 s123 := fixed_sound (a:=124932) (c:=1024) b121.1 c122.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c123 : PLift (scan 125956 1024 s123 s124 = true) := ⟨by decide +kernel⟩
-theorem b123 : R 125956 126980 s124 := fixed_sound (a:=125956) (c:=1024) b122.1 c123.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c124 : PLift (scan 126980 1024 s124 s125 = true) := ⟨by decide +kernel⟩
-theorem b124 : R 126980 128004 s125 := fixed_sound (a:=126980) (c:=1024) b123.1 c124.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c125 : PLift (scan 128004 1024 s125 s126 = true) := ⟨by decide +kernel⟩
-theorem b125 : R 128004 129028 s126 := fixed_sound (a:=128004) (c:=1024) b124.1 c125.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c126 : PLift (scan 129028 1024 s126 s127 = true) := ⟨by decide +kernel⟩
-theorem b126 : R 129028 130052 s127 := fixed_sound (a:=129028) (c:=1024) b125.1 c126.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c127 : PLift (scan 130052 1024 s127 s128 = true) := ⟨by decide +kernel⟩
-theorem b127 : R 130052 131076 s128 := fixed_sound (a:=130052) (c:=1024) b126.1 c127.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c128 : PLift (scan 131076 1024 s128 s129 = true) := ⟨by decide +kernel⟩
-theorem b128 : R 131076 132100 s129 := fixed_sound (a:=131076) (c:=1024) b127.1 c128.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c129 : PLift (scan 132100 1024 s129 s130 = true) := ⟨by decide +kernel⟩
-theorem b129 : R 132100 133124 s130 := fixed_sound (a:=132100) (c:=1024) b128.1 c129.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c130 : PLift (scan 133124 1024 s130 s131 = true) := ⟨by decide +kernel⟩
-theorem b130 : R 133124 134148 s131 := fixed_sound (a:=133124) (c:=1024) b129.1 c130.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c131 : PLift (scan 134148 1024 s131 s132 = true) := ⟨by decide +kernel⟩
-theorem b131 : R 134148 135172 s132 := fixed_sound (a:=134148) (c:=1024) b130.1 c131.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c132 : PLift (scan 135172 1024 s132 s133 = true) := ⟨by decide +kernel⟩
-theorem b132 : R 135172 136196 s133 := fixed_sound (a:=135172) (c:=1024) b131.1 c132.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c133 : PLift (scan 136196 1024 s133 s134 = true) := ⟨by decide +kernel⟩
-theorem b133 : R 136196 137220 s134 := fixed_sound (a:=136196) (c:=1024) b132.1 c133.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c134 : PLift (scan 137220 1024 s134 s135 = true) := ⟨by decide +kernel⟩
-theorem b134 : R 137220 138244 s135 := fixed_sound (a:=137220) (c:=1024) b133.1 c134.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c135 : PLift (scan 138244 1024 s135 s136 = true) := ⟨by decide +kernel⟩
-theorem b135 : R 138244 139268 s136 := fixed_sound (a:=138244) (c:=1024) b134.1 c135.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c136 : PLift (scan 139268 1024 s136 s137 = true) := ⟨by decide +kernel⟩
-theorem b136 : R 139268 140292 s137 := fixed_sound (a:=139268) (c:=1024) b135.1 c136.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c137 : PLift (scan 140292 1024 s137 s138 = true) := ⟨by decide +kernel⟩
-theorem b137 : R 140292 141316 s138 := fixed_sound (a:=140292) (c:=1024) b136.1 c137.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c138 : PLift (scan 141316 1024 s138 s139 = true) := ⟨by decide +kernel⟩
-theorem b138 : R 141316 142340 s139 := fixed_sound (a:=141316) (c:=1024) b137.1 c138.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c139 : PLift (scan 142340 1024 s139 s140 = true) := ⟨by decide +kernel⟩
-theorem b139 : R 142340 143364 s140 := fixed_sound (a:=142340) (c:=1024) b138.1 c139.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c140 : PLift (scan 143364 1024 s140 s141 = true) := ⟨by decide +kernel⟩
-theorem b140 : R 143364 144388 s141 := fixed_sound (a:=143364) (c:=1024) b139.1 c140.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c141 : PLift (scan 144388 1024 s141 s142 = true) := ⟨by decide +kernel⟩
-theorem b141 : R 144388 145412 s142 := fixed_sound (a:=144388) (c:=1024) b140.1 c141.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c142 : PLift (scan 145412 1024 s142 s143 = true) := ⟨by decide +kernel⟩
-theorem b142 : R 145412 146436 s143 := fixed_sound (a:=145412) (c:=1024) b141.1 c142.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c143 : PLift (scan 146436 1024 s143 s144 = true) := ⟨by decide +kernel⟩
-theorem b143 : R 146436 147460 s144 := fixed_sound (a:=146436) (c:=1024) b142.1 c143.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c144 : PLift (scan 147460 1024 s144 s145 = true) := ⟨by decide +kernel⟩
-theorem b144 : R 147460 148484 s145 := fixed_sound (a:=147460) (c:=1024) b143.1 c144.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c145 : PLift (scan 148484 1024 s145 s146 = true) := ⟨by decide +kernel⟩
-theorem b145 : R 148484 149508 s146 := fixed_sound (a:=148484) (c:=1024) b144.1 c145.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c146 : PLift (scan 149508 1024 s146 s147 = true) := ⟨by decide +kernel⟩
-theorem b146 : R 149508 150532 s147 := fixed_sound (a:=149508) (c:=1024) b145.1 c146.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c147 : PLift (scan 150532 1024 s147 s148 = true) := ⟨by decide +kernel⟩
-theorem b147 : R 150532 151556 s148 := fixed_sound (a:=150532) (c:=1024) b146.1 c147.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c148 : PLift (scan 151556 1024 s148 s149 = true) := ⟨by decide +kernel⟩
-theorem b148 : R 151556 152580 s149 := fixed_sound (a:=151556) (c:=1024) b147.1 c148.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c149 : PLift (scan 152580 1024 s149 s150 = true) := ⟨by decide +kernel⟩
-theorem b149 : R 152580 153604 s150 := fixed_sound (a:=152580) (c:=1024) b148.1 c149.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c150 : PLift (scan 153604 1024 s150 s151 = true) := ⟨by decide +kernel⟩
-theorem b150 : R 153604 154628 s151 := fixed_sound (a:=153604) (c:=1024) b149.1 c150.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c151 : PLift (scan 154628 1024 s151 s152 = true) := ⟨by decide +kernel⟩
-theorem b151 : R 154628 155652 s152 := fixed_sound (a:=154628) (c:=1024) b150.1 c151.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c152 : PLift (scan 155652 1024 s152 s153 = true) := ⟨by decide +kernel⟩
-theorem b152 : R 155652 156676 s153 := fixed_sound (a:=155652) (c:=1024) b151.1 c152.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c153 : PLift (scan 156676 1024 s153 s154 = true) := ⟨by decide +kernel⟩
-theorem b153 : R 156676 157700 s154 := fixed_sound (a:=156676) (c:=1024) b152.1 c153.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c154 : PLift (scan 157700 1024 s154 s155 = true) := ⟨by decide +kernel⟩
-theorem b154 : R 157700 158724 s155 := fixed_sound (a:=157700) (c:=1024) b153.1 c154.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c155 : PLift (scan 158724 1024 s155 s156 = true) := ⟨by decide +kernel⟩
-theorem b155 : R 158724 159748 s156 := fixed_sound (a:=158724) (c:=1024) b154.1 c155.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c156 : PLift (scan 159748 1024 s156 s157 = true) := ⟨by decide +kernel⟩
-theorem b156 : R 159748 160772 s157 := fixed_sound (a:=159748) (c:=1024) b155.1 c156.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c157 : PLift (scan 160772 1024 s157 s158 = true) := ⟨by decide +kernel⟩
-theorem b157 : R 160772 161796 s158 := fixed_sound (a:=160772) (c:=1024) b156.1 c157.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c158 : PLift (scan 161796 1024 s158 s159 = true) := ⟨by decide +kernel⟩
-theorem b158 : R 161796 162820 s159 := fixed_sound (a:=161796) (c:=1024) b157.1 c158.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c159 : PLift (scan 162820 1024 s159 s160 = true) := ⟨by decide +kernel⟩
-theorem b159 : R 162820 163844 s160 := fixed_sound (a:=162820) (c:=1024) b158.1 c159.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c160 : PLift (scan 163844 1024 s160 s161 = true) := ⟨by decide +kernel⟩
-theorem b160 : R 163844 164868 s161 := fixed_sound (a:=163844) (c:=1024) b159.1 c160.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c161 : PLift (scan 164868 1024 s161 s162 = true) := ⟨by decide +kernel⟩
-theorem b161 : R 164868 165892 s162 := fixed_sound (a:=164868) (c:=1024) b160.1 c161.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c162 : PLift (scan 165892 1024 s162 s163 = true) := ⟨by decide +kernel⟩
-theorem b162 : R 165892 166916 s163 := fixed_sound (a:=165892) (c:=1024) b161.1 c162.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c163 : PLift (scan 166916 1024 s163 s164 = true) := ⟨by decide +kernel⟩
-theorem b163 : R 166916 167940 s164 := fixed_sound (a:=166916) (c:=1024) b162.1 c163.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c164 : PLift (scan 167940 1024 s164 s165 = true) := ⟨by decide +kernel⟩
-theorem b164 : R 167940 168964 s165 := fixed_sound (a:=167940) (c:=1024) b163.1 c164.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c165 : PLift (scan 168964 1024 s165 s166 = true) := ⟨by decide +kernel⟩
-theorem b165 : R 168964 169988 s166 := fixed_sound (a:=168964) (c:=1024) b164.1 c165.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c166 : PLift (scan 169988 1024 s166 s167 = true) := ⟨by decide +kernel⟩
-theorem b166 : R 169988 171012 s167 := fixed_sound (a:=169988) (c:=1024) b165.1 c166.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c167 : PLift (scan 171012 1024 s167 s168 = true) := ⟨by decide +kernel⟩
-theorem b167 : R 171012 172036 s168 := fixed_sound (a:=171012) (c:=1024) b166.1 c167.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c168 : PLift (scan 172036 1024 s168 s169 = true) := ⟨by decide +kernel⟩
-theorem b168 : R 172036 173060 s169 := fixed_sound (a:=172036) (c:=1024) b167.1 c168.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c169 : PLift (scan 173060 1024 s169 s170 = true) := ⟨by decide +kernel⟩
-theorem b169 : R 173060 174084 s170 := fixed_sound (a:=173060) (c:=1024) b168.1 c169.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c170 : PLift (scan 174084 1024 s170 s171 = true) := ⟨by decide +kernel⟩
-theorem b170 : R 174084 175108 s171 := fixed_sound (a:=174084) (c:=1024) b169.1 c170.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c171 : PLift (scan 175108 1024 s171 s172 = true) := ⟨by decide +kernel⟩
-theorem b171 : R 175108 176132 s172 := fixed_sound (a:=175108) (c:=1024) b170.1 c171.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c172 : PLift (scan 176132 1024 s172 s173 = true) := ⟨by decide +kernel⟩
-theorem b172 : R 176132 177156 s173 := fixed_sound (a:=176132) (c:=1024) b171.1 c172.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c173 : PLift (scan 177156 1024 s173 s174 = true) := ⟨by decide +kernel⟩
-theorem b173 : R 177156 178180 s174 := fixed_sound (a:=177156) (c:=1024) b172.1 c173.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c174 : PLift (scan 178180 1024 s174 s175 = true) := ⟨by decide +kernel⟩
-theorem b174 : R 178180 179204 s175 := fixed_sound (a:=178180) (c:=1024) b173.1 c174.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c175 : PLift (scan 179204 1024 s175 s176 = true) := ⟨by decide +kernel⟩
-theorem b175 : R 179204 180228 s176 := fixed_sound (a:=179204) (c:=1024) b174.1 c175.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c176 : PLift (scan 180228 1024 s176 s177 = true) := ⟨by decide +kernel⟩
-theorem b176 : R 180228 181252 s177 := fixed_sound (a:=180228) (c:=1024) b175.1 c176.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c177 : PLift (scan 181252 1024 s177 s178 = true) := ⟨by decide +kernel⟩
-theorem b177 : R 181252 182276 s178 := fixed_sound (a:=181252) (c:=1024) b176.1 c177.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c178 : PLift (scan 182276 1024 s178 s179 = true) := ⟨by decide +kernel⟩
-theorem b178 : R 182276 183300 s179 := fixed_sound (a:=182276) (c:=1024) b177.1 c178.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c179 : PLift (scan 183300 1024 s179 s180 = true) := ⟨by decide +kernel⟩
-theorem b179 : R 183300 184324 s180 := fixed_sound (a:=183300) (c:=1024) b178.1 c179.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c180 : PLift (scan 184324 1024 s180 s181 = true) := ⟨by decide +kernel⟩
-theorem b180 : R 184324 185348 s181 := fixed_sound (a:=184324) (c:=1024) b179.1 c180.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c181 : PLift (scan 185348 1024 s181 s182 = true) := ⟨by decide +kernel⟩
-theorem b181 : R 185348 186372 s182 := fixed_sound (a:=185348) (c:=1024) b180.1 c181.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c182 : PLift (scan 186372 1024 s182 s183 = true) := ⟨by decide +kernel⟩
-theorem b182 : R 186372 187396 s183 := fixed_sound (a:=186372) (c:=1024) b181.1 c182.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c183 : PLift (scan 187396 1024 s183 s184 = true) := ⟨by decide +kernel⟩
-theorem b183 : R 187396 188420 s184 := fixed_sound (a:=187396) (c:=1024) b182.1 c183.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c184 : PLift (scan 188420 1024 s184 s185 = true) := ⟨by decide +kernel⟩
-theorem b184 : R 188420 189444 s185 := fixed_sound (a:=188420) (c:=1024) b183.1 c184.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c185 : PLift (scan 189444 1024 s185 s186 = true) := ⟨by decide +kernel⟩
-theorem b185 : R 189444 190468 s186 := fixed_sound (a:=189444) (c:=1024) b184.1 c185.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c186 : PLift (scan 190468 1024 s186 s187 = true) := ⟨by decide +kernel⟩
-theorem b186 : R 190468 191492 s187 := fixed_sound (a:=190468) (c:=1024) b185.1 c186.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c187 : PLift (scan 191492 1024 s187 s188 = true) := ⟨by decide +kernel⟩
-theorem b187 : R 191492 192516 s188 := fixed_sound (a:=191492) (c:=1024) b186.1 c187.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c188 : PLift (scan 192516 1024 s188 s189 = true) := ⟨by decide +kernel⟩
-theorem b188 : R 192516 193540 s189 := fixed_sound (a:=192516) (c:=1024) b187.1 c188.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c189 : PLift (scan 193540 1024 s189 s190 = true) := ⟨by decide +kernel⟩
-theorem b189 : R 193540 194564 s190 := fixed_sound (a:=193540) (c:=1024) b188.1 c189.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c190 : PLift (scan 194564 1024 s190 s191 = true) := ⟨by decide +kernel⟩
-theorem b190 : R 194564 195588 s191 := fixed_sound (a:=194564) (c:=1024) b189.1 c190.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c191 : PLift (scan 195588 1024 s191 s192 = true) := ⟨by decide +kernel⟩
-theorem b191 : R 195588 196612 s192 := fixed_sound (a:=195588) (c:=1024) b190.1 c191.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c192 : PLift (scan 196612 1024 s192 s193 = true) := ⟨by decide +kernel⟩
-theorem b192 : R 196612 197636 s193 := fixed_sound (a:=196612) (c:=1024) b191.1 c192.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c193 : PLift (scan 197636 1024 s193 s194 = true) := ⟨by decide +kernel⟩
-theorem b193 : R 197636 198660 s194 := fixed_sound (a:=197636) (c:=1024) b192.1 c193.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c194 : PLift (scan 198660 1024 s194 s195 = true) := ⟨by decide +kernel⟩
-theorem b194 : R 198660 199684 s195 := fixed_sound (a:=198660) (c:=1024) b193.1 c194.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c195 : PLift (scan 199684 1024 s195 s196 = true) := ⟨by decide +kernel⟩
-theorem b195 : R 199684 200708 s196 := fixed_sound (a:=199684) (c:=1024) b194.1 c195.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c196 : PLift (scan 200708 1024 s196 s197 = true) := ⟨by decide +kernel⟩
-theorem b196 : R 200708 201732 s197 := fixed_sound (a:=200708) (c:=1024) b195.1 c196.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c197 : PLift (scan 201732 1024 s197 s198 = true) := ⟨by decide +kernel⟩
-theorem b197 : R 201732 202756 s198 := fixed_sound (a:=201732) (c:=1024) b196.1 c197.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c198 : PLift (scan 202756 1024 s198 s199 = true) := ⟨by decide +kernel⟩
-theorem b198 : R 202756 203780 s199 := fixed_sound (a:=202756) (c:=1024) b197.1 c198.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c199 : PLift (scan 203780 1024 s199 s200 = true) := ⟨by decide +kernel⟩
-theorem b199 : R 203780 204804 s200 := fixed_sound (a:=203780) (c:=1024) b198.1 c199.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c200 : PLift (scan 204804 1024 s200 s201 = true) := ⟨by decide +kernel⟩
-theorem b200 : R 204804 205828 s201 := fixed_sound (a:=204804) (c:=1024) b199.1 c200.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c201 : PLift (scan 205828 1024 s201 s202 = true) := ⟨by decide +kernel⟩
-theorem b201 : R 205828 206852 s202 := fixed_sound (a:=205828) (c:=1024) b200.1 c201.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c202 : PLift (scan 206852 1024 s202 s203 = true) := ⟨by decide +kernel⟩
-theorem b202 : R 206852 207876 s203 := fixed_sound (a:=206852) (c:=1024) b201.1 c202.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c203 : PLift (scan 207876 1024 s203 s204 = true) := ⟨by decide +kernel⟩
-theorem b203 : R 207876 208900 s204 := fixed_sound (a:=207876) (c:=1024) b202.1 c203.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c204 : PLift (scan 208900 1024 s204 s205 = true) := ⟨by decide +kernel⟩
-theorem b204 : R 208900 209924 s205 := fixed_sound (a:=208900) (c:=1024) b203.1 c204.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c205 : PLift (scan 209924 1024 s205 s206 = true) := ⟨by decide +kernel⟩
-theorem b205 : R 209924 210948 s206 := fixed_sound (a:=209924) (c:=1024) b204.1 c205.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c206 : PLift (scan 210948 1024 s206 s207 = true) := ⟨by decide +kernel⟩
-theorem b206 : R 210948 211972 s207 := fixed_sound (a:=210948) (c:=1024) b205.1 c206.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c207 : PLift (scan 211972 1024 s207 s208 = true) := ⟨by decide +kernel⟩
-theorem b207 : R 211972 212996 s208 := fixed_sound (a:=211972) (c:=1024) b206.1 c207.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c208 : PLift (scan 212996 1024 s208 s209 = true) := ⟨by decide +kernel⟩
-theorem b208 : R 212996 214020 s209 := fixed_sound (a:=212996) (c:=1024) b207.1 c208.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c209 : PLift (scan 214020 1024 s209 s210 = true) := ⟨by decide +kernel⟩
-theorem b209 : R 214020 215044 s210 := fixed_sound (a:=214020) (c:=1024) b208.1 c209.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c210 : PLift (scan 215044 1024 s210 s211 = true) := ⟨by decide +kernel⟩
-theorem b210 : R 215044 216068 s211 := fixed_sound (a:=215044) (c:=1024) b209.1 c210.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c211 : PLift (scan 216068 1024 s211 s212 = true) := ⟨by decide +kernel⟩
-theorem b211 : R 216068 217092 s212 := fixed_sound (a:=216068) (c:=1024) b210.1 c211.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c212 : PLift (scan 217092 1024 s212 s213 = true) := ⟨by decide +kernel⟩
-theorem b212 : R 217092 218116 s213 := fixed_sound (a:=217092) (c:=1024) b211.1 c212.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c213 : PLift (scan 218116 1024 s213 s214 = true) := ⟨by decide +kernel⟩
-theorem b213 : R 218116 219140 s214 := fixed_sound (a:=218116) (c:=1024) b212.1 c213.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c214 : PLift (scan 219140 1024 s214 s215 = true) := ⟨by decide +kernel⟩
-theorem b214 : R 219140 220164 s215 := fixed_sound (a:=219140) (c:=1024) b213.1 c214.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c215 : PLift (scan 220164 1024 s215 s216 = true) := ⟨by decide +kernel⟩
-theorem b215 : R 220164 221188 s216 := fixed_sound (a:=220164) (c:=1024) b214.1 c215.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c216 : PLift (scan 221188 1024 s216 s217 = true) := ⟨by decide +kernel⟩
-theorem b216 : R 221188 222212 s217 := fixed_sound (a:=221188) (c:=1024) b215.1 c216.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c217 : PLift (scan 222212 1024 s217 s218 = true) := ⟨by decide +kernel⟩
-theorem b217 : R 222212 223236 s218 := fixed_sound (a:=222212) (c:=1024) b216.1 c217.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c218 : PLift (scan 223236 1024 s218 s219 = true) := ⟨by decide +kernel⟩
-theorem b218 : R 223236 224260 s219 := fixed_sound (a:=223236) (c:=1024) b217.1 c218.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c219 : PLift (scan 224260 1024 s219 s220 = true) := ⟨by decide +kernel⟩
-theorem b219 : R 224260 225284 s220 := fixed_sound (a:=224260) (c:=1024) b218.1 c219.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c220 : PLift (scan 225284 1024 s220 s221 = true) := ⟨by decide +kernel⟩
-theorem b220 : R 225284 226308 s221 := fixed_sound (a:=225284) (c:=1024) b219.1 c220.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c221 : PLift (scan 226308 1024 s221 s222 = true) := ⟨by decide +kernel⟩
-theorem b221 : R 226308 227332 s222 := fixed_sound (a:=226308) (c:=1024) b220.1 c221.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c222 : PLift (scan 227332 1024 s222 s223 = true) := ⟨by decide +kernel⟩
-theorem b222 : R 227332 228356 s223 := fixed_sound (a:=227332) (c:=1024) b221.1 c222.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c223 : PLift (scan 228356 1024 s223 s224 = true) := ⟨by decide +kernel⟩
-theorem b223 : R 228356 229380 s224 := fixed_sound (a:=228356) (c:=1024) b222.1 c223.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c224 : PLift (scan 229380 1024 s224 s225 = true) := ⟨by decide +kernel⟩
-theorem b224 : R 229380 230404 s225 := fixed_sound (a:=229380) (c:=1024) b223.1 c224.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c225 : PLift (scan 230404 1024 s225 s226 = true) := ⟨by decide +kernel⟩
-theorem b225 : R 230404 231428 s226 := fixed_sound (a:=230404) (c:=1024) b224.1 c225.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c226 : PLift (scan 231428 1024 s226 s227 = true) := ⟨by decide +kernel⟩
-theorem b226 : R 231428 232452 s227 := fixed_sound (a:=231428) (c:=1024) b225.1 c226.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c227 : PLift (scan 232452 1024 s227 s228 = true) := ⟨by decide +kernel⟩
-theorem b227 : R 232452 233476 s228 := fixed_sound (a:=232452) (c:=1024) b226.1 c227.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c228 : PLift (scan 233476 1024 s228 s229 = true) := ⟨by decide +kernel⟩
-theorem b228 : R 233476 234500 s229 := fixed_sound (a:=233476) (c:=1024) b227.1 c228.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c229 : PLift (scan 234500 1024 s229 s230 = true) := ⟨by decide +kernel⟩
-theorem b229 : R 234500 235524 s230 := fixed_sound (a:=234500) (c:=1024) b228.1 c229.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c230 : PLift (scan 235524 1024 s230 s231 = true) := ⟨by decide +kernel⟩
-theorem b230 : R 235524 236548 s231 := fixed_sound (a:=235524) (c:=1024) b229.1 c230.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c231 : PLift (scan 236548 1024 s231 s232 = true) := ⟨by decide +kernel⟩
-theorem b231 : R 236548 237572 s232 := fixed_sound (a:=236548) (c:=1024) b230.1 c231.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c232 : PLift (scan 237572 1024 s232 s233 = true) := ⟨by decide +kernel⟩
-theorem b232 : R 237572 238596 s233 := fixed_sound (a:=237572) (c:=1024) b231.1 c232.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c233 : PLift (scan 238596 1024 s233 s234 = true) := ⟨by decide +kernel⟩
-theorem b233 : R 238596 239620 s234 := fixed_sound (a:=238596) (c:=1024) b232.1 c233.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c234 : PLift (scan 239620 1024 s234 s235 = true) := ⟨by decide +kernel⟩
-theorem b234 : R 239620 240644 s235 := fixed_sound (a:=239620) (c:=1024) b233.1 c234.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c235 : PLift (scan 240644 1024 s235 s236 = true) := ⟨by decide +kernel⟩
-theorem b235 : R 240644 241668 s236 := fixed_sound (a:=240644) (c:=1024) b234.1 c235.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c236 : PLift (scan 241668 1024 s236 s237 = true) := ⟨by decide +kernel⟩
-theorem b236 : R 241668 242692 s237 := fixed_sound (a:=241668) (c:=1024) b235.1 c236.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c237 : PLift (scan 242692 1024 s237 s238 = true) := ⟨by decide +kernel⟩
-theorem b237 : R 242692 243716 s238 := fixed_sound (a:=242692) (c:=1024) b236.1 c237.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c238 : PLift (scan 243716 1024 s238 s239 = true) := ⟨by decide +kernel⟩
-theorem b238 : R 243716 244740 s239 := fixed_sound (a:=243716) (c:=1024) b237.1 c238.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c239 : PLift (scan 244740 1024 s239 s240 = true) := ⟨by decide +kernel⟩
-theorem b239 : R 244740 245764 s240 := fixed_sound (a:=244740) (c:=1024) b238.1 c239.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c240 : PLift (scan 245764 1024 s240 s241 = true) := ⟨by decide +kernel⟩
-theorem b240 : R 245764 246788 s241 := fixed_sound (a:=245764) (c:=1024) b239.1 c240.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c241 : PLift (scan 246788 1024 s241 s242 = true) := ⟨by decide +kernel⟩
-theorem b241 : R 246788 247812 s242 := fixed_sound (a:=246788) (c:=1024) b240.1 c241.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c242 : PLift (scan 247812 1024 s242 s243 = true) := ⟨by decide +kernel⟩
-theorem b242 : R 247812 248836 s243 := fixed_sound (a:=247812) (c:=1024) b241.1 c242.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c243 : PLift (scan 248836 1024 s243 s244 = true) := ⟨by decide +kernel⟩
-theorem b243 : R 248836 249860 s244 := fixed_sound (a:=248836) (c:=1024) b242.1 c243.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c244 : PLift (scan 249860 1024 s244 s245 = true) := ⟨by decide +kernel⟩
-theorem b244 : R 249860 250884 s245 := fixed_sound (a:=249860) (c:=1024) b243.1 c244.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c245 : PLift (scan 250884 1024 s245 s246 = true) := ⟨by decide +kernel⟩
-theorem b245 : R 250884 251908 s246 := fixed_sound (a:=250884) (c:=1024) b244.1 c245.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c246 : PLift (scan 251908 1024 s246 s247 = true) := ⟨by decide +kernel⟩
-theorem b246 : R 251908 252932 s247 := fixed_sound (a:=251908) (c:=1024) b245.1 c246.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c247 : PLift (scan 252932 1024 s247 s248 = true) := ⟨by decide +kernel⟩
-theorem b247 : R 252932 253956 s248 := fixed_sound (a:=252932) (c:=1024) b246.1 c247.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c248 : PLift (scan 253956 1024 s248 s249 = true) := ⟨by decide +kernel⟩
-theorem b248 : R 253956 254980 s249 := fixed_sound (a:=253956) (c:=1024) b247.1 c248.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c249 : PLift (scan 254980 1024 s249 s250 = true) := ⟨by decide +kernel⟩
-theorem b249 : R 254980 256004 s250 := fixed_sound (a:=254980) (c:=1024) b248.1 c249.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c250 : PLift (scan 256004 1024 s250 s251 = true) := ⟨by decide +kernel⟩
-theorem b250 : R 256004 257028 s251 := fixed_sound (a:=256004) (c:=1024) b249.1 c250.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c251 : PLift (scan 257028 1024 s251 s252 = true) := ⟨by decide +kernel⟩
-theorem b251 : R 257028 258052 s252 := fixed_sound (a:=257028) (c:=1024) b250.1 c251.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c252 : PLift (scan 258052 1024 s252 s253 = true) := ⟨by decide +kernel⟩
-theorem b252 : R 258052 259076 s253 := fixed_sound (a:=258052) (c:=1024) b251.1 c252.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c253 : PLift (scan 259076 1024 s253 s254 = true) := ⟨by decide +kernel⟩
-theorem b253 : R 259076 260100 s254 := fixed_sound (a:=259076) (c:=1024) b252.1 c253.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c254 : PLift (scan 260100 1024 s254 s255 = true) := ⟨by decide +kernel⟩
-theorem b254 : R 260100 261124 s255 := fixed_sound (a:=260100) (c:=1024) b253.1 c254.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c255 : PLift (scan 261124 1024 s255 s256 = true) := ⟨by decide +kernel⟩
-theorem b255 : R 261124 262148 s256 := fixed_sound (a:=261124) (c:=1024) b254.1 c255.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c256 : PLift (scan 262148 1024 s256 s257 = true) := ⟨by decide +kernel⟩
-theorem b256 : R 262148 263172 s257 := fixed_sound (a:=262148) (c:=1024) b255.1 c256.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c257 : PLift (scan 263172 1024 s257 s258 = true) := ⟨by decide +kernel⟩
-theorem b257 : R 263172 264196 s258 := fixed_sound (a:=263172) (c:=1024) b256.1 c257.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c258 : PLift (scan 264196 1024 s258 s259 = true) := ⟨by decide +kernel⟩
-theorem b258 : R 264196 265220 s259 := fixed_sound (a:=264196) (c:=1024) b257.1 c258.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c259 : PLift (scan 265220 1024 s259 s260 = true) := ⟨by decide +kernel⟩
-theorem b259 : R 265220 266244 s260 := fixed_sound (a:=265220) (c:=1024) b258.1 c259.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c260 : PLift (scan 266244 1024 s260 s261 = true) := ⟨by decide +kernel⟩
-theorem b260 : R 266244 267268 s261 := fixed_sound (a:=266244) (c:=1024) b259.1 c260.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c261 : PLift (scan 267268 1024 s261 s262 = true) := ⟨by decide +kernel⟩
-theorem b261 : R 267268 268292 s262 := fixed_sound (a:=267268) (c:=1024) b260.1 c261.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c262 : PLift (scan 268292 1024 s262 s263 = true) := ⟨by decide +kernel⟩
-theorem b262 : R 268292 269316 s263 := fixed_sound (a:=268292) (c:=1024) b261.1 c262.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c263 : PLift (scan 269316 1024 s263 s264 = true) := ⟨by decide +kernel⟩
-theorem b263 : R 269316 270340 s264 := fixed_sound (a:=269316) (c:=1024) b262.1 c263.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c264 : PLift (scan 270340 1024 s264 s265 = true) := ⟨by decide +kernel⟩
-theorem b264 : R 270340 271364 s265 := fixed_sound (a:=270340) (c:=1024) b263.1 c264.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c265 : PLift (scan 271364 1024 s265 s266 = true) := ⟨by decide +kernel⟩
-theorem b265 : R 271364 272388 s266 := fixed_sound (a:=271364) (c:=1024) b264.1 c265.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c266 : PLift (scan 272388 1024 s266 s267 = true) := ⟨by decide +kernel⟩
-theorem b266 : R 272388 273412 s267 := fixed_sound (a:=272388) (c:=1024) b265.1 c266.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c267 : PLift (scan 273412 1024 s267 s268 = true) := ⟨by decide +kernel⟩
-theorem b267 : R 273412 274436 s268 := fixed_sound (a:=273412) (c:=1024) b266.1 c267.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c268 : PLift (scan 274436 1024 s268 s269 = true) := ⟨by decide +kernel⟩
-theorem b268 : R 274436 275460 s269 := fixed_sound (a:=274436) (c:=1024) b267.1 c268.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c269 : PLift (scan 275460 1024 s269 s270 = true) := ⟨by decide +kernel⟩
-theorem b269 : R 275460 276484 s270 := fixed_sound (a:=275460) (c:=1024) b268.1 c269.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c270 : PLift (scan 276484 1024 s270 s271 = true) := ⟨by decide +kernel⟩
-theorem b270 : R 276484 277508 s271 := fixed_sound (a:=276484) (c:=1024) b269.1 c270.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c271 : PLift (scan 277508 1024 s271 s272 = true) := ⟨by decide +kernel⟩
-theorem b271 : R 277508 278532 s272 := fixed_sound (a:=277508) (c:=1024) b270.1 c271.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c272 : PLift (scan 278532 1024 s272 s273 = true) := ⟨by decide +kernel⟩
-theorem b272 : R 278532 279556 s273 := fixed_sound (a:=278532) (c:=1024) b271.1 c272.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c273 : PLift (scan 279556 1024 s273 s274 = true) := ⟨by decide +kernel⟩
-theorem b273 : R 279556 280580 s274 := fixed_sound (a:=279556) (c:=1024) b272.1 c273.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c274 : PLift (scan 280580 1024 s274 s275 = true) := ⟨by decide +kernel⟩
-theorem b274 : R 280580 281604 s275 := fixed_sound (a:=280580) (c:=1024) b273.1 c274.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c275 : PLift (scan 281604 1024 s275 s276 = true) := ⟨by decide +kernel⟩
-theorem b275 : R 281604 282628 s276 := fixed_sound (a:=281604) (c:=1024) b274.1 c275.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c276 : PLift (scan 282628 1024 s276 s277 = true) := ⟨by decide +kernel⟩
-theorem b276 : R 282628 283652 s277 := fixed_sound (a:=282628) (c:=1024) b275.1 c276.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c277 : PLift (scan 283652 1024 s277 s278 = true) := ⟨by decide +kernel⟩
-theorem b277 : R 283652 284676 s278 := fixed_sound (a:=283652) (c:=1024) b276.1 c277.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c278 : PLift (scan 284676 1024 s278 s279 = true) := ⟨by decide +kernel⟩
-theorem b278 : R 284676 285700 s279 := fixed_sound (a:=284676) (c:=1024) b277.1 c278.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c279 : PLift (scan 285700 1024 s279 s280 = true) := ⟨by decide +kernel⟩
-theorem b279 : R 285700 286724 s280 := fixed_sound (a:=285700) (c:=1024) b278.1 c279.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c280 : PLift (scan 286724 1024 s280 s281 = true) := ⟨by decide +kernel⟩
-theorem b280 : R 286724 287748 s281 := fixed_sound (a:=286724) (c:=1024) b279.1 c280.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c281 : PLift (scan 287748 1024 s281 s282 = true) := ⟨by decide +kernel⟩
-theorem b281 : R 287748 288772 s282 := fixed_sound (a:=287748) (c:=1024) b280.1 c281.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c282 : PLift (scan 288772 1024 s282 s283 = true) := ⟨by decide +kernel⟩
-theorem b282 : R 288772 289796 s283 := fixed_sound (a:=288772) (c:=1024) b281.1 c282.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c283 : PLift (scan 289796 1024 s283 s284 = true) := ⟨by decide +kernel⟩
-theorem b283 : R 289796 290820 s284 := fixed_sound (a:=289796) (c:=1024) b282.1 c283.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c284 : PLift (scan 290820 1024 s284 s285 = true) := ⟨by decide +kernel⟩
-theorem b284 : R 290820 291844 s285 := fixed_sound (a:=290820) (c:=1024) b283.1 c284.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c285 : PLift (scan 291844 1024 s285 s286 = true) := ⟨by decide +kernel⟩
-theorem b285 : R 291844 292868 s286 := fixed_sound (a:=291844) (c:=1024) b284.1 c285.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c286 : PLift (scan 292868 1024 s286 s287 = true) := ⟨by decide +kernel⟩
-theorem b286 : R 292868 293892 s287 := fixed_sound (a:=292868) (c:=1024) b285.1 c286.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c287 : PLift (scan 293892 1024 s287 s288 = true) := ⟨by decide +kernel⟩
-theorem b287 : R 293892 294916 s288 := fixed_sound (a:=293892) (c:=1024) b286.1 c287.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c288 : PLift (scan 294916 1024 s288 s289 = true) := ⟨by decide +kernel⟩
-theorem b288 : R 294916 295940 s289 := fixed_sound (a:=294916) (c:=1024) b287.1 c288.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c289 : PLift (scan 295940 1024 s289 s290 = true) := ⟨by decide +kernel⟩
-theorem b289 : R 295940 296964 s290 := fixed_sound (a:=295940) (c:=1024) b288.1 c289.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c290 : PLift (scan 296964 1024 s290 s291 = true) := ⟨by decide +kernel⟩
-theorem b290 : R 296964 297988 s291 := fixed_sound (a:=296964) (c:=1024) b289.1 c290.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c291 : PLift (scan 297988 1024 s291 s292 = true) := ⟨by decide +kernel⟩
-theorem b291 : R 297988 299012 s292 := fixed_sound (a:=297988) (c:=1024) b290.1 c291.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c292 : PLift (scan 299012 1024 s292 s293 = true) := ⟨by decide +kernel⟩
-theorem b292 : R 299012 300036 s293 := fixed_sound (a:=299012) (c:=1024) b291.1 c292.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c293 : PLift (scan 300036 1024 s293 s294 = true) := ⟨by decide +kernel⟩
-theorem b293 : R 300036 301060 s294 := fixed_sound (a:=300036) (c:=1024) b292.1 c293.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c294 : PLift (scan 301060 1024 s294 s295 = true) := ⟨by decide +kernel⟩
-theorem b294 : R 301060 302084 s295 := fixed_sound (a:=301060) (c:=1024) b293.1 c294.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c295 : PLift (scan 302084 1024 s295 s296 = true) := ⟨by decide +kernel⟩
-theorem b295 : R 302084 303108 s296 := fixed_sound (a:=302084) (c:=1024) b294.1 c295.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c296 : PLift (scan 303108 1024 s296 s297 = true) := ⟨by decide +kernel⟩
-theorem b296 : R 303108 304132 s297 := fixed_sound (a:=303108) (c:=1024) b295.1 c296.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c297 : PLift (scan 304132 1024 s297 s298 = true) := ⟨by decide +kernel⟩
-theorem b297 : R 304132 305156 s298 := fixed_sound (a:=304132) (c:=1024) b296.1 c297.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c298 : PLift (scan 305156 1024 s298 s299 = true) := ⟨by decide +kernel⟩
-theorem b298 : R 305156 306180 s299 := fixed_sound (a:=305156) (c:=1024) b297.1 c298.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c299 : PLift (scan 306180 1024 s299 s300 = true) := ⟨by decide +kernel⟩
-theorem b299 : R 306180 307204 s300 := fixed_sound (a:=306180) (c:=1024) b298.1 c299.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c300 : PLift (scan 307204 1024 s300 s301 = true) := ⟨by decide +kernel⟩
-theorem b300 : R 307204 308228 s301 := fixed_sound (a:=307204) (c:=1024) b299.1 c300.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c301 : PLift (scan 308228 1024 s301 s302 = true) := ⟨by decide +kernel⟩
-theorem b301 : R 308228 309252 s302 := fixed_sound (a:=308228) (c:=1024) b300.1 c301.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c302 : PLift (scan 309252 1024 s302 s303 = true) := ⟨by decide +kernel⟩
-theorem b302 : R 309252 310276 s303 := fixed_sound (a:=309252) (c:=1024) b301.1 c302.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c303 : PLift (scan 310276 1024 s303 s304 = true) := ⟨by decide +kernel⟩
-theorem b303 : R 310276 311300 s304 := fixed_sound (a:=310276) (c:=1024) b302.1 c303.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c304 : PLift (scan 311300 1024 s304 s305 = true) := ⟨by decide +kernel⟩
-theorem b304 : R 311300 312324 s305 := fixed_sound (a:=311300) (c:=1024) b303.1 c304.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c305 : PLift (scan 312324 1024 s305 s306 = true) := ⟨by decide +kernel⟩
-theorem b305 : R 312324 313348 s306 := fixed_sound (a:=312324) (c:=1024) b304.1 c305.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c306 : PLift (scan 313348 1024 s306 s307 = true) := ⟨by decide +kernel⟩
-theorem b306 : R 313348 314372 s307 := fixed_sound (a:=313348) (c:=1024) b305.1 c306.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c307 : PLift (scan 314372 1024 s307 s308 = true) := ⟨by decide +kernel⟩
-theorem b307 : R 314372 315396 s308 := fixed_sound (a:=314372) (c:=1024) b306.1 c307.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c308 : PLift (scan 315396 1024 s308 s309 = true) := ⟨by decide +kernel⟩
-theorem b308 : R 315396 316420 s309 := fixed_sound (a:=315396) (c:=1024) b307.1 c308.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c309 : PLift (scan 316420 1024 s309 s310 = true) := ⟨by decide +kernel⟩
-theorem b309 : R 316420 317444 s310 := fixed_sound (a:=316420) (c:=1024) b308.1 c309.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c310 : PLift (scan 317444 1024 s310 s311 = true) := ⟨by decide +kernel⟩
-theorem b310 : R 317444 318468 s311 := fixed_sound (a:=317444) (c:=1024) b309.1 c310.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c311 : PLift (scan 318468 1024 s311 s312 = true) := ⟨by decide +kernel⟩
-theorem b311 : R 318468 319492 s312 := fixed_sound (a:=318468) (c:=1024) b310.1 c311.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c312 : PLift (scan 319492 1024 s312 s313 = true) := ⟨by decide +kernel⟩
-theorem b312 : R 319492 320516 s313 := fixed_sound (a:=319492) (c:=1024) b311.1 c312.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c313 : PLift (scan 320516 1024 s313 s314 = true) := ⟨by decide +kernel⟩
-theorem b313 : R 320516 321540 s314 := fixed_sound (a:=320516) (c:=1024) b312.1 c313.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c314 : PLift (scan 321540 1024 s314 s315 = true) := ⟨by decide +kernel⟩
-theorem b314 : R 321540 322564 s315 := fixed_sound (a:=321540) (c:=1024) b313.1 c314.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c315 : PLift (scan 322564 1024 s315 s316 = true) := ⟨by decide +kernel⟩
-theorem b315 : R 322564 323588 s316 := fixed_sound (a:=322564) (c:=1024) b314.1 c315.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c316 : PLift (scan 323588 1024 s316 s317 = true) := ⟨by decide +kernel⟩
-theorem b316 : R 323588 324612 s317 := fixed_sound (a:=323588) (c:=1024) b315.1 c316.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c317 : PLift (scan 324612 1024 s317 s318 = true) := ⟨by decide +kernel⟩
-theorem b317 : R 324612 325636 s318 := fixed_sound (a:=324612) (c:=1024) b316.1 c317.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c318 : PLift (scan 325636 1024 s318 s319 = true) := ⟨by decide +kernel⟩
-theorem b318 : R 325636 326660 s319 := fixed_sound (a:=325636) (c:=1024) b317.1 c318.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c319 : PLift (scan 326660 1024 s319 s320 = true) := ⟨by decide +kernel⟩
-theorem b319 : R 326660 327684 s320 := fixed_sound (a:=326660) (c:=1024) b318.1 c319.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c320 : PLift (scan 327684 1024 s320 s321 = true) := ⟨by decide +kernel⟩
-theorem b320 : R 327684 328708 s321 := fixed_sound (a:=327684) (c:=1024) b319.1 c320.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c321 : PLift (scan 328708 1024 s321 s322 = true) := ⟨by decide +kernel⟩
-theorem b321 : R 328708 329732 s322 := fixed_sound (a:=328708) (c:=1024) b320.1 c321.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c322 : PLift (scan 329732 1024 s322 s323 = true) := ⟨by decide +kernel⟩
-theorem b322 : R 329732 330756 s323 := fixed_sound (a:=329732) (c:=1024) b321.1 c322.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c323 : PLift (scan 330756 1024 s323 s324 = true) := ⟨by decide +kernel⟩
-theorem b323 : R 330756 331780 s324 := fixed_sound (a:=330756) (c:=1024) b322.1 c323.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c324 : PLift (scan 331780 1024 s324 s325 = true) := ⟨by decide +kernel⟩
-theorem b324 : R 331780 332804 s325 := fixed_sound (a:=331780) (c:=1024) b323.1 c324.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c325 : PLift (scan 332804 1024 s325 s326 = true) := ⟨by decide +kernel⟩
-theorem b325 : R 332804 333828 s326 := fixed_sound (a:=332804) (c:=1024) b324.1 c325.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c326 : PLift (scan 333828 1024 s326 s327 = true) := ⟨by decide +kernel⟩
-theorem b326 : R 333828 334852 s327 := fixed_sound (a:=333828) (c:=1024) b325.1 c326.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c327 : PLift (scan 334852 1024 s327 s328 = true) := ⟨by decide +kernel⟩
-theorem b327 : R 334852 335876 s328 := fixed_sound (a:=334852) (c:=1024) b326.1 c327.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c328 : PLift (scan 335876 1024 s328 s329 = true) := ⟨by decide +kernel⟩
-theorem b328 : R 335876 336900 s329 := fixed_sound (a:=335876) (c:=1024) b327.1 c328.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c329 : PLift (scan 336900 1024 s329 s330 = true) := ⟨by decide +kernel⟩
-theorem b329 : R 336900 337924 s330 := fixed_sound (a:=336900) (c:=1024) b328.1 c329.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c330 : PLift (scan 337924 1024 s330 s331 = true) := ⟨by decide +kernel⟩
-theorem b330 : R 337924 338948 s331 := fixed_sound (a:=337924) (c:=1024) b329.1 c330.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c331 : PLift (scan 338948 1024 s331 s332 = true) := ⟨by decide +kernel⟩
-theorem b331 : R 338948 339972 s332 := fixed_sound (a:=338948) (c:=1024) b330.1 c331.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c332 : PLift (scan 339972 1024 s332 s333 = true) := ⟨by decide +kernel⟩
-theorem b332 : R 339972 340996 s333 := fixed_sound (a:=339972) (c:=1024) b331.1 c332.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c333 : PLift (scan 340996 1024 s333 s334 = true) := ⟨by decide +kernel⟩
-theorem b333 : R 340996 342020 s334 := fixed_sound (a:=340996) (c:=1024) b332.1 c333.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c334 : PLift (scan 342020 1024 s334 s335 = true) := ⟨by decide +kernel⟩
-theorem b334 : R 342020 343044 s335 := fixed_sound (a:=342020) (c:=1024) b333.1 c334.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c335 : PLift (scan 343044 1024 s335 s336 = true) := ⟨by decide +kernel⟩
-theorem b335 : R 343044 344068 s336 := fixed_sound (a:=343044) (c:=1024) b334.1 c335.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c336 : PLift (scan 344068 1024 s336 s337 = true) := ⟨by decide +kernel⟩
-theorem b336 : R 344068 345092 s337 := fixed_sound (a:=344068) (c:=1024) b335.1 c336.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c337 : PLift (scan 345092 1024 s337 s338 = true) := ⟨by decide +kernel⟩
-theorem b337 : R 345092 346116 s338 := fixed_sound (a:=345092) (c:=1024) b336.1 c337.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c338 : PLift (scan 346116 1024 s338 s339 = true) := ⟨by decide +kernel⟩
-theorem b338 : R 346116 347140 s339 := fixed_sound (a:=346116) (c:=1024) b337.1 c338.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c339 : PLift (scan 347140 1024 s339 s340 = true) := ⟨by decide +kernel⟩
-theorem b339 : R 347140 348164 s340 := fixed_sound (a:=347140) (c:=1024) b338.1 c339.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c340 : PLift (scan 348164 1024 s340 s341 = true) := ⟨by decide +kernel⟩
-theorem b340 : R 348164 349188 s341 := fixed_sound (a:=348164) (c:=1024) b339.1 c340.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c341 : PLift (scan 349188 1024 s341 s342 = true) := ⟨by decide +kernel⟩
-theorem b341 : R 349188 350212 s342 := fixed_sound (a:=349188) (c:=1024) b340.1 c341.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c342 : PLift (scan 350212 1024 s342 s343 = true) := ⟨by decide +kernel⟩
-theorem b342 : R 350212 351236 s343 := fixed_sound (a:=350212) (c:=1024) b341.1 c342.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c343 : PLift (scan 351236 1024 s343 s344 = true) := ⟨by decide +kernel⟩
-theorem b343 : R 351236 352260 s344 := fixed_sound (a:=351236) (c:=1024) b342.1 c343.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c344 : PLift (scan 352260 1024 s344 s345 = true) := ⟨by decide +kernel⟩
-theorem b344 : R 352260 353284 s345 := fixed_sound (a:=352260) (c:=1024) b343.1 c344.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c345 : PLift (scan 353284 1024 s345 s346 = true) := ⟨by decide +kernel⟩
-theorem b345 : R 353284 354308 s346 := fixed_sound (a:=353284) (c:=1024) b344.1 c345.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c346 : PLift (scan 354308 1024 s346 s347 = true) := ⟨by decide +kernel⟩
-theorem b346 : R 354308 355332 s347 := fixed_sound (a:=354308) (c:=1024) b345.1 c346.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c347 : PLift (scan 355332 1024 s347 s348 = true) := ⟨by decide +kernel⟩
-theorem b347 : R 355332 356356 s348 := fixed_sound (a:=355332) (c:=1024) b346.1 c347.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c348 : PLift (scan 356356 1024 s348 s349 = true) := ⟨by decide +kernel⟩
-theorem b348 : R 356356 357380 s349 := fixed_sound (a:=356356) (c:=1024) b347.1 c348.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c349 : PLift (scan 357380 1024 s349 s350 = true) := ⟨by decide +kernel⟩
-theorem b349 : R 357380 358404 s350 := fixed_sound (a:=357380) (c:=1024) b348.1 c349.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c350 : PLift (scan 358404 1024 s350 s351 = true) := ⟨by decide +kernel⟩
-theorem b350 : R 358404 359428 s351 := fixed_sound (a:=358404) (c:=1024) b349.1 c350.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c351 : PLift (scan 359428 1024 s351 s352 = true) := ⟨by decide +kernel⟩
-theorem b351 : R 359428 360452 s352 := fixed_sound (a:=359428) (c:=1024) b350.1 c351.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c352 : PLift (scan 360452 1024 s352 s353 = true) := ⟨by decide +kernel⟩
-theorem b352 : R 360452 361476 s353 := fixed_sound (a:=360452) (c:=1024) b351.1 c352.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c353 : PLift (scan 361476 1024 s353 s354 = true) := ⟨by decide +kernel⟩
-theorem b353 : R 361476 362500 s354 := fixed_sound (a:=361476) (c:=1024) b352.1 c353.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c354 : PLift (scan 362500 1024 s354 s355 = true) := ⟨by decide +kernel⟩
-theorem b354 : R 362500 363524 s355 := fixed_sound (a:=362500) (c:=1024) b353.1 c354.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c355 : PLift (scan 363524 1024 s355 s356 = true) := ⟨by decide +kernel⟩
-theorem b355 : R 363524 364548 s356 := fixed_sound (a:=363524) (c:=1024) b354.1 c355.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c356 : PLift (scan 364548 1024 s356 s357 = true) := ⟨by decide +kernel⟩
-theorem b356 : R 364548 365572 s357 := fixed_sound (a:=364548) (c:=1024) b355.1 c356.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c357 : PLift (scan 365572 1024 s357 s358 = true) := ⟨by decide +kernel⟩
-theorem b357 : R 365572 366596 s358 := fixed_sound (a:=365572) (c:=1024) b356.1 c357.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c358 : PLift (scan 366596 1024 s358 s359 = true) := ⟨by decide +kernel⟩
-theorem b358 : R 366596 367620 s359 := fixed_sound (a:=366596) (c:=1024) b357.1 c358.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c359 : PLift (scan 367620 1024 s359 s360 = true) := ⟨by decide +kernel⟩
-theorem b359 : R 367620 368644 s360 := fixed_sound (a:=367620) (c:=1024) b358.1 c359.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c360 : PLift (scan 368644 1024 s360 s361 = true) := ⟨by decide +kernel⟩
-theorem b360 : R 368644 369668 s361 := fixed_sound (a:=368644) (c:=1024) b359.1 c360.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c361 : PLift (scan 369668 1024 s361 s362 = true) := ⟨by decide +kernel⟩
-theorem b361 : R 369668 370692 s362 := fixed_sound (a:=369668) (c:=1024) b360.1 c361.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c362 : PLift (scan 370692 1024 s362 s363 = true) := ⟨by decide +kernel⟩
-theorem b362 : R 370692 371716 s363 := fixed_sound (a:=370692) (c:=1024) b361.1 c362.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c363 : PLift (scan 371716 1024 s363 s364 = true) := ⟨by decide +kernel⟩
-theorem b363 : R 371716 372740 s364 := fixed_sound (a:=371716) (c:=1024) b362.1 c363.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c364 : PLift (scan 372740 1024 s364 s365 = true) := ⟨by decide +kernel⟩
-theorem b364 : R 372740 373764 s365 := fixed_sound (a:=372740) (c:=1024) b363.1 c364.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c365 : PLift (scan 373764 1024 s365 s366 = true) := ⟨by decide +kernel⟩
-theorem b365 : R 373764 374788 s366 := fixed_sound (a:=373764) (c:=1024) b364.1 c365.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c366 : PLift (scan 374788 1024 s366 s367 = true) := ⟨by decide +kernel⟩
-theorem b366 : R 374788 375812 s367 := fixed_sound (a:=374788) (c:=1024) b365.1 c366.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c367 : PLift (scan 375812 1024 s367 s368 = true) := ⟨by decide +kernel⟩
-theorem b367 : R 375812 376836 s368 := fixed_sound (a:=375812) (c:=1024) b366.1 c367.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c368 : PLift (scan 376836 1024 s368 s369 = true) := ⟨by decide +kernel⟩
-theorem b368 : R 376836 377860 s369 := fixed_sound (a:=376836) (c:=1024) b367.1 c368.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c369 : PLift (scan 377860 1024 s369 s370 = true) := ⟨by decide +kernel⟩
-theorem b369 : R 377860 378884 s370 := fixed_sound (a:=377860) (c:=1024) b368.1 c369.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c370 : PLift (scan 378884 1024 s370 s371 = true) := ⟨by decide +kernel⟩
-theorem b370 : R 378884 379908 s371 := fixed_sound (a:=378884) (c:=1024) b369.1 c370.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c371 : PLift (scan 379908 1024 s371 s372 = true) := ⟨by decide +kernel⟩
-theorem b371 : R 379908 380932 s372 := fixed_sound (a:=379908) (c:=1024) b370.1 c371.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c372 : PLift (scan 380932 1024 s372 s373 = true) := ⟨by decide +kernel⟩
-theorem b372 : R 380932 381956 s373 := fixed_sound (a:=380932) (c:=1024) b371.1 c372.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c373 : PLift (scan 381956 1024 s373 s374 = true) := ⟨by decide +kernel⟩
-theorem b373 : R 381956 382980 s374 := fixed_sound (a:=381956) (c:=1024) b372.1 c373.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c374 : PLift (scan 382980 1024 s374 s375 = true) := ⟨by decide +kernel⟩
-theorem b374 : R 382980 384004 s375 := fixed_sound (a:=382980) (c:=1024) b373.1 c374.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c375 : PLift (scan 384004 1024 s375 s376 = true) := ⟨by decide +kernel⟩
-theorem b375 : R 384004 385028 s376 := fixed_sound (a:=384004) (c:=1024) b374.1 c375.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c376 : PLift (scan 385028 1024 s376 s377 = true) := ⟨by decide +kernel⟩
-theorem b376 : R 385028 386052 s377 := fixed_sound (a:=385028) (c:=1024) b375.1 c376.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c377 : PLift (scan 386052 1024 s377 s378 = true) := ⟨by decide +kernel⟩
-theorem b377 : R 386052 387076 s378 := fixed_sound (a:=386052) (c:=1024) b376.1 c377.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c378 : PLift (scan 387076 1024 s378 s379 = true) := ⟨by decide +kernel⟩
-theorem b378 : R 387076 388100 s379 := fixed_sound (a:=387076) (c:=1024) b377.1 c378.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c379 : PLift (scan 388100 1024 s379 s380 = true) := ⟨by decide +kernel⟩
-theorem b379 : R 388100 389124 s380 := fixed_sound (a:=388100) (c:=1024) b378.1 c379.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c380 : PLift (scan 389124 1024 s380 s381 = true) := ⟨by decide +kernel⟩
-theorem b380 : R 389124 390148 s381 := fixed_sound (a:=389124) (c:=1024) b379.1 c380.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c381 : PLift (scan 390148 1024 s381 s382 = true) := ⟨by decide +kernel⟩
-theorem b381 : R 390148 391172 s382 := fixed_sound (a:=390148) (c:=1024) b380.1 c381.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c382 : PLift (scan 391172 1024 s382 s383 = true) := ⟨by decide +kernel⟩
-theorem b382 : R 391172 392196 s383 := fixed_sound (a:=391172) (c:=1024) b381.1 c382.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c383 : PLift (scan 392196 1024 s383 s384 = true) := ⟨by decide +kernel⟩
-theorem b383 : R 392196 393220 s384 := fixed_sound (a:=392196) (c:=1024) b382.1 c383.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c384 : PLift (scan 393220 1024 s384 s385 = true) := ⟨by decide +kernel⟩
-theorem b384 : R 393220 394244 s385 := fixed_sound (a:=393220) (c:=1024) b383.1 c384.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c385 : PLift (scan 394244 1024 s385 s386 = true) := ⟨by decide +kernel⟩
-theorem b385 : R 394244 395268 s386 := fixed_sound (a:=394244) (c:=1024) b384.1 c385.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c386 : PLift (scan 395268 1024 s386 s387 = true) := ⟨by decide +kernel⟩
-theorem b386 : R 395268 396292 s387 := fixed_sound (a:=395268) (c:=1024) b385.1 c386.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c387 : PLift (scan 396292 1024 s387 s388 = true) := ⟨by decide +kernel⟩
-theorem b387 : R 396292 397316 s388 := fixed_sound (a:=396292) (c:=1024) b386.1 c387.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c388 : PLift (scan 397316 1024 s388 s389 = true) := ⟨by decide +kernel⟩
-theorem b388 : R 397316 398340 s389 := fixed_sound (a:=397316) (c:=1024) b387.1 c388.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c389 : PLift (scan 398340 1024 s389 s390 = true) := ⟨by decide +kernel⟩
-theorem b389 : R 398340 399364 s390 := fixed_sound (a:=398340) (c:=1024) b388.1 c389.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c390 : PLift (scan 399364 1024 s390 s391 = true) := ⟨by decide +kernel⟩
-theorem b390 : R 399364 400388 s391 := fixed_sound (a:=399364) (c:=1024) b389.1 c390.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c391 : PLift (scan 400388 1024 s391 s392 = true) := ⟨by decide +kernel⟩
-theorem b391 : R 400388 401412 s392 := fixed_sound (a:=400388) (c:=1024) b390.1 c391.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c392 : PLift (scan 401412 1024 s392 s393 = true) := ⟨by decide +kernel⟩
-theorem b392 : R 401412 402436 s393 := fixed_sound (a:=401412) (c:=1024) b391.1 c392.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c393 : PLift (scan 402436 1024 s393 s394 = true) := ⟨by decide +kernel⟩
-theorem b393 : R 402436 403460 s394 := fixed_sound (a:=402436) (c:=1024) b392.1 c393.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c394 : PLift (scan 403460 1024 s394 s395 = true) := ⟨by decide +kernel⟩
-theorem b394 : R 403460 404484 s395 := fixed_sound (a:=403460) (c:=1024) b393.1 c394.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c395 : PLift (scan 404484 1024 s395 s396 = true) := ⟨by decide +kernel⟩
-theorem b395 : R 404484 405508 s396 := fixed_sound (a:=404484) (c:=1024) b394.1 c395.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c396 : PLift (scan 405508 1024 s396 s397 = true) := ⟨by decide +kernel⟩
-theorem b396 : R 405508 406532 s397 := fixed_sound (a:=405508) (c:=1024) b395.1 c396.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c397 : PLift (scan 406532 1024 s397 s398 = true) := ⟨by decide +kernel⟩
-theorem b397 : R 406532 407556 s398 := fixed_sound (a:=406532) (c:=1024) b396.1 c397.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c398 : PLift (scan 407556 1024 s398 s399 = true) := ⟨by decide +kernel⟩
-theorem b398 : R 407556 408580 s399 := fixed_sound (a:=407556) (c:=1024) b397.1 c398.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c399 : PLift (scan 408580 1024 s399 s400 = true) := ⟨by decide +kernel⟩
-theorem b399 : R 408580 409604 s400 := fixed_sound (a:=408580) (c:=1024) b398.1 c399.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c400 : PLift (scan 409604 1024 s400 s401 = true) := ⟨by decide +kernel⟩
-theorem b400 : R 409604 410628 s401 := fixed_sound (a:=409604) (c:=1024) b399.1 c400.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c401 : PLift (scan 410628 1024 s401 s402 = true) := ⟨by decide +kernel⟩
-theorem b401 : R 410628 411652 s402 := fixed_sound (a:=410628) (c:=1024) b400.1 c401.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c402 : PLift (scan 411652 1024 s402 s403 = true) := ⟨by decide +kernel⟩
-theorem b402 : R 411652 412676 s403 := fixed_sound (a:=411652) (c:=1024) b401.1 c402.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c403 : PLift (scan 412676 1024 s403 s404 = true) := ⟨by decide +kernel⟩
-theorem b403 : R 412676 413700 s404 := fixed_sound (a:=412676) (c:=1024) b402.1 c403.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c404 : PLift (scan 413700 1024 s404 s405 = true) := ⟨by decide +kernel⟩
-theorem b404 : R 413700 414724 s405 := fixed_sound (a:=413700) (c:=1024) b403.1 c404.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c405 : PLift (scan 414724 1024 s405 s406 = true) := ⟨by decide +kernel⟩
-theorem b405 : R 414724 415748 s406 := fixed_sound (a:=414724) (c:=1024) b404.1 c405.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c406 : PLift (scan 415748 1024 s406 s407 = true) := ⟨by decide +kernel⟩
-theorem b406 : R 415748 416772 s407 := fixed_sound (a:=415748) (c:=1024) b405.1 c406.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c407 : PLift (scan 416772 1024 s407 s408 = true) := ⟨by decide +kernel⟩
-theorem b407 : R 416772 417796 s408 := fixed_sound (a:=416772) (c:=1024) b406.1 c407.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c408 : PLift (scan 417796 1024 s408 s409 = true) := ⟨by decide +kernel⟩
-theorem b408 : R 417796 418820 s409 := fixed_sound (a:=417796) (c:=1024) b407.1 c408.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c409 : PLift (scan 418820 1024 s409 s410 = true) := ⟨by decide +kernel⟩
-theorem b409 : R 418820 419844 s410 := fixed_sound (a:=418820) (c:=1024) b408.1 c409.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c410 : PLift (scan 419844 1024 s410 s411 = true) := ⟨by decide +kernel⟩
-theorem b410 : R 419844 420868 s411 := fixed_sound (a:=419844) (c:=1024) b409.1 c410.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c411 : PLift (scan 420868 1024 s411 s412 = true) := ⟨by decide +kernel⟩
-theorem b411 : R 420868 421892 s412 := fixed_sound (a:=420868) (c:=1024) b410.1 c411.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c412 : PLift (scan 421892 1024 s412 s413 = true) := ⟨by decide +kernel⟩
-theorem b412 : R 421892 422916 s413 := fixed_sound (a:=421892) (c:=1024) b411.1 c412.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c413 : PLift (scan 422916 1024 s413 s414 = true) := ⟨by decide +kernel⟩
-theorem b413 : R 422916 423940 s414 := fixed_sound (a:=422916) (c:=1024) b412.1 c413.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c414 : PLift (scan 423940 1024 s414 s415 = true) := ⟨by decide +kernel⟩
-theorem b414 : R 423940 424964 s415 := fixed_sound (a:=423940) (c:=1024) b413.1 c414.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c415 : PLift (scan 424964 1024 s415 s416 = true) := ⟨by decide +kernel⟩
-theorem b415 : R 424964 425988 s416 := fixed_sound (a:=424964) (c:=1024) b414.1 c415.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c416 : PLift (scan 425988 1024 s416 s417 = true) := ⟨by decide +kernel⟩
-theorem b416 : R 425988 427012 s417 := fixed_sound (a:=425988) (c:=1024) b415.1 c416.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c417 : PLift (scan 427012 1024 s417 s418 = true) := ⟨by decide +kernel⟩
-theorem b417 : R 427012 428036 s418 := fixed_sound (a:=427012) (c:=1024) b416.1 c417.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c418 : PLift (scan 428036 1024 s418 s419 = true) := ⟨by decide +kernel⟩
-theorem b418 : R 428036 429060 s419 := fixed_sound (a:=428036) (c:=1024) b417.1 c418.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c419 : PLift (scan 429060 1024 s419 s420 = true) := ⟨by decide +kernel⟩
-theorem b419 : R 429060 430084 s420 := fixed_sound (a:=429060) (c:=1024) b418.1 c419.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c420 : PLift (scan 430084 1024 s420 s421 = true) := ⟨by decide +kernel⟩
-theorem b420 : R 430084 431108 s421 := fixed_sound (a:=430084) (c:=1024) b419.1 c420.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c421 : PLift (scan 431108 1024 s421 s422 = true) := ⟨by decide +kernel⟩
-theorem b421 : R 431108 432132 s422 := fixed_sound (a:=431108) (c:=1024) b420.1 c421.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c422 : PLift (scan 432132 1024 s422 s423 = true) := ⟨by decide +kernel⟩
-theorem b422 : R 432132 433156 s423 := fixed_sound (a:=432132) (c:=1024) b421.1 c422.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c423 : PLift (scan 433156 1024 s423 s424 = true) := ⟨by decide +kernel⟩
-theorem b423 : R 433156 434180 s424 := fixed_sound (a:=433156) (c:=1024) b422.1 c423.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c424 : PLift (scan 434180 1024 s424 s425 = true) := ⟨by decide +kernel⟩
-theorem b424 : R 434180 435204 s425 := fixed_sound (a:=434180) (c:=1024) b423.1 c424.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c425 : PLift (scan 435204 1024 s425 s426 = true) := ⟨by decide +kernel⟩
-theorem b425 : R 435204 436228 s426 := fixed_sound (a:=435204) (c:=1024) b424.1 c425.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c426 : PLift (scan 436228 1024 s426 s427 = true) := ⟨by decide +kernel⟩
-theorem b426 : R 436228 437252 s427 := fixed_sound (a:=436228) (c:=1024) b425.1 c426.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c427 : PLift (scan 437252 1024 s427 s428 = true) := ⟨by decide +kernel⟩
-theorem b427 : R 437252 438276 s428 := fixed_sound (a:=437252) (c:=1024) b426.1 c427.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c428 : PLift (scan 438276 1024 s428 s429 = true) := ⟨by decide +kernel⟩
-theorem b428 : R 438276 439300 s429 := fixed_sound (a:=438276) (c:=1024) b427.1 c428.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c429 : PLift (scan 439300 1024 s429 s430 = true) := ⟨by decide +kernel⟩
-theorem b429 : R 439300 440324 s430 := fixed_sound (a:=439300) (c:=1024) b428.1 c429.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c430 : PLift (scan 440324 1024 s430 s431 = true) := ⟨by decide +kernel⟩
-theorem b430 : R 440324 441348 s431 := fixed_sound (a:=440324) (c:=1024) b429.1 c430.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c431 : PLift (scan 441348 1024 s431 s432 = true) := ⟨by decide +kernel⟩
-theorem b431 : R 441348 442372 s432 := fixed_sound (a:=441348) (c:=1024) b430.1 c431.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c432 : PLift (scan 442372 1024 s432 s433 = true) := ⟨by decide +kernel⟩
-theorem b432 : R 442372 443396 s433 := fixed_sound (a:=442372) (c:=1024) b431.1 c432.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c433 : PLift (scan 443396 1024 s433 s434 = true) := ⟨by decide +kernel⟩
-theorem b433 : R 443396 444420 s434 := fixed_sound (a:=443396) (c:=1024) b432.1 c433.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c434 : PLift (scan 444420 1024 s434 s435 = true) := ⟨by decide +kernel⟩
-theorem b434 : R 444420 445444 s435 := fixed_sound (a:=444420) (c:=1024) b433.1 c434.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c435 : PLift (scan 445444 1024 s435 s436 = true) := ⟨by decide +kernel⟩
-theorem b435 : R 445444 446468 s436 := fixed_sound (a:=445444) (c:=1024) b434.1 c435.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c436 : PLift (scan 446468 1024 s436 s437 = true) := ⟨by decide +kernel⟩
-theorem b436 : R 446468 447492 s437 := fixed_sound (a:=446468) (c:=1024) b435.1 c436.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c437 : PLift (scan 447492 1024 s437 s438 = true) := ⟨by decide +kernel⟩
-theorem b437 : R 447492 448516 s438 := fixed_sound (a:=447492) (c:=1024) b436.1 c437.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c438 : PLift (scan 448516 1024 s438 s439 = true) := ⟨by decide +kernel⟩
-theorem b438 : R 448516 449540 s439 := fixed_sound (a:=448516) (c:=1024) b437.1 c438.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c439 : PLift (scan 449540 1024 s439 s440 = true) := ⟨by decide +kernel⟩
-theorem b439 : R 449540 450564 s440 := fixed_sound (a:=449540) (c:=1024) b438.1 c439.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c440 : PLift (scan 450564 1024 s440 s441 = true) := ⟨by decide +kernel⟩
-theorem b440 : R 450564 451588 s441 := fixed_sound (a:=450564) (c:=1024) b439.1 c440.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c441 : PLift (scan 451588 1024 s441 s442 = true) := ⟨by decide +kernel⟩
-theorem b441 : R 451588 452612 s442 := fixed_sound (a:=451588) (c:=1024) b440.1 c441.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c442 : PLift (scan 452612 1024 s442 s443 = true) := ⟨by decide +kernel⟩
-theorem b442 : R 452612 453636 s443 := fixed_sound (a:=452612) (c:=1024) b441.1 c442.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c443 : PLift (scan 453636 1024 s443 s444 = true) := ⟨by decide +kernel⟩
-theorem b443 : R 453636 454660 s444 := fixed_sound (a:=453636) (c:=1024) b442.1 c443.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c444 : PLift (scan 454660 1024 s444 s445 = true) := ⟨by decide +kernel⟩
-theorem b444 : R 454660 455684 s445 := fixed_sound (a:=454660) (c:=1024) b443.1 c444.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c445 : PLift (scan 455684 1024 s445 s446 = true) := ⟨by decide +kernel⟩
-theorem b445 : R 455684 456708 s446 := fixed_sound (a:=455684) (c:=1024) b444.1 c445.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c446 : PLift (scan 456708 1024 s446 s447 = true) := ⟨by decide +kernel⟩
-theorem b446 : R 456708 457732 s447 := fixed_sound (a:=456708) (c:=1024) b445.1 c446.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c447 : PLift (scan 457732 1024 s447 s448 = true) := ⟨by decide +kernel⟩
-theorem b447 : R 457732 458756 s448 := fixed_sound (a:=457732) (c:=1024) b446.1 c447.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c448 : PLift (scan 458756 1024 s448 s449 = true) := ⟨by decide +kernel⟩
-theorem b448 : R 458756 459780 s449 := fixed_sound (a:=458756) (c:=1024) b447.1 c448.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c449 : PLift (scan 459780 1024 s449 s450 = true) := ⟨by decide +kernel⟩
-theorem b449 : R 459780 460804 s450 := fixed_sound (a:=459780) (c:=1024) b448.1 c449.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c450 : PLift (scan 460804 1024 s450 s451 = true) := ⟨by decide +kernel⟩
-theorem b450 : R 460804 461828 s451 := fixed_sound (a:=460804) (c:=1024) b449.1 c450.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c451 : PLift (scan 461828 1024 s451 s452 = true) := ⟨by decide +kernel⟩
-theorem b451 : R 461828 462852 s452 := fixed_sound (a:=461828) (c:=1024) b450.1 c451.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c452 : PLift (scan 462852 1024 s452 s453 = true) := ⟨by decide +kernel⟩
-theorem b452 : R 462852 463876 s453 := fixed_sound (a:=462852) (c:=1024) b451.1 c452.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c453 : PLift (scan 463876 1024 s453 s454 = true) := ⟨by decide +kernel⟩
-theorem b453 : R 463876 464900 s454 := fixed_sound (a:=463876) (c:=1024) b452.1 c453.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c454 : PLift (scan 464900 1024 s454 s455 = true) := ⟨by decide +kernel⟩
-theorem b454 : R 464900 465924 s455 := fixed_sound (a:=464900) (c:=1024) b453.1 c454.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c455 : PLift (scan 465924 1024 s455 s456 = true) := ⟨by decide +kernel⟩
-theorem b455 : R 465924 466948 s456 := fixed_sound (a:=465924) (c:=1024) b454.1 c455.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c456 : PLift (scan 466948 1024 s456 s457 = true) := ⟨by decide +kernel⟩
-theorem b456 : R 466948 467972 s457 := fixed_sound (a:=466948) (c:=1024) b455.1 c456.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c457 : PLift (scan 467972 1024 s457 s458 = true) := ⟨by decide +kernel⟩
-theorem b457 : R 467972 468996 s458 := fixed_sound (a:=467972) (c:=1024) b456.1 c457.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c458 : PLift (scan 468996 1024 s458 s459 = true) := ⟨by decide +kernel⟩
-theorem b458 : R 468996 470020 s459 := fixed_sound (a:=468996) (c:=1024) b457.1 c458.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c459 : PLift (scan 470020 1024 s459 s460 = true) := ⟨by decide +kernel⟩
-theorem b459 : R 470020 471044 s460 := fixed_sound (a:=470020) (c:=1024) b458.1 c459.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c460 : PLift (scan 471044 1024 s460 s461 = true) := ⟨by decide +kernel⟩
-theorem b460 : R 471044 472068 s461 := fixed_sound (a:=471044) (c:=1024) b459.1 c460.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c461 : PLift (scan 472068 1024 s461 s462 = true) := ⟨by decide +kernel⟩
-theorem b461 : R 472068 473092 s462 := fixed_sound (a:=472068) (c:=1024) b460.1 c461.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c462 : PLift (scan 473092 1024 s462 s463 = true) := ⟨by decide +kernel⟩
-theorem b462 : R 473092 474116 s463 := fixed_sound (a:=473092) (c:=1024) b461.1 c462.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c463 : PLift (scan 474116 1024 s463 s464 = true) := ⟨by decide +kernel⟩
-theorem b463 : R 474116 475140 s464 := fixed_sound (a:=474116) (c:=1024) b462.1 c463.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c464 : PLift (scan 475140 1024 s464 s465 = true) := ⟨by decide +kernel⟩
-theorem b464 : R 475140 476164 s465 := fixed_sound (a:=475140) (c:=1024) b463.1 c464.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c465 : PLift (scan 476164 1024 s465 s466 = true) := ⟨by decide +kernel⟩
-theorem b465 : R 476164 477188 s466 := fixed_sound (a:=476164) (c:=1024) b464.1 c465.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c466 : PLift (scan 477188 1024 s466 s467 = true) := ⟨by decide +kernel⟩
-theorem b466 : R 477188 478212 s467 := fixed_sound (a:=477188) (c:=1024) b465.1 c466.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c467 : PLift (scan 478212 1024 s467 s468 = true) := ⟨by decide +kernel⟩
-theorem b467 : R 478212 479236 s468 := fixed_sound (a:=478212) (c:=1024) b466.1 c467.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c468 : PLift (scan 479236 1024 s468 s469 = true) := ⟨by decide +kernel⟩
-theorem b468 : R 479236 480260 s469 := fixed_sound (a:=479236) (c:=1024) b467.1 c468.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c469 : PLift (scan 480260 1024 s469 s470 = true) := ⟨by decide +kernel⟩
-theorem b469 : R 480260 481284 s470 := fixed_sound (a:=480260) (c:=1024) b468.1 c469.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c470 : PLift (scan 481284 1024 s470 s471 = true) := ⟨by decide +kernel⟩
-theorem b470 : R 481284 482308 s471 := fixed_sound (a:=481284) (c:=1024) b469.1 c470.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c471 : PLift (scan 482308 1024 s471 s472 = true) := ⟨by decide +kernel⟩
-theorem b471 : R 482308 483332 s472 := fixed_sound (a:=482308) (c:=1024) b470.1 c471.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c472 : PLift (scan 483332 1024 s472 s473 = true) := ⟨by decide +kernel⟩
-theorem b472 : R 483332 484356 s473 := fixed_sound (a:=483332) (c:=1024) b471.1 c472.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c473 : PLift (scan 484356 1024 s473 s474 = true) := ⟨by decide +kernel⟩
-theorem b473 : R 484356 485380 s474 := fixed_sound (a:=484356) (c:=1024) b472.1 c473.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c474 : PLift (scan 485380 1024 s474 s475 = true) := ⟨by decide +kernel⟩
-theorem b474 : R 485380 486404 s475 := fixed_sound (a:=485380) (c:=1024) b473.1 c474.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c475 : PLift (scan 486404 1024 s475 s476 = true) := ⟨by decide +kernel⟩
-theorem b475 : R 486404 487428 s476 := fixed_sound (a:=486404) (c:=1024) b474.1 c475.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c476 : PLift (scan 487428 1024 s476 s477 = true) := ⟨by decide +kernel⟩
-theorem b476 : R 487428 488452 s477 := fixed_sound (a:=487428) (c:=1024) b475.1 c476.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c477 : PLift (scan 488452 1024 s477 s478 = true) := ⟨by decide +kernel⟩
-theorem b477 : R 488452 489476 s478 := fixed_sound (a:=488452) (c:=1024) b476.1 c477.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c478 : PLift (scan 489476 1024 s478 s479 = true) := ⟨by decide +kernel⟩
-theorem b478 : R 489476 490500 s479 := fixed_sound (a:=489476) (c:=1024) b477.1 c478.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c479 : PLift (scan 490500 1024 s479 s480 = true) := ⟨by decide +kernel⟩
-theorem b479 : R 490500 491524 s480 := fixed_sound (a:=490500) (c:=1024) b478.1 c479.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c480 : PLift (scan 491524 1024 s480 s481 = true) := ⟨by decide +kernel⟩
-theorem b480 : R 491524 492548 s481 := fixed_sound (a:=491524) (c:=1024) b479.1 c480.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c481 : PLift (scan 492548 1024 s481 s482 = true) := ⟨by decide +kernel⟩
-theorem b481 : R 492548 493572 s482 := fixed_sound (a:=492548) (c:=1024) b480.1 c481.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c482 : PLift (scan 493572 1024 s482 s483 = true) := ⟨by decide +kernel⟩
-theorem b482 : R 493572 494596 s483 := fixed_sound (a:=493572) (c:=1024) b481.1 c482.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c483 : PLift (scan 494596 1024 s483 s484 = true) := ⟨by decide +kernel⟩
-theorem b483 : R 494596 495620 s484 := fixed_sound (a:=494596) (c:=1024) b482.1 c483.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c484 : PLift (scan 495620 1024 s484 s485 = true) := ⟨by decide +kernel⟩
-theorem b484 : R 495620 496644 s485 := fixed_sound (a:=495620) (c:=1024) b483.1 c484.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c485 : PLift (scan 496644 1024 s485 s486 = true) := ⟨by decide +kernel⟩
-theorem b485 : R 496644 497668 s486 := fixed_sound (a:=496644) (c:=1024) b484.1 c485.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c486 : PLift (scan 497668 1024 s486 s487 = true) := ⟨by decide +kernel⟩
-theorem b486 : R 497668 498692 s487 := fixed_sound (a:=497668) (c:=1024) b485.1 c486.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c487 : PLift (scan 498692 1024 s487 s488 = true) := ⟨by decide +kernel⟩
-theorem b487 : R 498692 499716 s488 := fixed_sound (a:=498692) (c:=1024) b486.1 c487.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c488 : PLift (scan 499716 1024 s488 s489 = true) := ⟨by decide +kernel⟩
-theorem b488 : R 499716 500740 s489 := fixed_sound (a:=499716) (c:=1024) b487.1 c488.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c489 : PLift (scan 500740 1024 s489 s490 = true) := ⟨by decide +kernel⟩
-theorem b489 : R 500740 501764 s490 := fixed_sound (a:=500740) (c:=1024) b488.1 c489.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c490 : PLift (scan 501764 1024 s490 s491 = true) := ⟨by decide +kernel⟩
-theorem b490 : R 501764 502788 s491 := fixed_sound (a:=501764) (c:=1024) b489.1 c490.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c491 : PLift (scan 502788 1024 s491 s492 = true) := ⟨by decide +kernel⟩
-theorem b491 : R 502788 503812 s492 := fixed_sound (a:=502788) (c:=1024) b490.1 c491.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c492 : PLift (scan 503812 1024 s492 s493 = true) := ⟨by decide +kernel⟩
-theorem b492 : R 503812 504836 s493 := fixed_sound (a:=503812) (c:=1024) b491.1 c492.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c493 : PLift (scan 504836 1024 s493 s494 = true) := ⟨by decide +kernel⟩
-theorem b493 : R 504836 505860 s494 := fixed_sound (a:=504836) (c:=1024) b492.1 c493.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c494 : PLift (scan 505860 1024 s494 s495 = true) := ⟨by decide +kernel⟩
-theorem b494 : R 505860 506884 s495 := fixed_sound (a:=505860) (c:=1024) b493.1 c494.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c495 : PLift (scan 506884 1024 s495 s496 = true) := ⟨by decide +kernel⟩
-theorem b495 : R 506884 507908 s496 := fixed_sound (a:=506884) (c:=1024) b494.1 c495.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c496 : PLift (scan 507908 1024 s496 s497 = true) := ⟨by decide +kernel⟩
-theorem b496 : R 507908 508932 s497 := fixed_sound (a:=507908) (c:=1024) b495.1 c496.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c497 : PLift (scan 508932 1024 s497 s498 = true) := ⟨by decide +kernel⟩
-theorem b497 : R 508932 509956 s498 := fixed_sound (a:=508932) (c:=1024) b496.1 c497.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c498 : PLift (scan 509956 1024 s498 s499 = true) := ⟨by decide +kernel⟩
-theorem b498 : R 509956 510980 s499 := fixed_sound (a:=509956) (c:=1024) b497.1 c498.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c499 : PLift (scan 510980 1024 s499 s500 = true) := ⟨by decide +kernel⟩
-theorem b499 : R 510980 512004 s500 := fixed_sound (a:=510980) (c:=1024) b498.1 c499.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c500 : PLift (scan 512004 1024 s500 s501 = true) := ⟨by decide +kernel⟩
-theorem b500 : R 512004 513028 s501 := fixed_sound (a:=512004) (c:=1024) b499.1 c500.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c501 : PLift (scan 513028 1024 s501 s502 = true) := ⟨by decide +kernel⟩
-theorem b501 : R 513028 514052 s502 := fixed_sound (a:=513028) (c:=1024) b500.1 c501.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c502 : PLift (scan 514052 1024 s502 s503 = true) := ⟨by decide +kernel⟩
-theorem b502 : R 514052 515076 s503 := fixed_sound (a:=514052) (c:=1024) b501.1 c502.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c503 : PLift (scan 515076 1024 s503 s504 = true) := ⟨by decide +kernel⟩
-theorem b503 : R 515076 516100 s504 := fixed_sound (a:=515076) (c:=1024) b502.1 c503.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c504 : PLift (scan 516100 1024 s504 s505 = true) := ⟨by decide +kernel⟩
-theorem b504 : R 516100 517124 s505 := fixed_sound (a:=516100) (c:=1024) b503.1 c504.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c505 : PLift (scan 517124 1024 s505 s506 = true) := ⟨by decide +kernel⟩
-theorem b505 : R 517124 518148 s506 := fixed_sound (a:=517124) (c:=1024) b504.1 c505.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c506 : PLift (scan 518148 1024 s506 s507 = true) := ⟨by decide +kernel⟩
-theorem b506 : R 518148 519172 s507 := fixed_sound (a:=518148) (c:=1024) b505.1 c506.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c507 : PLift (scan 519172 1024 s507 s508 = true) := ⟨by decide +kernel⟩
-theorem b507 : R 519172 520196 s508 := fixed_sound (a:=519172) (c:=1024) b506.1 c507.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c508 : PLift (scan 520196 1024 s508 s509 = true) := ⟨by decide +kernel⟩
-theorem b508 : R 520196 521220 s509 := fixed_sound (a:=520196) (c:=1024) b507.1 c508.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c509 : PLift (scan 521220 1024 s509 s510 = true) := ⟨by decide +kernel⟩
-theorem b509 : R 521220 522244 s510 := fixed_sound (a:=521220) (c:=1024) b508.1 c509.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c510 : PLift (scan 522244 1024 s510 s511 = true) := ⟨by decide +kernel⟩
-theorem b510 : R 522244 523268 s511 := fixed_sound (a:=522244) (c:=1024) b509.1 c510.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c511 : PLift (scan 523268 1024 s511 s512 = true) := ⟨by decide +kernel⟩
-theorem b511 : R 523268 524292 s512 := fixed_sound (a:=523268) (c:=1024) b510.1 c511.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c512 : PLift (scan 524292 1024 s512 s513 = true) := ⟨by decide +kernel⟩
-theorem b512 : R 524292 525316 s513 := fixed_sound (a:=524292) (c:=1024) b511.1 c512.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c513 : PLift (scan 525316 1024 s513 s514 = true) := ⟨by decide +kernel⟩
-theorem b513 : R 525316 526340 s514 := fixed_sound (a:=525316) (c:=1024) b512.1 c513.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c514 : PLift (scan 526340 1024 s514 s515 = true) := ⟨by decide +kernel⟩
-theorem b514 : R 526340 527364 s515 := fixed_sound (a:=526340) (c:=1024) b513.1 c514.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c515 : PLift (scan 527364 1024 s515 s516 = true) := ⟨by decide +kernel⟩
-theorem b515 : R 527364 528388 s516 := fixed_sound (a:=527364) (c:=1024) b514.1 c515.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c516 : PLift (scan 528388 1024 s516 s517 = true) := ⟨by decide +kernel⟩
-theorem b516 : R 528388 529412 s517 := fixed_sound (a:=528388) (c:=1024) b515.1 c516.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c517 : PLift (scan 529412 1024 s517 s518 = true) := ⟨by decide +kernel⟩
-theorem b517 : R 529412 530436 s518 := fixed_sound (a:=529412) (c:=1024) b516.1 c517.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c518 : PLift (scan 530436 1024 s518 s519 = true) := ⟨by decide +kernel⟩
-theorem b518 : R 530436 531460 s519 := fixed_sound (a:=530436) (c:=1024) b517.1 c518.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c519 : PLift (scan 531460 1024 s519 s520 = true) := ⟨by decide +kernel⟩
-theorem b519 : R 531460 532484 s520 := fixed_sound (a:=531460) (c:=1024) b518.1 c519.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c520 : PLift (scan 532484 1024 s520 s521 = true) := ⟨by decide +kernel⟩
-theorem b520 : R 532484 533508 s521 := fixed_sound (a:=532484) (c:=1024) b519.1 c520.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c521 : PLift (scan 533508 1024 s521 s522 = true) := ⟨by decide +kernel⟩
-theorem b521 : R 533508 534532 s522 := fixed_sound (a:=533508) (c:=1024) b520.1 c521.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c522 : PLift (scan 534532 1024 s522 s523 = true) := ⟨by decide +kernel⟩
-theorem b522 : R 534532 535556 s523 := fixed_sound (a:=534532) (c:=1024) b521.1 c522.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c523 : PLift (scan 535556 1024 s523 s524 = true) := ⟨by decide +kernel⟩
-theorem b523 : R 535556 536580 s524 := fixed_sound (a:=535556) (c:=1024) b522.1 c523.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c524 : PLift (scan 536580 1024 s524 s525 = true) := ⟨by decide +kernel⟩
-theorem b524 : R 536580 537604 s525 := fixed_sound (a:=536580) (c:=1024) b523.1 c524.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c525 : PLift (scan 537604 1024 s525 s526 = true) := ⟨by decide +kernel⟩
-theorem b525 : R 537604 538628 s526 := fixed_sound (a:=537604) (c:=1024) b524.1 c525.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c526 : PLift (scan 538628 1024 s526 s527 = true) := ⟨by decide +kernel⟩
-theorem b526 : R 538628 539652 s527 := fixed_sound (a:=538628) (c:=1024) b525.1 c526.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c527 : PLift (scan 539652 1024 s527 s528 = true) := ⟨by decide +kernel⟩
-theorem b527 : R 539652 540676 s528 := fixed_sound (a:=539652) (c:=1024) b526.1 c527.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c528 : PLift (scan 540676 1024 s528 s529 = true) := ⟨by decide +kernel⟩
-theorem b528 : R 540676 541700 s529 := fixed_sound (a:=540676) (c:=1024) b527.1 c528.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c529 : PLift (scan 541700 1024 s529 s530 = true) := ⟨by decide +kernel⟩
-theorem b529 : R 541700 542724 s530 := fixed_sound (a:=541700) (c:=1024) b528.1 c529.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c530 : PLift (scan 542724 1024 s530 s531 = true) := ⟨by decide +kernel⟩
-theorem b530 : R 542724 543748 s531 := fixed_sound (a:=542724) (c:=1024) b529.1 c530.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c531 : PLift (scan 543748 1024 s531 s532 = true) := ⟨by decide +kernel⟩
-theorem b531 : R 543748 544772 s532 := fixed_sound (a:=543748) (c:=1024) b530.1 c531.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c532 : PLift (scan 544772 1024 s532 s533 = true) := ⟨by decide +kernel⟩
-theorem b532 : R 544772 545796 s533 := fixed_sound (a:=544772) (c:=1024) b531.1 c532.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c533 : PLift (scan 545796 1024 s533 s534 = true) := ⟨by decide +kernel⟩
-theorem b533 : R 545796 546820 s534 := fixed_sound (a:=545796) (c:=1024) b532.1 c533.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c534 : PLift (scan 546820 1024 s534 s535 = true) := ⟨by decide +kernel⟩
-theorem b534 : R 546820 547844 s535 := fixed_sound (a:=546820) (c:=1024) b533.1 c534.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c535 : PLift (scan 547844 1024 s535 s536 = true) := ⟨by decide +kernel⟩
-theorem b535 : R 547844 548868 s536 := fixed_sound (a:=547844) (c:=1024) b534.1 c535.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c536 : PLift (scan 548868 1024 s536 s537 = true) := ⟨by decide +kernel⟩
-theorem b536 : R 548868 549892 s537 := fixed_sound (a:=548868) (c:=1024) b535.1 c536.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c537 : PLift (scan 549892 1024 s537 s538 = true) := ⟨by decide +kernel⟩
-theorem b537 : R 549892 550916 s538 := fixed_sound (a:=549892) (c:=1024) b536.1 c537.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c538 : PLift (scan 550916 1024 s538 s539 = true) := ⟨by decide +kernel⟩
-theorem b538 : R 550916 551940 s539 := fixed_sound (a:=550916) (c:=1024) b537.1 c538.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c539 : PLift (scan 551940 1024 s539 s540 = true) := ⟨by decide +kernel⟩
-theorem b539 : R 551940 552964 s540 := fixed_sound (a:=551940) (c:=1024) b538.1 c539.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c540 : PLift (scan 552964 1024 s540 s541 = true) := ⟨by decide +kernel⟩
-theorem b540 : R 552964 553988 s541 := fixed_sound (a:=552964) (c:=1024) b539.1 c540.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c541 : PLift (scan 553988 1024 s541 s542 = true) := ⟨by decide +kernel⟩
-theorem b541 : R 553988 555012 s542 := fixed_sound (a:=553988) (c:=1024) b540.1 c541.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c542 : PLift (scan 555012 1024 s542 s543 = true) := ⟨by decide +kernel⟩
-theorem b542 : R 555012 556036 s543 := fixed_sound (a:=555012) (c:=1024) b541.1 c542.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c543 : PLift (scan 556036 1024 s543 s544 = true) := ⟨by decide +kernel⟩
-theorem b543 : R 556036 557060 s544 := fixed_sound (a:=556036) (c:=1024) b542.1 c543.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c544 : PLift (scan 557060 1024 s544 s545 = true) := ⟨by decide +kernel⟩
-theorem b544 : R 557060 558084 s545 := fixed_sound (a:=557060) (c:=1024) b543.1 c544.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c545 : PLift (scan 558084 1024 s545 s546 = true) := ⟨by decide +kernel⟩
-theorem b545 : R 558084 559108 s546 := fixed_sound (a:=558084) (c:=1024) b544.1 c545.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c546 : PLift (scan 559108 1024 s546 s547 = true) := ⟨by decide +kernel⟩
-theorem b546 : R 559108 560132 s547 := fixed_sound (a:=559108) (c:=1024) b545.1 c546.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c547 : PLift (scan 560132 1024 s547 s548 = true) := ⟨by decide +kernel⟩
-theorem b547 : R 560132 561156 s548 := fixed_sound (a:=560132) (c:=1024) b546.1 c547.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c548 : PLift (scan 561156 1024 s548 s549 = true) := ⟨by decide +kernel⟩
-theorem b548 : R 561156 562180 s549 := fixed_sound (a:=561156) (c:=1024) b547.1 c548.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c549 : PLift (scan 562180 1024 s549 s550 = true) := ⟨by decide +kernel⟩
-theorem b549 : R 562180 563204 s550 := fixed_sound (a:=562180) (c:=1024) b548.1 c549.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c550 : PLift (scan 563204 1024 s550 s551 = true) := ⟨by decide +kernel⟩
-theorem b550 : R 563204 564228 s551 := fixed_sound (a:=563204) (c:=1024) b549.1 c550.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c551 : PLift (scan 564228 1024 s551 s552 = true) := ⟨by decide +kernel⟩
-theorem b551 : R 564228 565252 s552 := fixed_sound (a:=564228) (c:=1024) b550.1 c551.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c552 : PLift (scan 565252 1024 s552 s553 = true) := ⟨by decide +kernel⟩
-theorem b552 : R 565252 566276 s553 := fixed_sound (a:=565252) (c:=1024) b551.1 c552.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c553 : PLift (scan 566276 1024 s553 s554 = true) := ⟨by decide +kernel⟩
-theorem b553 : R 566276 567300 s554 := fixed_sound (a:=566276) (c:=1024) b552.1 c553.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c554 : PLift (scan 567300 1024 s554 s555 = true) := ⟨by decide +kernel⟩
-theorem b554 : R 567300 568324 s555 := fixed_sound (a:=567300) (c:=1024) b553.1 c554.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c555 : PLift (scan 568324 1024 s555 s556 = true) := ⟨by decide +kernel⟩
-theorem b555 : R 568324 569348 s556 := fixed_sound (a:=568324) (c:=1024) b554.1 c555.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c556 : PLift (scan 569348 1024 s556 s557 = true) := ⟨by decide +kernel⟩
-theorem b556 : R 569348 570372 s557 := fixed_sound (a:=569348) (c:=1024) b555.1 c556.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c557 : PLift (scan 570372 1024 s557 s558 = true) := ⟨by decide +kernel⟩
-theorem b557 : R 570372 571396 s558 := fixed_sound (a:=570372) (c:=1024) b556.1 c557.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c558 : PLift (scan 571396 1024 s558 s559 = true) := ⟨by decide +kernel⟩
-theorem b558 : R 571396 572420 s559 := fixed_sound (a:=571396) (c:=1024) b557.1 c558.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c559 : PLift (scan 572420 1024 s559 s560 = true) := ⟨by decide +kernel⟩
-theorem b559 : R 572420 573444 s560 := fixed_sound (a:=572420) (c:=1024) b558.1 c559.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c560 : PLift (scan 573444 1024 s560 s561 = true) := ⟨by decide +kernel⟩
-theorem b560 : R 573444 574468 s561 := fixed_sound (a:=573444) (c:=1024) b559.1 c560.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c561 : PLift (scan 574468 1024 s561 s562 = true) := ⟨by decide +kernel⟩
-theorem b561 : R 574468 575492 s562 := fixed_sound (a:=574468) (c:=1024) b560.1 c561.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c562 : PLift (scan 575492 1024 s562 s563 = true) := ⟨by decide +kernel⟩
-theorem b562 : R 575492 576516 s563 := fixed_sound (a:=575492) (c:=1024) b561.1 c562.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c563 : PLift (scan 576516 1024 s563 s564 = true) := ⟨by decide +kernel⟩
-theorem b563 : R 576516 577540 s564 := fixed_sound (a:=576516) (c:=1024) b562.1 c563.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c564 : PLift (scan 577540 1024 s564 s565 = true) := ⟨by decide +kernel⟩
-theorem b564 : R 577540 578564 s565 := fixed_sound (a:=577540) (c:=1024) b563.1 c564.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c565 : PLift (scan 578564 1024 s565 s566 = true) := ⟨by decide +kernel⟩
-theorem b565 : R 578564 579588 s566 := fixed_sound (a:=578564) (c:=1024) b564.1 c565.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c566 : PLift (scan 579588 1024 s566 s567 = true) := ⟨by decide +kernel⟩
-theorem b566 : R 579588 580612 s567 := fixed_sound (a:=579588) (c:=1024) b565.1 c566.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c567 : PLift (scan 580612 1024 s567 s568 = true) := ⟨by decide +kernel⟩
-theorem b567 : R 580612 581636 s568 := fixed_sound (a:=580612) (c:=1024) b566.1 c567.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c568 : PLift (scan 581636 1024 s568 s569 = true) := ⟨by decide +kernel⟩
-theorem b568 : R 581636 582660 s569 := fixed_sound (a:=581636) (c:=1024) b567.1 c568.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c569 : PLift (scan 582660 1024 s569 s570 = true) := ⟨by decide +kernel⟩
-theorem b569 : R 582660 583684 s570 := fixed_sound (a:=582660) (c:=1024) b568.1 c569.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c570 : PLift (scan 583684 1024 s570 s571 = true) := ⟨by decide +kernel⟩
-theorem b570 : R 583684 584708 s571 := fixed_sound (a:=583684) (c:=1024) b569.1 c570.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c571 : PLift (scan 584708 1024 s571 s572 = true) := ⟨by decide +kernel⟩
-theorem b571 : R 584708 585732 s572 := fixed_sound (a:=584708) (c:=1024) b570.1 c571.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c572 : PLift (scan 585732 1024 s572 s573 = true) := ⟨by decide +kernel⟩
-theorem b572 : R 585732 586756 s573 := fixed_sound (a:=585732) (c:=1024) b571.1 c572.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c573 : PLift (scan 586756 1024 s573 s574 = true) := ⟨by decide +kernel⟩
-theorem b573 : R 586756 587780 s574 := fixed_sound (a:=586756) (c:=1024) b572.1 c573.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c574 : PLift (scan 587780 1024 s574 s575 = true) := ⟨by decide +kernel⟩
-theorem b574 : R 587780 588804 s575 := fixed_sound (a:=587780) (c:=1024) b573.1 c574.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c575 : PLift (scan 588804 1024 s575 s576 = true) := ⟨by decide +kernel⟩
-theorem b575 : R 588804 589828 s576 := fixed_sound (a:=588804) (c:=1024) b574.1 c575.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c576 : PLift (scan 589828 1024 s576 s577 = true) := ⟨by decide +kernel⟩
-theorem b576 : R 589828 590852 s577 := fixed_sound (a:=589828) (c:=1024) b575.1 c576.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c577 : PLift (scan 590852 1024 s577 s578 = true) := ⟨by decide +kernel⟩
-theorem b577 : R 590852 591876 s578 := fixed_sound (a:=590852) (c:=1024) b576.1 c577.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c578 : PLift (scan 591876 1024 s578 s579 = true) := ⟨by decide +kernel⟩
-theorem b578 : R 591876 592900 s579 := fixed_sound (a:=591876) (c:=1024) b577.1 c578.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c579 : PLift (scan 592900 1024 s579 s580 = true) := ⟨by decide +kernel⟩
-theorem b579 : R 592900 593924 s580 := fixed_sound (a:=592900) (c:=1024) b578.1 c579.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c580 : PLift (scan 593924 1024 s580 s581 = true) := ⟨by decide +kernel⟩
-theorem b580 : R 593924 594948 s581 := fixed_sound (a:=593924) (c:=1024) b579.1 c580.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c581 : PLift (scan 594948 1024 s581 s582 = true) := ⟨by decide +kernel⟩
-theorem b581 : R 594948 595972 s582 := fixed_sound (a:=594948) (c:=1024) b580.1 c581.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c582 : PLift (scan 595972 1024 s582 s583 = true) := ⟨by decide +kernel⟩
-theorem b582 : R 595972 596996 s583 := fixed_sound (a:=595972) (c:=1024) b581.1 c582.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c583 : PLift (scan 596996 1024 s583 s584 = true) := ⟨by decide +kernel⟩
-theorem b583 : R 596996 598020 s584 := fixed_sound (a:=596996) (c:=1024) b582.1 c583.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c584 : PLift (scan 598020 1024 s584 s585 = true) := ⟨by decide +kernel⟩
-theorem b584 : R 598020 599044 s585 := fixed_sound (a:=598020) (c:=1024) b583.1 c584.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c585 : PLift (scan 599044 1024 s585 s586 = true) := ⟨by decide +kernel⟩
-theorem b585 : R 599044 600068 s586 := fixed_sound (a:=599044) (c:=1024) b584.1 c585.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c586 : PLift (scan 600068 1024 s586 s587 = true) := ⟨by decide +kernel⟩
-theorem b586 : R 600068 601092 s587 := fixed_sound (a:=600068) (c:=1024) b585.1 c586.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c587 : PLift (scan 601092 1024 s587 s588 = true) := ⟨by decide +kernel⟩
-theorem b587 : R 601092 602116 s588 := fixed_sound (a:=601092) (c:=1024) b586.1 c587.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c588 : PLift (scan 602116 1024 s588 s589 = true) := ⟨by decide +kernel⟩
-theorem b588 : R 602116 603140 s589 := fixed_sound (a:=602116) (c:=1024) b587.1 c588.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c589 : PLift (scan 603140 1024 s589 s590 = true) := ⟨by decide +kernel⟩
-theorem b589 : R 603140 604164 s590 := fixed_sound (a:=603140) (c:=1024) b588.1 c589.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c590 : PLift (scan 604164 1024 s590 s591 = true) := ⟨by decide +kernel⟩
-theorem b590 : R 604164 605188 s591 := fixed_sound (a:=604164) (c:=1024) b589.1 c590.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c591 : PLift (scan 605188 1024 s591 s592 = true) := ⟨by decide +kernel⟩
-theorem b591 : R 605188 606212 s592 := fixed_sound (a:=605188) (c:=1024) b590.1 c591.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c592 : PLift (scan 606212 1024 s592 s593 = true) := ⟨by decide +kernel⟩
-theorem b592 : R 606212 607236 s593 := fixed_sound (a:=606212) (c:=1024) b591.1 c592.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c593 : PLift (scan 607236 1024 s593 s594 = true) := ⟨by decide +kernel⟩
-theorem b593 : R 607236 608260 s594 := fixed_sound (a:=607236) (c:=1024) b592.1 c593.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c594 : PLift (scan 608260 1024 s594 s595 = true) := ⟨by decide +kernel⟩
-theorem b594 : R 608260 609284 s595 := fixed_sound (a:=608260) (c:=1024) b593.1 c594.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c595 : PLift (scan 609284 1024 s595 s596 = true) := ⟨by decide +kernel⟩
-theorem b595 : R 609284 610308 s596 := fixed_sound (a:=609284) (c:=1024) b594.1 c595.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c596 : PLift (scan 610308 1024 s596 s597 = true) := ⟨by decide +kernel⟩
-theorem b596 : R 610308 611332 s597 := fixed_sound (a:=610308) (c:=1024) b595.1 c596.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c597 : PLift (scan 611332 1024 s597 s598 = true) := ⟨by decide +kernel⟩
-theorem b597 : R 611332 612356 s598 := fixed_sound (a:=611332) (c:=1024) b596.1 c597.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c598 : PLift (scan 612356 1024 s598 s599 = true) := ⟨by decide +kernel⟩
-theorem b598 : R 612356 613380 s599 := fixed_sound (a:=612356) (c:=1024) b597.1 c598.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c599 : PLift (scan 613380 1024 s599 s600 = true) := ⟨by decide +kernel⟩
-theorem b599 : R 613380 614404 s600 := fixed_sound (a:=613380) (c:=1024) b598.1 c599.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c600 : PLift (scan 614404 1024 s600 s601 = true) := ⟨by decide +kernel⟩
-theorem b600 : R 614404 615428 s601 := fixed_sound (a:=614404) (c:=1024) b599.1 c600.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c601 : PLift (scan 615428 1024 s601 s602 = true) := ⟨by decide +kernel⟩
-theorem b601 : R 615428 616452 s602 := fixed_sound (a:=615428) (c:=1024) b600.1 c601.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c602 : PLift (scan 616452 1024 s602 s603 = true) := ⟨by decide +kernel⟩
-theorem b602 : R 616452 617476 s603 := fixed_sound (a:=616452) (c:=1024) b601.1 c602.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c603 : PLift (scan 617476 1024 s603 s604 = true) := ⟨by decide +kernel⟩
-theorem b603 : R 617476 618500 s604 := fixed_sound (a:=617476) (c:=1024) b602.1 c603.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c604 : PLift (scan 618500 1024 s604 s605 = true) := ⟨by decide +kernel⟩
-theorem b604 : R 618500 619524 s605 := fixed_sound (a:=618500) (c:=1024) b603.1 c604.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c605 : PLift (scan 619524 1024 s605 s606 = true) := ⟨by decide +kernel⟩
-theorem b605 : R 619524 620548 s606 := fixed_sound (a:=619524) (c:=1024) b604.1 c605.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c606 : PLift (scan 620548 1024 s606 s607 = true) := ⟨by decide +kernel⟩
-theorem b606 : R 620548 621572 s607 := fixed_sound (a:=620548) (c:=1024) b605.1 c606.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c607 : PLift (scan 621572 1024 s607 s608 = true) := ⟨by decide +kernel⟩
-theorem b607 : R 621572 622596 s608 := fixed_sound (a:=621572) (c:=1024) b606.1 c607.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c608 : PLift (scan 622596 1024 s608 s609 = true) := ⟨by decide +kernel⟩
-theorem b608 : R 622596 623620 s609 := fixed_sound (a:=622596) (c:=1024) b607.1 c608.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c609 : PLift (scan 623620 1024 s609 s610 = true) := ⟨by decide +kernel⟩
-theorem b609 : R 623620 624644 s610 := fixed_sound (a:=623620) (c:=1024) b608.1 c609.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c610 : PLift (scan 624644 1024 s610 s611 = true) := ⟨by decide +kernel⟩
-theorem b610 : R 624644 625668 s611 := fixed_sound (a:=624644) (c:=1024) b609.1 c610.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c611 : PLift (scan 625668 1024 s611 s612 = true) := ⟨by decide +kernel⟩
-theorem b611 : R 625668 626692 s612 := fixed_sound (a:=625668) (c:=1024) b610.1 c611.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c612 : PLift (scan 626692 1024 s612 s613 = true) := ⟨by decide +kernel⟩
-theorem b612 : R 626692 627716 s613 := fixed_sound (a:=626692) (c:=1024) b611.1 c612.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c613 : PLift (scan 627716 1024 s613 s614 = true) := ⟨by decide +kernel⟩
-theorem b613 : R 627716 628740 s614 := fixed_sound (a:=627716) (c:=1024) b612.1 c613.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c614 : PLift (scan 628740 1024 s614 s615 = true) := ⟨by decide +kernel⟩
-theorem b614 : R 628740 629764 s615 := fixed_sound (a:=628740) (c:=1024) b613.1 c614.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c615 : PLift (scan 629764 1024 s615 s616 = true) := ⟨by decide +kernel⟩
-theorem b615 : R 629764 630788 s616 := fixed_sound (a:=629764) (c:=1024) b614.1 c615.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c616 : PLift (scan 630788 1024 s616 s617 = true) := ⟨by decide +kernel⟩
-theorem b616 : R 630788 631812 s617 := fixed_sound (a:=630788) (c:=1024) b615.1 c616.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c617 : PLift (scan 631812 1024 s617 s618 = true) := ⟨by decide +kernel⟩
-theorem b617 : R 631812 632836 s618 := fixed_sound (a:=631812) (c:=1024) b616.1 c617.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c618 : PLift (scan 632836 1024 s618 s619 = true) := ⟨by decide +kernel⟩
-theorem b618 : R 632836 633860 s619 := fixed_sound (a:=632836) (c:=1024) b617.1 c618.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c619 : PLift (scan 633860 1024 s619 s620 = true) := ⟨by decide +kernel⟩
-theorem b619 : R 633860 634884 s620 := fixed_sound (a:=633860) (c:=1024) b618.1 c619.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c620 : PLift (scan 634884 1024 s620 s621 = true) := ⟨by decide +kernel⟩
-theorem b620 : R 634884 635908 s621 := fixed_sound (a:=634884) (c:=1024) b619.1 c620.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c621 : PLift (scan 635908 1024 s621 s622 = true) := ⟨by decide +kernel⟩
-theorem b621 : R 635908 636932 s622 := fixed_sound (a:=635908) (c:=1024) b620.1 c621.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c622 : PLift (scan 636932 1024 s622 s623 = true) := ⟨by decide +kernel⟩
-theorem b622 : R 636932 637956 s623 := fixed_sound (a:=636932) (c:=1024) b621.1 c622.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c623 : PLift (scan 637956 1024 s623 s624 = true) := ⟨by decide +kernel⟩
-theorem b623 : R 637956 638980 s624 := fixed_sound (a:=637956) (c:=1024) b622.1 c623.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c624 : PLift (scan 638980 1024 s624 s625 = true) := ⟨by decide +kernel⟩
-theorem b624 : R 638980 640004 s625 := fixed_sound (a:=638980) (c:=1024) b623.1 c624.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c625 : PLift (scan 640004 1024 s625 s626 = true) := ⟨by decide +kernel⟩
-theorem b625 : R 640004 641028 s626 := fixed_sound (a:=640004) (c:=1024) b624.1 c625.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c626 : PLift (scan 641028 1024 s626 s627 = true) := ⟨by decide +kernel⟩
-theorem b626 : R 641028 642052 s627 := fixed_sound (a:=641028) (c:=1024) b625.1 c626.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c627 : PLift (scan 642052 1024 s627 s628 = true) := ⟨by decide +kernel⟩
-theorem b627 : R 642052 643076 s628 := fixed_sound (a:=642052) (c:=1024) b626.1 c627.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c628 : PLift (scan 643076 1024 s628 s629 = true) := ⟨by decide +kernel⟩
-theorem b628 : R 643076 644100 s629 := fixed_sound (a:=643076) (c:=1024) b627.1 c628.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c629 : PLift (scan 644100 1024 s629 s630 = true) := ⟨by decide +kernel⟩
-theorem b629 : R 644100 645124 s630 := fixed_sound (a:=644100) (c:=1024) b628.1 c629.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c630 : PLift (scan 645124 1024 s630 s631 = true) := ⟨by decide +kernel⟩
-theorem b630 : R 645124 646148 s631 := fixed_sound (a:=645124) (c:=1024) b629.1 c630.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c631 : PLift (scan 646148 1024 s631 s632 = true) := ⟨by decide +kernel⟩
-theorem b631 : R 646148 647172 s632 := fixed_sound (a:=646148) (c:=1024) b630.1 c631.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c632 : PLift (scan 647172 1024 s632 s633 = true) := ⟨by decide +kernel⟩
-theorem b632 : R 647172 648196 s633 := fixed_sound (a:=647172) (c:=1024) b631.1 c632.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c633 : PLift (scan 648196 1024 s633 s634 = true) := ⟨by decide +kernel⟩
-theorem b633 : R 648196 649220 s634 := fixed_sound (a:=648196) (c:=1024) b632.1 c633.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c634 : PLift (scan 649220 1024 s634 s635 = true) := ⟨by decide +kernel⟩
-theorem b634 : R 649220 650244 s635 := fixed_sound (a:=649220) (c:=1024) b633.1 c634.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c635 : PLift (scan 650244 1024 s635 s636 = true) := ⟨by decide +kernel⟩
-theorem b635 : R 650244 651268 s636 := fixed_sound (a:=650244) (c:=1024) b634.1 c635.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c636 : PLift (scan 651268 1024 s636 s637 = true) := ⟨by decide +kernel⟩
-theorem b636 : R 651268 652292 s637 := fixed_sound (a:=651268) (c:=1024) b635.1 c636.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c637 : PLift (scan 652292 1024 s637 s638 = true) := ⟨by decide +kernel⟩
-theorem b637 : R 652292 653316 s638 := fixed_sound (a:=652292) (c:=1024) b636.1 c637.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c638 : PLift (scan 653316 1024 s638 s639 = true) := ⟨by decide +kernel⟩
-theorem b638 : R 653316 654340 s639 := fixed_sound (a:=653316) (c:=1024) b637.1 c638.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c639 : PLift (scan 654340 1024 s639 s640 = true) := ⟨by decide +kernel⟩
-theorem b639 : R 654340 655364 s640 := fixed_sound (a:=654340) (c:=1024) b638.1 c639.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c640 : PLift (scan 655364 1024 s640 s641 = true) := ⟨by decide +kernel⟩
-theorem b640 : R 655364 656388 s641 := fixed_sound (a:=655364) (c:=1024) b639.1 c640.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c641 : PLift (scan 656388 1024 s641 s642 = true) := ⟨by decide +kernel⟩
-theorem b641 : R 656388 657412 s642 := fixed_sound (a:=656388) (c:=1024) b640.1 c641.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c642 : PLift (scan 657412 1024 s642 s643 = true) := ⟨by decide +kernel⟩
-theorem b642 : R 657412 658436 s643 := fixed_sound (a:=657412) (c:=1024) b641.1 c642.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c643 : PLift (scan 658436 1024 s643 s644 = true) := ⟨by decide +kernel⟩
-theorem b643 : R 658436 659460 s644 := fixed_sound (a:=658436) (c:=1024) b642.1 c643.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c644 : PLift (scan 659460 1024 s644 s645 = true) := ⟨by decide +kernel⟩
-theorem b644 : R 659460 660484 s645 := fixed_sound (a:=659460) (c:=1024) b643.1 c644.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c645 : PLift (scan 660484 1024 s645 s646 = true) := ⟨by decide +kernel⟩
-theorem b645 : R 660484 661508 s646 := fixed_sound (a:=660484) (c:=1024) b644.1 c645.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c646 : PLift (scan 661508 1024 s646 s647 = true) := ⟨by decide +kernel⟩
-theorem b646 : R 661508 662532 s647 := fixed_sound (a:=661508) (c:=1024) b645.1 c646.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c647 : PLift (scan 662532 1024 s647 s648 = true) := ⟨by decide +kernel⟩
-theorem b647 : R 662532 663556 s648 := fixed_sound (a:=662532) (c:=1024) b646.1 c647.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c648 : PLift (scan 663556 1024 s648 s649 = true) := ⟨by decide +kernel⟩
-theorem b648 : R 663556 664580 s649 := fixed_sound (a:=663556) (c:=1024) b647.1 c648.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c649 : PLift (scan 664580 1024 s649 s650 = true) := ⟨by decide +kernel⟩
-theorem b649 : R 664580 665604 s650 := fixed_sound (a:=664580) (c:=1024) b648.1 c649.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c650 : PLift (scan 665604 1024 s650 s651 = true) := ⟨by decide +kernel⟩
-theorem b650 : R 665604 666628 s651 := fixed_sound (a:=665604) (c:=1024) b649.1 c650.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c651 : PLift (scan 666628 1024 s651 s652 = true) := ⟨by decide +kernel⟩
-theorem b651 : R 666628 667652 s652 := fixed_sound (a:=666628) (c:=1024) b650.1 c651.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c652 : PLift (scan 667652 1024 s652 s653 = true) := ⟨by decide +kernel⟩
-theorem b652 : R 667652 668676 s653 := fixed_sound (a:=667652) (c:=1024) b651.1 c652.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c653 : PLift (scan 668676 1024 s653 s654 = true) := ⟨by decide +kernel⟩
-theorem b653 : R 668676 669700 s654 := fixed_sound (a:=668676) (c:=1024) b652.1 c653.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c654 : PLift (scan 669700 1024 s654 s655 = true) := ⟨by decide +kernel⟩
-theorem b654 : R 669700 670724 s655 := fixed_sound (a:=669700) (c:=1024) b653.1 c654.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c655 : PLift (scan 670724 1024 s655 s656 = true) := ⟨by decide +kernel⟩
-theorem b655 : R 670724 671748 s656 := fixed_sound (a:=670724) (c:=1024) b654.1 c655.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c656 : PLift (scan 671748 1024 s656 s657 = true) := ⟨by decide +kernel⟩
-theorem b656 : R 671748 672772 s657 := fixed_sound (a:=671748) (c:=1024) b655.1 c656.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c657 : PLift (scan 672772 1024 s657 s658 = true) := ⟨by decide +kernel⟩
-theorem b657 : R 672772 673796 s658 := fixed_sound (a:=672772) (c:=1024) b656.1 c657.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c658 : PLift (scan 673796 1024 s658 s659 = true) := ⟨by decide +kernel⟩
-theorem b658 : R 673796 674820 s659 := fixed_sound (a:=673796) (c:=1024) b657.1 c658.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c659 : PLift (scan 674820 1024 s659 s660 = true) := ⟨by decide +kernel⟩
-theorem b659 : R 674820 675844 s660 := fixed_sound (a:=674820) (c:=1024) b658.1 c659.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c660 : PLift (scan 675844 1024 s660 s661 = true) := ⟨by decide +kernel⟩
-theorem b660 : R 675844 676868 s661 := fixed_sound (a:=675844) (c:=1024) b659.1 c660.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c661 : PLift (scan 676868 1024 s661 s662 = true) := ⟨by decide +kernel⟩
-theorem b661 : R 676868 677892 s662 := fixed_sound (a:=676868) (c:=1024) b660.1 c661.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c662 : PLift (scan 677892 1024 s662 s663 = true) := ⟨by decide +kernel⟩
-theorem b662 : R 677892 678916 s663 := fixed_sound (a:=677892) (c:=1024) b661.1 c662.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c663 : PLift (scan 678916 1024 s663 s664 = true) := ⟨by decide +kernel⟩
-theorem b663 : R 678916 679940 s664 := fixed_sound (a:=678916) (c:=1024) b662.1 c663.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c664 : PLift (scan 679940 1024 s664 s665 = true) := ⟨by decide +kernel⟩
-theorem b664 : R 679940 680964 s665 := fixed_sound (a:=679940) (c:=1024) b663.1 c664.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c665 : PLift (scan 680964 1024 s665 s666 = true) := ⟨by decide +kernel⟩
-theorem b665 : R 680964 681988 s666 := fixed_sound (a:=680964) (c:=1024) b664.1 c665.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c666 : PLift (scan 681988 1024 s666 s667 = true) := ⟨by decide +kernel⟩
-theorem b666 : R 681988 683012 s667 := fixed_sound (a:=681988) (c:=1024) b665.1 c666.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c667 : PLift (scan 683012 1024 s667 s668 = true) := ⟨by decide +kernel⟩
-theorem b667 : R 683012 684036 s668 := fixed_sound (a:=683012) (c:=1024) b666.1 c667.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c668 : PLift (scan 684036 1024 s668 s669 = true) := ⟨by decide +kernel⟩
-theorem b668 : R 684036 685060 s669 := fixed_sound (a:=684036) (c:=1024) b667.1 c668.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c669 : PLift (scan 685060 1024 s669 s670 = true) := ⟨by decide +kernel⟩
-theorem b669 : R 685060 686084 s670 := fixed_sound (a:=685060) (c:=1024) b668.1 c669.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c670 : PLift (scan 686084 1024 s670 s671 = true) := ⟨by decide +kernel⟩
-theorem b670 : R 686084 687108 s671 := fixed_sound (a:=686084) (c:=1024) b669.1 c670.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c671 : PLift (scan 687108 1024 s671 s672 = true) := ⟨by decide +kernel⟩
-theorem b671 : R 687108 688132 s672 := fixed_sound (a:=687108) (c:=1024) b670.1 c671.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c672 : PLift (scan 688132 1024 s672 s673 = true) := ⟨by decide +kernel⟩
-theorem b672 : R 688132 689156 s673 := fixed_sound (a:=688132) (c:=1024) b671.1 c672.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c673 : PLift (scan 689156 1024 s673 s674 = true) := ⟨by decide +kernel⟩
-theorem b673 : R 689156 690180 s674 := fixed_sound (a:=689156) (c:=1024) b672.1 c673.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c674 : PLift (scan 690180 1024 s674 s675 = true) := ⟨by decide +kernel⟩
-theorem b674 : R 690180 691204 s675 := fixed_sound (a:=690180) (c:=1024) b673.1 c674.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c675 : PLift (scan 691204 1024 s675 s676 = true) := ⟨by decide +kernel⟩
-theorem b675 : R 691204 692228 s676 := fixed_sound (a:=691204) (c:=1024) b674.1 c675.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c676 : PLift (scan 692228 1024 s676 s677 = true) := ⟨by decide +kernel⟩
-theorem b676 : R 692228 693252 s677 := fixed_sound (a:=692228) (c:=1024) b675.1 c676.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c677 : PLift (scan 693252 1024 s677 s678 = true) := ⟨by decide +kernel⟩
-theorem b677 : R 693252 694276 s678 := fixed_sound (a:=693252) (c:=1024) b676.1 c677.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c678 : PLift (scan 694276 1024 s678 s679 = true) := ⟨by decide +kernel⟩
-theorem b678 : R 694276 695300 s679 := fixed_sound (a:=694276) (c:=1024) b677.1 c678.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c679 : PLift (scan 695300 1024 s679 s680 = true) := ⟨by decide +kernel⟩
-theorem b679 : R 695300 696324 s680 := fixed_sound (a:=695300) (c:=1024) b678.1 c679.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c680 : PLift (scan 696324 1024 s680 s681 = true) := ⟨by decide +kernel⟩
-theorem b680 : R 696324 697348 s681 := fixed_sound (a:=696324) (c:=1024) b679.1 c680.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c681 : PLift (scan 697348 1024 s681 s682 = true) := ⟨by decide +kernel⟩
-theorem b681 : R 697348 698372 s682 := fixed_sound (a:=697348) (c:=1024) b680.1 c681.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c682 : PLift (scan 698372 1024 s682 s683 = true) := ⟨by decide +kernel⟩
-theorem b682 : R 698372 699396 s683 := fixed_sound (a:=698372) (c:=1024) b681.1 c682.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c683 : PLift (scan 699396 1024 s683 s684 = true) := ⟨by decide +kernel⟩
-theorem b683 : R 699396 700420 s684 := fixed_sound (a:=699396) (c:=1024) b682.1 c683.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c684 : PLift (scan 700420 1024 s684 s685 = true) := ⟨by decide +kernel⟩
-theorem b684 : R 700420 701444 s685 := fixed_sound (a:=700420) (c:=1024) b683.1 c684.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c685 : PLift (scan 701444 1024 s685 s686 = true) := ⟨by decide +kernel⟩
-theorem b685 : R 701444 702468 s686 := fixed_sound (a:=701444) (c:=1024) b684.1 c685.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c686 : PLift (scan 702468 1024 s686 s687 = true) := ⟨by decide +kernel⟩
-theorem b686 : R 702468 703492 s687 := fixed_sound (a:=702468) (c:=1024) b685.1 c686.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c687 : PLift (scan 703492 1024 s687 s688 = true) := ⟨by decide +kernel⟩
-theorem b687 : R 703492 704516 s688 := fixed_sound (a:=703492) (c:=1024) b686.1 c687.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c688 : PLift (scan 704516 1024 s688 s689 = true) := ⟨by decide +kernel⟩
-theorem b688 : R 704516 705540 s689 := fixed_sound (a:=704516) (c:=1024) b687.1 c688.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c689 : PLift (scan 705540 1024 s689 s690 = true) := ⟨by decide +kernel⟩
-theorem b689 : R 705540 706564 s690 := fixed_sound (a:=705540) (c:=1024) b688.1 c689.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c690 : PLift (scan 706564 1024 s690 s691 = true) := ⟨by decide +kernel⟩
-theorem b690 : R 706564 707588 s691 := fixed_sound (a:=706564) (c:=1024) b689.1 c690.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c691 : PLift (scan 707588 1024 s691 s692 = true) := ⟨by decide +kernel⟩
-theorem b691 : R 707588 708612 s692 := fixed_sound (a:=707588) (c:=1024) b690.1 c691.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c692 : PLift (scan 708612 1024 s692 s693 = true) := ⟨by decide +kernel⟩
-theorem b692 : R 708612 709636 s693 := fixed_sound (a:=708612) (c:=1024) b691.1 c692.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c693 : PLift (scan 709636 1024 s693 s694 = true) := ⟨by decide +kernel⟩
-theorem b693 : R 709636 710660 s694 := fixed_sound (a:=709636) (c:=1024) b692.1 c693.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c694 : PLift (scan 710660 1024 s694 s695 = true) := ⟨by decide +kernel⟩
-theorem b694 : R 710660 711684 s695 := fixed_sound (a:=710660) (c:=1024) b693.1 c694.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c695 : PLift (scan 711684 1024 s695 s696 = true) := ⟨by decide +kernel⟩
-theorem b695 : R 711684 712708 s696 := fixed_sound (a:=711684) (c:=1024) b694.1 c695.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c696 : PLift (scan 712708 1024 s696 s697 = true) := ⟨by decide +kernel⟩
-theorem b696 : R 712708 713732 s697 := fixed_sound (a:=712708) (c:=1024) b695.1 c696.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c697 : PLift (scan 713732 1024 s697 s698 = true) := ⟨by decide +kernel⟩
-theorem b697 : R 713732 714756 s698 := fixed_sound (a:=713732) (c:=1024) b696.1 c697.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c698 : PLift (scan 714756 1024 s698 s699 = true) := ⟨by decide +kernel⟩
-theorem b698 : R 714756 715780 s699 := fixed_sound (a:=714756) (c:=1024) b697.1 c698.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c699 : PLift (scan 715780 1024 s699 s700 = true) := ⟨by decide +kernel⟩
-theorem b699 : R 715780 716804 s700 := fixed_sound (a:=715780) (c:=1024) b698.1 c699.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c700 : PLift (scan 716804 1024 s700 s701 = true) := ⟨by decide +kernel⟩
-theorem b700 : R 716804 717828 s701 := fixed_sound (a:=716804) (c:=1024) b699.1 c700.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c701 : PLift (scan 717828 1024 s701 s702 = true) := ⟨by decide +kernel⟩
-theorem b701 : R 717828 718852 s702 := fixed_sound (a:=717828) (c:=1024) b700.1 c701.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c702 : PLift (scan 718852 1024 s702 s703 = true) := ⟨by decide +kernel⟩
-theorem b702 : R 718852 719876 s703 := fixed_sound (a:=718852) (c:=1024) b701.1 c702.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c703 : PLift (scan 719876 1024 s703 s704 = true) := ⟨by decide +kernel⟩
-theorem b703 : R 719876 720900 s704 := fixed_sound (a:=719876) (c:=1024) b702.1 c703.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c704 : PLift (scan 720900 1024 s704 s705 = true) := ⟨by decide +kernel⟩
-theorem b704 : R 720900 721924 s705 := fixed_sound (a:=720900) (c:=1024) b703.1 c704.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c705 : PLift (scan 721924 1024 s705 s706 = true) := ⟨by decide +kernel⟩
-theorem b705 : R 721924 722948 s706 := fixed_sound (a:=721924) (c:=1024) b704.1 c705.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c706 : PLift (scan 722948 1024 s706 s707 = true) := ⟨by decide +kernel⟩
-theorem b706 : R 722948 723972 s707 := fixed_sound (a:=722948) (c:=1024) b705.1 c706.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c707 : PLift (scan 723972 1024 s707 s708 = true) := ⟨by decide +kernel⟩
-theorem b707 : R 723972 724996 s708 := fixed_sound (a:=723972) (c:=1024) b706.1 c707.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c708 : PLift (scan 724996 1024 s708 s709 = true) := ⟨by decide +kernel⟩
-theorem b708 : R 724996 726020 s709 := fixed_sound (a:=724996) (c:=1024) b707.1 c708.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c709 : PLift (scan 726020 1024 s709 s710 = true) := ⟨by decide +kernel⟩
-theorem b709 : R 726020 727044 s710 := fixed_sound (a:=726020) (c:=1024) b708.1 c709.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c710 : PLift (scan 727044 1024 s710 s711 = true) := ⟨by decide +kernel⟩
-theorem b710 : R 727044 728068 s711 := fixed_sound (a:=727044) (c:=1024) b709.1 c710.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c711 : PLift (scan 728068 1024 s711 s712 = true) := ⟨by decide +kernel⟩
-theorem b711 : R 728068 729092 s712 := fixed_sound (a:=728068) (c:=1024) b710.1 c711.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c712 : PLift (scan 729092 1024 s712 s713 = true) := ⟨by decide +kernel⟩
-theorem b712 : R 729092 730116 s713 := fixed_sound (a:=729092) (c:=1024) b711.1 c712.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c713 : PLift (scan 730116 1024 s713 s714 = true) := ⟨by decide +kernel⟩
-theorem b713 : R 730116 731140 s714 := fixed_sound (a:=730116) (c:=1024) b712.1 c713.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c714 : PLift (scan 731140 1024 s714 s715 = true) := ⟨by decide +kernel⟩
-theorem b714 : R 731140 732164 s715 := fixed_sound (a:=731140) (c:=1024) b713.1 c714.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c715 : PLift (scan 732164 1024 s715 s716 = true) := ⟨by decide +kernel⟩
-theorem b715 : R 732164 733188 s716 := fixed_sound (a:=732164) (c:=1024) b714.1 c715.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c716 : PLift (scan 733188 1024 s716 s717 = true) := ⟨by decide +kernel⟩
-theorem b716 : R 733188 734212 s717 := fixed_sound (a:=733188) (c:=1024) b715.1 c716.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c717 : PLift (scan 734212 1024 s717 s718 = true) := ⟨by decide +kernel⟩
-theorem b717 : R 734212 735236 s718 := fixed_sound (a:=734212) (c:=1024) b716.1 c717.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c718 : PLift (scan 735236 1024 s718 s719 = true) := ⟨by decide +kernel⟩
-theorem b718 : R 735236 736260 s719 := fixed_sound (a:=735236) (c:=1024) b717.1 c718.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c719 : PLift (scan 736260 1024 s719 s720 = true) := ⟨by decide +kernel⟩
-theorem b719 : R 736260 737284 s720 := fixed_sound (a:=736260) (c:=1024) b718.1 c719.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c720 : PLift (scan 737284 1024 s720 s721 = true) := ⟨by decide +kernel⟩
-theorem b720 : R 737284 738308 s721 := fixed_sound (a:=737284) (c:=1024) b719.1 c720.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c721 : PLift (scan 738308 1024 s721 s722 = true) := ⟨by decide +kernel⟩
-theorem b721 : R 738308 739332 s722 := fixed_sound (a:=738308) (c:=1024) b720.1 c721.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c722 : PLift (scan 739332 1024 s722 s723 = true) := ⟨by decide +kernel⟩
-theorem b722 : R 739332 740356 s723 := fixed_sound (a:=739332) (c:=1024) b721.1 c722.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c723 : PLift (scan 740356 1024 s723 s724 = true) := ⟨by decide +kernel⟩
-theorem b723 : R 740356 741380 s724 := fixed_sound (a:=740356) (c:=1024) b722.1 c723.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c724 : PLift (scan 741380 1024 s724 s725 = true) := ⟨by decide +kernel⟩
-theorem b724 : R 741380 742404 s725 := fixed_sound (a:=741380) (c:=1024) b723.1 c724.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c725 : PLift (scan 742404 1024 s725 s726 = true) := ⟨by decide +kernel⟩
-theorem b725 : R 742404 743428 s726 := fixed_sound (a:=742404) (c:=1024) b724.1 c725.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c726 : PLift (scan 743428 1024 s726 s727 = true) := ⟨by decide +kernel⟩
-theorem b726 : R 743428 744452 s727 := fixed_sound (a:=743428) (c:=1024) b725.1 c726.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c727 : PLift (scan 744452 1024 s727 s728 = true) := ⟨by decide +kernel⟩
-theorem b727 : R 744452 745476 s728 := fixed_sound (a:=744452) (c:=1024) b726.1 c727.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c728 : PLift (scan 745476 1024 s728 s729 = true) := ⟨by decide +kernel⟩
-theorem b728 : R 745476 746500 s729 := fixed_sound (a:=745476) (c:=1024) b727.1 c728.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c729 : PLift (scan 746500 1024 s729 s730 = true) := ⟨by decide +kernel⟩
-theorem b729 : R 746500 747524 s730 := fixed_sound (a:=746500) (c:=1024) b728.1 c729.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c730 : PLift (scan 747524 1024 s730 s731 = true) := ⟨by decide +kernel⟩
-theorem b730 : R 747524 748548 s731 := fixed_sound (a:=747524) (c:=1024) b729.1 c730.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c731 : PLift (scan 748548 1024 s731 s732 = true) := ⟨by decide +kernel⟩
-theorem b731 : R 748548 749572 s732 := fixed_sound (a:=748548) (c:=1024) b730.1 c731.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c732 : PLift (scan 749572 1024 s732 s733 = true) := ⟨by decide +kernel⟩
-theorem b732 : R 749572 750596 s733 := fixed_sound (a:=749572) (c:=1024) b731.1 c732.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c733 : PLift (scan 750596 1024 s733 s734 = true) := ⟨by decide +kernel⟩
-theorem b733 : R 750596 751620 s734 := fixed_sound (a:=750596) (c:=1024) b732.1 c733.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c734 : PLift (scan 751620 1024 s734 s735 = true) := ⟨by decide +kernel⟩
-theorem b734 : R 751620 752644 s735 := fixed_sound (a:=751620) (c:=1024) b733.1 c734.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c735 : PLift (scan 752644 1024 s735 s736 = true) := ⟨by decide +kernel⟩
-theorem b735 : R 752644 753668 s736 := fixed_sound (a:=752644) (c:=1024) b734.1 c735.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c736 : PLift (scan 753668 1024 s736 s737 = true) := ⟨by decide +kernel⟩
-theorem b736 : R 753668 754692 s737 := fixed_sound (a:=753668) (c:=1024) b735.1 c736.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c737 : PLift (scan 754692 1024 s737 s738 = true) := ⟨by decide +kernel⟩
-theorem b737 : R 754692 755716 s738 := fixed_sound (a:=754692) (c:=1024) b736.1 c737.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c738 : PLift (scan 755716 1024 s738 s739 = true) := ⟨by decide +kernel⟩
-theorem b738 : R 755716 756740 s739 := fixed_sound (a:=755716) (c:=1024) b737.1 c738.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c739 : PLift (scan 756740 1024 s739 s740 = true) := ⟨by decide +kernel⟩
-theorem b739 : R 756740 757764 s740 := fixed_sound (a:=756740) (c:=1024) b738.1 c739.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c740 : PLift (scan 757764 1024 s740 s741 = true) := ⟨by decide +kernel⟩
-theorem b740 : R 757764 758788 s741 := fixed_sound (a:=757764) (c:=1024) b739.1 c740.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c741 : PLift (scan 758788 1024 s741 s742 = true) := ⟨by decide +kernel⟩
-theorem b741 : R 758788 759812 s742 := fixed_sound (a:=758788) (c:=1024) b740.1 c741.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c742 : PLift (scan 759812 1024 s742 s743 = true) := ⟨by decide +kernel⟩
-theorem b742 : R 759812 760836 s743 := fixed_sound (a:=759812) (c:=1024) b741.1 c742.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c743 : PLift (scan 760836 1024 s743 s744 = true) := ⟨by decide +kernel⟩
-theorem b743 : R 760836 761860 s744 := fixed_sound (a:=760836) (c:=1024) b742.1 c743.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c744 : PLift (scan 761860 1024 s744 s745 = true) := ⟨by decide +kernel⟩
-theorem b744 : R 761860 762884 s745 := fixed_sound (a:=761860) (c:=1024) b743.1 c744.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c745 : PLift (scan 762884 1024 s745 s746 = true) := ⟨by decide +kernel⟩
-theorem b745 : R 762884 763908 s746 := fixed_sound (a:=762884) (c:=1024) b744.1 c745.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c746 : PLift (scan 763908 1024 s746 s747 = true) := ⟨by decide +kernel⟩
-theorem b746 : R 763908 764932 s747 := fixed_sound (a:=763908) (c:=1024) b745.1 c746.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c747 : PLift (scan 764932 1024 s747 s748 = true) := ⟨by decide +kernel⟩
-theorem b747 : R 764932 765956 s748 := fixed_sound (a:=764932) (c:=1024) b746.1 c747.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c748 : PLift (scan 765956 1024 s748 s749 = true) := ⟨by decide +kernel⟩
-theorem b748 : R 765956 766980 s749 := fixed_sound (a:=765956) (c:=1024) b747.1 c748.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c749 : PLift (scan 766980 1024 s749 s750 = true) := ⟨by decide +kernel⟩
-theorem b749 : R 766980 768004 s750 := fixed_sound (a:=766980) (c:=1024) b748.1 c749.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c750 : PLift (scan 768004 1024 s750 s751 = true) := ⟨by decide +kernel⟩
-theorem b750 : R 768004 769028 s751 := fixed_sound (a:=768004) (c:=1024) b749.1 c750.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c751 : PLift (scan 769028 1024 s751 s752 = true) := ⟨by decide +kernel⟩
-theorem b751 : R 769028 770052 s752 := fixed_sound (a:=769028) (c:=1024) b750.1 c751.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c752 : PLift (scan 770052 1024 s752 s753 = true) := ⟨by decide +kernel⟩
-theorem b752 : R 770052 771076 s753 := fixed_sound (a:=770052) (c:=1024) b751.1 c752.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c753 : PLift (scan 771076 1024 s753 s754 = true) := ⟨by decide +kernel⟩
-theorem b753 : R 771076 772100 s754 := fixed_sound (a:=771076) (c:=1024) b752.1 c753.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c754 : PLift (scan 772100 1024 s754 s755 = true) := ⟨by decide +kernel⟩
-theorem b754 : R 772100 773124 s755 := fixed_sound (a:=772100) (c:=1024) b753.1 c754.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c755 : PLift (scan 773124 1024 s755 s756 = true) := ⟨by decide +kernel⟩
-theorem b755 : R 773124 774148 s756 := fixed_sound (a:=773124) (c:=1024) b754.1 c755.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c756 : PLift (scan 774148 1024 s756 s757 = true) := ⟨by decide +kernel⟩
-theorem b756 : R 774148 775172 s757 := fixed_sound (a:=774148) (c:=1024) b755.1 c756.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c757 : PLift (scan 775172 1024 s757 s758 = true) := ⟨by decide +kernel⟩
-theorem b757 : R 775172 776196 s758 := fixed_sound (a:=775172) (c:=1024) b756.1 c757.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c758 : PLift (scan 776196 1024 s758 s759 = true) := ⟨by decide +kernel⟩
-theorem b758 : R 776196 777220 s759 := fixed_sound (a:=776196) (c:=1024) b757.1 c758.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c759 : PLift (scan 777220 1024 s759 s760 = true) := ⟨by decide +kernel⟩
-theorem b759 : R 777220 778244 s760 := fixed_sound (a:=777220) (c:=1024) b758.1 c759.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c760 : PLift (scan 778244 1024 s760 s761 = true) := ⟨by decide +kernel⟩
-theorem b760 : R 778244 779268 s761 := fixed_sound (a:=778244) (c:=1024) b759.1 c760.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c761 : PLift (scan 779268 1024 s761 s762 = true) := ⟨by decide +kernel⟩
-theorem b761 : R 779268 780292 s762 := fixed_sound (a:=779268) (c:=1024) b760.1 c761.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c762 : PLift (scan 780292 1024 s762 s763 = true) := ⟨by decide +kernel⟩
-theorem b762 : R 780292 781316 s763 := fixed_sound (a:=780292) (c:=1024) b761.1 c762.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c763 : PLift (scan 781316 1024 s763 s764 = true) := ⟨by decide +kernel⟩
-theorem b763 : R 781316 782340 s764 := fixed_sound (a:=781316) (c:=1024) b762.1 c763.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c764 : PLift (scan 782340 1024 s764 s765 = true) := ⟨by decide +kernel⟩
-theorem b764 : R 782340 783364 s765 := fixed_sound (a:=782340) (c:=1024) b763.1 c764.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c765 : PLift (scan 783364 1024 s765 s766 = true) := ⟨by decide +kernel⟩
-theorem b765 : R 783364 784388 s766 := fixed_sound (a:=783364) (c:=1024) b764.1 c765.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c766 : PLift (scan 784388 1024 s766 s767 = true) := ⟨by decide +kernel⟩
-theorem b766 : R 784388 785412 s767 := fixed_sound (a:=784388) (c:=1024) b765.1 c766.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c767 : PLift (scan 785412 1024 s767 s768 = true) := ⟨by decide +kernel⟩
-theorem b767 : R 785412 786436 s768 := fixed_sound (a:=785412) (c:=1024) b766.1 c767.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c768 : PLift (scan 786436 1024 s768 s769 = true) := ⟨by decide +kernel⟩
-theorem b768 : R 786436 787460 s769 := fixed_sound (a:=786436) (c:=1024) b767.1 c768.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c769 : PLift (scan 787460 1024 s769 s770 = true) := ⟨by decide +kernel⟩
-theorem b769 : R 787460 788484 s770 := fixed_sound (a:=787460) (c:=1024) b768.1 c769.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c770 : PLift (scan 788484 1024 s770 s771 = true) := ⟨by decide +kernel⟩
-theorem b770 : R 788484 789508 s771 := fixed_sound (a:=788484) (c:=1024) b769.1 c770.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c771 : PLift (scan 789508 1024 s771 s772 = true) := ⟨by decide +kernel⟩
-theorem b771 : R 789508 790532 s772 := fixed_sound (a:=789508) (c:=1024) b770.1 c771.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c772 : PLift (scan 790532 1024 s772 s773 = true) := ⟨by decide +kernel⟩
-theorem b772 : R 790532 791556 s773 := fixed_sound (a:=790532) (c:=1024) b771.1 c772.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c773 : PLift (scan 791556 1024 s773 s774 = true) := ⟨by decide +kernel⟩
-theorem b773 : R 791556 792580 s774 := fixed_sound (a:=791556) (c:=1024) b772.1 c773.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c774 : PLift (scan 792580 1024 s774 s775 = true) := ⟨by decide +kernel⟩
-theorem b774 : R 792580 793604 s775 := fixed_sound (a:=792580) (c:=1024) b773.1 c774.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c775 : PLift (scan 793604 1024 s775 s776 = true) := ⟨by decide +kernel⟩
-theorem b775 : R 793604 794628 s776 := fixed_sound (a:=793604) (c:=1024) b774.1 c775.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c776 : PLift (scan 794628 1024 s776 s777 = true) := ⟨by decide +kernel⟩
-theorem b776 : R 794628 795652 s777 := fixed_sound (a:=794628) (c:=1024) b775.1 c776.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c777 : PLift (scan 795652 1024 s777 s778 = true) := ⟨by decide +kernel⟩
-theorem b777 : R 795652 796676 s778 := fixed_sound (a:=795652) (c:=1024) b776.1 c777.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c778 : PLift (scan 796676 1024 s778 s779 = true) := ⟨by decide +kernel⟩
-theorem b778 : R 796676 797700 s779 := fixed_sound (a:=796676) (c:=1024) b777.1 c778.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c779 : PLift (scan 797700 1024 s779 s780 = true) := ⟨by decide +kernel⟩
-theorem b779 : R 797700 798724 s780 := fixed_sound (a:=797700) (c:=1024) b778.1 c779.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c780 : PLift (scan 798724 1024 s780 s781 = true) := ⟨by decide +kernel⟩
-theorem b780 : R 798724 799748 s781 := fixed_sound (a:=798724) (c:=1024) b779.1 c780.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c781 : PLift (scan 799748 1024 s781 s782 = true) := ⟨by decide +kernel⟩
-theorem b781 : R 799748 800772 s782 := fixed_sound (a:=799748) (c:=1024) b780.1 c781.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c782 : PLift (scan 800772 1024 s782 s783 = true) := ⟨by decide +kernel⟩
-theorem b782 : R 800772 801796 s783 := fixed_sound (a:=800772) (c:=1024) b781.1 c782.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c783 : PLift (scan 801796 1024 s783 s784 = true) := ⟨by decide +kernel⟩
-theorem b783 : R 801796 802820 s784 := fixed_sound (a:=801796) (c:=1024) b782.1 c783.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c784 : PLift (scan 802820 1024 s784 s785 = true) := ⟨by decide +kernel⟩
-theorem b784 : R 802820 803844 s785 := fixed_sound (a:=802820) (c:=1024) b783.1 c784.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c785 : PLift (scan 803844 1024 s785 s786 = true) := ⟨by decide +kernel⟩
-theorem b785 : R 803844 804868 s786 := fixed_sound (a:=803844) (c:=1024) b784.1 c785.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c786 : PLift (scan 804868 1024 s786 s787 = true) := ⟨by decide +kernel⟩
-theorem b786 : R 804868 805892 s787 := fixed_sound (a:=804868) (c:=1024) b785.1 c786.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c787 : PLift (scan 805892 1024 s787 s788 = true) := ⟨by decide +kernel⟩
-theorem b787 : R 805892 806916 s788 := fixed_sound (a:=805892) (c:=1024) b786.1 c787.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c788 : PLift (scan 806916 1024 s788 s789 = true) := ⟨by decide +kernel⟩
-theorem b788 : R 806916 807940 s789 := fixed_sound (a:=806916) (c:=1024) b787.1 c788.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c789 : PLift (scan 807940 1024 s789 s790 = true) := ⟨by decide +kernel⟩
-theorem b789 : R 807940 808964 s790 := fixed_sound (a:=807940) (c:=1024) b788.1 c789.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c790 : PLift (scan 808964 1024 s790 s791 = true) := ⟨by decide +kernel⟩
-theorem b790 : R 808964 809988 s791 := fixed_sound (a:=808964) (c:=1024) b789.1 c790.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c791 : PLift (scan 809988 1024 s791 s792 = true) := ⟨by decide +kernel⟩
-theorem b791 : R 809988 811012 s792 := fixed_sound (a:=809988) (c:=1024) b790.1 c791.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c792 : PLift (scan 811012 1024 s792 s793 = true) := ⟨by decide +kernel⟩
-theorem b792 : R 811012 812036 s793 := fixed_sound (a:=811012) (c:=1024) b791.1 c792.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c793 : PLift (scan 812036 1024 s793 s794 = true) := ⟨by decide +kernel⟩
-theorem b793 : R 812036 813060 s794 := fixed_sound (a:=812036) (c:=1024) b792.1 c793.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c794 : PLift (scan 813060 1024 s794 s795 = true) := ⟨by decide +kernel⟩
-theorem b794 : R 813060 814084 s795 := fixed_sound (a:=813060) (c:=1024) b793.1 c794.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c795 : PLift (scan 814084 1024 s795 s796 = true) := ⟨by decide +kernel⟩
-theorem b795 : R 814084 815108 s796 := fixed_sound (a:=814084) (c:=1024) b794.1 c795.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c796 : PLift (scan 815108 1024 s796 s797 = true) := ⟨by decide +kernel⟩
-theorem b796 : R 815108 816132 s797 := fixed_sound (a:=815108) (c:=1024) b795.1 c796.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c797 : PLift (scan 816132 1024 s797 s798 = true) := ⟨by decide +kernel⟩
-theorem b797 : R 816132 817156 s798 := fixed_sound (a:=816132) (c:=1024) b796.1 c797.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c798 : PLift (scan 817156 1024 s798 s799 = true) := ⟨by decide +kernel⟩
-theorem b798 : R 817156 818180 s799 := fixed_sound (a:=817156) (c:=1024) b797.1 c798.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c799 : PLift (scan 818180 1024 s799 s800 = true) := ⟨by decide +kernel⟩
-theorem b799 : R 818180 819204 s800 := fixed_sound (a:=818180) (c:=1024) b798.1 c799.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c800 : PLift (scan 819204 1024 s800 s801 = true) := ⟨by decide +kernel⟩
-theorem b800 : R 819204 820228 s801 := fixed_sound (a:=819204) (c:=1024) b799.1 c800.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c801 : PLift (scan 820228 1024 s801 s802 = true) := ⟨by decide +kernel⟩
-theorem b801 : R 820228 821252 s802 := fixed_sound (a:=820228) (c:=1024) b800.1 c801.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c802 : PLift (scan 821252 1024 s802 s803 = true) := ⟨by decide +kernel⟩
-theorem b802 : R 821252 822276 s803 := fixed_sound (a:=821252) (c:=1024) b801.1 c802.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c803 : PLift (scan 822276 1024 s803 s804 = true) := ⟨by decide +kernel⟩
-theorem b803 : R 822276 823300 s804 := fixed_sound (a:=822276) (c:=1024) b802.1 c803.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c804 : PLift (scan 823300 1024 s804 s805 = true) := ⟨by decide +kernel⟩
-theorem b804 : R 823300 824324 s805 := fixed_sound (a:=823300) (c:=1024) b803.1 c804.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c805 : PLift (scan 824324 1024 s805 s806 = true) := ⟨by decide +kernel⟩
-theorem b805 : R 824324 825348 s806 := fixed_sound (a:=824324) (c:=1024) b804.1 c805.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c806 : PLift (scan 825348 1024 s806 s807 = true) := ⟨by decide +kernel⟩
-theorem b806 : R 825348 826372 s807 := fixed_sound (a:=825348) (c:=1024) b805.1 c806.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c807 : PLift (scan 826372 1024 s807 s808 = true) := ⟨by decide +kernel⟩
-theorem b807 : R 826372 827396 s808 := fixed_sound (a:=826372) (c:=1024) b806.1 c807.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c808 : PLift (scan 827396 1024 s808 s809 = true) := ⟨by decide +kernel⟩
-theorem b808 : R 827396 828420 s809 := fixed_sound (a:=827396) (c:=1024) b807.1 c808.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c809 : PLift (scan 828420 1024 s809 s810 = true) := ⟨by decide +kernel⟩
-theorem b809 : R 828420 829444 s810 := fixed_sound (a:=828420) (c:=1024) b808.1 c809.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c810 : PLift (scan 829444 1024 s810 s811 = true) := ⟨by decide +kernel⟩
-theorem b810 : R 829444 830468 s811 := fixed_sound (a:=829444) (c:=1024) b809.1 c810.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c811 : PLift (scan 830468 1024 s811 s812 = true) := ⟨by decide +kernel⟩
-theorem b811 : R 830468 831492 s812 := fixed_sound (a:=830468) (c:=1024) b810.1 c811.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c812 : PLift (scan 831492 1024 s812 s813 = true) := ⟨by decide +kernel⟩
-theorem b812 : R 831492 832516 s813 := fixed_sound (a:=831492) (c:=1024) b811.1 c812.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c813 : PLift (scan 832516 1024 s813 s814 = true) := ⟨by decide +kernel⟩
-theorem b813 : R 832516 833540 s814 := fixed_sound (a:=832516) (c:=1024) b812.1 c813.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c814 : PLift (scan 833540 1024 s814 s815 = true) := ⟨by decide +kernel⟩
-theorem b814 : R 833540 834564 s815 := fixed_sound (a:=833540) (c:=1024) b813.1 c814.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c815 : PLift (scan 834564 1024 s815 s816 = true) := ⟨by decide +kernel⟩
-theorem b815 : R 834564 835588 s816 := fixed_sound (a:=834564) (c:=1024) b814.1 c815.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c816 : PLift (scan 835588 1024 s816 s817 = true) := ⟨by decide +kernel⟩
-theorem b816 : R 835588 836612 s817 := fixed_sound (a:=835588) (c:=1024) b815.1 c816.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c817 : PLift (scan 836612 1024 s817 s818 = true) := ⟨by decide +kernel⟩
-theorem b817 : R 836612 837636 s818 := fixed_sound (a:=836612) (c:=1024) b816.1 c817.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c818 : PLift (scan 837636 1024 s818 s819 = true) := ⟨by decide +kernel⟩
-theorem b818 : R 837636 838660 s819 := fixed_sound (a:=837636) (c:=1024) b817.1 c818.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c819 : PLift (scan 838660 1024 s819 s820 = true) := ⟨by decide +kernel⟩
-theorem b819 : R 838660 839684 s820 := fixed_sound (a:=838660) (c:=1024) b818.1 c819.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c820 : PLift (scan 839684 1024 s820 s821 = true) := ⟨by decide +kernel⟩
-theorem b820 : R 839684 840708 s821 := fixed_sound (a:=839684) (c:=1024) b819.1 c820.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c821 : PLift (scan 840708 1024 s821 s822 = true) := ⟨by decide +kernel⟩
-theorem b821 : R 840708 841732 s822 := fixed_sound (a:=840708) (c:=1024) b820.1 c821.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c822 : PLift (scan 841732 1024 s822 s823 = true) := ⟨by decide +kernel⟩
-theorem b822 : R 841732 842756 s823 := fixed_sound (a:=841732) (c:=1024) b821.1 c822.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c823 : PLift (scan 842756 1024 s823 s824 = true) := ⟨by decide +kernel⟩
-theorem b823 : R 842756 843780 s824 := fixed_sound (a:=842756) (c:=1024) b822.1 c823.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c824 : PLift (scan 843780 1024 s824 s825 = true) := ⟨by decide +kernel⟩
-theorem b824 : R 843780 844804 s825 := fixed_sound (a:=843780) (c:=1024) b823.1 c824.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c825 : PLift (scan 844804 1024 s825 s826 = true) := ⟨by decide +kernel⟩
-theorem b825 : R 844804 845828 s826 := fixed_sound (a:=844804) (c:=1024) b824.1 c825.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c826 : PLift (scan 845828 1024 s826 s827 = true) := ⟨by decide +kernel⟩
-theorem b826 : R 845828 846852 s827 := fixed_sound (a:=845828) (c:=1024) b825.1 c826.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c827 : PLift (scan 846852 1024 s827 s828 = true) := ⟨by decide +kernel⟩
-theorem b827 : R 846852 847876 s828 := fixed_sound (a:=846852) (c:=1024) b826.1 c827.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c828 : PLift (scan 847876 1024 s828 s829 = true) := ⟨by decide +kernel⟩
-theorem b828 : R 847876 848900 s829 := fixed_sound (a:=847876) (c:=1024) b827.1 c828.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c829 : PLift (scan 848900 1024 s829 s830 = true) := ⟨by decide +kernel⟩
-theorem b829 : R 848900 849924 s830 := fixed_sound (a:=848900) (c:=1024) b828.1 c829.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c830 : PLift (scan 849924 1024 s830 s831 = true) := ⟨by decide +kernel⟩
-theorem b830 : R 849924 850948 s831 := fixed_sound (a:=849924) (c:=1024) b829.1 c830.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c831 : PLift (scan 850948 1024 s831 s832 = true) := ⟨by decide +kernel⟩
-theorem b831 : R 850948 851972 s832 := fixed_sound (a:=850948) (c:=1024) b830.1 c831.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c832 : PLift (scan 851972 1024 s832 s833 = true) := ⟨by decide +kernel⟩
-theorem b832 : R 851972 852996 s833 := fixed_sound (a:=851972) (c:=1024) b831.1 c832.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c833 : PLift (scan 852996 1024 s833 s834 = true) := ⟨by decide +kernel⟩
-theorem b833 : R 852996 854020 s834 := fixed_sound (a:=852996) (c:=1024) b832.1 c833.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c834 : PLift (scan 854020 1024 s834 s835 = true) := ⟨by decide +kernel⟩
-theorem b834 : R 854020 855044 s835 := fixed_sound (a:=854020) (c:=1024) b833.1 c834.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c835 : PLift (scan 855044 1024 s835 s836 = true) := ⟨by decide +kernel⟩
-theorem b835 : R 855044 856068 s836 := fixed_sound (a:=855044) (c:=1024) b834.1 c835.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c836 : PLift (scan 856068 1024 s836 s837 = true) := ⟨by decide +kernel⟩
-theorem b836 : R 856068 857092 s837 := fixed_sound (a:=856068) (c:=1024) b835.1 c836.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c837 : PLift (scan 857092 1024 s837 s838 = true) := ⟨by decide +kernel⟩
-theorem b837 : R 857092 858116 s838 := fixed_sound (a:=857092) (c:=1024) b836.1 c837.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c838 : PLift (scan 858116 1024 s838 s839 = true) := ⟨by decide +kernel⟩
-theorem b838 : R 858116 859140 s839 := fixed_sound (a:=858116) (c:=1024) b837.1 c838.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c839 : PLift (scan 859140 1024 s839 s840 = true) := ⟨by decide +kernel⟩
-theorem b839 : R 859140 860164 s840 := fixed_sound (a:=859140) (c:=1024) b838.1 c839.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c840 : PLift (scan 860164 1024 s840 s841 = true) := ⟨by decide +kernel⟩
-theorem b840 : R 860164 861188 s841 := fixed_sound (a:=860164) (c:=1024) b839.1 c840.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c841 : PLift (scan 861188 1024 s841 s842 = true) := ⟨by decide +kernel⟩
-theorem b841 : R 861188 862212 s842 := fixed_sound (a:=861188) (c:=1024) b840.1 c841.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c842 : PLift (scan 862212 1024 s842 s843 = true) := ⟨by decide +kernel⟩
-theorem b842 : R 862212 863236 s843 := fixed_sound (a:=862212) (c:=1024) b841.1 c842.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c843 : PLift (scan 863236 1024 s843 s844 = true) := ⟨by decide +kernel⟩
-theorem b843 : R 863236 864260 s844 := fixed_sound (a:=863236) (c:=1024) b842.1 c843.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c844 : PLift (scan 864260 1024 s844 s845 = true) := ⟨by decide +kernel⟩
-theorem b844 : R 864260 865284 s845 := fixed_sound (a:=864260) (c:=1024) b843.1 c844.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c845 : PLift (scan 865284 1024 s845 s846 = true) := ⟨by decide +kernel⟩
-theorem b845 : R 865284 866308 s846 := fixed_sound (a:=865284) (c:=1024) b844.1 c845.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c846 : PLift (scan 866308 1024 s846 s847 = true) := ⟨by decide +kernel⟩
-theorem b846 : R 866308 867332 s847 := fixed_sound (a:=866308) (c:=1024) b845.1 c846.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c847 : PLift (scan 867332 1024 s847 s848 = true) := ⟨by decide +kernel⟩
-theorem b847 : R 867332 868356 s848 := fixed_sound (a:=867332) (c:=1024) b846.1 c847.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c848 : PLift (scan 868356 1024 s848 s849 = true) := ⟨by decide +kernel⟩
-theorem b848 : R 868356 869380 s849 := fixed_sound (a:=868356) (c:=1024) b847.1 c848.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c849 : PLift (scan 869380 1024 s849 s850 = true) := ⟨by decide +kernel⟩
-theorem b849 : R 869380 870404 s850 := fixed_sound (a:=869380) (c:=1024) b848.1 c849.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c850 : PLift (scan 870404 1024 s850 s851 = true) := ⟨by decide +kernel⟩
-theorem b850 : R 870404 871428 s851 := fixed_sound (a:=870404) (c:=1024) b849.1 c850.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c851 : PLift (scan 871428 1024 s851 s852 = true) := ⟨by decide +kernel⟩
-theorem b851 : R 871428 872452 s852 := fixed_sound (a:=871428) (c:=1024) b850.1 c851.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c852 : PLift (scan 872452 1024 s852 s853 = true) := ⟨by decide +kernel⟩
-theorem b852 : R 872452 873476 s853 := fixed_sound (a:=872452) (c:=1024) b851.1 c852.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c853 : PLift (scan 873476 1024 s853 s854 = true) := ⟨by decide +kernel⟩
-theorem b853 : R 873476 874500 s854 := fixed_sound (a:=873476) (c:=1024) b852.1 c853.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c854 : PLift (scan 874500 1024 s854 s855 = true) := ⟨by decide +kernel⟩
-theorem b854 : R 874500 875524 s855 := fixed_sound (a:=874500) (c:=1024) b853.1 c854.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c855 : PLift (scan 875524 1024 s855 s856 = true) := ⟨by decide +kernel⟩
-theorem b855 : R 875524 876548 s856 := fixed_sound (a:=875524) (c:=1024) b854.1 c855.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c856 : PLift (scan 876548 1024 s856 s857 = true) := ⟨by decide +kernel⟩
-theorem b856 : R 876548 877572 s857 := fixed_sound (a:=876548) (c:=1024) b855.1 c856.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c857 : PLift (scan 877572 1024 s857 s858 = true) := ⟨by decide +kernel⟩
-theorem b857 : R 877572 878596 s858 := fixed_sound (a:=877572) (c:=1024) b856.1 c857.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c858 : PLift (scan 878596 1024 s858 s859 = true) := ⟨by decide +kernel⟩
-theorem b858 : R 878596 879620 s859 := fixed_sound (a:=878596) (c:=1024) b857.1 c858.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c859 : PLift (scan 879620 1024 s859 s860 = true) := ⟨by decide +kernel⟩
-theorem b859 : R 879620 880644 s860 := fixed_sound (a:=879620) (c:=1024) b858.1 c859.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c860 : PLift (scan 880644 1024 s860 s861 = true) := ⟨by decide +kernel⟩
-theorem b860 : R 880644 881668 s861 := fixed_sound (a:=880644) (c:=1024) b859.1 c860.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c861 : PLift (scan 881668 1024 s861 s862 = true) := ⟨by decide +kernel⟩
-theorem b861 : R 881668 882692 s862 := fixed_sound (a:=881668) (c:=1024) b860.1 c861.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c862 : PLift (scan 882692 1024 s862 s863 = true) := ⟨by decide +kernel⟩
-theorem b862 : R 882692 883716 s863 := fixed_sound (a:=882692) (c:=1024) b861.1 c862.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c863 : PLift (scan 883716 1024 s863 s864 = true) := ⟨by decide +kernel⟩
-theorem b863 : R 883716 884740 s864 := fixed_sound (a:=883716) (c:=1024) b862.1 c863.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c864 : PLift (scan 884740 1024 s864 s865 = true) := ⟨by decide +kernel⟩
-theorem b864 : R 884740 885764 s865 := fixed_sound (a:=884740) (c:=1024) b863.1 c864.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c865 : PLift (scan 885764 1024 s865 s866 = true) := ⟨by decide +kernel⟩
-theorem b865 : R 885764 886788 s866 := fixed_sound (a:=885764) (c:=1024) b864.1 c865.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c866 : PLift (scan 886788 1024 s866 s867 = true) := ⟨by decide +kernel⟩
-theorem b866 : R 886788 887812 s867 := fixed_sound (a:=886788) (c:=1024) b865.1 c866.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c867 : PLift (scan 887812 1024 s867 s868 = true) := ⟨by decide +kernel⟩
-theorem b867 : R 887812 888836 s868 := fixed_sound (a:=887812) (c:=1024) b866.1 c867.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c868 : PLift (scan 888836 1024 s868 s869 = true) := ⟨by decide +kernel⟩
-theorem b868 : R 888836 889860 s869 := fixed_sound (a:=888836) (c:=1024) b867.1 c868.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c869 : PLift (scan 889860 1024 s869 s870 = true) := ⟨by decide +kernel⟩
-theorem b869 : R 889860 890884 s870 := fixed_sound (a:=889860) (c:=1024) b868.1 c869.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c870 : PLift (scan 890884 1024 s870 s871 = true) := ⟨by decide +kernel⟩
-theorem b870 : R 890884 891908 s871 := fixed_sound (a:=890884) (c:=1024) b869.1 c870.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c871 : PLift (scan 891908 1024 s871 s872 = true) := ⟨by decide +kernel⟩
-theorem b871 : R 891908 892932 s872 := fixed_sound (a:=891908) (c:=1024) b870.1 c871.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c872 : PLift (scan 892932 1024 s872 s873 = true) := ⟨by decide +kernel⟩
-theorem b872 : R 892932 893956 s873 := fixed_sound (a:=892932) (c:=1024) b871.1 c872.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c873 : PLift (scan 893956 1024 s873 s874 = true) := ⟨by decide +kernel⟩
-theorem b873 : R 893956 894980 s874 := fixed_sound (a:=893956) (c:=1024) b872.1 c873.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c874 : PLift (scan 894980 1024 s874 s875 = true) := ⟨by decide +kernel⟩
-theorem b874 : R 894980 896004 s875 := fixed_sound (a:=894980) (c:=1024) b873.1 c874.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c875 : PLift (scan 896004 1024 s875 s876 = true) := ⟨by decide +kernel⟩
-theorem b875 : R 896004 897028 s876 := fixed_sound (a:=896004) (c:=1024) b874.1 c875.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c876 : PLift (scan 897028 1024 s876 s877 = true) := ⟨by decide +kernel⟩
-theorem b876 : R 897028 898052 s877 := fixed_sound (a:=897028) (c:=1024) b875.1 c876.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c877 : PLift (scan 898052 1024 s877 s878 = true) := ⟨by decide +kernel⟩
-theorem b877 : R 898052 899076 s878 := fixed_sound (a:=898052) (c:=1024) b876.1 c877.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c878 : PLift (scan 899076 1024 s878 s879 = true) := ⟨by decide +kernel⟩
-theorem b878 : R 899076 900100 s879 := fixed_sound (a:=899076) (c:=1024) b877.1 c878.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c879 : PLift (scan 900100 1024 s879 s880 = true) := ⟨by decide +kernel⟩
-theorem b879 : R 900100 901124 s880 := fixed_sound (a:=900100) (c:=1024) b878.1 c879.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c880 : PLift (scan 901124 1024 s880 s881 = true) := ⟨by decide +kernel⟩
-theorem b880 : R 901124 902148 s881 := fixed_sound (a:=901124) (c:=1024) b879.1 c880.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c881 : PLift (scan 902148 1024 s881 s882 = true) := ⟨by decide +kernel⟩
-theorem b881 : R 902148 903172 s882 := fixed_sound (a:=902148) (c:=1024) b880.1 c881.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c882 : PLift (scan 903172 1024 s882 s883 = true) := ⟨by decide +kernel⟩
-theorem b882 : R 903172 904196 s883 := fixed_sound (a:=903172) (c:=1024) b881.1 c882.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c883 : PLift (scan 904196 1024 s883 s884 = true) := ⟨by decide +kernel⟩
-theorem b883 : R 904196 905220 s884 := fixed_sound (a:=904196) (c:=1024) b882.1 c883.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c884 : PLift (scan 905220 1024 s884 s885 = true) := ⟨by decide +kernel⟩
-theorem b884 : R 905220 906244 s885 := fixed_sound (a:=905220) (c:=1024) b883.1 c884.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c885 : PLift (scan 906244 1024 s885 s886 = true) := ⟨by decide +kernel⟩
-theorem b885 : R 906244 907268 s886 := fixed_sound (a:=906244) (c:=1024) b884.1 c885.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c886 : PLift (scan 907268 1024 s886 s887 = true) := ⟨by decide +kernel⟩
-theorem b886 : R 907268 908292 s887 := fixed_sound (a:=907268) (c:=1024) b885.1 c886.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c887 : PLift (scan 908292 1024 s887 s888 = true) := ⟨by decide +kernel⟩
-theorem b887 : R 908292 909316 s888 := fixed_sound (a:=908292) (c:=1024) b886.1 c887.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c888 : PLift (scan 909316 1024 s888 s889 = true) := ⟨by decide +kernel⟩
-theorem b888 : R 909316 910340 s889 := fixed_sound (a:=909316) (c:=1024) b887.1 c888.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c889 : PLift (scan 910340 1024 s889 s890 = true) := ⟨by decide +kernel⟩
-theorem b889 : R 910340 911364 s890 := fixed_sound (a:=910340) (c:=1024) b888.1 c889.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c890 : PLift (scan 911364 1024 s890 s891 = true) := ⟨by decide +kernel⟩
-theorem b890 : R 911364 912388 s891 := fixed_sound (a:=911364) (c:=1024) b889.1 c890.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c891 : PLift (scan 912388 1024 s891 s892 = true) := ⟨by decide +kernel⟩
-theorem b891 : R 912388 913412 s892 := fixed_sound (a:=912388) (c:=1024) b890.1 c891.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c892 : PLift (scan 913412 1024 s892 s893 = true) := ⟨by decide +kernel⟩
-theorem b892 : R 913412 914436 s893 := fixed_sound (a:=913412) (c:=1024) b891.1 c892.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c893 : PLift (scan 914436 1024 s893 s894 = true) := ⟨by decide +kernel⟩
-theorem b893 : R 914436 915460 s894 := fixed_sound (a:=914436) (c:=1024) b892.1 c893.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c894 : PLift (scan 915460 1024 s894 s895 = true) := ⟨by decide +kernel⟩
-theorem b894 : R 915460 916484 s895 := fixed_sound (a:=915460) (c:=1024) b893.1 c894.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c895 : PLift (scan 916484 1024 s895 s896 = true) := ⟨by decide +kernel⟩
-theorem b895 : R 916484 917508 s896 := fixed_sound (a:=916484) (c:=1024) b894.1 c895.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c896 : PLift (scan 917508 1024 s896 s897 = true) := ⟨by decide +kernel⟩
-theorem b896 : R 917508 918532 s897 := fixed_sound (a:=917508) (c:=1024) b895.1 c896.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c897 : PLift (scan 918532 1024 s897 s898 = true) := ⟨by decide +kernel⟩
-theorem b897 : R 918532 919556 s898 := fixed_sound (a:=918532) (c:=1024) b896.1 c897.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c898 : PLift (scan 919556 1024 s898 s899 = true) := ⟨by decide +kernel⟩
-theorem b898 : R 919556 920580 s899 := fixed_sound (a:=919556) (c:=1024) b897.1 c898.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c899 : PLift (scan 920580 1024 s899 s900 = true) := ⟨by decide +kernel⟩
-theorem b899 : R 920580 921604 s900 := fixed_sound (a:=920580) (c:=1024) b898.1 c899.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c900 : PLift (scan 921604 1024 s900 s901 = true) := ⟨by decide +kernel⟩
-theorem b900 : R 921604 922628 s901 := fixed_sound (a:=921604) (c:=1024) b899.1 c900.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c901 : PLift (scan 922628 1024 s901 s902 = true) := ⟨by decide +kernel⟩
-theorem b901 : R 922628 923652 s902 := fixed_sound (a:=922628) (c:=1024) b900.1 c901.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c902 : PLift (scan 923652 1024 s902 s903 = true) := ⟨by decide +kernel⟩
-theorem b902 : R 923652 924676 s903 := fixed_sound (a:=923652) (c:=1024) b901.1 c902.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c903 : PLift (scan 924676 1024 s903 s904 = true) := ⟨by decide +kernel⟩
-theorem b903 : R 924676 925700 s904 := fixed_sound (a:=924676) (c:=1024) b902.1 c903.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c904 : PLift (scan 925700 1024 s904 s905 = true) := ⟨by decide +kernel⟩
-theorem b904 : R 925700 926724 s905 := fixed_sound (a:=925700) (c:=1024) b903.1 c904.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c905 : PLift (scan 926724 1024 s905 s906 = true) := ⟨by decide +kernel⟩
-theorem b905 : R 926724 927748 s906 := fixed_sound (a:=926724) (c:=1024) b904.1 c905.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c906 : PLift (scan 927748 1024 s906 s907 = true) := ⟨by decide +kernel⟩
-theorem b906 : R 927748 928772 s907 := fixed_sound (a:=927748) (c:=1024) b905.1 c906.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c907 : PLift (scan 928772 1024 s907 s908 = true) := ⟨by decide +kernel⟩
-theorem b907 : R 928772 929796 s908 := fixed_sound (a:=928772) (c:=1024) b906.1 c907.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c908 : PLift (scan 929796 1024 s908 s909 = true) := ⟨by decide +kernel⟩
-theorem b908 : R 929796 930820 s909 := fixed_sound (a:=929796) (c:=1024) b907.1 c908.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c909 : PLift (scan 930820 1024 s909 s910 = true) := ⟨by decide +kernel⟩
-theorem b909 : R 930820 931844 s910 := fixed_sound (a:=930820) (c:=1024) b908.1 c909.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c910 : PLift (scan 931844 1024 s910 s911 = true) := ⟨by decide +kernel⟩
-theorem b910 : R 931844 932868 s911 := fixed_sound (a:=931844) (c:=1024) b909.1 c910.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c911 : PLift (scan 932868 1024 s911 s912 = true) := ⟨by decide +kernel⟩
-theorem b911 : R 932868 933892 s912 := fixed_sound (a:=932868) (c:=1024) b910.1 c911.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c912 : PLift (scan 933892 1024 s912 s913 = true) := ⟨by decide +kernel⟩
-theorem b912 : R 933892 934916 s913 := fixed_sound (a:=933892) (c:=1024) b911.1 c912.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c913 : PLift (scan 934916 1024 s913 s914 = true) := ⟨by decide +kernel⟩
-theorem b913 : R 934916 935940 s914 := fixed_sound (a:=934916) (c:=1024) b912.1 c913.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c914 : PLift (scan 935940 1024 s914 s915 = true) := ⟨by decide +kernel⟩
-theorem b914 : R 935940 936964 s915 := fixed_sound (a:=935940) (c:=1024) b913.1 c914.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c915 : PLift (scan 936964 1024 s915 s916 = true) := ⟨by decide +kernel⟩
-theorem b915 : R 936964 937988 s916 := fixed_sound (a:=936964) (c:=1024) b914.1 c915.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c916 : PLift (scan 937988 1024 s916 s917 = true) := ⟨by decide +kernel⟩
-theorem b916 : R 937988 939012 s917 := fixed_sound (a:=937988) (c:=1024) b915.1 c916.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c917 : PLift (scan 939012 1024 s917 s918 = true) := ⟨by decide +kernel⟩
-theorem b917 : R 939012 940036 s918 := fixed_sound (a:=939012) (c:=1024) b916.1 c917.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c918 : PLift (scan 940036 1024 s918 s919 = true) := ⟨by decide +kernel⟩
-theorem b918 : R 940036 941060 s919 := fixed_sound (a:=940036) (c:=1024) b917.1 c918.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c919 : PLift (scan 941060 1024 s919 s920 = true) := ⟨by decide +kernel⟩
-theorem b919 : R 941060 942084 s920 := fixed_sound (a:=941060) (c:=1024) b918.1 c919.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c920 : PLift (scan 942084 1024 s920 s921 = true) := ⟨by decide +kernel⟩
-theorem b920 : R 942084 943108 s921 := fixed_sound (a:=942084) (c:=1024) b919.1 c920.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c921 : PLift (scan 943108 1024 s921 s922 = true) := ⟨by decide +kernel⟩
-theorem b921 : R 943108 944132 s922 := fixed_sound (a:=943108) (c:=1024) b920.1 c921.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c922 : PLift (scan 944132 1024 s922 s923 = true) := ⟨by decide +kernel⟩
-theorem b922 : R 944132 945156 s923 := fixed_sound (a:=944132) (c:=1024) b921.1 c922.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c923 : PLift (scan 945156 1024 s923 s924 = true) := ⟨by decide +kernel⟩
-theorem b923 : R 945156 946180 s924 := fixed_sound (a:=945156) (c:=1024) b922.1 c923.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c924 : PLift (scan 946180 1024 s924 s925 = true) := ⟨by decide +kernel⟩
-theorem b924 : R 946180 947204 s925 := fixed_sound (a:=946180) (c:=1024) b923.1 c924.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c925 : PLift (scan 947204 1024 s925 s926 = true) := ⟨by decide +kernel⟩
-theorem b925 : R 947204 948228 s926 := fixed_sound (a:=947204) (c:=1024) b924.1 c925.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c926 : PLift (scan 948228 1024 s926 s927 = true) := ⟨by decide +kernel⟩
-theorem b926 : R 948228 949252 s927 := fixed_sound (a:=948228) (c:=1024) b925.1 c926.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c927 : PLift (scan 949252 1024 s927 s928 = true) := ⟨by decide +kernel⟩
-theorem b927 : R 949252 950276 s928 := fixed_sound (a:=949252) (c:=1024) b926.1 c927.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c928 : PLift (scan 950276 1024 s928 s929 = true) := ⟨by decide +kernel⟩
-theorem b928 : R 950276 951300 s929 := fixed_sound (a:=950276) (c:=1024) b927.1 c928.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c929 : PLift (scan 951300 1024 s929 s930 = true) := ⟨by decide +kernel⟩
-theorem b929 : R 951300 952324 s930 := fixed_sound (a:=951300) (c:=1024) b928.1 c929.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c930 : PLift (scan 952324 1024 s930 s931 = true) := ⟨by decide +kernel⟩
-theorem b930 : R 952324 953348 s931 := fixed_sound (a:=952324) (c:=1024) b929.1 c930.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c931 : PLift (scan 953348 1024 s931 s932 = true) := ⟨by decide +kernel⟩
-theorem b931 : R 953348 954372 s932 := fixed_sound (a:=953348) (c:=1024) b930.1 c931.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c932 : PLift (scan 954372 1024 s932 s933 = true) := ⟨by decide +kernel⟩
-theorem b932 : R 954372 955396 s933 := fixed_sound (a:=954372) (c:=1024) b931.1 c932.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c933 : PLift (scan 955396 1024 s933 s934 = true) := ⟨by decide +kernel⟩
-theorem b933 : R 955396 956420 s934 := fixed_sound (a:=955396) (c:=1024) b932.1 c933.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c934 : PLift (scan 956420 1024 s934 s935 = true) := ⟨by decide +kernel⟩
-theorem b934 : R 956420 957444 s935 := fixed_sound (a:=956420) (c:=1024) b933.1 c934.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c935 : PLift (scan 957444 1024 s935 s936 = true) := ⟨by decide +kernel⟩
-theorem b935 : R 957444 958468 s936 := fixed_sound (a:=957444) (c:=1024) b934.1 c935.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c936 : PLift (scan 958468 1024 s936 s937 = true) := ⟨by decide +kernel⟩
-theorem b936 : R 958468 959492 s937 := fixed_sound (a:=958468) (c:=1024) b935.1 c936.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c937 : PLift (scan 959492 1024 s937 s938 = true) := ⟨by decide +kernel⟩
-theorem b937 : R 959492 960516 s938 := fixed_sound (a:=959492) (c:=1024) b936.1 c937.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c938 : PLift (scan 960516 1024 s938 s939 = true) := ⟨by decide +kernel⟩
-theorem b938 : R 960516 961540 s939 := fixed_sound (a:=960516) (c:=1024) b937.1 c938.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c939 : PLift (scan 961540 1024 s939 s940 = true) := ⟨by decide +kernel⟩
-theorem b939 : R 961540 962564 s940 := fixed_sound (a:=961540) (c:=1024) b938.1 c939.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c940 : PLift (scan 962564 1024 s940 s941 = true) := ⟨by decide +kernel⟩
-theorem b940 : R 962564 963588 s941 := fixed_sound (a:=962564) (c:=1024) b939.1 c940.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c941 : PLift (scan 963588 1024 s941 s942 = true) := ⟨by decide +kernel⟩
-theorem b941 : R 963588 964612 s942 := fixed_sound (a:=963588) (c:=1024) b940.1 c941.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c942 : PLift (scan 964612 1024 s942 s943 = true) := ⟨by decide +kernel⟩
-theorem b942 : R 964612 965636 s943 := fixed_sound (a:=964612) (c:=1024) b941.1 c942.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c943 : PLift (scan 965636 1024 s943 s944 = true) := ⟨by decide +kernel⟩
-theorem b943 : R 965636 966660 s944 := fixed_sound (a:=965636) (c:=1024) b942.1 c943.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c944 : PLift (scan 966660 1024 s944 s945 = true) := ⟨by decide +kernel⟩
-theorem b944 : R 966660 967684 s945 := fixed_sound (a:=966660) (c:=1024) b943.1 c944.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c945 : PLift (scan 967684 1024 s945 s946 = true) := ⟨by decide +kernel⟩
-theorem b945 : R 967684 968708 s946 := fixed_sound (a:=967684) (c:=1024) b944.1 c945.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c946 : PLift (scan 968708 1024 s946 s947 = true) := ⟨by decide +kernel⟩
-theorem b946 : R 968708 969732 s947 := fixed_sound (a:=968708) (c:=1024) b945.1 c946.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c947 : PLift (scan 969732 1024 s947 s948 = true) := ⟨by decide +kernel⟩
-theorem b947 : R 969732 970756 s948 := fixed_sound (a:=969732) (c:=1024) b946.1 c947.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c948 : PLift (scan 970756 1024 s948 s949 = true) := ⟨by decide +kernel⟩
-theorem b948 : R 970756 971780 s949 := fixed_sound (a:=970756) (c:=1024) b947.1 c948.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c949 : PLift (scan 971780 1024 s949 s950 = true) := ⟨by decide +kernel⟩
-theorem b949 : R 971780 972804 s950 := fixed_sound (a:=971780) (c:=1024) b948.1 c949.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c950 : PLift (scan 972804 1024 s950 s951 = true) := ⟨by decide +kernel⟩
-theorem b950 : R 972804 973828 s951 := fixed_sound (a:=972804) (c:=1024) b949.1 c950.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c951 : PLift (scan 973828 1024 s951 s952 = true) := ⟨by decide +kernel⟩
-theorem b951 : R 973828 974852 s952 := fixed_sound (a:=973828) (c:=1024) b950.1 c951.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c952 : PLift (scan 974852 1024 s952 s953 = true) := ⟨by decide +kernel⟩
-theorem b952 : R 974852 975876 s953 := fixed_sound (a:=974852) (c:=1024) b951.1 c952.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c953 : PLift (scan 975876 1024 s953 s954 = true) := ⟨by decide +kernel⟩
-theorem b953 : R 975876 976900 s954 := fixed_sound (a:=975876) (c:=1024) b952.1 c953.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c954 : PLift (scan 976900 1024 s954 s955 = true) := ⟨by decide +kernel⟩
-theorem b954 : R 976900 977924 s955 := fixed_sound (a:=976900) (c:=1024) b953.1 c954.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c955 : PLift (scan 977924 1024 s955 s956 = true) := ⟨by decide +kernel⟩
-theorem b955 : R 977924 978948 s956 := fixed_sound (a:=977924) (c:=1024) b954.1 c955.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c956 : PLift (scan 978948 1024 s956 s957 = true) := ⟨by decide +kernel⟩
-theorem b956 : R 978948 979972 s957 := fixed_sound (a:=978948) (c:=1024) b955.1 c956.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c957 : PLift (scan 979972 1024 s957 s958 = true) := ⟨by decide +kernel⟩
-theorem b957 : R 979972 980996 s958 := fixed_sound (a:=979972) (c:=1024) b956.1 c957.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c958 : PLift (scan 980996 1024 s958 s959 = true) := ⟨by decide +kernel⟩
-theorem b958 : R 980996 982020 s959 := fixed_sound (a:=980996) (c:=1024) b957.1 c958.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c959 : PLift (scan 982020 1024 s959 s960 = true) := ⟨by decide +kernel⟩
-theorem b959 : R 982020 983044 s960 := fixed_sound (a:=982020) (c:=1024) b958.1 c959.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c960 : PLift (scan 983044 1024 s960 s961 = true) := ⟨by decide +kernel⟩
-theorem b960 : R 983044 984068 s961 := fixed_sound (a:=983044) (c:=1024) b959.1 c960.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c961 : PLift (scan 984068 1024 s961 s962 = true) := ⟨by decide +kernel⟩
-theorem b961 : R 984068 985092 s962 := fixed_sound (a:=984068) (c:=1024) b960.1 c961.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c962 : PLift (scan 985092 1024 s962 s963 = true) := ⟨by decide +kernel⟩
-theorem b962 : R 985092 986116 s963 := fixed_sound (a:=985092) (c:=1024) b961.1 c962.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c963 : PLift (scan 986116 1024 s963 s964 = true) := ⟨by decide +kernel⟩
-theorem b963 : R 986116 987140 s964 := fixed_sound (a:=986116) (c:=1024) b962.1 c963.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c964 : PLift (scan 987140 1024 s964 s965 = true) := ⟨by decide +kernel⟩
-theorem b964 : R 987140 988164 s965 := fixed_sound (a:=987140) (c:=1024) b963.1 c964.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c965 : PLift (scan 988164 1024 s965 s966 = true) := ⟨by decide +kernel⟩
-theorem b965 : R 988164 989188 s966 := fixed_sound (a:=988164) (c:=1024) b964.1 c965.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c966 : PLift (scan 989188 1024 s966 s967 = true) := ⟨by decide +kernel⟩
-theorem b966 : R 989188 990212 s967 := fixed_sound (a:=989188) (c:=1024) b965.1 c966.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c967 : PLift (scan 990212 1024 s967 s968 = true) := ⟨by decide +kernel⟩
-theorem b967 : R 990212 991236 s968 := fixed_sound (a:=990212) (c:=1024) b966.1 c967.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c968 : PLift (scan 991236 1024 s968 s969 = true) := ⟨by decide +kernel⟩
-theorem b968 : R 991236 992260 s969 := fixed_sound (a:=991236) (c:=1024) b967.1 c968.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c969 : PLift (scan 992260 1024 s969 s970 = true) := ⟨by decide +kernel⟩
-theorem b969 : R 992260 993284 s970 := fixed_sound (a:=992260) (c:=1024) b968.1 c969.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c970 : PLift (scan 993284 1024 s970 s971 = true) := ⟨by decide +kernel⟩
-theorem b970 : R 993284 994308 s971 := fixed_sound (a:=993284) (c:=1024) b969.1 c970.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c971 : PLift (scan 994308 1024 s971 s972 = true) := ⟨by decide +kernel⟩
-theorem b971 : R 994308 995332 s972 := fixed_sound (a:=994308) (c:=1024) b970.1 c971.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c972 : PLift (scan 995332 1024 s972 s973 = true) := ⟨by decide +kernel⟩
-theorem b972 : R 995332 996356 s973 := fixed_sound (a:=995332) (c:=1024) b971.1 c972.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c973 : PLift (scan 996356 1024 s973 s974 = true) := ⟨by decide +kernel⟩
-theorem b973 : R 996356 997380 s974 := fixed_sound (a:=996356) (c:=1024) b972.1 c973.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c974 : PLift (scan 997380 1024 s974 s975 = true) := ⟨by decide +kernel⟩
-theorem b974 : R 997380 998404 s975 := fixed_sound (a:=997380) (c:=1024) b973.1 c974.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c975 : PLift (scan 998404 1024 s975 s976 = true) := ⟨by decide +kernel⟩
-theorem b975 : R 998404 999428 s976 := fixed_sound (a:=998404) (c:=1024) b974.1 c975.down
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
-def c976 : PLift (scan 999428 572 s976 s977 = true) := ⟨by decide +kernel⟩
-theorem b976 : R 999428 1000000 s977 := fixed_sound (a:=999428) (c:=572) b975.1 c976.down
-theorem j0 : J 4 2052 := join b0.2 b1.2
-theorem j1 : J 2052 4100 := join b2.2 b3.2
-theorem j2 : J 4100 6148 := join b4.2 b5.2
-theorem j3 : J 6148 8196 := join b6.2 b7.2
-theorem j4 : J 8196 10244 := join b8.2 b9.2
-theorem j5 : J 10244 12292 := join b10.2 b11.2
-theorem j6 : J 12292 14340 := join b12.2 b13.2
-theorem j7 : J 14340 16388 := join b14.2 b15.2
-theorem j8 : J 16388 18436 := join b16.2 b17.2
-theorem j9 : J 18436 20484 := join b18.2 b19.2
-theorem j10 : J 20484 22532 := join b20.2 b21.2
-theorem j11 : J 22532 24580 := join b22.2 b23.2
-theorem j12 : J 24580 26628 := join b24.2 b25.2
-theorem j13 : J 26628 28676 := join b26.2 b27.2
-theorem j14 : J 28676 30724 := join b28.2 b29.2
-theorem j15 : J 30724 32772 := join b30.2 b31.2
-theorem j16 : J 32772 34820 := join b32.2 b33.2
-theorem j17 : J 34820 36868 := join b34.2 b35.2
-theorem j18 : J 36868 38916 := join b36.2 b37.2
-theorem j19 : J 38916 40964 := join b38.2 b39.2
-theorem j20 : J 40964 43012 := join b40.2 b41.2
-theorem j21 : J 43012 45060 := join b42.2 b43.2
-theorem j22 : J 45060 47108 := join b44.2 b45.2
-theorem j23 : J 47108 49156 := join b46.2 b47.2
-theorem j24 : J 49156 51204 := join b48.2 b49.2
-theorem j25 : J 51204 53252 := join b50.2 b51.2
-theorem j26 : J 53252 55300 := join b52.2 b53.2
-theorem j27 : J 55300 57348 := join b54.2 b55.2
-theorem j28 : J 57348 59396 := join b56.2 b57.2
-theorem j29 : J 59396 61444 := join b58.2 b59.2
-theorem j30 : J 61444 63492 := join b60.2 b61.2
-theorem j31 : J 63492 65540 := join b62.2 b63.2
-theorem j32 : J 65540 67588 := join b64.2 b65.2
-theorem j33 : J 67588 69636 := join b66.2 b67.2
-theorem j34 : J 69636 71684 := join b68.2 b69.2
-theorem j35 : J 71684 73732 := join b70.2 b71.2
-theorem j36 : J 73732 75780 := join b72.2 b73.2
-theorem j37 : J 75780 77828 := join b74.2 b75.2
-theorem j38 : J 77828 79876 := join b76.2 b77.2
-theorem j39 : J 79876 81924 := join b78.2 b79.2
-theorem j40 : J 81924 83972 := join b80.2 b81.2
-theorem j41 : J 83972 86020 := join b82.2 b83.2
-theorem j42 : J 86020 88068 := join b84.2 b85.2
-theorem j43 : J 88068 90116 := join b86.2 b87.2
-theorem j44 : J 90116 92164 := join b88.2 b89.2
-theorem j45 : J 92164 94212 := join b90.2 b91.2
-theorem j46 : J 94212 96260 := join b92.2 b93.2
-theorem j47 : J 96260 98308 := join b94.2 b95.2
-theorem j48 : J 98308 100356 := join b96.2 b97.2
-theorem j49 : J 100356 102404 := join b98.2 b99.2
-theorem j50 : J 102404 104452 := join b100.2 b101.2
-theorem j51 : J 104452 106500 := join b102.2 b103.2
-theorem j52 : J 106500 108548 := join b104.2 b105.2
-theorem j53 : J 108548 110596 := join b106.2 b107.2
-theorem j54 : J 110596 112644 := join b108.2 b109.2
-theorem j55 : J 112644 114692 := join b110.2 b111.2
-theorem j56 : J 114692 116740 := join b112.2 b113.2
-theorem j57 : J 116740 118788 := join b114.2 b115.2
-theorem j58 : J 118788 120836 := join b116.2 b117.2
-theorem j59 : J 120836 122884 := join b118.2 b119.2
-theorem j60 : J 122884 124932 := join b120.2 b121.2
-theorem j61 : J 124932 126980 := join b122.2 b123.2
-theorem j62 : J 126980 129028 := join b124.2 b125.2
-theorem j63 : J 129028 131076 := join b126.2 b127.2
-theorem j64 : J 131076 133124 := join b128.2 b129.2
-theorem j65 : J 133124 135172 := join b130.2 b131.2
-theorem j66 : J 135172 137220 := join b132.2 b133.2
-theorem j67 : J 137220 139268 := join b134.2 b135.2
-theorem j68 : J 139268 141316 := join b136.2 b137.2
-theorem j69 : J 141316 143364 := join b138.2 b139.2
-theorem j70 : J 143364 145412 := join b140.2 b141.2
-theorem j71 : J 145412 147460 := join b142.2 b143.2
-theorem j72 : J 147460 149508 := join b144.2 b145.2
-theorem j73 : J 149508 151556 := join b146.2 b147.2
-theorem j74 : J 151556 153604 := join b148.2 b149.2
-theorem j75 : J 153604 155652 := join b150.2 b151.2
-theorem j76 : J 155652 157700 := join b152.2 b153.2
-theorem j77 : J 157700 159748 := join b154.2 b155.2
-theorem j78 : J 159748 161796 := join b156.2 b157.2
-theorem j79 : J 161796 163844 := join b158.2 b159.2
-theorem j80 : J 163844 165892 := join b160.2 b161.2
-theorem j81 : J 165892 167940 := join b162.2 b163.2
-theorem j82 : J 167940 169988 := join b164.2 b165.2
-theorem j83 : J 169988 172036 := join b166.2 b167.2
-theorem j84 : J 172036 174084 := join b168.2 b169.2
-theorem j85 : J 174084 176132 := join b170.2 b171.2
-theorem j86 : J 176132 178180 := join b172.2 b173.2
-theorem j87 : J 178180 180228 := join b174.2 b175.2
-theorem j88 : J 180228 182276 := join b176.2 b177.2
-theorem j89 : J 182276 184324 := join b178.2 b179.2
-theorem j90 : J 184324 186372 := join b180.2 b181.2
-theorem j91 : J 186372 188420 := join b182.2 b183.2
-theorem j92 : J 188420 190468 := join b184.2 b185.2
-theorem j93 : J 190468 192516 := join b186.2 b187.2
-theorem j94 : J 192516 194564 := join b188.2 b189.2
-theorem j95 : J 194564 196612 := join b190.2 b191.2
-theorem j96 : J 196612 198660 := join b192.2 b193.2
-theorem j97 : J 198660 200708 := join b194.2 b195.2
-theorem j98 : J 200708 202756 := join b196.2 b197.2
-theorem j99 : J 202756 204804 := join b198.2 b199.2
-theorem j100 : J 204804 206852 := join b200.2 b201.2
-theorem j101 : J 206852 208900 := join b202.2 b203.2
-theorem j102 : J 208900 210948 := join b204.2 b205.2
-theorem j103 : J 210948 212996 := join b206.2 b207.2
-theorem j104 : J 212996 215044 := join b208.2 b209.2
-theorem j105 : J 215044 217092 := join b210.2 b211.2
-theorem j106 : J 217092 219140 := join b212.2 b213.2
-theorem j107 : J 219140 221188 := join b214.2 b215.2
-theorem j108 : J 221188 223236 := join b216.2 b217.2
-theorem j109 : J 223236 225284 := join b218.2 b219.2
-theorem j110 : J 225284 227332 := join b220.2 b221.2
-theorem j111 : J 227332 229380 := join b222.2 b223.2
-theorem j112 : J 229380 231428 := join b224.2 b225.2
-theorem j113 : J 231428 233476 := join b226.2 b227.2
-theorem j114 : J 233476 235524 := join b228.2 b229.2
-theorem j115 : J 235524 237572 := join b230.2 b231.2
-theorem j116 : J 237572 239620 := join b232.2 b233.2
-theorem j117 : J 239620 241668 := join b234.2 b235.2
-theorem j118 : J 241668 243716 := join b236.2 b237.2
-theorem j119 : J 243716 245764 := join b238.2 b239.2
-theorem j120 : J 245764 247812 := join b240.2 b241.2
-theorem j121 : J 247812 249860 := join b242.2 b243.2
-theorem j122 : J 249860 251908 := join b244.2 b245.2
-theorem j123 : J 251908 253956 := join b246.2 b247.2
-theorem j124 : J 253956 256004 := join b248.2 b249.2
-theorem j125 : J 256004 258052 := join b250.2 b251.2
-theorem j126 : J 258052 260100 := join b252.2 b253.2
-theorem j127 : J 260100 262148 := join b254.2 b255.2
-theorem j128 : J 262148 264196 := join b256.2 b257.2
-theorem j129 : J 264196 266244 := join b258.2 b259.2
-theorem j130 : J 266244 268292 := join b260.2 b261.2
-theorem j131 : J 268292 270340 := join b262.2 b263.2
-theorem j132 : J 270340 272388 := join b264.2 b265.2
-theorem j133 : J 272388 274436 := join b266.2 b267.2
-theorem j134 : J 274436 276484 := join b268.2 b269.2
-theorem j135 : J 276484 278532 := join b270.2 b271.2
-theorem j136 : J 278532 280580 := join b272.2 b273.2
-theorem j137 : J 280580 282628 := join b274.2 b275.2
-theorem j138 : J 282628 284676 := join b276.2 b277.2
-theorem j139 : J 284676 286724 := join b278.2 b279.2
-theorem j140 : J 286724 288772 := join b280.2 b281.2
-theorem j141 : J 288772 290820 := join b282.2 b283.2
-theorem j142 : J 290820 292868 := join b284.2 b285.2
-theorem j143 : J 292868 294916 := join b286.2 b287.2
-theorem j144 : J 294916 296964 := join b288.2 b289.2
-theorem j145 : J 296964 299012 := join b290.2 b291.2
-theorem j146 : J 299012 301060 := join b292.2 b293.2
-theorem j147 : J 301060 303108 := join b294.2 b295.2
-theorem j148 : J 303108 305156 := join b296.2 b297.2
-theorem j149 : J 305156 307204 := join b298.2 b299.2
-theorem j150 : J 307204 309252 := join b300.2 b301.2
-theorem j151 : J 309252 311300 := join b302.2 b303.2
-theorem j152 : J 311300 313348 := join b304.2 b305.2
-theorem j153 : J 313348 315396 := join b306.2 b307.2
-theorem j154 : J 315396 317444 := join b308.2 b309.2
-theorem j155 : J 317444 319492 := join b310.2 b311.2
-theorem j156 : J 319492 321540 := join b312.2 b313.2
-theorem j157 : J 321540 323588 := join b314.2 b315.2
-theorem j158 : J 323588 325636 := join b316.2 b317.2
-theorem j159 : J 325636 327684 := join b318.2 b319.2
-theorem j160 : J 327684 329732 := join b320.2 b321.2
-theorem j161 : J 329732 331780 := join b322.2 b323.2
-theorem j162 : J 331780 333828 := join b324.2 b325.2
-theorem j163 : J 333828 335876 := join b326.2 b327.2
-theorem j164 : J 335876 337924 := join b328.2 b329.2
-theorem j165 : J 337924 339972 := join b330.2 b331.2
-theorem j166 : J 339972 342020 := join b332.2 b333.2
-theorem j167 : J 342020 344068 := join b334.2 b335.2
-theorem j168 : J 344068 346116 := join b336.2 b337.2
-theorem j169 : J 346116 348164 := join b338.2 b339.2
-theorem j170 : J 348164 350212 := join b340.2 b341.2
-theorem j171 : J 350212 352260 := join b342.2 b343.2
-theorem j172 : J 352260 354308 := join b344.2 b345.2
-theorem j173 : J 354308 356356 := join b346.2 b347.2
-theorem j174 : J 356356 358404 := join b348.2 b349.2
-theorem j175 : J 358404 360452 := join b350.2 b351.2
-theorem j176 : J 360452 362500 := join b352.2 b353.2
-theorem j177 : J 362500 364548 := join b354.2 b355.2
-theorem j178 : J 364548 366596 := join b356.2 b357.2
-theorem j179 : J 366596 368644 := join b358.2 b359.2
-theorem j180 : J 368644 370692 := join b360.2 b361.2
-theorem j181 : J 370692 372740 := join b362.2 b363.2
-theorem j182 : J 372740 374788 := join b364.2 b365.2
-theorem j183 : J 374788 376836 := join b366.2 b367.2
-theorem j184 : J 376836 378884 := join b368.2 b369.2
-theorem j185 : J 378884 380932 := join b370.2 b371.2
-theorem j186 : J 380932 382980 := join b372.2 b373.2
-theorem j187 : J 382980 385028 := join b374.2 b375.2
-theorem j188 : J 385028 387076 := join b376.2 b377.2
-theorem j189 : J 387076 389124 := join b378.2 b379.2
-theorem j190 : J 389124 391172 := join b380.2 b381.2
-theorem j191 : J 391172 393220 := join b382.2 b383.2
-theorem j192 : J 393220 395268 := join b384.2 b385.2
-theorem j193 : J 395268 397316 := join b386.2 b387.2
-theorem j194 : J 397316 399364 := join b388.2 b389.2
-theorem j195 : J 399364 401412 := join b390.2 b391.2
-theorem j196 : J 401412 403460 := join b392.2 b393.2
-theorem j197 : J 403460 405508 := join b394.2 b395.2
-theorem j198 : J 405508 407556 := join b396.2 b397.2
-theorem j199 : J 407556 409604 := join b398.2 b399.2
-theorem j200 : J 409604 411652 := join b400.2 b401.2
-theorem j201 : J 411652 413700 := join b402.2 b403.2
-theorem j202 : J 413700 415748 := join b404.2 b405.2
-theorem j203 : J 415748 417796 := join b406.2 b407.2
-theorem j204 : J 417796 419844 := join b408.2 b409.2
-theorem j205 : J 419844 421892 := join b410.2 b411.2
-theorem j206 : J 421892 423940 := join b412.2 b413.2
-theorem j207 : J 423940 425988 := join b414.2 b415.2
-theorem j208 : J 425988 428036 := join b416.2 b417.2
-theorem j209 : J 428036 430084 := join b418.2 b419.2
-theorem j210 : J 430084 432132 := join b420.2 b421.2
-theorem j211 : J 432132 434180 := join b422.2 b423.2
-theorem j212 : J 434180 436228 := join b424.2 b425.2
-theorem j213 : J 436228 438276 := join b426.2 b427.2
-theorem j214 : J 438276 440324 := join b428.2 b429.2
-theorem j215 : J 440324 442372 := join b430.2 b431.2
-theorem j216 : J 442372 444420 := join b432.2 b433.2
-theorem j217 : J 444420 446468 := join b434.2 b435.2
-theorem j218 : J 446468 448516 := join b436.2 b437.2
-theorem j219 : J 448516 450564 := join b438.2 b439.2
-theorem j220 : J 450564 452612 := join b440.2 b441.2
-theorem j221 : J 452612 454660 := join b442.2 b443.2
-theorem j222 : J 454660 456708 := join b444.2 b445.2
-theorem j223 : J 456708 458756 := join b446.2 b447.2
-theorem j224 : J 458756 460804 := join b448.2 b449.2
-theorem j225 : J 460804 462852 := join b450.2 b451.2
-theorem j226 : J 462852 464900 := join b452.2 b453.2
-theorem j227 : J 464900 466948 := join b454.2 b455.2
-theorem j228 : J 466948 468996 := join b456.2 b457.2
-theorem j229 : J 468996 471044 := join b458.2 b459.2
-theorem j230 : J 471044 473092 := join b460.2 b461.2
-theorem j231 : J 473092 475140 := join b462.2 b463.2
-theorem j232 : J 475140 477188 := join b464.2 b465.2
-theorem j233 : J 477188 479236 := join b466.2 b467.2
-theorem j234 : J 479236 481284 := join b468.2 b469.2
-theorem j235 : J 481284 483332 := join b470.2 b471.2
-theorem j236 : J 483332 485380 := join b472.2 b473.2
-theorem j237 : J 485380 487428 := join b474.2 b475.2
-theorem j238 : J 487428 489476 := join b476.2 b477.2
-theorem j239 : J 489476 491524 := join b478.2 b479.2
-theorem j240 : J 491524 493572 := join b480.2 b481.2
-theorem j241 : J 493572 495620 := join b482.2 b483.2
-theorem j242 : J 495620 497668 := join b484.2 b485.2
-theorem j243 : J 497668 499716 := join b486.2 b487.2
-theorem j244 : J 499716 501764 := join b488.2 b489.2
-theorem j245 : J 501764 503812 := join b490.2 b491.2
-theorem j246 : J 503812 505860 := join b492.2 b493.2
-theorem j247 : J 505860 507908 := join b494.2 b495.2
-theorem j248 : J 507908 509956 := join b496.2 b497.2
-theorem j249 : J 509956 512004 := join b498.2 b499.2
-theorem j250 : J 512004 514052 := join b500.2 b501.2
-theorem j251 : J 514052 516100 := join b502.2 b503.2
-theorem j252 : J 516100 518148 := join b504.2 b505.2
-theorem j253 : J 518148 520196 := join b506.2 b507.2
-theorem j254 : J 520196 522244 := join b508.2 b509.2
-theorem j255 : J 522244 524292 := join b510.2 b511.2
-theorem j256 : J 524292 526340 := join b512.2 b513.2
-theorem j257 : J 526340 528388 := join b514.2 b515.2
-theorem j258 : J 528388 530436 := join b516.2 b517.2
-theorem j259 : J 530436 532484 := join b518.2 b519.2
-theorem j260 : J 532484 534532 := join b520.2 b521.2
-theorem j261 : J 534532 536580 := join b522.2 b523.2
-theorem j262 : J 536580 538628 := join b524.2 b525.2
-theorem j263 : J 538628 540676 := join b526.2 b527.2
-theorem j264 : J 540676 542724 := join b528.2 b529.2
-theorem j265 : J 542724 544772 := join b530.2 b531.2
-theorem j266 : J 544772 546820 := join b532.2 b533.2
-theorem j267 : J 546820 548868 := join b534.2 b535.2
-theorem j268 : J 548868 550916 := join b536.2 b537.2
-theorem j269 : J 550916 552964 := join b538.2 b539.2
-theorem j270 : J 552964 555012 := join b540.2 b541.2
-theorem j271 : J 555012 557060 := join b542.2 b543.2
-theorem j272 : J 557060 559108 := join b544.2 b545.2
-theorem j273 : J 559108 561156 := join b546.2 b547.2
-theorem j274 : J 561156 563204 := join b548.2 b549.2
-theorem j275 : J 563204 565252 := join b550.2 b551.2
-theorem j276 : J 565252 567300 := join b552.2 b553.2
-theorem j277 : J 567300 569348 := join b554.2 b555.2
-theorem j278 : J 569348 571396 := join b556.2 b557.2
-theorem j279 : J 571396 573444 := join b558.2 b559.2
-theorem j280 : J 573444 575492 := join b560.2 b561.2
-theorem j281 : J 575492 577540 := join b562.2 b563.2
-theorem j282 : J 577540 579588 := join b564.2 b565.2
-theorem j283 : J 579588 581636 := join b566.2 b567.2
-theorem j284 : J 581636 583684 := join b568.2 b569.2
-theorem j285 : J 583684 585732 := join b570.2 b571.2
-theorem j286 : J 585732 587780 := join b572.2 b573.2
-theorem j287 : J 587780 589828 := join b574.2 b575.2
-theorem j288 : J 589828 591876 := join b576.2 b577.2
-theorem j289 : J 591876 593924 := join b578.2 b579.2
-theorem j290 : J 593924 595972 := join b580.2 b581.2
-theorem j291 : J 595972 598020 := join b582.2 b583.2
-theorem j292 : J 598020 600068 := join b584.2 b585.2
-theorem j293 : J 600068 602116 := join b586.2 b587.2
-theorem j294 : J 602116 604164 := join b588.2 b589.2
-theorem j295 : J 604164 606212 := join b590.2 b591.2
-theorem j296 : J 606212 608260 := join b592.2 b593.2
-theorem j297 : J 608260 610308 := join b594.2 b595.2
-theorem j298 : J 610308 612356 := join b596.2 b597.2
-theorem j299 : J 612356 614404 := join b598.2 b599.2
-theorem j300 : J 614404 616452 := join b600.2 b601.2
-theorem j301 : J 616452 618500 := join b602.2 b603.2
-theorem j302 : J 618500 620548 := join b604.2 b605.2
-theorem j303 : J 620548 622596 := join b606.2 b607.2
-theorem j304 : J 622596 624644 := join b608.2 b609.2
-theorem j305 : J 624644 626692 := join b610.2 b611.2
-theorem j306 : J 626692 628740 := join b612.2 b613.2
-theorem j307 : J 628740 630788 := join b614.2 b615.2
-theorem j308 : J 630788 632836 := join b616.2 b617.2
-theorem j309 : J 632836 634884 := join b618.2 b619.2
-theorem j310 : J 634884 636932 := join b620.2 b621.2
-theorem j311 : J 636932 638980 := join b622.2 b623.2
-theorem j312 : J 638980 641028 := join b624.2 b625.2
-theorem j313 : J 641028 643076 := join b626.2 b627.2
-theorem j314 : J 643076 645124 := join b628.2 b629.2
-theorem j315 : J 645124 647172 := join b630.2 b631.2
-theorem j316 : J 647172 649220 := join b632.2 b633.2
-theorem j317 : J 649220 651268 := join b634.2 b635.2
-theorem j318 : J 651268 653316 := join b636.2 b637.2
-theorem j319 : J 653316 655364 := join b638.2 b639.2
-theorem j320 : J 655364 657412 := join b640.2 b641.2
-theorem j321 : J 657412 659460 := join b642.2 b643.2
-theorem j322 : J 659460 661508 := join b644.2 b645.2
-theorem j323 : J 661508 663556 := join b646.2 b647.2
-theorem j324 : J 663556 665604 := join b648.2 b649.2
-theorem j325 : J 665604 667652 := join b650.2 b651.2
-theorem j326 : J 667652 669700 := join b652.2 b653.2
-theorem j327 : J 669700 671748 := join b654.2 b655.2
-theorem j328 : J 671748 673796 := join b656.2 b657.2
-theorem j329 : J 673796 675844 := join b658.2 b659.2
-theorem j330 : J 675844 677892 := join b660.2 b661.2
-theorem j331 : J 677892 679940 := join b662.2 b663.2
-theorem j332 : J 679940 681988 := join b664.2 b665.2
-theorem j333 : J 681988 684036 := join b666.2 b667.2
-theorem j334 : J 684036 686084 := join b668.2 b669.2
-theorem j335 : J 686084 688132 := join b670.2 b671.2
-theorem j336 : J 688132 690180 := join b672.2 b673.2
-theorem j337 : J 690180 692228 := join b674.2 b675.2
-theorem j338 : J 692228 694276 := join b676.2 b677.2
-theorem j339 : J 694276 696324 := join b678.2 b679.2
-theorem j340 : J 696324 698372 := join b680.2 b681.2
-theorem j341 : J 698372 700420 := join b682.2 b683.2
-theorem j342 : J 700420 702468 := join b684.2 b685.2
-theorem j343 : J 702468 704516 := join b686.2 b687.2
-theorem j344 : J 704516 706564 := join b688.2 b689.2
-theorem j345 : J 706564 708612 := join b690.2 b691.2
-theorem j346 : J 708612 710660 := join b692.2 b693.2
-theorem j347 : J 710660 712708 := join b694.2 b695.2
-theorem j348 : J 712708 714756 := join b696.2 b697.2
-theorem j349 : J 714756 716804 := join b698.2 b699.2
-theorem j350 : J 716804 718852 := join b700.2 b701.2
-theorem j351 : J 718852 720900 := join b702.2 b703.2
-theorem j352 : J 720900 722948 := join b704.2 b705.2
-theorem j353 : J 722948 724996 := join b706.2 b707.2
-theorem j354 : J 724996 727044 := join b708.2 b709.2
-theorem j355 : J 727044 729092 := join b710.2 b711.2
-theorem j356 : J 729092 731140 := join b712.2 b713.2
-theorem j357 : J 731140 733188 := join b714.2 b715.2
-theorem j358 : J 733188 735236 := join b716.2 b717.2
-theorem j359 : J 735236 737284 := join b718.2 b719.2
-theorem j360 : J 737284 739332 := join b720.2 b721.2
-theorem j361 : J 739332 741380 := join b722.2 b723.2
-theorem j362 : J 741380 743428 := join b724.2 b725.2
-theorem j363 : J 743428 745476 := join b726.2 b727.2
-theorem j364 : J 745476 747524 := join b728.2 b729.2
-theorem j365 : J 747524 749572 := join b730.2 b731.2
-theorem j366 : J 749572 751620 := join b732.2 b733.2
-theorem j367 : J 751620 753668 := join b734.2 b735.2
-theorem j368 : J 753668 755716 := join b736.2 b737.2
-theorem j369 : J 755716 757764 := join b738.2 b739.2
-theorem j370 : J 757764 759812 := join b740.2 b741.2
-theorem j371 : J 759812 761860 := join b742.2 b743.2
-theorem j372 : J 761860 763908 := join b744.2 b745.2
-theorem j373 : J 763908 765956 := join b746.2 b747.2
-theorem j374 : J 765956 768004 := join b748.2 b749.2
-theorem j375 : J 768004 770052 := join b750.2 b751.2
-theorem j376 : J 770052 772100 := join b752.2 b753.2
-theorem j377 : J 772100 774148 := join b754.2 b755.2
-theorem j378 : J 774148 776196 := join b756.2 b757.2
-theorem j379 : J 776196 778244 := join b758.2 b759.2
-theorem j380 : J 778244 780292 := join b760.2 b761.2
-theorem j381 : J 780292 782340 := join b762.2 b763.2
-theorem j382 : J 782340 784388 := join b764.2 b765.2
-theorem j383 : J 784388 786436 := join b766.2 b767.2
-theorem j384 : J 786436 788484 := join b768.2 b769.2
-theorem j385 : J 788484 790532 := join b770.2 b771.2
-theorem j386 : J 790532 792580 := join b772.2 b773.2
-theorem j387 : J 792580 794628 := join b774.2 b775.2
-theorem j388 : J 794628 796676 := join b776.2 b777.2
-theorem j389 : J 796676 798724 := join b778.2 b779.2
-theorem j390 : J 798724 800772 := join b780.2 b781.2
-theorem j391 : J 800772 802820 := join b782.2 b783.2
-theorem j392 : J 802820 804868 := join b784.2 b785.2
-theorem j393 : J 804868 806916 := join b786.2 b787.2
-theorem j394 : J 806916 808964 := join b788.2 b789.2
-theorem j395 : J 808964 811012 := join b790.2 b791.2
-theorem j396 : J 811012 813060 := join b792.2 b793.2
-theorem j397 : J 813060 815108 := join b794.2 b795.2
-theorem j398 : J 815108 817156 := join b796.2 b797.2
-theorem j399 : J 817156 819204 := join b798.2 b799.2
-theorem j400 : J 819204 821252 := join b800.2 b801.2
-theorem j401 : J 821252 823300 := join b802.2 b803.2
-theorem j402 : J 823300 825348 := join b804.2 b805.2
-theorem j403 : J 825348 827396 := join b806.2 b807.2
-theorem j404 : J 827396 829444 := join b808.2 b809.2
-theorem j405 : J 829444 831492 := join b810.2 b811.2
-theorem j406 : J 831492 833540 := join b812.2 b813.2
-theorem j407 : J 833540 835588 := join b814.2 b815.2
-theorem j408 : J 835588 837636 := join b816.2 b817.2
-theorem j409 : J 837636 839684 := join b818.2 b819.2
-theorem j410 : J 839684 841732 := join b820.2 b821.2
-theorem j411 : J 841732 843780 := join b822.2 b823.2
-theorem j412 : J 843780 845828 := join b824.2 b825.2
-theorem j413 : J 845828 847876 := join b826.2 b827.2
-theorem j414 : J 847876 849924 := join b828.2 b829.2
-theorem j415 : J 849924 851972 := join b830.2 b831.2
-theorem j416 : J 851972 854020 := join b832.2 b833.2
-theorem j417 : J 854020 856068 := join b834.2 b835.2
-theorem j418 : J 856068 858116 := join b836.2 b837.2
-theorem j419 : J 858116 860164 := join b838.2 b839.2
-theorem j420 : J 860164 862212 := join b840.2 b841.2
-theorem j421 : J 862212 864260 := join b842.2 b843.2
-theorem j422 : J 864260 866308 := join b844.2 b845.2
-theorem j423 : J 866308 868356 := join b846.2 b847.2
-theorem j424 : J 868356 870404 := join b848.2 b849.2
-theorem j425 : J 870404 872452 := join b850.2 b851.2
-theorem j426 : J 872452 874500 := join b852.2 b853.2
-theorem j427 : J 874500 876548 := join b854.2 b855.2
-theorem j428 : J 876548 878596 := join b856.2 b857.2
-theorem j429 : J 878596 880644 := join b858.2 b859.2
-theorem j430 : J 880644 882692 := join b860.2 b861.2
-theorem j431 : J 882692 884740 := join b862.2 b863.2
-theorem j432 : J 884740 886788 := join b864.2 b865.2
-theorem j433 : J 886788 888836 := join b866.2 b867.2
-theorem j434 : J 888836 890884 := join b868.2 b869.2
-theorem j435 : J 890884 892932 := join b870.2 b871.2
-theorem j436 : J 892932 894980 := join b872.2 b873.2
-theorem j437 : J 894980 897028 := join b874.2 b875.2
-theorem j438 : J 897028 899076 := join b876.2 b877.2
-theorem j439 : J 899076 901124 := join b878.2 b879.2
-theorem j440 : J 901124 903172 := join b880.2 b881.2
-theorem j441 : J 903172 905220 := join b882.2 b883.2
-theorem j442 : J 905220 907268 := join b884.2 b885.2
-theorem j443 : J 907268 909316 := join b886.2 b887.2
-theorem j444 : J 909316 911364 := join b888.2 b889.2
-theorem j445 : J 911364 913412 := join b890.2 b891.2
-theorem j446 : J 913412 915460 := join b892.2 b893.2
-theorem j447 : J 915460 917508 := join b894.2 b895.2
-theorem j448 : J 917508 919556 := join b896.2 b897.2
-theorem j449 : J 919556 921604 := join b898.2 b899.2
-theorem j450 : J 921604 923652 := join b900.2 b901.2
-theorem j451 : J 923652 925700 := join b902.2 b903.2
-theorem j452 : J 925700 927748 := join b904.2 b905.2
-theorem j453 : J 927748 929796 := join b906.2 b907.2
-theorem j454 : J 929796 931844 := join b908.2 b909.2
-theorem j455 : J 931844 933892 := join b910.2 b911.2
-theorem j456 : J 933892 935940 := join b912.2 b913.2
-theorem j457 : J 935940 937988 := join b914.2 b915.2
-theorem j458 : J 937988 940036 := join b916.2 b917.2
-theorem j459 : J 940036 942084 := join b918.2 b919.2
-theorem j460 : J 942084 944132 := join b920.2 b921.2
-theorem j461 : J 944132 946180 := join b922.2 b923.2
-theorem j462 : J 946180 948228 := join b924.2 b925.2
-theorem j463 : J 948228 950276 := join b926.2 b927.2
-theorem j464 : J 950276 952324 := join b928.2 b929.2
-theorem j465 : J 952324 954372 := join b930.2 b931.2
-theorem j466 : J 954372 956420 := join b932.2 b933.2
-theorem j467 : J 956420 958468 := join b934.2 b935.2
-theorem j468 : J 958468 960516 := join b936.2 b937.2
-theorem j469 : J 960516 962564 := join b938.2 b939.2
-theorem j470 : J 962564 964612 := join b940.2 b941.2
-theorem j471 : J 964612 966660 := join b942.2 b943.2
-theorem j472 : J 966660 968708 := join b944.2 b945.2
-theorem j473 : J 968708 970756 := join b946.2 b947.2
-theorem j474 : J 970756 972804 := join b948.2 b949.2
-theorem j475 : J 972804 974852 := join b950.2 b951.2
-theorem j476 : J 974852 976900 := join b952.2 b953.2
-theorem j477 : J 976900 978948 := join b954.2 b955.2
-theorem j478 : J 978948 980996 := join b956.2 b957.2
-theorem j479 : J 980996 983044 := join b958.2 b959.2
-theorem j480 : J 983044 985092 := join b960.2 b961.2
-theorem j481 : J 985092 987140 := join b962.2 b963.2
-theorem j482 : J 987140 989188 := join b964.2 b965.2
-theorem j483 : J 989188 991236 := join b966.2 b967.2
-theorem j484 : J 991236 993284 := join b968.2 b969.2
-theorem j485 : J 993284 995332 := join b970.2 b971.2
-theorem j486 : J 995332 997380 := join b972.2 b973.2
-theorem j487 : J 997380 999428 := join b974.2 b975.2
-theorem j488 : J 4 4100 := join j0 j1
-theorem j489 : J 4100 8196 := join j2 j3
-theorem j490 : J 8196 12292 := join j4 j5
-theorem j491 : J 12292 16388 := join j6 j7
-theorem j492 : J 16388 20484 := join j8 j9
-theorem j493 : J 20484 24580 := join j10 j11
-theorem j494 : J 24580 28676 := join j12 j13
-theorem j495 : J 28676 32772 := join j14 j15
-theorem j496 : J 32772 36868 := join j16 j17
-theorem j497 : J 36868 40964 := join j18 j19
-theorem j498 : J 40964 45060 := join j20 j21
-theorem j499 : J 45060 49156 := join j22 j23
-theorem j500 : J 49156 53252 := join j24 j25
-theorem j501 : J 53252 57348 := join j26 j27
-theorem j502 : J 57348 61444 := join j28 j29
-theorem j503 : J 61444 65540 := join j30 j31
-theorem j504 : J 65540 69636 := join j32 j33
-theorem j505 : J 69636 73732 := join j34 j35
-theorem j506 : J 73732 77828 := join j36 j37
-theorem j507 : J 77828 81924 := join j38 j39
-theorem j508 : J 81924 86020 := join j40 j41
-theorem j509 : J 86020 90116 := join j42 j43
-theorem j510 : J 90116 94212 := join j44 j45
-theorem j511 : J 94212 98308 := join j46 j47
-theorem j512 : J 98308 102404 := join j48 j49
-theorem j513 : J 102404 106500 := join j50 j51
-theorem j514 : J 106500 110596 := join j52 j53
-theorem j515 : J 110596 114692 := join j54 j55
-theorem j516 : J 114692 118788 := join j56 j57
-theorem j517 : J 118788 122884 := join j58 j59
-theorem j518 : J 122884 126980 := join j60 j61
-theorem j519 : J 126980 131076 := join j62 j63
-theorem j520 : J 131076 135172 := join j64 j65
-theorem j521 : J 135172 139268 := join j66 j67
-theorem j522 : J 139268 143364 := join j68 j69
-theorem j523 : J 143364 147460 := join j70 j71
-theorem j524 : J 147460 151556 := join j72 j73
-theorem j525 : J 151556 155652 := join j74 j75
-theorem j526 : J 155652 159748 := join j76 j77
-theorem j527 : J 159748 163844 := join j78 j79
-theorem j528 : J 163844 167940 := join j80 j81
-theorem j529 : J 167940 172036 := join j82 j83
-theorem j530 : J 172036 176132 := join j84 j85
-theorem j531 : J 176132 180228 := join j86 j87
-theorem j532 : J 180228 184324 := join j88 j89
-theorem j533 : J 184324 188420 := join j90 j91
-theorem j534 : J 188420 192516 := join j92 j93
-theorem j535 : J 192516 196612 := join j94 j95
-theorem j536 : J 196612 200708 := join j96 j97
-theorem j537 : J 200708 204804 := join j98 j99
-theorem j538 : J 204804 208900 := join j100 j101
-theorem j539 : J 208900 212996 := join j102 j103
-theorem j540 : J 212996 217092 := join j104 j105
-theorem j541 : J 217092 221188 := join j106 j107
-theorem j542 : J 221188 225284 := join j108 j109
-theorem j543 : J 225284 229380 := join j110 j111
-theorem j544 : J 229380 233476 := join j112 j113
-theorem j545 : J 233476 237572 := join j114 j115
-theorem j546 : J 237572 241668 := join j116 j117
-theorem j547 : J 241668 245764 := join j118 j119
-theorem j548 : J 245764 249860 := join j120 j121
-theorem j549 : J 249860 253956 := join j122 j123
-theorem j550 : J 253956 258052 := join j124 j125
-theorem j551 : J 258052 262148 := join j126 j127
-theorem j552 : J 262148 266244 := join j128 j129
-theorem j553 : J 266244 270340 := join j130 j131
-theorem j554 : J 270340 274436 := join j132 j133
-theorem j555 : J 274436 278532 := join j134 j135
-theorem j556 : J 278532 282628 := join j136 j137
-theorem j557 : J 282628 286724 := join j138 j139
-theorem j558 : J 286724 290820 := join j140 j141
-theorem j559 : J 290820 294916 := join j142 j143
-theorem j560 : J 294916 299012 := join j144 j145
-theorem j561 : J 299012 303108 := join j146 j147
-theorem j562 : J 303108 307204 := join j148 j149
-theorem j563 : J 307204 311300 := join j150 j151
-theorem j564 : J 311300 315396 := join j152 j153
-theorem j565 : J 315396 319492 := join j154 j155
-theorem j566 : J 319492 323588 := join j156 j157
-theorem j567 : J 323588 327684 := join j158 j159
-theorem j568 : J 327684 331780 := join j160 j161
-theorem j569 : J 331780 335876 := join j162 j163
-theorem j570 : J 335876 339972 := join j164 j165
-theorem j571 : J 339972 344068 := join j166 j167
-theorem j572 : J 344068 348164 := join j168 j169
-theorem j573 : J 348164 352260 := join j170 j171
-theorem j574 : J 352260 356356 := join j172 j173
-theorem j575 : J 356356 360452 := join j174 j175
-theorem j576 : J 360452 364548 := join j176 j177
-theorem j577 : J 364548 368644 := join j178 j179
-theorem j578 : J 368644 372740 := join j180 j181
-theorem j579 : J 372740 376836 := join j182 j183
-theorem j580 : J 376836 380932 := join j184 j185
-theorem j581 : J 380932 385028 := join j186 j187
-theorem j582 : J 385028 389124 := join j188 j189
-theorem j583 : J 389124 393220 := join j190 j191
-theorem j584 : J 393220 397316 := join j192 j193
-theorem j585 : J 397316 401412 := join j194 j195
-theorem j586 : J 401412 405508 := join j196 j197
-theorem j587 : J 405508 409604 := join j198 j199
-theorem j588 : J 409604 413700 := join j200 j201
-theorem j589 : J 413700 417796 := join j202 j203
-theorem j590 : J 417796 421892 := join j204 j205
-theorem j591 : J 421892 425988 := join j206 j207
-theorem j592 : J 425988 430084 := join j208 j209
-theorem j593 : J 430084 434180 := join j210 j211
-theorem j594 : J 434180 438276 := join j212 j213
-theorem j595 : J 438276 442372 := join j214 j215
-theorem j596 : J 442372 446468 := join j216 j217
-theorem j597 : J 446468 450564 := join j218 j219
-theorem j598 : J 450564 454660 := join j220 j221
-theorem j599 : J 454660 458756 := join j222 j223
-theorem j600 : J 458756 462852 := join j224 j225
-theorem j601 : J 462852 466948 := join j226 j227
-theorem j602 : J 466948 471044 := join j228 j229
-theorem j603 : J 471044 475140 := join j230 j231
-theorem j604 : J 475140 479236 := join j232 j233
-theorem j605 : J 479236 483332 := join j234 j235
-theorem j606 : J 483332 487428 := join j236 j237
-theorem j607 : J 487428 491524 := join j238 j239
-theorem j608 : J 491524 495620 := join j240 j241
-theorem j609 : J 495620 499716 := join j242 j243
-theorem j610 : J 499716 503812 := join j244 j245
-theorem j611 : J 503812 507908 := join j246 j247
-theorem j612 : J 507908 512004 := join j248 j249
-theorem j613 : J 512004 516100 := join j250 j251
-theorem j614 : J 516100 520196 := join j252 j253
-theorem j615 : J 520196 524292 := join j254 j255
-theorem j616 : J 524292 528388 := join j256 j257
-theorem j617 : J 528388 532484 := join j258 j259
-theorem j618 : J 532484 536580 := join j260 j261
-theorem j619 : J 536580 540676 := join j262 j263
-theorem j620 : J 540676 544772 := join j264 j265
-theorem j621 : J 544772 548868 := join j266 j267
-theorem j622 : J 548868 552964 := join j268 j269
-theorem j623 : J 552964 557060 := join j270 j271
-theorem j624 : J 557060 561156 := join j272 j273
-theorem j625 : J 561156 565252 := join j274 j275
-theorem j626 : J 565252 569348 := join j276 j277
-theorem j627 : J 569348 573444 := join j278 j279
-theorem j628 : J 573444 577540 := join j280 j281
-theorem j629 : J 577540 581636 := join j282 j283
-theorem j630 : J 581636 585732 := join j284 j285
-theorem j631 : J 585732 589828 := join j286 j287
-theorem j632 : J 589828 593924 := join j288 j289
-theorem j633 : J 593924 598020 := join j290 j291
-theorem j634 : J 598020 602116 := join j292 j293
-theorem j635 : J 602116 606212 := join j294 j295
-theorem j636 : J 606212 610308 := join j296 j297
-theorem j637 : J 610308 614404 := join j298 j299
-theorem j638 : J 614404 618500 := join j300 j301
-theorem j639 : J 618500 622596 := join j302 j303
-theorem j640 : J 622596 626692 := join j304 j305
-theorem j641 : J 626692 630788 := join j306 j307
-theorem j642 : J 630788 634884 := join j308 j309
-theorem j643 : J 634884 638980 := join j310 j311
-theorem j644 : J 638980 643076 := join j312 j313
-theorem j645 : J 643076 647172 := join j314 j315
-theorem j646 : J 647172 651268 := join j316 j317
-theorem j647 : J 651268 655364 := join j318 j319
-theorem j648 : J 655364 659460 := join j320 j321
-theorem j649 : J 659460 663556 := join j322 j323
-theorem j650 : J 663556 667652 := join j324 j325
-theorem j651 : J 667652 671748 := join j326 j327
-theorem j652 : J 671748 675844 := join j328 j329
-theorem j653 : J 675844 679940 := join j330 j331
-theorem j654 : J 679940 684036 := join j332 j333
-theorem j655 : J 684036 688132 := join j334 j335
-theorem j656 : J 688132 692228 := join j336 j337
-theorem j657 : J 692228 696324 := join j338 j339
-theorem j658 : J 696324 700420 := join j340 j341
-theorem j659 : J 700420 704516 := join j342 j343
-theorem j660 : J 704516 708612 := join j344 j345
-theorem j661 : J 708612 712708 := join j346 j347
-theorem j662 : J 712708 716804 := join j348 j349
-theorem j663 : J 716804 720900 := join j350 j351
-theorem j664 : J 720900 724996 := join j352 j353
-theorem j665 : J 724996 729092 := join j354 j355
-theorem j666 : J 729092 733188 := join j356 j357
-theorem j667 : J 733188 737284 := join j358 j359
-theorem j668 : J 737284 741380 := join j360 j361
-theorem j669 : J 741380 745476 := join j362 j363
-theorem j670 : J 745476 749572 := join j364 j365
-theorem j671 : J 749572 753668 := join j366 j367
-theorem j672 : J 753668 757764 := join j368 j369
-theorem j673 : J 757764 761860 := join j370 j371
-theorem j674 : J 761860 765956 := join j372 j373
-theorem j675 : J 765956 770052 := join j374 j375
-theorem j676 : J 770052 774148 := join j376 j377
-theorem j677 : J 774148 778244 := join j378 j379
-theorem j678 : J 778244 782340 := join j380 j381
-theorem j679 : J 782340 786436 := join j382 j383
-theorem j680 : J 786436 790532 := join j384 j385
-theorem j681 : J 790532 794628 := join j386 j387
-theorem j682 : J 794628 798724 := join j388 j389
-theorem j683 : J 798724 802820 := join j390 j391
-theorem j684 : J 802820 806916 := join j392 j393
-theorem j685 : J 806916 811012 := join j394 j395
-theorem j686 : J 811012 815108 := join j396 j397
-theorem j687 : J 815108 819204 := join j398 j399
-theorem j688 : J 819204 823300 := join j400 j401
-theorem j689 : J 823300 827396 := join j402 j403
-theorem j690 : J 827396 831492 := join j404 j405
-theorem j691 : J 831492 835588 := join j406 j407
-theorem j692 : J 835588 839684 := join j408 j409
-theorem j693 : J 839684 843780 := join j410 j411
-theorem j694 : J 843780 847876 := join j412 j413
-theorem j695 : J 847876 851972 := join j414 j415
-theorem j696 : J 851972 856068 := join j416 j417
-theorem j697 : J 856068 860164 := join j418 j419
-theorem j698 : J 860164 864260 := join j420 j421
-theorem j699 : J 864260 868356 := join j422 j423
-theorem j700 : J 868356 872452 := join j424 j425
-theorem j701 : J 872452 876548 := join j426 j427
-theorem j702 : J 876548 880644 := join j428 j429
-theorem j703 : J 880644 884740 := join j430 j431
-theorem j704 : J 884740 888836 := join j432 j433
-theorem j705 : J 888836 892932 := join j434 j435
-theorem j706 : J 892932 897028 := join j436 j437
-theorem j707 : J 897028 901124 := join j438 j439
-theorem j708 : J 901124 905220 := join j440 j441
-theorem j709 : J 905220 909316 := join j442 j443
-theorem j710 : J 909316 913412 := join j444 j445
-theorem j711 : J 913412 917508 := join j446 j447
-theorem j712 : J 917508 921604 := join j448 j449
-theorem j713 : J 921604 925700 := join j450 j451
-theorem j714 : J 925700 929796 := join j452 j453
-theorem j715 : J 929796 933892 := join j454 j455
-theorem j716 : J 933892 937988 := join j456 j457
-theorem j717 : J 937988 942084 := join j458 j459
-theorem j718 : J 942084 946180 := join j460 j461
-theorem j719 : J 946180 950276 := join j462 j463
-theorem j720 : J 950276 954372 := join j464 j465
-theorem j721 : J 954372 958468 := join j466 j467
-theorem j722 : J 958468 962564 := join j468 j469
-theorem j723 : J 962564 966660 := join j470 j471
-theorem j724 : J 966660 970756 := join j472 j473
-theorem j725 : J 970756 974852 := join j474 j475
-theorem j726 : J 974852 978948 := join j476 j477
-theorem j727 : J 978948 983044 := join j478 j479
-theorem j728 : J 983044 987140 := join j480 j481
-theorem j729 : J 987140 991236 := join j482 j483
-theorem j730 : J 991236 995332 := join j484 j485
-theorem j731 : J 995332 999428 := join j486 j487
-theorem j732 : J 4 8196 := join j488 j489
-theorem j733 : J 8196 16388 := join j490 j491
-theorem j734 : J 16388 24580 := join j492 j493
-theorem j735 : J 24580 32772 := join j494 j495
-theorem j736 : J 32772 40964 := join j496 j497
-theorem j737 : J 40964 49156 := join j498 j499
-theorem j738 : J 49156 57348 := join j500 j501
-theorem j739 : J 57348 65540 := join j502 j503
-theorem j740 : J 65540 73732 := join j504 j505
-theorem j741 : J 73732 81924 := join j506 j507
-theorem j742 : J 81924 90116 := join j508 j509
-theorem j743 : J 90116 98308 := join j510 j511
-theorem j744 : J 98308 106500 := join j512 j513
-theorem j745 : J 106500 114692 := join j514 j515
-theorem j746 : J 114692 122884 := join j516 j517
-theorem j747 : J 122884 131076 := join j518 j519
-theorem j748 : J 131076 139268 := join j520 j521
-theorem j749 : J 139268 147460 := join j522 j523
-theorem j750 : J 147460 155652 := join j524 j525
-theorem j751 : J 155652 163844 := join j526 j527
-theorem j752 : J 163844 172036 := join j528 j529
-theorem j753 : J 172036 180228 := join j530 j531
-theorem j754 : J 180228 188420 := join j532 j533
-theorem j755 : J 188420 196612 := join j534 j535
-theorem j756 : J 196612 204804 := join j536 j537
-theorem j757 : J 204804 212996 := join j538 j539
-theorem j758 : J 212996 221188 := join j540 j541
-theorem j759 : J 221188 229380 := join j542 j543
-theorem j760 : J 229380 237572 := join j544 j545
-theorem j761 : J 237572 245764 := join j546 j547
-theorem j762 : J 245764 253956 := join j548 j549
-theorem j763 : J 253956 262148 := join j550 j551
-theorem j764 : J 262148 270340 := join j552 j553
-theorem j765 : J 270340 278532 := join j554 j555
-theorem j766 : J 278532 286724 := join j556 j557
-theorem j767 : J 286724 294916 := join j558 j559
-theorem j768 : J 294916 303108 := join j560 j561
-theorem j769 : J 303108 311300 := join j562 j563
-theorem j770 : J 311300 319492 := join j564 j565
-theorem j771 : J 319492 327684 := join j566 j567
-theorem j772 : J 327684 335876 := join j568 j569
-theorem j773 : J 335876 344068 := join j570 j571
-theorem j774 : J 344068 352260 := join j572 j573
-theorem j775 : J 352260 360452 := join j574 j575
-theorem j776 : J 360452 368644 := join j576 j577
-theorem j777 : J 368644 376836 := join j578 j579
-theorem j778 : J 376836 385028 := join j580 j581
-theorem j779 : J 385028 393220 := join j582 j583
-theorem j780 : J 393220 401412 := join j584 j585
-theorem j781 : J 401412 409604 := join j586 j587
-theorem j782 : J 409604 417796 := join j588 j589
-theorem j783 : J 417796 425988 := join j590 j591
-theorem j784 : J 425988 434180 := join j592 j593
-theorem j785 : J 434180 442372 := join j594 j595
-theorem j786 : J 442372 450564 := join j596 j597
-theorem j787 : J 450564 458756 := join j598 j599
-theorem j788 : J 458756 466948 := join j600 j601
-theorem j789 : J 466948 475140 := join j602 j603
-theorem j790 : J 475140 483332 := join j604 j605
-theorem j791 : J 483332 491524 := join j606 j607
-theorem j792 : J 491524 499716 := join j608 j609
-theorem j793 : J 499716 507908 := join j610 j611
-theorem j794 : J 507908 516100 := join j612 j613
-theorem j795 : J 516100 524292 := join j614 j615
-theorem j796 : J 524292 532484 := join j616 j617
-theorem j797 : J 532484 540676 := join j618 j619
-theorem j798 : J 540676 548868 := join j620 j621
-theorem j799 : J 548868 557060 := join j622 j623
-theorem j800 : J 557060 565252 := join j624 j625
-theorem j801 : J 565252 573444 := join j626 j627
-theorem j802 : J 573444 581636 := join j628 j629
-theorem j803 : J 581636 589828 := join j630 j631
-theorem j804 : J 589828 598020 := join j632 j633
-theorem j805 : J 598020 606212 := join j634 j635
-theorem j806 : J 606212 614404 := join j636 j637
-theorem j807 : J 614404 622596 := join j638 j639
-theorem j808 : J 622596 630788 := join j640 j641
-theorem j809 : J 630788 638980 := join j642 j643
-theorem j810 : J 638980 647172 := join j644 j645
-theorem j811 : J 647172 655364 := join j646 j647
-theorem j812 : J 655364 663556 := join j648 j649
-theorem j813 : J 663556 671748 := join j650 j651
-theorem j814 : J 671748 679940 := join j652 j653
-theorem j815 : J 679940 688132 := join j654 j655
-theorem j816 : J 688132 696324 := join j656 j657
-theorem j817 : J 696324 704516 := join j658 j659
-theorem j818 : J 704516 712708 := join j660 j661
-theorem j819 : J 712708 720900 := join j662 j663
-theorem j820 : J 720900 729092 := join j664 j665
-theorem j821 : J 729092 737284 := join j666 j667
-theorem j822 : J 737284 745476 := join j668 j669
-theorem j823 : J 745476 753668 := join j670 j671
-theorem j824 : J 753668 761860 := join j672 j673
-theorem j825 : J 761860 770052 := join j674 j675
-theorem j826 : J 770052 778244 := join j676 j677
-theorem j827 : J 778244 786436 := join j678 j679
-theorem j828 : J 786436 794628 := join j680 j681
-theorem j829 : J 794628 802820 := join j682 j683
-theorem j830 : J 802820 811012 := join j684 j685
-theorem j831 : J 811012 819204 := join j686 j687
-theorem j832 : J 819204 827396 := join j688 j689
-theorem j833 : J 827396 835588 := join j690 j691
-theorem j834 : J 835588 843780 := join j692 j693
-theorem j835 : J 843780 851972 := join j694 j695
-theorem j836 : J 851972 860164 := join j696 j697
-theorem j837 : J 860164 868356 := join j698 j699
-theorem j838 : J 868356 876548 := join j700 j701
-theorem j839 : J 876548 884740 := join j702 j703
-theorem j840 : J 884740 892932 := join j704 j705
-theorem j841 : J 892932 901124 := join j706 j707
-theorem j842 : J 901124 909316 := join j708 j709
-theorem j843 : J 909316 917508 := join j710 j711
-theorem j844 : J 917508 925700 := join j712 j713
-theorem j845 : J 925700 933892 := join j714 j715
-theorem j846 : J 933892 942084 := join j716 j717
-theorem j847 : J 942084 950276 := join j718 j719
-theorem j848 : J 950276 958468 := join j720 j721
-theorem j849 : J 958468 966660 := join j722 j723
-theorem j850 : J 966660 974852 := join j724 j725
-theorem j851 : J 974852 983044 := join j726 j727
-theorem j852 : J 983044 991236 := join j728 j729
-theorem j853 : J 991236 999428 := join j730 j731
-theorem j854 : J 4 16388 := join j732 j733
-theorem j855 : J 16388 32772 := join j734 j735
-theorem j856 : J 32772 49156 := join j736 j737
-theorem j857 : J 49156 65540 := join j738 j739
-theorem j858 : J 65540 81924 := join j740 j741
-theorem j859 : J 81924 98308 := join j742 j743
-theorem j860 : J 98308 114692 := join j744 j745
-theorem j861 : J 114692 131076 := join j746 j747
-theorem j862 : J 131076 147460 := join j748 j749
-theorem j863 : J 147460 163844 := join j750 j751
-theorem j864 : J 163844 180228 := join j752 j753
-theorem j865 : J 180228 196612 := join j754 j755
-theorem j866 : J 196612 212996 := join j756 j757
-theorem j867 : J 212996 229380 := join j758 j759
-theorem j868 : J 229380 245764 := join j760 j761
-theorem j869 : J 245764 262148 := join j762 j763
-theorem j870 : J 262148 278532 := join j764 j765
-theorem j871 : J 278532 294916 := join j766 j767
-theorem j872 : J 294916 311300 := join j768 j769
-theorem j873 : J 311300 327684 := join j770 j771
-theorem j874 : J 327684 344068 := join j772 j773
-theorem j875 : J 344068 360452 := join j774 j775
-theorem j876 : J 360452 376836 := join j776 j777
-theorem j877 : J 376836 393220 := join j778 j779
-theorem j878 : J 393220 409604 := join j780 j781
-theorem j879 : J 409604 425988 := join j782 j783
-theorem j880 : J 425988 442372 := join j784 j785
-theorem j881 : J 442372 458756 := join j786 j787
-theorem j882 : J 458756 475140 := join j788 j789
-theorem j883 : J 475140 491524 := join j790 j791
-theorem j884 : J 491524 507908 := join j792 j793
-theorem j885 : J 507908 524292 := join j794 j795
-theorem j886 : J 524292 540676 := join j796 j797
-theorem j887 : J 540676 557060 := join j798 j799
-theorem j888 : J 557060 573444 := join j800 j801
-theorem j889 : J 573444 589828 := join j802 j803
-theorem j890 : J 589828 606212 := join j804 j805
-theorem j891 : J 606212 622596 := join j806 j807
-theorem j892 : J 622596 638980 := join j808 j809
-theorem j893 : J 638980 655364 := join j810 j811
-theorem j894 : J 655364 671748 := join j812 j813
-theorem j895 : J 671748 688132 := join j814 j815
-theorem j896 : J 688132 704516 := join j816 j817
-theorem j897 : J 704516 720900 := join j818 j819
-theorem j898 : J 720900 737284 := join j820 j821
-theorem j899 : J 737284 753668 := join j822 j823
-theorem j900 : J 753668 770052 := join j824 j825
-theorem j901 : J 770052 786436 := join j826 j827
-theorem j902 : J 786436 802820 := join j828 j829
-theorem j903 : J 802820 819204 := join j830 j831
-theorem j904 : J 819204 835588 := join j832 j833
-theorem j905 : J 835588 851972 := join j834 j835
-theorem j906 : J 851972 868356 := join j836 j837
-theorem j907 : J 868356 884740 := join j838 j839
-theorem j908 : J 884740 901124 := join j840 j841
-theorem j909 : J 901124 917508 := join j842 j843
-theorem j910 : J 917508 933892 := join j844 j845
-theorem j911 : J 933892 950276 := join j846 j847
-theorem j912 : J 950276 966660 := join j848 j849
-theorem j913 : J 966660 983044 := join j850 j851
-theorem j914 : J 983044 999428 := join j852 j853
-theorem j915 : J 4 32772 := join j854 j855
-theorem j916 : J 32772 65540 := join j856 j857
-theorem j917 : J 65540 98308 := join j858 j859
-theorem j918 : J 98308 131076 := join j860 j861
-theorem j919 : J 131076 163844 := join j862 j863
-theorem j920 : J 163844 196612 := join j864 j865
-theorem j921 : J 196612 229380 := join j866 j867
-theorem j922 : J 229380 262148 := join j868 j869
-theorem j923 : J 262148 294916 := join j870 j871
-theorem j924 : J 294916 327684 := join j872 j873
-theorem j925 : J 327684 360452 := join j874 j875
-theorem j926 : J 360452 393220 := join j876 j877
-theorem j927 : J 393220 425988 := join j878 j879
-theorem j928 : J 425988 458756 := join j880 j881
-theorem j929 : J 458756 491524 := join j882 j883
-theorem j930 : J 491524 524292 := join j884 j885
-theorem j931 : J 524292 557060 := join j886 j887
-theorem j932 : J 557060 589828 := join j888 j889
-theorem j933 : J 589828 622596 := join j890 j891
-theorem j934 : J 622596 655364 := join j892 j893
-theorem j935 : J 655364 688132 := join j894 j895
-theorem j936 : J 688132 720900 := join j896 j897
-theorem j937 : J 720900 753668 := join j898 j899
-theorem j938 : J 753668 786436 := join j900 j901
-theorem j939 : J 786436 819204 := join j902 j903
-theorem j940 : J 819204 851972 := join j904 j905
-theorem j941 : J 851972 884740 := join j906 j907
-theorem j942 : J 884740 917508 := join j908 j909
-theorem j943 : J 917508 950276 := join j910 j911
-theorem j944 : J 950276 983044 := join j912 j913
-theorem j945 : J 983044 1000000 := join j914 b976.2
-theorem j946 : J 4 65540 := join j915 j916
-theorem j947 : J 65540 131076 := join j917 j918
-theorem j948 : J 131076 196612 := join j919 j920
-theorem j949 : J 196612 262148 := join j921 j922
-theorem j950 : J 262148 327684 := join j923 j924
-theorem j951 : J 327684 393220 := join j925 j926
-theorem j952 : J 393220 458756 := join j927 j928
-theorem j953 : J 458756 524292 := join j929 j930
-theorem j954 : J 524292 589828 := join j931 j932
-theorem j955 : J 589828 655364 := join j933 j934
-theorem j956 : J 655364 720900 := join j935 j936
-theorem j957 : J 720900 786436 := join j937 j938
-theorem j958 : J 786436 851972 := join j939 j940
-theorem j959 : J 851972 917508 := join j941 j942
-theorem j960 : J 917508 983044 := join j943 j944
-theorem j961 : J 4 131076 := join j946 j947
-theorem j962 : J 131076 262148 := join j948 j949
-theorem j963 : J 262148 393220 := join j950 j951
-theorem j964 : J 393220 524292 := join j952 j953
-theorem j965 : J 524292 655364 := join j954 j955
-theorem j966 : J 655364 786436 := join j956 j957
-theorem j967 : J 786436 917508 := join j958 j959
-theorem j968 : J 917508 1000000 := join j960 j945
-theorem j969 : J 4 262148 := join j961 j962
-theorem j970 : J 262148 524292 := join j963 j964
-theorem j971 : J 524292 786436 := join j965 j966
-theorem j972 : J 786436 1000000 := join j967 j968
-theorem j973 : J 4 524292 := join j969 j970
-theorem j974 : J 524292 1000000 := join j971 j972
-theorem j975 : J 4 1000000 := join j973 j974
-theorem verified : J 4 1000000 := j975
-end D5Arctan
+/- Closed arithmetic witnesses; every piece requires kernel reduction. -/
 
+
+namespace D5Newton230Witness
+open D5Newton230Data
+
+def unpack (n packed b : Nat) : State :=
+  (n, Int.ofNat (packed / 2^324) - 2^322,
+    Int.ofNat (packed % 2^324) - 2^322, b)
+
+def endpoint0 : State := unpack 0x400 0x51d340b9cfe90ecc34835da824c6548074cfa260db45c347fa6ef7b425e5d88bc1a1945212be4b3ac270d395d7f6e48b3c1ce8192d3437c173d183649a63ce5e62e37c48405d78c5362373336432861026 0x0
+def endpoint1 : State := unpack 0x4ae66a 0x2152b2ea0c6ddfb58b0712c33194de1726633d096a05e226b2ee7356dac2ec16757b4cd4843abe89040017748c6be7c52c38f26b350bd52cbf9bf9b4fb3d297aaeb652845006d40f53be3356f62893ac45 0x100
+def endpoint2 : State := unpack 0x9b980b34 0x2152e027b5b1a782f4d3c068659c52ed99180a4f04e6696d6eca0be3dfd004e25b59f1a97e4e5dfa83fcb2d15f1f333f18c1118f7b8999cc82de6264593820caece3d56eeced17760b8e91ab1559e85adc 0x200
+def endpoint3 : State := unpack 0xe2a4f56c6 0x5ead4d29b19d206203e98c7a77a66533dfdbfecdf8da8b2aaaf9fecaafdd58030da4c5071ace6b54a3ffcd73af795ca5189e3d1800b2206d27ef6e640f1332e1ce42be24072abbdcf93acaacd55116aad2 0x300
+def endpoint4 : State := unpack 0x62818a616ec 0x3fff6bbbcbae75730669d44791b540ec481b5bd7a84e8355aee5a615ed585d81287f586d6e84ddce75ead4d51f19f20ab84e24ab1cee2f373516d31fd466fd8b8c49e0d37b39ea95c53cab65c0f17c2b61 0x400
+def endpoint5 : State := unpack 0x8e7aa45aca57 0x40000069d410f40566835fc9a3c9ced4b80eef6cd0fc39741d7f1a6da125960b3fb0dd929522f9e132152b2aca81325047144f1263683fe18985f76981bd0fae1014db6439cc3fded9b7b4882bd1a9ce5d 0x500
+def endpoint6 : State := unpack 0xcb47bb2a27398 0x3f9516c89588b88401c5d4f533035b9cab1dbec978da633b9a829333b57c10ff3692dc0db5f8c2ced5eac9305797416e94d0fb857e5f103cbdb06ad91c4f595aa156648cc87eb8d01348d8bb3aff75188e 0x600
+def endpoint7 : State := unpack 0x3df477f38d523b 0x5ead4d5357e47d1314b487ab5e58078dfa9e6701ddba1ab0ca37fea20b7382c04ece193cd5dae1cea3ffffe842520307481d5fd75673cb2954b6cfedc40dff98fc54eb16b4f9bd68539b6d26250f64e622 0x700
+def endpoint8 : State := unpack 0x599adf5032c1608 0x2152b2aca81252ed493f3131aa5a4f75c617cd2bba9280f120b4ef50b1b9dc0d91f939fea190dfb323ffffffffffffff72cd1570c0f7ad1e07598e013d1f1ee3b1a9456ffa696e7f5c4305046cc7b770a5 0x800
+def endpoint9 : State := unpack 0x1af35dba944879f2 0x40030e08586eb8b41ea008cba630186f6f212ed32ee31ea0e5cf98871df78c34192657eb7f911cf165ead4d2c67f1615a5525f38a263124baaf9a179e7782b1a42fe87f529908e5727a400dac40b6ab7b3 0x900
+def endpoint10 : State := unpack 0x26f6a04eb4a8f79ea 0x400000000000007b6a4ea8c7abedefcad9ba923efeabb29c4565a5de03bf6e28d6f75bab2e8afd3262152b2aca81252ea92658c97613d5b2bea94b4cc8f319c0821663be5a3d42cb749f0faac7ad0a19fe 0xa00
+def endpoint11 : State := unpack 0xbb6eb6b6a7bfe8781 0x2152b2aca81252ea8d9f9d82340b9a356e907e1c6f267a181e6e3b4384b0eb2f73590792ae78f78f94000000003a421da39cb12c4bdc84de16b20b53bcae1880e03f643cc444a83b45172764c66a642f7f 0xb00
+def endpoint12 : State := unpack 0x4728bacf8428a996f6 0x471789e37b4544518b46841f4f4cfae03049176faf0d3463b628a8c9576a20d7644ba864a8a71b6165dd88f9eb217ba364743dd07e5c7f996b094b853585137fad09e937dcfb7bd84c829a5ef17213cc8b 0xc00
+def endpoint13 : State := unpack 0x51809118fb9cdbee6a9 0x4000000000009fd992fff2e55be8d752426d2e6a9d2e9d7140faa4a5333ddd60133a82f473a6f4c022152b2aca81252ea8c1c1cda9a84c1d647c3baab730a1fc76eb34a70bbcb216805b7aacbfa5fde171 0xd00
+def endpoint14 : State := unpack 0x1881086cee9341b15fe7 0x2152b2aca81252ea8c19ba3cc072e7b5fcc0769b79b4bd86ec8dcc584753fc13c2c2e7f5adbbfc46b400000000000000000f53d5d2d323c737dc462bef0bcb45f69fff88754daa58de169c230e968e284f 0xe00
+def endpoint15 : State := unpack 0x75e0486e5d8a1327b94c 0x40000000000005d411b00c7f0ff65b842444cd0d76d21f43d0413a3fe85a9bfb1c597b1fdf8d7b8e95ead4d5357edad1573e6c4b2325be0df4cb03a962344b2e5064dcae3a9c10cb52a988c6192ad7e525 0xf00
+def endpoint16 : State := unpack 0x2370a53957c6fc44c2ee9 0x5ead4d5357edad1573b26d34408061a6948d946d457e6f13de95ca64028450b1f4e40eb034233ebc13ffffffffc746772c1ecce7a5989955d9225c6b56520f43eba14361b536ff0bfcd0ae4f7d4707400e 0x1000
+def endpoint17 : State := unpack 0xaa7bc2525d5cd53a3e88b 0x3fffffd609f1a77995a16c14924d02d5c33405fbd2366c38efb96f3afa24d9319fb3a8ee831a64e252152b2aca8126f9d4044c1ebc94dcabe68397438a51de089ec416a77ddf391fde4e0def9a76d4f237 0x1100
+def endpoint18 : State := unpack 0x3341eb08bb67b5caba204f 0x2152b2acb941b33eadfc870f78d8dde43ec895cab0507aa8327e56c460bb9334b82dcc9cc4b0a20974000207898b84475c94e7ab66dbf2c0b662d39bd3197aa0c85cf30f9b2e1c32c4aeff3f3792cbdfd3 0x1200
+def endpoint19 : State := unpack 0xf6a178f752925788623531 0x4001f73ab315bddf38bcb40669b1ab876f56ac327f0fa6fbb939ff8a1b49e86ef2b3ee3ad583c3db65ead4d433867c7922eb9d2395e751c918341a03507a6ff8545bbe0f8481fcb3ce5ae8e5ec6bc714c3 0x1300
+def endpoint20 : State := unpack 0x4a2786b9391d4184836a068 0x5ead4d3c3636710256d3548f9ee4d6587193d96edf23907868ac5b17a9aa8b2f995d7abe1f1ec262a3ffda53d41bc08927b9f8127858c6fff2770a9a6c407f141674f30bf9328551f546384401bdbb6ef5 0x1400
+def endpoint21 : State := unpack 0x1649fa203223327cf10c318b 0x3fffb9e1b4d3a2dd8d2f894587478fa2bb3b761962f41685f1387663b19c6114abdef9c265f1571702152b2acf834d17bebe5ff83b157c535284141be5fc05e99d957331a6d0b0e41366ff08b18dac437c 0x1500
+def endpoint22 : State := unpack 0x6b378658e93003b31fe07eb6 0x2152b2aca813f559b73da8180bdea0a7c736b168d94a61b69805a824d3ff92351584b7a17692ce60a400000a03a06643ee07bdc36ac9ca396a93f51ccd00fba6da892407a8ac0736c303f31c0edfbf4155 0x1600
+def endpoint23 : State := unpack 0x203c3a7f73fd7b0de2b882063 0x400000002378d2ec0666e398f90b3284caaf02077b4ea3fcd6694f09270295b7fbaac953a748f70e85ead4d5357edad155f64ca7092403fb552e55626210e4e1c1943937767f1e56c941f01843ef35594a 0x1700
+def endpoint24 : State := unpack 0x9b112897ca61673d3ebec3d56 0x5ead4d5357edad1573e6e600deb419d02facfa001481ae8eeb53ad73ff229ac1d6c269532286cac4e3fffffffffff7bcd169e2cd43d8c968b2eb449f9f6aa2b6a6daa2ca68c3e04caf52b08af5c4fb3a95 0x1800
+def endpoint25 : State := unpack 0x2e9f2488b009d69def3ec911fd 0x3fffffffffffffffd33435270f288a147dcf8ead628bdb42702fda2cd50f556eebf6257161ef3f4662152b2aca81252ea8c1919fe0331e0bb8f531325191553a8af567da250de02564adf915e61199e31f 0x1900
+def endpoint26 : State := unpack 0xe045bbea97dc39d8ef15cd0c15 0x2152b2aca81252ea8c1919fe02ef2999469295ef25b78b8ea630f56c29554cc5715610086f07a42d44000000000000000000001814a9bbca9c69ac77a62ad2f463a7fcdbc4a61cc575141c241e6c29b7d6 0x1a00
+def endpoint27 : State := unpack 0x436db781025b22472744d838f4c 0x3ffffffffffffffffffffffffe2f6dafbdfe686b98a2e7d13ecb12493d5aed6964026aaa550d35de65ead4d5357edad1573e6e601fd1eb4cde5c7cb491eac4ab6becd8318e42e808252f5f044c4c64b6c8 0x1b00
+def endpoint28 : State := unpack 0x1445d1929039790acac93210ec66 0x5ead4d5357edad1573e6e601fd21967041cd88b9077463b874af296d3580fdc16c2a428711ca7ca2d400000000000000516b5c9459c50d14535a9500b3ba6e9a5b602cbd9fd0d1a5812ea0cd0b0e1b35ab 0x1c00
+def endpoint29 : State := unpack 0x6179b950b8f18d9d2033d8085224 0x4003b4f5aa2b34ebdbda932492f0e57a870eb26f6ff2a5dae961e25eceb2341af4df27d6b3e0b27ba2152b2e5fd9ba1fbcbff62e9600bb58dec396944e4cd33036b53eaf3dd4a0965b0f65ee1fb55cc6b7 0x1d00
+def endpoint30 : State := unpack 0x61858182e7e4bc253b00495efd56 0x3ffffff15237fcbdbab91b12630a82d6791a8dded03f24de0a2af38b3d3eabca5aa26fc62850a23012152b2aca812566d973bc8c3c396f6b9ed38e09b896409117d7ac7e1f56becd03dade02ae706df5dc 0x1e00
+def endpoint31 : State := unpack 0x1d51fff7ed371ec7680b443e810c9 0x2152b2aca81252ea8c1919fe02ddafd7eec07a11b18f5ad21f86eb301048f99b6947e13c37442357040000000000000013e30557b1262ba543e17ebd5fe19d57f80d9219155d4ab98d83e2e7a16689c275 0x1f00
+def endpoint32 : State := unpack 0x8d0b7150210e2d8f80a3e856d234e 0x400000000000000000000000027238c2c51001a928bc6fc964fe1ffdf7172d61aaaea56c0fbab6f065ead4d5357edad1573e6e601fd2256cfd68473ce4ed4d007ae6c18a51b499c28513518e42f5531f3a 0x2000
+def endpoint33 : State := unpack 0x2a67e093aa2686acdab290159440cf 0x5ead4d5357edad1573e6e601fd225830ad55468d827300a4944eccf001ab61141e25c891a38ae09744000000000000000000541285f6209dfc8e57059813c0a70037008a70f518b5fdcd4884e069cd6f93 0x2100
+def endpoint34 : State := unpack 0xb54bdf1b9ad78b0f58e8a5cce68ce9 0x439c21e840f69005bddd73c6fab753b54255171486d5346345f895c33a73a793d0f83cbcfb5c546df218942c6fb463d8f6281b1352a59aff9655294e32dfb8e6cbf1952f120c6d6bcc15cb9a365b9e7e89 0x2200
+def endpoint35 : State := unpack 0xcbfdf3b4c368274115fa5f749fd488 0x3ffffffffffe667a2265b0e6985889615e855ee8c83431fdfd19ab1f08f2266fc4caf785bfb51d2762152b2aca81252ea8c191a08b0559953ffe95f028c88ec26099c8111b10e6f0309d64bff7c9b1634b 0x2300
+def endpoint36 : State := unpack 0x3d54c84ce71ff371791973142997c96 0x2152b2aca81252ea8c1919fe02dda776ba30e9d77729ee97d73cb6b6b6bb971015a9725a253d2ec0340000000000000000000000053f562106593f02d9bf7cc3947f3518bc251b587be92380770fa08286 0x2400
+def endpoint37 : State := unpack 0x12708423ae9a53069a602801f2da2cf8 0x3ffffffffffffffffffffc4ded24a51fcc867b77be08620bcccfaa9665120b680e45a9f1b3aa845f45ead4d5357edad1573e6e601fd22588c713db278adcdeed776320b8c5201c87afca5f3ae20b01ade7 0x2500
+def endpoint38 : State := unpack 0x1401248427d5da6356b590e740006061 0x427f04ae31dcc61cd76863acb0559e06af064686c85b904ef828c31a98c6211777da7f8a423b9afda5e9342b7cea3a6f3cbc9aaffe434e8df31503817eb15264a75c14eb789a076c1eee33772334e974a7 0x2600
+def endpoint39 : State := unpack 0x58b3efaeb71333743c2fd621ec0b358c 0x5ead4d5357edad1573e6e601fd2258872c93c34d5fce87366925addee1a030e565ffd3251f3f4b0f03ffffffffffffffecee2a08414aa39b3a2d19fdad60dead9a2d94df2070d4d8e72abe297ee652b898 0x2700
+def endpoint40 : State := unpack 0x1aab40384d5b6d39a9d229b4b73fa4700 0x3ffffffffffffffffffffffffffffff6c633353674812d376fc453b23f67cccd406201172b34d8e0c2152b2aca81252ea8c1919fe02dda772c30380948b6060285409dd04cbe49b72a7a409abaad6a293f 0x2800
+def endpoint41 : State := unpack 0x804a55f911cc0996f9a9adf382772938a 0x2152b2aca81252ea8c1a75524050d895b9e23f2b40d41bc7daa8c32751710640b4558db61fafde57c3fffffffff6e0542a744d1e6188053b2abbb5178d406cbc4de05388d119f7af27bef96c65da2e9262 0x2900
+def endpoint42 : State := unpack 0x804a55f9145bbcf8128b989d4ee664d3b 0x2152b2aca81252ea8c191be5d33345bb05ac41ff6cf7dc821b5ab068b4b16568fb5de2e2937352e2e40000000000ad0036ffcb48b275c36cd0de189cfa6789946353bb84e1639e78c3653c8af423b4e1ea 0x2a00
+def endpoint43 : State := unpack 0x26923504bd9a38f77499b0096a90caac59 0x400000000000000000000000000089c4bc709c83cfa4fa05c0d7a7ac01765b0f54e54da6250ccd6a55ead4d5357edad1573e6e601fd22588d45ca7bdf73ea84373b56dee3c646a5cc066aa62c90f1b45db 0x2b00
+def endpoint44 : State := unpack 0xb98ba66199cbc8082aaba28f2776afa5bf 0x5ead4d5357edad1573e6e601fd2256cdc252d93a938124eed532d9e8ec98f7c5025ba7dc53ff28e8f400000000000000a5b36de038aebc10e6619af56edcdf6d6cbd7dbb1df0238e75cd4cc994c4cbc1dc 0x2c00
+def endpoint45 : State := unpack 0xb98ba6619dd6343838d510901b5fbaa525 0x5ead4d5357edad1573e50945ef698b84a4e7823458d653230294b396df294620157ee1d2c7c6778283fffffffff54f99c476ec63cdd59eaa983ebe102032396f9322994454b40bd3d78eff84c4493372f8 0x2d00
+def endpoint46 : State := unpack 0x37c8ffdd7f512e44e888337d9c3a1d63737 0x3ffffffffffffffffffffffffffff2f8a352842072dd45fc2e606e844217fb2f78583185f4926881f2152b2aca81252ea8c1919fe02dda772b9d41ccffc1331ae07d1ccaf6abf2a59264f2742c2f9bbfe0 0x2e00
+def endpoint47 : State := unpack 0x10c5a6cc9320aa3375e4ed2901b055334d0c 0x2152b2aca81252ea8c1919fe02ef76c83c76c56a2a2990fd9da5a7463f9f8210a86d6965bbeac53a03ffffffffffffdef1a20f1bdbd062bd1dc2651957b3582de795937b6ee5fa58f6e597a26661e5f562 0x2f00
+def endpoint48 : State := unpack 0x10c5a6cc9320bfdb1a04f63e98bd283c4d54 0x2152b2aca81252ea8c1919fe19d6554f557e3d7307cde692a710e7c65e5363bf137e081a1720033be400000000000258ab276d599d57b98098d6e661dd980e8d4746a258e3c4d1c5c66818757bdebb8fd4 0x3000
+def endpoint49 : State := unpack 0x50ae838246dde9e3bbe7556c2d47cef4c763 0x400000000000000000000000000000000686d30982d6913b92e8414b26bf8277353bcaf1c697ed6665ead4d5357edad1573e6e601fd22588d463018bd7e799cb8fdaff8af5b0c96f740ac364565d9c5874 0x3100
+def endpoint50 : State := unpack 0x1841e101abfcf3f4b23c8933c8098f9158f08 0x5ead4d5357ed9071bba7e2b5f205a8960e083b225964c2634fbcf3e13aac38b2b78d6669ee158bf9840000029eb188c03bd738e9f0fe8d06cbaab795b853697c7876d88220e21254f9226e6513a4dbcfc3 0x3200
+def endpoint51 : State := unpack 0x1841e122d170622433d3b3dc15998181e103e 0x5ead4d5357edad1573e6e601fd22588d463030b33449d214e269c0404ad1df310dbe2b043a16160613fffffffffffffffffe214533f075ad8eb13e8e725e34693127ff3447a68e2e525aa4ad1065ca869c 0x3300
+def endpoint52 : State := unpack 0x74b07c0cf60d316413f2a7299e140c53c1da7 0x40000000000000000000000000000014fd0e729d861576f6827bbdab8f782fcd54acf72cb83af602a2152b2aca81252ea8c1919fe02dda772b9cfb8b1cbd8ae7f66670bc8b87e852d63b5db6af0f20b387 0x3400
+def endpoint53 : State := unpack 0x74b0ad58fd31d9b2b0dbed8defe62f5d4a98b 0x3ffff30a4767b2458a692e23863824407a4974b9e49ce02c0fe2576ce8a064c9b01a887eebdd879282152b2acaacf2119dfde64f555356bfa0ba5d2434a87e4e4750fa9d40e10fe34fa853a6ccc776b6ed 0x3500
+def endpoint54 : State := unpack 0x23154e94e4512ecbbd1be12ae8ed884b0ced0d 0x2152b2aca81252ea8c1919fe02dda772b9cfb7075019602619bb4f4a6eae027131e11a3de6a536c4a40000000000000000000000000003d0657d318043552cfb8bdcca786b6b47a5acb8d7787684a647fc 0x3600
+def endpoint55 : State := unpack 0xa8c45fbd22fbb8ac009ef04ecd3b151ae17c0c 0x3fffffffffffffd773b24bea946ec93404b09c69ce5d60cc19634d6c6a4910d3068826fc4a3e25b245ead4d5357edad1573e6e601fd223dc10ed1786f04a058f3c7ae559cc24d45d7ecbf4989acb7b586e 0x3700
+def endpoint56 : State := unpack 0xa8c45fbd22fbb98bae9b009bb7edf0ca311886 0x40000000000000001c43afb7da87d644663d5c24cdae4a987b6a116c8c7a6e556d074dc3e9543e9365ead4d5357edad1573e6e601fd22588d392af71216e9c1c8e40422ccbd0eaa7e88266d07f4fdb00c8 0x3800
+def endpoint57 : State := unpack 0x32bd9a9ee085152408cf1f2807c1522cfc39aa6 0x5ead4d5357edad1573e6e601fd22588d46304963c639a463947dde9d50fa4e21004b113b5d2e70c47400000000000000000000000000000000092668c30c0f13cf344dfacb46a6c2c65fd2c8d9c4d1dbde 0x3900
+def endpoint58 : State := unpack 0x32bd9d93ef0fe4b289f717491038ff8ea6638eb 0x5ead4d5357e05695b0cac70d8bb95aa06ba908db4f544f02d5e8618876c1d62eed234310a39f477e93ffffe364bc996bb7331ef36742d4e89515851e77a5435315c5f47bebd3ddf0bf56a5cbd625296376 0x3a00
+def endpoint59 : State := unpack 0xf4163237f05b173f9160570840e967712937654 0x3ffffffffffffffffffffffffffffffec0ef18b3337eeb7babc9735e588c174883d553d2ca7bf4f7f2152b2aca81252ea8c1919fe02dda772b9cfb69864fb3c7f38ec779500de6d65d2faf5463837a9498 0x3b00
+def endpoint60 : State := unpack 0x4962c6ee8f15e859adc562c5e7dd59ddae5a4701 0x2152b2aca81252ea907e8dee291f31a3faaa69f7fa26a1d399689607cf8a2c4c96c3c0b68976005bb3fffffffef9397aa940654bf6d4debd4a003c9a45134753ecb1f3af582499191baef5c6356b409f42 0x3c00
+def endpoint61 : State := unpack 0x4962c6eeb65fbfc782bb476436985465a2b74b1c 0x2152b2aca81252ea8c1919fe02dda772b9cfb69799183b2e2929dc1a965cdcf6debbd851e53a7ccfe40000000000000000000001b65d4f402e134e32da813a7defc2ae8966685e95c23b3d442fb60efac4 0x3d00
+def endpoint62 : State := unpack 0x161055dbf92411e654d572382ee0dd2ca40dff482 0x3fffffffffffffffffffffff69b19289d84699c55dc16fa28cce8ad5b40f11483b8f7b66cc3475fbe5ead4d5357edad1573e6e601fd22588d46304968914a1a226d4ee693add40694111dc50a89c32e4e2 0x3e00
+def endpoint63 : State := unpack 0x161055dbf924120e94fc23ef34c05b1ae26fcceba 0x4000000000000037f6a14981e0c267dfa61e38d3e13bff876d9e66df107b7ae78457285aa354fe7c55ead4d5357edad1573e6e601fd2225815fd9e8f4a3eee66153cc3d46e850579a0cda5201db5f4e9ff 0x3f00
+def endpoint64 : State := unpack 0x6a23308b21f921e9d9b43d1d8907942369ea1042e 0x5ead4d5357edad1573e6e601fd22588d463049689a19a7a4f92a79bd857241654bf2e8654ea5c7e7f400000000000000000000000000000000000012b3c380fbf88426082f6329c26f8d73e53a342eea9c 0x4000
+def endpoint65 : State := unpack 0x6a2330a51419fe1592341b211eb60a4c8c465a2ff 0x5ead4d5357edac2acda53ba0c31fb4f924ba66432d97ccbdbb644b0791f24b10bddc85a15009818273ffffff88038f2587d8e7ef0fca51b515ced246b317027f834b32f2c5b6a3b2d15b256520875b1cf1 0x4100
+def endpoint66 : State := unpack 0x1fe9264a1e58677af4fb97fdfd966fadc5ae81e382 0x3ffffffffffffffffffffffffffffffffffff05a2b3710cd89fd584f0f54de96d6d3c4a6c2a42f8162152b2aca81252ea8c1919fe02dda772b9cfb69764117637c6d24eef981b6009f85eb0492ecff3a3c 0x4200
+def endpoint67 : State := unpack 0x3f8590777e36601d57ca1a36c2e600b6e72fdaa2d5 0x2c8289fe1fa0a9d49e29e9ac61d8932132036c7f8806ef85aeb7a0a5155ba8a65cee431187c94b2e1284f60edac590990ee0eb06292c9c16a218f462477a5efe6fb07bbfd50b7a8fa850a03b908822a942 0x4300
+def endpoint68 : State := unpack 0x9981825c4b46cdd79104b7771c0c0308b51085fd96 0x2152b2aca81252ea8c1919fe02dda772b9cfb69763affd927ac401a1e840f205f12937bde827cc00840000000000000000000000000000003fbe2c61928e75b2abb6fdf31e0f935a36877a0eba7add7887 0x4400
+def endpoint69 : State := unpack 0x2e26fc77bb76d602dac4cffb90e8c4ab7ba95a57f94 0x3ffffffffda16d28e035668e9323c3b579a25e03e7bd32c9488bb944466aa708f0a1939d78443b60a5ead4d5357edad1573cf7923248424f439eb1872c64ee6c84e4ef71c11628cb1efe85c52e069d0ef3 0x4500
+def endpoint70 : State := unpack 0x2e26fc77bf0766fab6254e98e2245f7d81dd71544bb 0x4000000000000000000000000011017a7cb6939ab44eb92f967dcb2c57dc67c218e3c7b9df21b055d5ead4d5357edad1573e6e601fd22588d463049689c644592bf2acc313cd9157fe70cc4f454cb75a0e 0x4600
+def endpoint71 : State := unpack 0xde03b95054eb8d31e28e3f19741e4a43902b9591f2c 0x5ead4d5357edad1573e6e601fd22588d450291b94c5ff8834fb0c008571132e60a99fef7eed4bd2ae40000000000000000880ea29e8e735c9fe1555d6b33767e61a5dee75f612f730e2d166653e0e5183a 0x4700
+def endpoint72 : State := unpack 0xde03b95054eb8d322018f5eac64d1cab54672e8bf61 0x5ead4d5357edad1573e6e601fd22588d463049689c687b1dd07cb5ba121dc974f84d1b3a0e113f6e03ffffffffffffffffffffff92dc848fc95ab6ba9f97057602dc90b02e50be5cae96d27aad6e28f1ac 0x4800
+def endpoint73 : State := unpack 0x42bfef6d3883a13cfdac6102c1d205e589a525da76dd 0x400000000000000000000006246dc6c4bb9d65d96f3ed8275ef519eb681a64b60cf0a8fd8d177376a2152b2aca81252ea8c1919fe02dda772b9cfb6976396a4954e1536472d6f9b380da3e7130a9088538 0x4900
+def endpoint74 : State := unpack 0x42bfef6d3883a13cfdacc35c87e38616a71387cf9d49 0x3fffffffffffffffffffd2d2e60fa77d15e6f1887fa65ea9ce9d4cd964cf5cc94fa745b6d89e170402152b2aca81252ea8c1919fe02dda772b9cfb69784da444324496a5987e8b3b018ed7bba6830edefc 0x4a00
+def endpoint75 : State := unpack 0x14119204548e3a2ab7c63b4078b73a011a44195e10166 0x2152b2aca81252ea8c1919fe02dda772b9cfb6976396755ee3db060bbef7d850f885461994d2e120f3ffffffffffffffffffffffffffe545addabb37d0e0de90c7cc9cc75e0175fd96fd780fd35900082d 0x4b00
+def endpoint76 : State := unpack 0x14119204548e3a2ab7d57b7beb3a4b50e183f0609c423 0x2152b2aca81252ea8c1919fe02dda772b9cfbf730ca7668157584948b51a7831c6f4eb50d6f5d7ae1400000000000000000175004ba072587e3fbc2fe192a2fbeeba9059fbe861ac96ac56c478e5a98c7a 0x4c00
+def endpoint77 : State := unpack 0x608a2a857b0b3a73568bf6ebe9e7a1700ccbb154a272f 0x3fffffffffffffffffffffffffffffe1555a0c453f9c817a3b6b023d96e70ef7d680bded5469a6e515ead4d5357edad1573e6e601fd22588d463049689c699450e784f06b03e235aeb1cbd31b1eb5a015d 0x4d00
+def endpoint78 : State := unpack 0x608a2a857b0b3a735a392de384a79a2c2b7c05678c617 0x4000000000000000012b15d55cfe737a39507a50449588621961c63e57bbee68c3393969a2bf68c6e5ead4d5357edad1573e6e601fd22588d462a9770ff4216a4c9761e5235a17b6b9eb7cd55de930dac0 0x4e00
+def endpoint79 : State := unpack 0x1d066efdfe11966c1a2eaaafc44222fac5883039e96fd4 0x5ead4d5357edad1573e6e601fd22588d463049689c699654672a3faa6bb974b68ca284387019a50a140000000000000000000000000000000745f5d9be4c0629bb622f21fe589407977c7cebad28d1dd67 0x4f00
+def endpoint80 : State := unpack 0x1d066efdfe11966c1b4864665cb1b1b3e42d74d36104a2 0x5ead4d5357edad1573e6e601fd22588d462aa459104f665951eab0d4939b9cff229e5054f9320649c3ffffffffffffffffed63dd0cc3460c741f592ac9880827f09653a00ffc246204f40bf7c96de88a0e 0x5000
+def endpoint81 : State := unpack 0x8b9feebdf722d687644b9c24496a86a96b958cf9aff2f6 0x40000000000000000000000000000000753f3ce843955e34dbb5473a855ff35e7f2cb397e64ddec3d2152b2aca81252ea8c1919fe02dda772b9cfb697639669406f74e8d1150df52f1f254a7efddf8d22b 0x5100
+def endpoint82 : State := unpack 0x8b9feebdf722d68764b44f67f2f504abc1c564dafea722 0x3fffffffffffffffffe8ff0d865b703c95cce45ae3a8b0d2163a06b0533546e08f1eacd0989b0a57c2152b2aca81252ea8c1919fe02dda772b9cfbf375bb69fc61f15f248f29c0bc6fc66e223ae61afc8a 0x5200
+def endpoint83 : State := unpack 0x29fa961141015a119fb5ae9e563842987ff171cc2838e3d 0x2152b2aca81252ea8c1919fe02dda772b9cfb6976396692a289e1c6917846162dda459c8411b298b63fffffffffffffffffffffffffffffe095887180c067747177ab4ad348e0c01f4b06fb3357a8581f5 0x5300
+def endpoint84 : State := unpack 0x29fa961141015a119fb5e998f086daf694c8e45720a73eb 0x2152b2aca81252ea8c1919fe02dda772b9cfb69781dd5b9d1e63304dfea63974a269aaaf6c6b0b4b6400000000000000000002b19a20bd2980b1e0b0783f608bf81d1c6e7af769bdaab3a47569d6de457b 0x5400
+def endpoint85 : State := unpack 0xc9f035b82acb00efb640249f14700d34e3fc55e9d7edc6a 0x3ffffffffffffffffffffffffffe32178c3c6c30675d67740a411ced43387894d873686a92455312e5ead4d5357edad1573e6e601fd22588d463049689c6996da78e2da6a1a696498d86443b53d976a5b5 0x5500
+def endpoint86 : State := unpack 0xc9f035b82acb00efb64024c98a41507434983c88b026de6 0x400000000000000000000006734121eaef54ad7a59a625152839c168f1a263db70128d1099491822e5ead4d5357edad1573e6e601fd22588d463049689c69962cdfb2d223386f02ed9724a9962d2705bb5 0x5600
+def endpoint87 : State := unpack 0x3cb6b72b83d6f39123592ac07f98d1dec65a0c1ca7a7d126 0x5ead4d5357edad1573e6e601fd22588d463049689c69961e5ac0ebf8b2c1206048c7149a145b845f3400000000000000000000006bb505634d1dcece4a5aea0d02a1c17574e12a885549c512d6c38b22bf 0x5700
+def endpoint88 : State := unpack 0x3cb6b72b83d6f39123592acdd269ecd565499d50a606a541 0x5ead4d5357edad1573e6e601fd22588d463049689c6996db6f53fc6595d2e270b6389d221c0b7810d3fffffffffffffffffffffffffec432207c9608d9541fec76ec352f4d34a35dcde17a3a65b1dc097d 0x5800
+def endpoint89 : State := unpack 0x1240fe1a2b157ec06d22c867c7aac53c7fc361d1ce2c2c824 0x40000000000000000663d0a66fd2b9891fa92d568eadbf4ac0eba3d8f3b0995c8721860665b9d1eb52152b2aca81252ea8c1919fe02dda772ba7a149b0c8861ee0b7ba84f3611e1588ed744849cf3271d6 0x5900
+def endpoint90 : State := unpack 0x1240fe1a2b157ec070f02691af8ac1b57848d62cac34e1933 0x3ffffffffffffffffffffffffffffffa70e5a985429b4303b376cb2c517969b862236d75a901d36532152b2aca81252ea8c1919fe02dda772b9cfb697639669245d710abea11c627bdaa70678a4b499247 0x5a00
+def endpoint91 : State := unpack 0x57cf533c5f8aab29fbb4297f5af1bba4c1cb03f86c4e41f75 0x2152b2aca81252ea8c20c6286f0a8e726fc1c6c4f4cf3c0fcd25f58c29a51792c36f7d6c64e32e4613ffffffffea4db05324ad7749e0941997a38a6d5e11ec9893c751af81fa0476aff98001fd2b55414d 0x5b00
+def endpoint92 : State := unpack 0x57cf533c636c561bdb51e7d8b02fa2a8b0e696f966312c761 0x2152b2aca81252ea8c1919fe02dda772b9cfb6976396692452cab658280913ee4e462bb042526e3e740000000000000000000000000000000000020039900d28a3f4c965430d4a987d79f1c14fe33c9a4f 0x5c00
+def endpoint93 : State := unpack 0x106a4c8fae3f1d15b9ceb5f2a473e05ff63ce96b991b4eb6dd 0x31f72ed949d5d387505885f5f94c9a87d0c5ea5c9ff036d2cdfd770ac42ffac9520cbf61a482cb3d15b47445f98306ff8df6cd71f97a3f72966b4c2b5fa1165a0ed7577f259c2d30c888da8baae3ae3d71 0x5d00
+def endpoint94 : State := unpack 0x1a66848fe09c373a86d12f9a21fb54f76828093fab6efe66c1 0x4000000000000000000000000000000000000000000c3d66f3f0689354f8a262889648371089bd8015ead4d5357edad1573e6e601fd22588d463049689c6996dbaf6c0935dab4899620743e3017007b0f7 0x5e00
+def endpoint95 : State := unpack 0x1a6684a01f63d6dc1345aa37f8751c6f4954470d04ed8000a6 0x40000012e07172a101a2e774ac18d4c66fad758948cd7650fe671cbba0c6a9fdb0d752c8fa8367bbb5ead4d5357eda746a84715326a3d575c84b53cf2c98e00426c4701764ed82c75080346978fd91504c 0x5f00
+def endpoint96 : State := unpack 0x7effb2756607582f8946d5f6230951e3946d77c1d49cc3f065 0x5ead4d5357edad1573e6e601fd22588d463049689c6996dbafe1d9f324bce6c80e783b0bb3d1acd7f400000000000000000000000000000000000000000000000000478119db347d6026d019a663f493dc 0x6000
+def endpoint97 : State := unpack 0x7effb27566075a0ce1e0fa59f6d7d963a051c4295e40f1aeab 0x5ead4d5357edad1573e6e601fd217fdb3e811aca8e8063972a6d0a74a0361eddd9cee82684e34db7e3fffffffffffff8cb2100758f17388a407da8fd725178bacccdeec41c7c11e55ebb93796b09dbffd3 0x6100
+def endpoint98 : State := unpack 0x262ecc895be7e35375cf7f314fe92467211ad0d04bf06c2123e 0x4000000000000000000000000000000000000059a03f333df2304c71a7769e0ac0034acc9372e3cd92152b2aca81252ea8c1919fe02dda772b9cfb697639669245005a83f9d02323e6c13a9c275ce0d170 0x6200
+def endpoint99 : State := unpack 0x262ecc895be7e35375cf7faa828f64eae351bd6b067f5c073e1 0x3fffffffffffffffffffff9ea076e119ad3492f34503fbbf2b1ef5675d8fe65239c6d60dd79576f972152b2aca81252ea8c1919fe02dda772b9cfb697639703ae2501b36341bd5932f842a177ff53edc5e 0x6300
+def endpoint100 : State := unpack 0xb7ad7308cee5a1886adf782b6751accceb3214c5165b3664251 0x2152b2aca81252ea8c1919fe02dda772b9cfb6976396692455a7ac09c9057732a510def1c3c17a9873fffffffffffffffffffffffed607e3b500d14f70626624f6a32c6d9e7d9a1bfc5445e7f0592a41de 0x6400
+def endpoint101 : State := unpack 0xb7ad7308cee5a1886adf782bd6d300f2fbc36edf2ef136047bc 0x2152b2aca81252ea8c1919fe02dda772b9cfb69763966924500090e27fc06322449e7497f161253c0400000000000000000000000000000057d264bfd8e5c4eb856cc792afbdd1a087c7d5291484d39f6c 0x6500
+def endpoint102 : State := unpack 0x373939e580f1a4f2e5613c4df42b591d8a34f6e309f723feafdd 0x3ffffffffe9e1083271334e8583c901e4f85ddce2975b6accd480998f86404931bf7917a2a6dce24d5ead4d5357edad1573deec3df4cd29169bc5673652fcc18f5b24797034803f5816fac58bdcd97fe64 0x6600
+def endpoint103 : State := unpack 0x373939e5836ec9391aba323d6c89e803181f5e2651d5fe42b329 0x4000000000000000000000000000000000000000076a386915eb95d9cc67e30deaf8dfd8cc82fedc55ead4d5357edad1573e6e601fd22588d463049689c6996dbb0007e0ed5016dfc55139f5f4d77220d6 0x6700
+def endpoint104 : State := unpack 0x37394e7b8176415c6d99aa311d6c8e57c9bbea3b20fe4bd3dcd8 0x40000b6f7fe489d8dea99efddea7d9d500b33d20b5bf448b939a0d9d12624e40ed616364046a39fd35ead4d5355cc07936e15a73f26ec29b98f1a8905b267d07b38e137bb5e4f905c4f1a73cfcd990290d 0x6800
+def endpoint105 : State := unpack 0x109a6ce818d82bd9217f334c0261466c381a3aa12639e2efcfd5d 0x5ead4d5357edad1573e6e601fd22588d463049689c6996dbb000b661a2dc45d07514d6cbb6a8c72313fffffffffffffffffffffffffffffffffffffffffffffffffff7c4892de452072766a2c3c7a6d9d9 0x6900
+def endpoint106 : State := unpack 0x109a6ce818d82bd9ae35a693e649bc33718165dcb347240107b34 0x5ead4d5357edad1573e6e601fd225888f87ca2ecbbb0c8126fe7f3cce4906e07052eb96ac9886fefa3ffffffffffffffefc0316f92693611f9dcb8107e546d110b7fa2d146ce5a2ffd13b1da653d215ba0 0x6a00
+def endpoint107 : State := unpack 0x4fde93488ab006caae739e2a6b26b5a1767cfb7aad46fe95f0bda 0x4000000000000000000000000000000000039fa50b97e2585dc5e64bf46dc0eece5c5e427e9341a6b2152b2aca81252ea8c1919fe02dda772b9cfb697639669244fff3de8fd2acd1c3fcbb215b76175e4f 0x6b00
+def endpoint108 : State := unpack 0x4fde93488ab006caae739e2a6b2aa000216705e9ff1d9e3726e63 0x3ffffffffffffffffffffffffffe7f003c0aa9e61f6b48dd6306baec08112a4abdb5ef0d131d1a2022152b2aca81252ea8c1919fe02dda772b9cfb697639669244fff3df26d0e8127749ddb47ed190b29e 0x6c00
+def endpoint109 : State := unpack 0x18035c9c2610dbd6bbe6e0b283cc3c61ebabd2a866c3c7947aeee0 0x2152b2aca81252ea8c1919fe02dda7819195ed564ef3bb0521aa2eaab6a36c894b6a65114057c58d43ffffffffffffffe1d29dd30e578660b82bcb9a7600de498ec7fcac5da9e5bd3d7e5597d1ed512c05 0x6d00
+def endpoint110 : State := unpack 0x18035c9c2610dbd835da90808216b7c66a59197417c373fac52a2b 0x2152b2aca81252ea8c1919fe02dda772b9cfb697639669244fff3b79e55a76be89a2eea2c66dce51640000000000000000000000000000000000000003523974c6cdd529ecf5915210ae14f93c531377f4 0x6e00
+def endpoint111 : State := unpack 0x18039cc2ed5ce30ef7526846d74808f85fe9183066cd89bf4ac00f 0x2152b2ad1589b12622c7b29897f0a67321ff98814abad4be6e782e8db319f95c301d67249cd4c991b400051f3cc6f6162b916416dddccea2eadd24827e0d4397600c6ef83113c6bed9a217f8d40df14a3f 0x6f00
+def endpoint112 : State := unpack 0x7383bea3db0b0be0e3f237a6a87939dc4cfd6fbf509770fe788e1a 0x40000000000000000000000000000000000000000000000000000074a856169968166d40c17e71da85ead4d5357edad1573e6e601fd22588d463049689c6996dbb000c507a1e5187e7e046107f730fd449 0x7000
+def endpoint113 : State := unpack 0x7383bea3db0b0be0e806d832f3e0c0f81c26d4bfac4b74316cc67f 0x400000000000000001156b56b54143c9900468c76187efa8ca70fd86ce45dc9248b0173dfd80dda095ead4d5357edad1573e6e601fd22588d462b6305f3c83525218a08ad78ea02d615cdca3be2e2b511e 0x7100
+def endpoint114 : State := unpack 0x22bae357cd538d122bdcf4cec7470f6cdc88804d69ac3b1e83fef89 0x5ead4d5357edad1573e6e601fd22588d463049689c6996dbb000c5228f067feade503c03e535277c740000000000000000000000000000000832404bffffce6b108c0e3bb7ada264a1c5786a3b9d44ff64 0x7200
+def endpoint115 : State := unpack 0x22bae357cd538d122bdcf4cec7470f6dd6712fb7b7a54435773a2ad 0x5ead4d5357edad1573e6e601fd22588d463049689c6996dbb000c5228f067feb73c289b9652e184633fffffffffffffffffffffffffffffffa6658d47f06749744285976ee8a5e9bb5c330d259a9db1cfb 0x7300
+def endpoint116 : State := unpack 0xa7116a75ad7ccca3972c244da378c46ebb73a9c3de99415e87609b2 0x4000000087900916ca081af280ea224b06d0a5970684c4ad4dce14867a924c40f4a1bbddd4a47fd872152b2aca81252ebb7a05125e2fe73c7de7333a8d5909ff893c85b9cf8e19bec5281c596020db8b60 0x7400
+def endpoint117 : State := unpack 0xa7116a788fc472a4745ef0a426228db120292748ada20f696ba8449 0x3ffffffffffffffffffffffffffffffffffffffffffffffe29633121effe8e19a03458d930b572f952152b2aca81252ea8c1919fe02dda772b9cfb697639669244fff3ad7d80897c397c6c03ce71998e41 0x7500
+def endpoint118 : State := unpack 0xa7116a788fd3e35a9b99cd1bbf3e5f8ff5662bc0a9c6f73e00187d8 0x3ffffffffffd2a346c775929cad418fde5ab9293e2615badf425e56bd79b7506297d69cbda8c9de7a2152b2aca81252ea8c191a1f8cc44dd5cfbc932f9f08259912abbef44f768e88708a5e185e9216895 0x7600
+def endpoint119 : State := unpack 0x323ad4ecb9ae5ca110b7a3ff60516e6ce0110b6c7725fffa29b11b47 0x2152b2aca81252ea8c1919fe02dda772b9cfb697639669244fff3ad6ae2785ff879ecf9cd243ee9e83fffffffffffffffffffffffffffffffffffffffffe5b68b95966f0e08fcf02c9085be2f69758da99 0x7700
+def endpoint120 : State := unpack 0x323ad4ecb9ae5ca110b7a3ff6053d47496d44e1d42e1cc6f871dfe90 0x2152b2aca81252ea8c1919fe02dda772b9cfb697639669244fff3adfa247f2ac6aec2cfd7110cc20b4000000000000000000000000001770208dceae28ff7fd9ae4f018a64ed327b45a56b3057eb64116b 0x7800
+def endpoint121 : State := unpack 0xf1a11e850408dc6504da6fd4e4f7e5eaaf0bd74adf8b6d6c0964d71c 0x3ffffffffffffffe09d1ddf9ef8a5a9d2b714b68583444532c6cdfc02f5a146ca4a755fa720a1e87a5ead4d5357edad1573e6e601fd22587d37db6ba8d7c72264a296f77c11ad016ba55eac9bbe15f1bc8 0x7900
+def endpoint122 : State := unpack 0xf1a11e850408dc7478502827ec73492f06cf618e648ec1b77cc9d864 0x400000000000000000000000000000000000000000000c4ecd46c2e3976378a58af486bec0c98d4fb5ead4d5357edad1573e6e601fd22588d463049689c6996dbb000c5298fc4c38baa3d197e9f9a01835 0x7a00
+def endpoint123 : State := unpack 0xf1a11e85998b52cd6bd1eae2c08ea003e388902125fae5f3a56f6764 0x4000000012fb47103ea1c0c97c4fb02863dd597c20efda255d62bebbbc68d1a732430485f722ba8455ead4d5357edad156e078b811b792949213b90cdc38a0671e5487ccadf645d47458c42fa9d6d60fd4 0x7b00
+def endpoint124 : State := unpack 0x48a5a45d9394cef472db869bb2728e9936e723a67e482b350d4171b4f 0x5ead4d5357edad1573e6e601fd22588d463049689c6996dbb000c5299ca4216fe90a6ac66bdeff1f940000000000000000000000000000000000000000000000707974830cb52914d5b0568ce0e704d6b1 0x7c00
+def endpoint125 : State := unpack 0x48a5a45d9394cef472db869bb28b03fe6bbd42e3b2f7083901a632c98 0x5ead4d5357edad1573e6e601fd22588d463049689c6996dbb000c36c855a08bb61470975cb8bc2e2b3ffffffffffffffffffffffffff5abf99f7caf845263944dc792f4267f97f43b0ce1c8a46652202e9 0x7d00
+def endpoint126 : State := unpack 0x15d778953c70492805290defd72da7cbc0643830b2236ef15a02677f1b 0x4000000000000000135a44e131b33974125520bf6ade882d768bc00175fe6ecf3857cc14802c25fa42152b2aca81252ea8c1919fe02dda772bfea6af5bc02281add3bc377c0dc3098b02243fbe544aa6b2 0x7e00
+def endpoint127 : State := unpack 0x15d778953c70492812f0718ab1c3ceef624bae77efded4033e6353701b 0x3fffffffffffffffffffffffffffffffffffffffffffff39a1b8a24461fff2d6997366e7ad7381f432152b2aca81252ea8c1919fe02dda772b9cfb697639669244fff3ad660aed476e7233dcddf972d5e2 0x7f00
+def endpoint128 : State := unpack 0x15d778953d4a1aee1bf51ad64175e0b605859a0844596a2068ad2886ee 0x3ffffffffece11c801b8bb7be1c83c1fbc80afa466c2539acedc9e005d62869fe94f3029de6fdc36b2152b2aca81252ea8c1f0f76088c37924ad4694eb6b08d18ce91523c13bfe5ec2cfd55f738072b19a 0x8000
+def endpoint129 : State := unpack 0x4000000000000000000000000000000000000000000000000000000001 0x250413fdf46bae89253f598862ebbcef601de12fe0647008a0824bbdbe7f6a1010248c55296e188c231685d777c0e01c9e157b2bd13ec24a6de00cfd021fe1bfcb5e3f0f96c4445e20f158d74ce898a9bb 0x8043
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece0 : CheckedPiece where
+  fuel := 256
+  source := endpoint0
+  dest := endpoint1
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece1 : CheckedPiece where
+  fuel := 256
+  source := endpoint1
+  dest := endpoint2
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece2 : CheckedPiece where
+  fuel := 256
+  source := endpoint2
+  dest := endpoint3
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece3 : CheckedPiece where
+  fuel := 256
+  source := endpoint3
+  dest := endpoint4
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece4 : CheckedPiece where
+  fuel := 256
+  source := endpoint4
+  dest := endpoint5
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece5 : CheckedPiece where
+  fuel := 256
+  source := endpoint5
+  dest := endpoint6
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece6 : CheckedPiece where
+  fuel := 256
+  source := endpoint6
+  dest := endpoint7
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece7 : CheckedPiece where
+  fuel := 256
+  source := endpoint7
+  dest := endpoint8
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece8 : CheckedPiece where
+  fuel := 256
+  source := endpoint8
+  dest := endpoint9
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece9 : CheckedPiece where
+  fuel := 256
+  source := endpoint9
+  dest := endpoint10
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece10 : CheckedPiece where
+  fuel := 256
+  source := endpoint10
+  dest := endpoint11
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece11 : CheckedPiece where
+  fuel := 256
+  source := endpoint11
+  dest := endpoint12
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece12 : CheckedPiece where
+  fuel := 256
+  source := endpoint12
+  dest := endpoint13
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece13 : CheckedPiece where
+  fuel := 256
+  source := endpoint13
+  dest := endpoint14
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece14 : CheckedPiece where
+  fuel := 256
+  source := endpoint14
+  dest := endpoint15
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece15 : CheckedPiece where
+  fuel := 256
+  source := endpoint15
+  dest := endpoint16
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece16 : CheckedPiece where
+  fuel := 256
+  source := endpoint16
+  dest := endpoint17
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece17 : CheckedPiece where
+  fuel := 256
+  source := endpoint17
+  dest := endpoint18
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece18 : CheckedPiece where
+  fuel := 256
+  source := endpoint18
+  dest := endpoint19
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece19 : CheckedPiece where
+  fuel := 256
+  source := endpoint19
+  dest := endpoint20
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece20 : CheckedPiece where
+  fuel := 256
+  source := endpoint20
+  dest := endpoint21
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece21 : CheckedPiece where
+  fuel := 256
+  source := endpoint21
+  dest := endpoint22
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece22 : CheckedPiece where
+  fuel := 256
+  source := endpoint22
+  dest := endpoint23
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece23 : CheckedPiece where
+  fuel := 256
+  source := endpoint23
+  dest := endpoint24
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece24 : CheckedPiece where
+  fuel := 256
+  source := endpoint24
+  dest := endpoint25
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece25 : CheckedPiece where
+  fuel := 256
+  source := endpoint25
+  dest := endpoint26
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece26 : CheckedPiece where
+  fuel := 256
+  source := endpoint26
+  dest := endpoint27
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece27 : CheckedPiece where
+  fuel := 256
+  source := endpoint27
+  dest := endpoint28
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece28 : CheckedPiece where
+  fuel := 256
+  source := endpoint28
+  dest := endpoint29
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece29 : CheckedPiece where
+  fuel := 256
+  source := endpoint29
+  dest := endpoint30
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece30 : CheckedPiece where
+  fuel := 256
+  source := endpoint30
+  dest := endpoint31
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece31 : CheckedPiece where
+  fuel := 256
+  source := endpoint31
+  dest := endpoint32
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece32 : CheckedPiece where
+  fuel := 256
+  source := endpoint32
+  dest := endpoint33
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece33 : CheckedPiece where
+  fuel := 256
+  source := endpoint33
+  dest := endpoint34
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece34 : CheckedPiece where
+  fuel := 256
+  source := endpoint34
+  dest := endpoint35
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece35 : CheckedPiece where
+  fuel := 256
+  source := endpoint35
+  dest := endpoint36
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece36 : CheckedPiece where
+  fuel := 256
+  source := endpoint36
+  dest := endpoint37
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece37 : CheckedPiece where
+  fuel := 256
+  source := endpoint37
+  dest := endpoint38
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece38 : CheckedPiece where
+  fuel := 256
+  source := endpoint38
+  dest := endpoint39
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece39 : CheckedPiece where
+  fuel := 256
+  source := endpoint39
+  dest := endpoint40
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece40 : CheckedPiece where
+  fuel := 256
+  source := endpoint40
+  dest := endpoint41
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece41 : CheckedPiece where
+  fuel := 256
+  source := endpoint41
+  dest := endpoint42
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece42 : CheckedPiece where
+  fuel := 256
+  source := endpoint42
+  dest := endpoint43
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece43 : CheckedPiece where
+  fuel := 256
+  source := endpoint43
+  dest := endpoint44
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece44 : CheckedPiece where
+  fuel := 256
+  source := endpoint44
+  dest := endpoint45
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece45 : CheckedPiece where
+  fuel := 256
+  source := endpoint45
+  dest := endpoint46
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece46 : CheckedPiece where
+  fuel := 256
+  source := endpoint46
+  dest := endpoint47
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece47 : CheckedPiece where
+  fuel := 256
+  source := endpoint47
+  dest := endpoint48
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece48 : CheckedPiece where
+  fuel := 256
+  source := endpoint48
+  dest := endpoint49
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece49 : CheckedPiece where
+  fuel := 256
+  source := endpoint49
+  dest := endpoint50
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece50 : CheckedPiece where
+  fuel := 256
+  source := endpoint50
+  dest := endpoint51
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece51 : CheckedPiece where
+  fuel := 256
+  source := endpoint51
+  dest := endpoint52
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece52 : CheckedPiece where
+  fuel := 256
+  source := endpoint52
+  dest := endpoint53
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece53 : CheckedPiece where
+  fuel := 256
+  source := endpoint53
+  dest := endpoint54
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece54 : CheckedPiece where
+  fuel := 256
+  source := endpoint54
+  dest := endpoint55
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece55 : CheckedPiece where
+  fuel := 256
+  source := endpoint55
+  dest := endpoint56
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece56 : CheckedPiece where
+  fuel := 256
+  source := endpoint56
+  dest := endpoint57
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece57 : CheckedPiece where
+  fuel := 256
+  source := endpoint57
+  dest := endpoint58
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece58 : CheckedPiece where
+  fuel := 256
+  source := endpoint58
+  dest := endpoint59
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece59 : CheckedPiece where
+  fuel := 256
+  source := endpoint59
+  dest := endpoint60
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece60 : CheckedPiece where
+  fuel := 256
+  source := endpoint60
+  dest := endpoint61
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece61 : CheckedPiece where
+  fuel := 256
+  source := endpoint61
+  dest := endpoint62
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece62 : CheckedPiece where
+  fuel := 256
+  source := endpoint62
+  dest := endpoint63
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece63 : CheckedPiece where
+  fuel := 256
+  source := endpoint63
+  dest := endpoint64
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece64 : CheckedPiece where
+  fuel := 256
+  source := endpoint64
+  dest := endpoint65
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece65 : CheckedPiece where
+  fuel := 256
+  source := endpoint65
+  dest := endpoint66
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece66 : CheckedPiece where
+  fuel := 256
+  source := endpoint66
+  dest := endpoint67
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece67 : CheckedPiece where
+  fuel := 256
+  source := endpoint67
+  dest := endpoint68
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece68 : CheckedPiece where
+  fuel := 256
+  source := endpoint68
+  dest := endpoint69
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece69 : CheckedPiece where
+  fuel := 256
+  source := endpoint69
+  dest := endpoint70
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece70 : CheckedPiece where
+  fuel := 256
+  source := endpoint70
+  dest := endpoint71
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece71 : CheckedPiece where
+  fuel := 256
+  source := endpoint71
+  dest := endpoint72
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece72 : CheckedPiece where
+  fuel := 256
+  source := endpoint72
+  dest := endpoint73
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece73 : CheckedPiece where
+  fuel := 256
+  source := endpoint73
+  dest := endpoint74
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece74 : CheckedPiece where
+  fuel := 256
+  source := endpoint74
+  dest := endpoint75
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece75 : CheckedPiece where
+  fuel := 256
+  source := endpoint75
+  dest := endpoint76
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece76 : CheckedPiece where
+  fuel := 256
+  source := endpoint76
+  dest := endpoint77
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece77 : CheckedPiece where
+  fuel := 256
+  source := endpoint77
+  dest := endpoint78
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece78 : CheckedPiece where
+  fuel := 256
+  source := endpoint78
+  dest := endpoint79
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece79 : CheckedPiece where
+  fuel := 256
+  source := endpoint79
+  dest := endpoint80
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece80 : CheckedPiece where
+  fuel := 256
+  source := endpoint80
+  dest := endpoint81
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece81 : CheckedPiece where
+  fuel := 256
+  source := endpoint81
+  dest := endpoint82
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece82 : CheckedPiece where
+  fuel := 256
+  source := endpoint82
+  dest := endpoint83
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece83 : CheckedPiece where
+  fuel := 256
+  source := endpoint83
+  dest := endpoint84
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece84 : CheckedPiece where
+  fuel := 256
+  source := endpoint84
+  dest := endpoint85
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece85 : CheckedPiece where
+  fuel := 256
+  source := endpoint85
+  dest := endpoint86
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece86 : CheckedPiece where
+  fuel := 256
+  source := endpoint86
+  dest := endpoint87
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece87 : CheckedPiece where
+  fuel := 256
+  source := endpoint87
+  dest := endpoint88
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece88 : CheckedPiece where
+  fuel := 256
+  source := endpoint88
+  dest := endpoint89
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece89 : CheckedPiece where
+  fuel := 256
+  source := endpoint89
+  dest := endpoint90
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece90 : CheckedPiece where
+  fuel := 256
+  source := endpoint90
+  dest := endpoint91
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece91 : CheckedPiece where
+  fuel := 256
+  source := endpoint91
+  dest := endpoint92
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece92 : CheckedPiece where
+  fuel := 256
+  source := endpoint92
+  dest := endpoint93
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece93 : CheckedPiece where
+  fuel := 256
+  source := endpoint93
+  dest := endpoint94
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece94 : CheckedPiece where
+  fuel := 256
+  source := endpoint94
+  dest := endpoint95
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece95 : CheckedPiece where
+  fuel := 256
+  source := endpoint95
+  dest := endpoint96
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece96 : CheckedPiece where
+  fuel := 256
+  source := endpoint96
+  dest := endpoint97
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece97 : CheckedPiece where
+  fuel := 256
+  source := endpoint97
+  dest := endpoint98
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece98 : CheckedPiece where
+  fuel := 256
+  source := endpoint98
+  dest := endpoint99
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece99 : CheckedPiece where
+  fuel := 256
+  source := endpoint99
+  dest := endpoint100
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece100 : CheckedPiece where
+  fuel := 256
+  source := endpoint100
+  dest := endpoint101
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece101 : CheckedPiece where
+  fuel := 256
+  source := endpoint101
+  dest := endpoint102
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece102 : CheckedPiece where
+  fuel := 256
+  source := endpoint102
+  dest := endpoint103
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece103 : CheckedPiece where
+  fuel := 256
+  source := endpoint103
+  dest := endpoint104
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece104 : CheckedPiece where
+  fuel := 256
+  source := endpoint104
+  dest := endpoint105
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece105 : CheckedPiece where
+  fuel := 256
+  source := endpoint105
+  dest := endpoint106
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece106 : CheckedPiece where
+  fuel := 256
+  source := endpoint106
+  dest := endpoint107
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece107 : CheckedPiece where
+  fuel := 256
+  source := endpoint107
+  dest := endpoint108
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece108 : CheckedPiece where
+  fuel := 256
+  source := endpoint108
+  dest := endpoint109
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece109 : CheckedPiece where
+  fuel := 256
+  source := endpoint109
+  dest := endpoint110
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece110 : CheckedPiece where
+  fuel := 256
+  source := endpoint110
+  dest := endpoint111
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece111 : CheckedPiece where
+  fuel := 256
+  source := endpoint111
+  dest := endpoint112
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece112 : CheckedPiece where
+  fuel := 256
+  source := endpoint112
+  dest := endpoint113
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece113 : CheckedPiece where
+  fuel := 256
+  source := endpoint113
+  dest := endpoint114
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece114 : CheckedPiece where
+  fuel := 256
+  source := endpoint114
+  dest := endpoint115
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece115 : CheckedPiece where
+  fuel := 256
+  source := endpoint115
+  dest := endpoint116
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece116 : CheckedPiece where
+  fuel := 256
+  source := endpoint116
+  dest := endpoint117
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece117 : CheckedPiece where
+  fuel := 256
+  source := endpoint117
+  dest := endpoint118
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece118 : CheckedPiece where
+  fuel := 256
+  source := endpoint118
+  dest := endpoint119
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece119 : CheckedPiece where
+  fuel := 256
+  source := endpoint119
+  dest := endpoint120
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece120 : CheckedPiece where
+  fuel := 256
+  source := endpoint120
+  dest := endpoint121
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece121 : CheckedPiece where
+  fuel := 256
+  source := endpoint121
+  dest := endpoint122
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece122 : CheckedPiece where
+  fuel := 256
+  source := endpoint122
+  dest := endpoint123
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece123 : CheckedPiece where
+  fuel := 256
+  source := endpoint123
+  dest := endpoint124
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece124 : CheckedPiece where
+  fuel := 256
+  source := endpoint124
+  dest := endpoint125
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece125 : CheckedPiece where
+  fuel := 256
+  source := endpoint125
+  dest := endpoint126
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece126 : CheckedPiece where
+  fuel := 256
+  source := endpoint126
+  dest := endpoint127
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece127 : CheckedPiece where
+  fuel := 256
+  source := endpoint127
+  dest := endpoint128
+  verified := by decide +kernel
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def piece128 : CheckedPiece where
+  fuel := 67
+  source := endpoint128
+  dest := endpoint129
+  verified := by decide +kernel
+
+def allPieces : List CheckedPiece := [piece0, piece1, piece2, piece3, piece4, piece5, piece6, piece7, piece8, piece9, piece10, piece11, piece12, piece13, piece14, piece15, piece16, piece17, piece18, piece19, piece20, piece21, piece22, piece23, piece24, piece25, piece26, piece27, piece28, piece29, piece30, piece31, piece32, piece33, piece34, piece35, piece36, piece37, piece38, piece39, piece40, piece41, piece42, piece43, piece44, piece45, piece46, piece47, piece48, piece49, piece50, piece51, piece52, piece53, piece54, piece55, piece56, piece57, piece58, piece59, piece60, piece61, piece62, piece63, piece64, piece65, piece66, piece67, piece68, piece69, piece70, piece71, piece72, piece73, piece74, piece75, piece76, piece77, piece78, piece79, piece80, piece81, piece82, piece83, piece84, piece85, piece86, piece87, piece88, piece89, piece90, piece91, piece92, piece93, piece94, piece95, piece96, piece97, piece98, piece99, piece100, piece101, piece102, piece103, piece104, piece105, piece106, piece107, piece108, piece109, piece110, piece111, piece112, piece113, piece114, piece115, piece116, piece117, piece118, piece119, piece120, piece121, piece122, piece123, piece124, piece125, piece126, piece127, piece128]
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def compatibility : PLift (chainCompatible endpoint0 allPieces = true) := ⟨by
+  decide +kernel⟩
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+def final_index : PLift ((lastState endpoint0 allPieces).1 = 2^230 + 1) := ⟨by
+  decide +kernel⟩
+
+end D5Newton230Witness
+
+
+
+noncomputable section
+namespace D5Newton230
+open D5Newton D5Newton230Data D5Newton230Witness Arxiv.«2607.05739»
+
+lemma arithmetic_quota : QuotaProperty := quota_from_signed @ArctanCert.signed_residue
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
+theorem finite_u230 (n : ℕ) (hn : 5 ≤ n) (hcap : n ≤ 2^230) : ¬IsIntegerValue n := by
+  by_cases hp : n < 1024
+  · exact D5ArctanExact.initial_interval n hn (by omega)
+  · have he : seed = endpoint0 := by decide +kernel
+    have hc : chainCompatible seed allPieces = true := by
+      rw [he]
+      exact compatibility.down
+    have hf : 2^230 < (lastState seed allPieces).1 := by
+      rw [he, final_index.down]
+      omega
+    exact finite_from_checked_chain arithmetic_quota (2^230) allPieces hc hf n (by omega) hcap
+
+end D5Newton230
+
+
+set_option maxRecDepth 300000 in
+set_option maxHeartbeats 0 in
 theorem OMA.solution : OMA.R_Arxiv_2607_05739_tan_arctan_sum_not_integer_R1.H1 := by
-  intro n hn hN hi
-  obtain ⟨m, hm⟩ := hi
-  exact D5Arctan.good_excludes (D5Arctan.verified n (by omega) hN) m
-    (ArctanTail.quotient_window ((2:ℤ)^60) m D5Arctan.w rfl (fun _ => rfl) n hm)
+  intro n hn hN
+  exact D5Newton230.finite_u230 n hn (hN.trans (by decide +kernel))

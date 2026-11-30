@@ -237,26 +237,7 @@ private theorem generating :
   simp only [map_add,map_sub,map_nsmul,coeff_mul_X_pow',coeff_X_pow,S,coeff_mk]
   by_cases h : 8 ≤ n
   · have recn := recurrence n h
-    simp only [nsmul_eq_mul,if_pos (show 1 ≤ n by omega),
-      if_pos (show 2 ≤ n by omega),
-      if_pos (show 3 ≤ n by omega),
-      if_pos (show 4 ≤ n by omega),
-      if_pos (show 5 ≤ n by omega),
-      if_pos (show 6 ≤ n by omega),
-      if_pos (show 7 ≤ n by omega),
-      if_neg (show ¬ n < 1 by omega),
-      if_neg (show ¬ n-1 < 1 by omega),
-      if_neg (show ¬ n-2 < 1 by omega),
-      if_neg (show ¬ n-3 < 1 by omega),
-      if_neg (show ¬ n-4 < 1 by omega),
-      if_neg (show ¬ n-5 < 1 by omega),
-      if_neg (show ¬ n-6 < 1 by omega),
-      if_neg (show ¬ n-7 < 1 by omega),
-      if_neg (show n ≠ 1 by omega),
-      if_neg (show n ≠ 2 by omega),
-      if_neg (show n ≠ 3 by omega),
-      if_neg (show n ≠ 4 by omega),
-      if_neg (show n ≠ 5 by omega)]
+    simp (disch := omega) only [if_pos, if_neg, nsmul_eq_mul]
     norm_num
     linarith
   · interval_cases n <;> norm_num [value,P,Q]

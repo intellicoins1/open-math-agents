@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_322734
-import Mathlib
 
 -- Problem: mo-322734, can adding an edge to a digraph decrease the least number of colours of
 -- a majority colouring?
@@ -13,7 +12,7 @@ import Mathlib
 open OMA.S_mo_322734 in
 theorem OMA.solution : type_of% @OMA.S_mo_322734.main := by
   refine ⟨3, {(0, 1), (1, 2), (2, 0)}, by decide, 0, 2, by decide, by decide, 3, 2,
-    ⟨⟨by norm_num, ![0, 1, 2], ?_⟩, ?_⟩, ⟨⟨by norm_num, ![0, 1, 1], ?_⟩, ?_⟩, by norm_num⟩
+    ⟨⟨by decide, ![0, 1, 2], ?_⟩, ?_⟩, ⟨⟨by decide, ![0, 1, 1], ?_⟩, ?_⟩, by decide⟩
   · unfold majorityColouring
     decide
   · rintro k ⟨hk, c, hc⟩
@@ -21,10 +20,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_322734.main := by
     have hk12 : k = 1 ∨ k = 2 := by omega
     unfold majorityColouring at hc
     rcases hk12 with rfl | rfl
-    · revert hc c
-      decide
-    · revert hc c
-      decide
+      <;> revert hc c <;> decide
   · unfold majorityColouring
     decide
   · rintro k ⟨hk, c, hc⟩

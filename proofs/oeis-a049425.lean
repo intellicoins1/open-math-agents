@@ -1,6 +1,7 @@
 import OMAStatements.S_oeis_a049425
 import Mathlib
 
+-- Shorter proof: @midnitefox.
 /-! Chain rule: the derivative of exp.subst P is exp.subst P times P' = 1 + 2X + X^2.
 Coefficient n+2 of that identity, times (n+2)!, is the recurrence. -/
 
@@ -16,5 +17,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a049425.main := by
   rw [derivative_exp, hp, mul_comm] at h
   simp [add_mul, mul_assoc, coeff_derivative] at h
   simp only [a, series, Nat.factorial_succ]
-  push_cast
-  linear_combination ((n : ℚ) + 2) * ((n : ℚ) + 1) * (n.factorial : ℚ) * h
+  grind

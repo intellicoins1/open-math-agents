@@ -1423,18 +1423,12 @@ private abbrev b4_9 : List Nat := [7,388,268,137,3,12,9,3,2,2,1,0]
 private abbrev b4_10 : List Nat := [15,296,196,140,73,1,6,3,2,2,1,0]
 private abbrev b4_11 : List Nat := [15,352,196,146,82,3,10,10,1,0,1,0]
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 30000000 in
 theorem smaller3 : (levels normalized 5 13 4).all (fun b => decide (b ∈ roots3)) = true := by
   decide +kernel
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 30000000 in
 theorem smaller4 : (levels normalized 5 12 4).all (fun b => decide (b ∈ roots4)) = true := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem b3_0_32_cert : dualCheckSimple 31 b3_0 2 4 26 (allInd4 b3_0) = true := by
   decide +kernel
 
@@ -1444,8 +1438,6 @@ private def b4_0_32_w : List WeightedRow :=
    ((526,4),2),((142,4),2),((2241,4),2),((801,4),2),((2145,4),2),((1121,4),2),((1553,4),2),
    ((2321,4),3),((785,4),1),((1169,4),2)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem b4_0_32_cert : dualCheckSimple 31 b4_0 3 5 30 b4_0_32_w = true := by
   decide +kernel
 
@@ -1453,8 +1445,6 @@ private def b4_1_32_w : List WeightedRow :=
   [((1224,4),2),((2340,4),1),((804,4),1),((108,4),2),((786,4),1),((2194,4),1),((1170,4),1),
    ((2310,4),1),((526,4),1),((2241,4),1),((2321,4),1),((785,4),1),((1169,4),1)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem b4_1_32_cert : dualCheckSimple 31 b4_1 3 2 10 b4_1_32_w = true := by
   decide +kernel
 
@@ -1463,8 +1453,6 @@ private def b4_2_32_w : List WeightedRow :=
    ((2194,4),1),((1170,4),1),((1546,4),2),((2310,4),2),((142,4),2),((2241,4),1),((801,4),1),
    ((2145,4),1),((1121,4),1),((1553,4),3),((2321,4),3),((785,4),1),((1169,4),1)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem b4_2_32_cert : dualCheckSimple 31 b4_2 3 5 25 b4_2_32_w = true := by
   decide +kernel
 
@@ -1472,8 +1460,6 @@ private def b4_3_32_w : List WeightedRow :=
   [((1224,4),2),((804,4),1),((108,4),2),((2322,4),1),((786,4),1),((2194,4),1),((2310,4),1),
    ((526,4),1),((1121,4),1),((2321,4),1),((1169,4),2)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem b4_3_32_cert : dualCheckSimple 31 b4_3 3 3 11 b4_3_32_w = true := by
   decide +kernel
 
@@ -1481,43 +1467,27 @@ private def b4_4_32_w : List WeightedRow :=
   [((1576,4),1),((2244,4),1),((108,4),1),((786,4),1),((2194,4),1),((270,4),1),((1217,4),1),
    ((1553,4),1)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem b4_4_32_cert : dualCheckSimple 31 b4_4 3 2 7 b4_4_32_w = true := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem b4_5_32_cert : dualCheckSimple 31 b4_5 3 3 15 (allInd4 b4_5) = true := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem b4_6_32_cert : dualCheckSimple 31 b4_6 3 3 15 (allInd4 b4_6) = true := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem b4_7_32_cert : dualCheckSimple 31 b4_7 3 1 2 [] = true := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem b4_8_32_cert : dualCheckSimple 31 b4_8 3 2 13 (allInd4 b4_8) = true := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem b4_9_32_cert : dualCheckSimple 31 b4_9 3 1 2 [] = true := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem b4_10_32_cert : dualCheckSimple 31 b4_10 3 1 2 [] = true := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem b4_11_32_cert : dualCheckSimple 31 b4_11 3 1 2 [] = true := by
   decide +kernel
 
@@ -2016,33 +1986,21 @@ private def lowerCut (d : Nat) (b : List Nat) :=
   cutGrow d 16 b (tagged 5 d b) (universal (inds b)) (cells 5 (inds b) [] 5 1)
 
 private def sub0 : List (List Nat) := []
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 8000000 in
 private theorem sub_fits0 : (levels normalized 4 10 3).all
   (fun z => decide (16 < edges_ z + 0 ∨ z ∈ sub0)) = true := by decide +kernel
 
 private def sub1 : List (List Nat) := []
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 8000000 in
 private theorem sub_fits1 : (levels normalized 4 9 3).all
   (fun z => decide (16 < edges_ z + 1 ∨ z ∈ sub1)) = true := by decide +kernel
 
 private def sub2 : List (List Nat) := [[3,2,6,3,2,2,1,0],[3,12,9,3,2,2,1,0],[7,20,18,10,1,1,1,0]]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 8000000 in
 private theorem sub_fits2 : (levels normalized 4 8 3).all
   (fun z => decide (16 < edges_ z + 4 ∨ z ∈ sub2)) = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 8000000 in
 private theorem lower2_0 : (lowerCut 2 [3,2,6,3,2,2,1,0]).all (fun t => decide (normalized t ∈ narrow11)) = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 8000000 in
 private theorem lower2_1 : (lowerCut 2 [3,12,9,3,2,2,1,0]).all (fun t => decide (normalized t ∈ narrow11)) = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 8000000 in
 private theorem lower2_2 : (lowerCut 2 [7,20,18,10,1,1,1,0]).all (fun t => decide (normalized t ∈ narrow11)) = true := by decide +kernel
 
 private theorem sub_checked2 (z t : List Nat) (hz : z ∈ sub2) (ht : t ∈ lowerCut 2 z) : normalized t ∈ narrow11 := by
@@ -2053,21 +2011,13 @@ private theorem sub_checked2 (z t : List Nat) (hz : z ∈ sub2) (ht : t ∈ lowe
   · exact of_decide_eq_true (List.all_eq_true.mp lower2_2 _ ht)
 
 private def sub3 : List (List Nat) := [[1,0,3,2,2,1,0],[1,1,3,2,2,1,0],[3,2,8,1,1,1,0]]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 8000000 in
 private theorem sub_fits3 : (levels normalized 4 7 3).all
   (fun z => decide (16 < edges_ z + 9 ∨ z ∈ sub3)) = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 8000000 in
 private theorem lower3_0 : (lowerCut 3 [1,0,3,2,2,1,0]).all (fun t => decide (normalized t ∈ narrow11)) = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 8000000 in
 private theorem lower3_1 : (lowerCut 3 [1,1,3,2,2,1,0]).all (fun t => decide (normalized t ∈ narrow11)) = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 8000000 in
 private theorem lower3_2 : (lowerCut 3 [3,2,8,1,1,1,0]).all (fun t => decide (normalized t ∈ narrow11)) = true := by decide +kernel
 
 private theorem sub_checked3 (z t : List Nat) (hz : z ∈ sub3) (ht : t ∈ lowerCut 3 z) : normalized t ∈ narrow11 := by
@@ -2078,8 +2028,6 @@ private theorem sub_checked3 (z t : List Nat) (hz : z ∈ sub3) (ht : t ∈ lowe
   · exact of_decide_eq_true (List.all_eq_true.mp lower3_2 _ ht)
 
 private def sub4 : List (List Nat) := []
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 8000000 in
 private theorem sub_fits4 : (levels normalized 4 6 3).all
   (fun z => decide (16 < edges_ z + 16 ∨ z ∈ sub4)) = true := by decide +kernel
 
@@ -2113,8 +2061,6 @@ private theorem base11_fits {b : List Nat} (h : b ∈ levels normalized 5 11 4) 
     have zs := good.resolve_left (by norm_num at hparent ⊢; omega)
     simp [sub4] at zs
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 8000000 in
 private theorem base14_empty : levels normalized 5 14 4 = [] := by decide +kernel
 
 private theorem base12_fits {b : List Nat} (h : b ∈ levels normalized 5 12 4) (he : edges_ b ≤ 21) : b ∈ narrow12 := by
@@ -2141,223 +2087,135 @@ namespace OMA.RamseyFinite
 /-- Order-eleven bases that survive the contact inequalities. -/
 def viable11 : List (List Nat) := [[3,128,144,3,2,6,3,2,2,1,0],[3,192,128,3,2,6,3,2,2,1,0],[3,4,9,3,2,6,3,2,2,1,0],[3,2,6,3,2,6,3,2,2,1,0]]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_1 : dualCheckSimple 25 [3,128,146,3,2,6,3,2,2,1,0] 3 14 54
     [((102,4),5),((270,4),5),((394,4),6),((401,4),6),((561,4),5),((612,4),10),((780,4),5),((785,4),5),((1074,4),4),((1097,4),3),((1161,4),9),((1170,4),11)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_2 : dualCheckSimple 25 [3,128,145,3,2,6,3,2,2,1,0] 3 14 54
     [((102,4),4),((278,4),5),((394,4),7),((401,4),5),((585,4),5),((612,4),10),((777,4),5),((788,4),5),((1098,4),4),((1121,4),4),((1161,4),7),((1162,4),5),((1169,4),5),((1170,4),6)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_3 : dualCheckSimple 25 [3,64,140,3,2,6,3,2,2,1,0] 3 9 35
     [((150,4),2),((393,4),3),((396,4),4),((401,4),2),((404,4),4),((534,4),3),((585,4),3),((609,4),3),((610,4),3),((780,4),3),((788,4),3),((1073,4),3),((1074,4),2),((1098,4),4),((1121,4),4),((1122,4),4)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_5 : dualCheckSimple 25 [3,192,144,3,2,6,3,2,2,1,0] 3 2 9
     [((54,4),1),((78,4),1),((393,4),1),((401,4),1),((609,4),1),((612,4),1),((780,4),1),((788,4),1),((1073,4),1),((1097,4),1),((1122,4),1),((1162,4),1),((1170,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_6 : dualCheckSimple 25 [3,192,136,3,2,6,3,2,2,1,0] 3 11 43
     [((54,4),4),((393,4),5),((396,4),4),((401,4),2),((404,4),7),((564,4),4),((585,4),4),((609,4),4),((780,4),6),((785,4),5),((1097,4),2),((1098,4),4),((1122,4),8),((1170,4),3)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_7 : dualCheckSimple 25 [3,192,132,3,2,6,3,2,2,1,0] 3 11 43
     [((78,4),4),((393,4),2),((396,4),7),((401,4),5),((404,4),4),((561,4),4),((588,4),4),((609,4),4),((777,4),5),((788,4),6),((1073,4),2),((1074,4),4),((1122,4),8),((1162,4),3)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_8 : dualCheckSimple 25 [3,192,130,3,2,6,3,2,2,1,0] 3 2 9
     [((102,4),1),((142,4),1),((388,3),1),((393,4),1),((401,4),1),((561,4),1),((585,4),1),((612,4),1),((780,4),1),((1074,4),1),((1098,4),1),((1121,4),1),((1170,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_9 : dualCheckSimple 25 [3,192,129,3,2,6,3,2,2,1,0] 3 2 9
     [((102,4),1),((150,4),1),((393,4),1),((561,4),1),((585,4),1),((612,4),1),((776,3),1),((788,4),1),((1074,4),1),((1098,4),1),((1121,4),1),((1162,4),1),((1169,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_10 : dualCheckSimple 25 [3,32,76,3,2,6,3,2,2,1,0] 3 12 50
     [((278,4),6),((393,4),6),((396,4),7),((404,4),7),((561,4),4),((562,4),2),((586,4),4),((609,4),6),((610,4),6),((1038,4),4),((1073,4),4),((1121,4),4),((1122,4),4),((1161,4),4),((1164,4),4),((1172,4),4)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_11 : dualCheckSimple 25 [3,16,50,3,2,6,3,2,2,1,0] 3 12 51
     [((393,4),4),((394,4),4),((401,4),7),((402,4),7),((550,4),6),((609,4),6),((612,4),7),((777,4),4),((778,4),4),((1038,4),4),((1062,4),3),((1097,4),4),((1100,4),4),((1124,4),7),((1169,4),4),((1170,4),4)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_12 : dualCheckSimple 25 [3,144,144,3,2,6,3,2,2,1,0] 3 11 43
     [((54,4),4),((270,4),3),((393,4),5),((394,4),4),((401,4),2),((402,4),7),((588,4),4),((612,4),8),((785,4),2),((1074,4),4),((1097,4),4),((1121,4),4),((1162,4),6),((1169,4),5)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_13 : dualCheckSimple 25 [3,8,49,3,2,6,3,2,2,1,0] 3 24 94
     [((393,4),14),((394,4),14),((402,4),8),((534,4),8),((564,4),8),((609,4),11),((612,4),14),((785,4),8),((1094,4),11),((1124,4),14),((1161,4),11),((1169,4),8),((1170,4),8)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_14 : dualCheckSimple 25 [3,136,144,3,2,6,3,2,2,1,0] 3 21 78
     [((78,4),7),((393,4),13),((402,4),12),((561,4),4),((564,4),8),((612,4),14),((777,4),4),((1073,4),7),((1098,4),7),((1121,4),7),((1162,4),9),((1169,4),4),((1170,4),7)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_15 : dualCheckSimple 25 [3,24,48,3,2,6,3,2,2,1,0] 3 12 48
     [((393,4),4),((394,4),6),((401,4),4),((402,4),6),((561,4),4),((585,4),4),((588,4),4),((612,4),6),((786,4),6),((1076,4),3),((1097,4),4),((1100,4),3),((1121,4),4),((1124,4),6),((1162,4),4),((1170,4),3)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_17 : dualCheckSimple 25 [3,4,137,3,2,6,3,2,2,1,0] 3 21 75
     [((393,4),5),((404,4),14),((550,4),13),((564,4),7),((585,4),13),((774,4),4),((1073,4),7),((1098,4),14),((1121,4),9),((1162,4),5),((1169,4),7)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_18 : dualCheckSimple 25 [3,4,73,3,2,6,3,2,2,1,0] 3 11 41
     [((393,4),3),((404,4),8),((561,4),4),((586,4),8),((609,4),5),((778,4),3),((785,4),4),((1062,4),7),((1076,4),4),((1097,4),7),((1158,4),2)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_19 : dualCheckSimple 25 [3,132,144,3,2,6,3,2,2,1,0] 3 2 9
     [((102,4),1),((270,4),1),((386,3),1),((401,4),1),((564,4),1),((588,4),1),((609,4),1),((777,4),1),((788,4),1),((1073,4),1),((1122,4),1),((1161,4),1),((1162,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_20 : dualCheckSimple 25 [3,132,129,3,2,6,3,2,2,1,0] 3 2 8
     [((102,4),1),((390,4),1),((564,4),1),((585,4),1),((777,4),1),((788,4),1),((1073,4),1),((1098,4),1),((1162,4),1),((1169,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_21 : dualCheckSimple 25 [3,68,136,3,2,6,3,2,2,1,0] 3 2 9
     [((142,4),1),((396,4),1),((401,4),1),((404,4),1),((564,4),1),((586,4),1),((609,4),1),((777,4),1),((788,4),1),((1097,4),1),((1122,4),2),((1169,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_22 : dualCheckSimple 25 [3,196,128,3,2,6,3,2,2,1,0] 3 10 38
     [((102,4),4),((142,4),8),((401,4),5),((564,4),3),((585,4),2),((777,4),6),((788,4),8),((1073,4),3),((1122,4),7),((1162,4),3),((1169,4),3)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_23 : dualCheckSimple 25 [3,36,72,3,2,6,3,2,2,1,0] 3 2 9
     [((270,4),1),((393,4),1),((404,4),2),((586,4),1),((609,4),1),((610,4),1),((785,4),1),((1076,4),1),((1097,4),1),((1122,4),1),((1164,4),1),((1169,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_24 : dualCheckSimple 25 [3,12,129,3,2,6,3,2,2,1,0] 3 2 9
     [((100,3),1),((390,4),1),((393,4),1),((404,4),1),((564,4),1),((582,4),1),((585,4),1),((778,4),1),((785,4),1),((1098,4),1),((1121,4),1),((1162,4),1),((1169,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_25 : dualCheckSimple 25 [3,12,65,3,2,6,3,2,2,1,0] 3 2 8
     [((390,4),1),((393,4),1),((404,4),1),((561,4),1),((586,4),1),((609,4),1),((778,4),1),((1076,4),1),((1124,4),1),((1161,4),1),((1162,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_26 : dualCheckSimple 25 [3,12,33,3,2,6,3,2,2,1,0] 3 11 43
     [((394,4),8),((401,4),4),((564,4),6),((609,4),5),((612,4),4),((777,4),2),((778,4),4),((785,4),4),((1073,4),5),((1098,4),3),((1121,4),2),((1124,4),7),((1158,4),4),((1172,4),4)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_27 : dualCheckSimple 25 [3,12,17,3,2,6,3,2,2,1,0] 3 11 43
     [((394,4),8),((401,4),4),((564,4),5),((586,4),3),((609,4),7),((612,4),2),((774,4),4),((788,4),4),((1076,4),4),((1121,4),3),((1124,4),6),((1161,4),2),((1162,4),4),((1169,4),6)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_28 : dualCheckSimple 25 [3,12,9,3,2,6,3,2,2,1,0] 3 2 9
     [((393,4),1),((394,4),1),((404,4),1),((561,4),1),((564,4),1),((586,4),1),((609,4),1),((774,4),1),((1076,4),1),((1098,4),1),((1121,4),1),((1158,4),1),((1169,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_30 : dualCheckSimple 25 [3,2,134,3,2,6,3,2,2,1,0] 3 11 43
     [((390,4),4),((396,4),8),((401,4),3),((561,4),2),((562,4),5),((582,4),4),((588,4),4),((609,4),5),((774,4),2),((1073,4),7),((1074,4),4),((1097,4),4),((1122,4),6),((1161,4),4)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_31 : dualCheckSimple 25 [3,2,70,3,2,6,3,2,2,1,0] 3 11 41
     [((390,4),3),((396,4),8),((562,4),8),((585,4),4),((609,4),5),((777,4),4),((786,4),3),((1073,4),7),((1094,4),7),((1100,4),4),((1158,4),2)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_32 : dualCheckSimple 25 [3,130,144,3,2,6,3,2,2,1,0] 3 2 9
     [((102,4),1),((278,4),1),((386,3),1),((393,4),1),((401,4),1),((564,4),1),((588,4),1),((609,4),1),((780,4),1),((1073,4),1),((1097,4),1),((1122,4),1),((1170,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_33 : dualCheckSimple 25 [3,130,130,3,2,6,3,2,2,1,0] 3 2 8
     [((102,4),1),((390,4),1),((561,4),1),((588,4),1),((780,4),1),((785,4),1),((1074,4),1),((1097,4),1),((1161,4),1),((1170,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_34 : dualCheckSimple 25 [3,66,132,3,2,6,3,2,2,1,0] 3 2 9
     [((150,4),1),((393,4),1),((396,4),1),((404,4),1),((562,4),1),((588,4),1),((609,4),1),((780,4),1),((785,4),1),((1073,4),1),((1122,4),2),((1161,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_35 : dualCheckSimple 25 [3,194,128,3,2,6,3,2,2,1,0] 3 11 43
     [((54,4),2),((102,4),4),((150,4),4),((393,4),3),((396,4),6),((401,4),2),((609,4),3),((777,4),4),((780,4),4),((785,4),5),((788,4),5),((1097,4),4),((1122,4),8),((1161,4),4),((1170,4),4)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_36 : dualCheckSimple 25 [3,34,68,3,2,6,3,2,2,1,0] 3 2 9
     [((278,4),1),((396,4),2),((401,4),1),((562,4),1),((609,4),1),((610,4),1),((777,4),1),((1100,4),1),((1122,4),1),((1161,4),1),((1169,4),1),((1172,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_37 : dualCheckSimple 25 [3,18,130,3,2,6,3,2,2,1,0] 3 2 9
     [((100,3),1),((390,4),1),((396,4),1),((401,4),1),((550,4),1),((561,4),1),((588,4),1),((777,4),1),((786,4),1),((1074,4),1),((1121,4),1),((1161,4),1),((1170,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_38 : dualCheckSimple 25 [3,18,66,3,2,6,3,2,2,1,0] 3 2 8
     [((390,4),1),((396,4),1),((401,4),1),((562,4),1),((585,4),1),((609,4),1),((786,4),1),((1100,4),1),((1124,4),1),((1169,4),1),((1170,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_39 : dualCheckSimple 25 [3,18,34,3,2,6,3,2,2,1,0] 3 14 54
     [((393,4),5),((402,4),10),((550,4),4),((588,4),7),((609,4),6),((612,4),5),((777,4),5),((786,4),4),((1074,4),4),((1097,4),5),((1121,4),5),((1124,4),7),((1158,4),5),((1164,4),5)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_40 : dualCheckSimple 25 [3,18,18,3,2,6,3,2,2,1,0] 3 11 43
     [((393,4),4),((402,4),8),((561,4),2),((562,4),3),((585,4),5),((612,4),7),((774,4),4),((780,4),4),((1100,4),6),((1121,4),5),((1124,4),4),((1161,4),4),((1169,4),2),((1170,4),4)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_41 : dualCheckSimple 25 [3,128,144,3,12,9,3,2,2,1,0] 3 11 43
     [((54,4),4),((294,4),4),((394,4),5),((417,4),6),((585,4),2),((593,4),4),((596,4),8),((777,4),4),((780,4),4),((1098,4),2),((1106,4),3),((1161,4),5),((1185,4),4),((1186,4),7)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_42 : dualCheckSimple 25 [3,64,136,3,12,9,3,2,2,1,0] 3 16 61
     [((54,4),5),((393,4),3),((417,4),6),((420,4),11),((534,4),5),((585,4),7),((594,4),7),((777,4),5),((780,4),5),((1098,4),10),((1105,4),13),((1106,4),3),((1186,4),4)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_43 : dualCheckSimple 25 [3,192,128,3,12,9,3,2,2,1,0] 3 32 69
     [((54,4),1),((396,4),1),((417,4),1),((420,4),1),((593,4),1),((596,4),1),((777,4),1),((780,4),1),((1073,4),1),((1098,4),1),((1106,4),1),((1161,4),1),((1186,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_44 : dualCheckSimple 25 [3,8,9,3,12,9,3,2,2,1,0] 3 10 38
     [((417,4),4),((420,4),7),((534,4),3),((585,4),8),((594,4),5),((774,4),3),((777,4),3),((1073,4),8),((1076,4),3),((1098,4),6),((1162,4),2)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_45 : dualCheckSimple 25 [3,4,17,3,12,9,3,2,2,1,0] 3 11 41
     [((294,4),4),((393,4),6),((417,4),4),((418,4),5),((593,4),4),((596,4),8),((774,4),4),((1073,4),6),((1076,4),4),((1098,4),2),((1105,4),2),((1162,4),7)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_3_46 : dualCheckSimple 25 [3,2,6,3,12,9,3,2,2,1,0] 3 2 9
     [((396,4),1),((417,4),1),((418,4),1),((588,4),1),((593,4),1),((594,4),1),((774,4),1),((777,4),1),((1073,4),1),((1074,4),1),((1100,4),1),((1161,4),1),((1186,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 2500000 in
 theorem prune11_3 {b : List Nat} (hb : b ∈ narrow11) :
     b ∈ viable11 ∨ ∃ (edgeWeight low : Nat) (W : List ((Nat × Nat) × Nat)),
       dualCheckSimple 25 b 3 edgeWeight low W = true := by
@@ -2411,223 +2269,135 @@ theorem prune11_3 {b : List Nat} (hb : b ∈ narrow11) :
   · exact Or.inr ⟨_, _, _, cert11_3_45⟩
   · exact Or.inr ⟨_, _, _, cert11_3_46⟩
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_1 : dualCheckSimple 20 [3,128,146,3,2,6,3,2,2,1,0] 2 4 12
     [((102,4),2),((402,4),3),((612,4),2),((780,4),2),((785,4),2),((1161,4),2),((1162,4),2)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_2 : dualCheckSimple 20 [3,128,145,3,2,6,3,2,2,1,0] 2 4 12
     [((278,4),2),((585,4),2),((612,4),3),((788,4),2),((1073,4),2),((1122,4),2),((1162,4),2)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_3 : dualCheckSimple 20 [3,64,140,3,2,6,3,2,2,1,0] 2 3 7
     [((142,4),1),((401,4),1),((404,4),1),((609,4),1),((610,4),1),((1074,4),1),((1097,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_5 : dualCheckSimple 20 [3,192,144,3,2,6,3,2,2,1,0] 2 5 13
     [((78,4),2),((393,4),2),((401,4),2),((564,4),2),((609,4),2),((780,4),2),((1122,4),2)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_6 : dualCheckSimple 20 [3,192,136,3,2,6,3,2,2,1,0] 2 7 17
     [((393,4),2),((404,4),3),((609,4),4),((780,4),4),((1122,4),4),((1170,4),2)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_7 : dualCheckSimple 20 [3,192,132,3,2,6,3,2,2,1,0] 2 10 24
     [((78,4),4),((396,4),4),((609,4),7),((788,4),4),((1162,4),4),((1169,4),4)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_8 : dualCheckSimple 20 [3,192,130,3,2,6,3,2,2,1,0] 2 8 19
     [((102,4),3),((393,4),2),((396,4),3),((612,4),3),((785,4),3),((1074,4),2),((1098,4),2),((1169,4),2)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_9 : dualCheckSimple 20 [3,192,129,3,2,6,3,2,2,1,0] 2 6 15
     [((404,4),3),((609,4),2),((612,4),2),((788,4),2),((1074,4),2),((1097,4),2),((1162,4),3)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_10 : dualCheckSimple 20 [3,32,76,3,2,6,3,2,2,1,0] 2 7 18
     [((404,4),4),((562,4),2),((610,4),3),((778,4),2),((785,4),2),((1121,4),4),((1164,4),3)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_11 : dualCheckSimple 20 [3,16,50,3,2,6,3,2,2,1,0] 2 8 19
     [((394,4),3),((402,4),3),((612,4),4),((785,4),3),((1100,4),3),((1121,4),3),((1170,4),2)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_12 : dualCheckSimple 20 [3,144,144,3,2,6,3,2,2,1,0] 2 3 7
     [((278,4),1),((394,4),1),((612,4),2),((785,4),1),((1161,4),1),((1162,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_13 : dualCheckSimple 20 [3,8,49,3,2,6,3,2,2,1,0] 2 5 14
     [((394,4),3),((401,4),3),((609,4),2),((612,4),2),((786,4),1),((1076,4),2),((1124,4),2),((1161,4),2)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_14 : dualCheckSimple 20 [3,136,144,3,2,6,3,2,2,1,0] 2 11 24
     [((394,4),5),((612,4),7),((780,4),3),((1121,4),4),((1170,4),5)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_15 : dualCheckSimple 20 [3,24,48,3,2,6,3,2,2,1,0] 2 21 46
     [((393,4),7),((394,4),7),((402,4),7),((526,4),4),((612,4),11),((1121,4),11)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_17 : dualCheckSimple 20 [3,4,137,3,2,6,3,2,2,1,0] 2 9 20
     [((404,4),6),((564,4),3),((609,4),5),((778,4),2),((1098,4),5)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_18 : dualCheckSimple 20 [3,4,73,3,2,6,3,2,2,1,0] 2 9 20
     [((393,4),4),((404,4),3),((585,4),2),((610,4),5),((778,4),2),((1076,4),4)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_19 : dualCheckSimple 20 [3,132,144,3,2,6,3,2,2,1,0] 2 10 22
     [((393,4),4),((564,4),4),((588,4),4),((1122,4),7),((1169,4),4)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_20 : dualCheckSimple 20 [3,132,129,3,2,6,3,2,2,1,0] 2 5 13
     [((102,4),2),((394,4),2),((404,4),2),((564,4),2),((609,4),2),((777,4),2),((1098,4),2)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_21 : dualCheckSimple 20 [3,68,136,3,2,6,3,2,2,1,0] 2 6 13
     [((396,4),3),((586,4),2),((785,4),2),((1122,4),4),((1169,4),2)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_22 : dualCheckSimple 20 [3,196,128,3,2,6,3,2,2,1,0] 2 4 10
     [((142,4),2),((401,4),2),((564,4),1),((609,4),1),((777,4),2),((1122,4),3)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_23 : dualCheckSimple 20 [3,36,72,3,2,6,3,2,2,1,0] 2 5 13
     [((270,4),2),((586,4),2),((609,4),2),((785,4),2),((1076,4),2),((1122,4),2),((1164,4),2)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_24 : dualCheckSimple 20 [3,12,129,3,2,6,3,2,2,1,0] 2 10 22
     [((394,4),4),((404,4),4),((612,4),4),((1073,4),5),((1098,4),4)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_25 : dualCheckSimple 20 [3,12,65,3,2,6,3,2,2,1,0] 2 5 11
     [((390,4),1),((401,4),2),((561,4),2),((778,4),2),((1124,4),2),((1158,4),1),((1161,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_26 : dualCheckSimple 20 [3,12,33,3,2,6,3,2,2,1,0] 2 3 7
     [((401,4),1),((564,4),1),((582,4),1),((777,4),1),((1098,4),1),((1121,4),1),((1172,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_27 : dualCheckSimple 20 [3,12,17,3,2,6,3,2,2,1,0] 2 10 25
     [((394,4),7),((612,4),4),((788,4),4),((1073,4),4),((1094,4),4),((1161,4),4)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_28 : dualCheckSimple 20 [3,12,9,3,2,6,3,2,2,1,0] 2 13 33
     [((393,4),5),((404,4),5),((564,4),5),((609,4),9),((1098,4),9),((1172,4),5)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_30 : dualCheckSimple 20 [3,2,134,3,2,6,3,2,2,1,0] 2 6 12
     [((396,4),4),((562,4),2),((785,4),1),((1121,4),3),((1170,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_31 : dualCheckSimple 20 [3,2,70,3,2,6,3,2,2,1,0] 2 3 7
     [((401,4),1),((561,4),1),((610,4),1),((786,4),1),((1100,4),1),((1121,4),1),((1158,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_32 : dualCheckSimple 20 [3,130,144,3,2,6,3,2,2,1,0] 2 5 11
     [((393,4),2),((561,4),1),((612,4),2),((780,4),2),((1122,4),2),((1170,4),2)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_33 : dualCheckSimple 20 [3,130,130,3,2,6,3,2,2,1,0] 2 4 9
     [((102,4),1),((393,4),1),((402,4),1),((561,4),1),((588,4),1),((780,4),1),((1122,4),1),((1169,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_34 : dualCheckSimple 20 [3,66,132,3,2,6,3,2,2,1,0] 2 2 6
     [((396,4),1),((582,4),1),((610,4),1),((785,4),1),((1073,4),1),((1097,4),1),((1170,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_35 : dualCheckSimple 20 [3,194,128,3,2,6,3,2,2,1,0] 2 4 10
     [((393,4),2),((609,4),2),((788,4),2),((1122,4),3),((1170,4),2)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_36 : dualCheckSimple 20 [3,34,68,3,2,6,3,2,2,1,0] 2 4 9
     [((396,4),1),((401,4),1),((562,4),1),((585,4),1),((786,4),1),((1094,4),1),((1121,4),1),((1164,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_37 : dualCheckSimple 20 [3,18,130,3,2,6,3,2,2,1,0] 2 9 21
     [((393,4),2),((396,4),3),((401,4),2),((402,4),2),((612,4),5),((1074,4),3),((1097,4),5)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_38 : dualCheckSimple 20 [3,18,66,3,2,6,3,2,2,1,0] 2 7 16
     [((396,4),3),((402,4),3),((562,4),3),((585,4),4),((1124,4),4)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_39 : dualCheckSimple 20 [3,18,34,3,2,6,3,2,2,1,0] 2 8 19
     [((402,4),5),((562,4),2),((612,4),4),((777,4),4),((1074,4),2),((1100,4),4)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_40 : dualCheckSimple 20 [3,18,18,3,2,6,3,2,2,1,0] 2 10 22
     [((393,4),4),((402,4),7),((561,4),4),((1100,4),4),((1124,4),4)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_41 : dualCheckSimple 20 [3,128,144,3,12,9,3,2,2,1,0] 2 5 13
     [((294,4),2),((393,4),2),((593,4),2),((780,4),2),((1074,4),2),((1162,4),2),((1185,4),2)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_42 : dualCheckSimple 20 [3,64,136,3,12,9,3,2,2,1,0] 2 3 8
     [((420,4),2),((586,4),1),((594,4),1),((777,4),1),((780,4),1),((1105,4),2),((1185,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_43 : dualCheckSimple 20 [3,192,128,3,12,9,3,2,2,1,0] 2 4 10
     [((86,4),1),((420,4),2),((593,4),2),((780,4),2),((1106,4),2),((1186,4),2)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_44 : dualCheckSimple 20 [3,8,9,3,12,9,3,2,2,1,0] 2 3 8
     [((393,4),1),((420,4),2),((594,4),2),((1073,4),1),((1076,4),1),((1097,4),1),((1162,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_45 : dualCheckSimple 20 [3,4,17,3,12,9,3,2,2,1,0] 2 3 8
     [((393,4),1),((394,4),1),((593,4),1),((596,4),2),((778,4),1),((1076,4),1),((1185,4),2)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 5000000 in
 private theorem cert11_2_46 : dualCheckSimple 20 [3,2,6,3,12,9,3,2,2,1,0] 2 4 9
     [((396,4),1),((418,4),1),((582,4),1),((593,4),1),((780,4),1),((1073,4),1),((1074,4),1),((1097,4),1),((1164,4),1)] = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 2500000 in
 theorem prune11_2 {b : List Nat} (hb : b ∈ narrow11) :
     b ∈ viable11 ∨ ∃ (edgeWeight low : Nat) (W : List ((Nat × Nat) × Nat)),
       dualCheckSimple 20 b 2 edgeWeight low W = true := by
@@ -2688,23 +2458,11 @@ private def pair14_0ind : List (Nat × Nat) := [(0,0),(1024,1),(512,1),(256,1),(
 private def pair14_0use : List Nat := [1024,512,256,768,128,1152,384,64,1088,576,32,1056,544,96,1120,608,16,1040,528,272,784,144,1168,400,48,1072,560,8,1032,520,264,776,136,1160,392,72,1096,584,4,516,260,772,68,580,36,548,100,612,20,532,276,788,52,564,12,524,268,780,76,588,2,1026,258,130,1154,386,66,1090,34,1058,98,1122,18,1042,274,146,1170,402,50,1074,10,1034,266,138,1162,394,74,1098,6,262,70,38,102,22,278,54,14,270,78,1,1025,513,257,769,129,1153,385,65,1089,577,33,1057,545,97,1121,609,17,1041,529,273,785,145,1169,401,49,1073,561,9,1033,521,265,777,137,1161,393,73,1097,585]
 private def pair14_0opt : List (Nat × Nat) := [(1024,500118995187709952982468170372289696329149),(512,341469937350401605530643813100049938177003),(256,645150112157138670036175890953694180540263),(768,295168938400467297244640272528837047671651),(128,620637818595955909332904621294151893253919),(1152,445647231717619907382406331282211550752029),(384,612467054075084642676138787499647293193991),(64,87112138275171663126913511232030682003711),(1088,64557460059732421315140102132662242257085),(576,80133016273356233262011843163361969051883),(32,696600376825581022905161561500543868602367),(1056,499906201881610965358781813997113471272381),(544,341342261366704578121443197799224684446699),(96,86814373030992655361655308754926597701887),(1120,64344770599580507910681783073259082350781),(608,80005402597231411798140603135733815181547),(16,696558171240521856131205030068556969148415),(1040,499874915696845297491430317478627101470141),(528,341303285390291420010271617613610375764971),(272,644835251275538080817242423026945867513703),(784,295024883316325069715374962949633309989731),(144,620334920766277770464464808021535708282655),(1168,445429736786670950586615873159326200851741),(400,612168143929433472674353756435365327142663),(48,696558007683155956994808869111477642987519),(1072,499874798870151125174385771399601794844093),(560,341303215294268974500772770557308696527851),(8,340282365811127636093400605481370648575),(1032,244198179741892333740225524945966034365),(520,166723327590515849510621053791067626475),(264,315026841167470638427537817822806671207),(776,144126279220838287242240812197991603043),(136,303063697975415011494534782615742840607),(1160,217613417002097601883892794327660457245),(392,299075983523593799313738179451823324935),(72,340134709856833644013588436068775901439),(1096,244092711199573942152409553865044273341),(584,166660046460173048379772804010985527531),(4,696898287452814941542780303466442585538559),(516,341469937349134573900434457774537531907051),(260,645150112156229403077318912406882054307687),(772,295168938399558030285784538471957401099107),(68,87112138274550836197211317012566967728383),(580,80133016272735406332310032951632790427883),(36,696600376824408074717936385396980836075519),(548,341342261365531629934219540557725726802923),(100,86814373030456008354624547521306904363263),(612,80005402596694764791110207825081403834603),(20,696558171239393473785394135571374025080831),(532,341303285389163037664462236700835693255659),(276,644835251274727849061528303612573295705959),(788,295024883315514837959662068884894801517411),(52,696558007682042429929469399705359069743103),(564,341303215293155447435434814383754663953387),(12,340282365653290281084478592184469159935),(524,166723327432678494501723059325674904555),(268,315026841050485304715040115594087104359),(780,144126279103852953529762620803106921315),(76,340134709711375689397520674121609787647),(588,166660046314715093763728761828165425387),(2,696898287452814322572765272461773807550463),(1026,500118995186442656773752198466389879254461),(258,645150112156228871490055851662899265142631),(130,620637818594688394661404667864048201629471),(1154,445647231716352708265637480896585875025181),(386,612467054074174902385187021121016862605063),(66,87112138274550681462235559776717119568127),(1090,64557460059111484551944766596818629437629),(34,696600376824407457570164493420273059366911),(1058,499906201880437753200465919851214103250365),(98,86814373030455855434808380011326054727935),(1122,64344770599043751675211059013781902983357),(18,696558171239392857223785975364377240535039),(1042,499874915695716651596590201429098642894269),(274,644835251274727319542661733655047485652839),(146,620334920765148906956866677364339513622303),(1170,445429736785542401405933560000500266528029),(402,612168143928622769428267748797888459833095),(50,696558007682041813376715676125977288640511),(1074,499874798869037334562968558965165654017469),(10,340282365653287863235181234182596591615),(1034,244198179584053946052630334515850210749),(266,315026841050483226959133110541852082023),(138,303063697817575767670488701233199578911),(1162,217613416844259592077849953837709487389),(394,299075983406606614574264882134967648007),(74,340134709711373279074494449592490146047),(1098,244092711054114957366425360208418711741),(6,696898287452814322572762966619314349670399),(262,645150112156228871490053984928000545652583),(70,87112138274550681462234983765115316091135),(38,696600376824407457570162215127176947042303),(102,86814373030455855434807831126875131740415),(22,696558171239392857223783704987764848197631),(278,644835251274727319542659895630596390649703),(54,696558007682041813376713406277130477635583),(14,340282365653287863235145205935333441535),(270,315026841050483226959103844291099754343),(78,340134709711373279074458869945971128575),(1,1267650600228229401496703205375),(1025,1267296208718277748753799278013),(513,1267650600226692172910014421995),(257,909798546121906026202568589159),(769,909798546120661535994002463587),(129,1267514671502259273052746415903),(1153,1267199116771156228436687285533),(385,909740290953633114012301393671),(65,620981664678527466984085272831),(1089,620936763195911547496343152829),(577,620981664678143459244044065003),(33,1173565334999346373916442363903),(1057,1173212158318172439389836805565),(545,1173565334997827511572118242283),(97,536799926847477628119950426367),(1121,536756235471272943978861428925),(609,536799926847111705147297104107),(17,1128998907421325081341608460287),(1041,1128645894842386426535182691773),(529,1128998907419811496653100211179),(273,810761274582527396858162184039),(785,810761274581302046948147125091),(145,1128863507600401034297944964895),(1169,1128549180684583535789708766493),(401,810703246087845662410877828871),(49,1114143618095462834896652732415),(1073,1113790611419482283677283517885),(561,1114143618093949602051865445355),(9,157839772858255399546305642495),(1033,157838387687631218677571612093),(521,157839772858231380714659961835),(265,116987411468433973531955429223),(777,116987411468414462697985727331),(137,157839243824082109630045486879),(1161,157838009806078868737385786653),(393,116987184739502563567843933959),(73,145460364939129566123073091839),(1097,145458984786019773303337134269),(585,145460364939105846358590232811)]
 private def pair14_0lim : List Nat := [0,593742344229402307699423618385576942632960,696557835953414379060387876585318977208320,696898287452814322572760660775205355779792,696898287454081973172991196020261297061886,696898287454081973172991196020261297061887]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair14_0i : inds pair14_0base = pair14_0ind := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair14_0u : usable 6 2 pair14_0base = pair14_0use := by rw [usable,pair14_0i]; decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair14_0t : tagged 6 2 pair14_0base = pair14_0opt := by rw [tagged,pair14_0u,pair14_0i]; decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair14_0l : cells 6 pair14_0ind [] 6 1 = pair14_0lim := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair14_0v : universal pair14_0ind = 696898287454081973172991196020261297061887 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pairScan14_0 : (cutCatalog 2 20 pair14_0base).all (fun g => decide (normalizeFinal g = final14)) = true := by
   rw [cutCatalog,pair14_0t,pair14_0i,pair14_0l,pair14_0v]
   decide +kernel
@@ -2714,23 +2472,11 @@ private def pair14_1ind : List (Nat × Nat) := [(0,0),(1024,1),(512,1),(256,1),(
 private def pair14_1use : List Nat := [1024,512,256,768,128,1152,384,64,1088,576,32,1056,544,96,1120,608,16,1040,528,272,784,144,1168,400,48,1072,560,8,1032,520,264,776,136,1160,392,72,1096,584,4,516,260,772,132,388,68,580,36,548,100,612,20,532,276,788,148,404,52,564,12,524,268,780,140,396,76,588,2,1026,130,1154,66,1090,34,1058,98,1122,18,1042,146,1170,50,1074,10,1034,138,1162,74,1098,6,134,70,38,102,22,150,54,14,142,78,1,1025,513,257,769,129,1153,385,65,1089,577,33,1057,545,97,1121,609,17,1041,529,273,785,145,1169,401,49,1073,561,9,1033,521,265,777,137,1161,393,73,1097,585]
 private def pair14_1opt : List (Nat × Nat) := [(1024,500118995187709894727396742866512186666429),(512,341469937350401605530565486512922896554987),(256,645150112157496522090256750952465084448615),(768,295168938400825149298647142906922067745635),(128,620637818595598162718211038436779293146911),(1152,445647231717262142257221338882565551648029),(384,612467054075084670441986886244086217441031),(64,87112138275171663013910485072940646676735),(1088,64557460059732363022328364288529667860669),(576,80133016273356233149003125369136611727595),(32,696600376825581017332178408996740603447295),(1056,499906201881610905246049064385226068329917),(544,341342261366704572548381989979803182564331),(96,86814373030992649781922377223237709725951),(1120,64344770599580447795626473011176348975293),(608,80005402597231406218402250395993479971051),(16,696558171240521849019320568123765853126655),(1040,499874915696845237092403968006925240593853),(528,341303285390291412898309116186168462990315),(272,644835251275856311338171394469306789134183),(784,295024883316643300236230218364985710533475),(144,620334920765959632103627686815103319146271),(1168,445429736786352797625406790226686649658653),(400,612168143929433494575022273065188851842823),(48,696558007683155949750107848252681011333119),(1072,499874798870151064731087234567700266091965),(560,341303215294268967255993711271392430785515),(8,340282365811134889503590615631240626175),(1032,244198179741894524815051073002013420989),(520,166723327590523102920522851156971936747),(264,315026841208330253227450150605948976999),(776,144126279261697902041878442996050352995),(136,303063697934568957482755567810957541151),(1160,217613416961247544490539412799572634909),(392,299075983523599804386511482514402443015),(72,340134709856840784529703369313957591295),(1096,244092711199576095595875845751373965501),(584,166660046460180188895600421673689815275),(4,696898287452814941542635035356862122819583),(516,341469937349134573900289189664957069188075),(260,645150112156229490459926053665548318801767),(772,295168938399558117668391679730623665593187),(132,620637818594688895759236130901715866091295),(388,612467054074175403483018923266245265456903),(68,87112138274550836084171975171884049119487),(580,80133016272735406219270691110949871818987),(36,696600376824408069144808371690860315543551),(548,341342261365531624361091526851605206270955),(100,86814373030456002774855705948650945249535),(612,80005402596694759211341366252425444720875),(20,696558171239393466673364944260107870535679),(532,341303285389163030552433045389569538710507),(276,644835251274727928992241134902939412987751),(788,295024883315514917890374900175260918799203),(148,620334920765149400347796075824593254874911),(404,612168143928623262819197579610303498419975),(52,696558007682042422684623651063384143562751),(564,341303215293155440190589065741779737773035),(12,340282365653297534494128170379054678015),(524,166723327432685747911372637520260422635),(268,315026841050492898218086808734820990823),(780,144126279103860547032809313943840807779),(140,303063697817583623769818784409778650911),(396,299075983406614470673601727308057542407),(76,340134709711382829913096521213739415807),(588,166660046314722234279304608920295053547),(2,696898287452814322572910540571354270269439),(1026,500118995186442656773897466575970341973437),(130,620637818594688394661522157744738764062495),(1154,445647231716352708265754970777276437458205),(66,87112138274550681462271875458310002850047),(1090,64557460059111484551981082278411512719549),(34,696600376824407457570309354622590314743807),(1058,499906201880437753200610781053531358627261),(98,86814373030455855434844290052293125865727),(1122,64344770599043751675246969054748974121149),(18,696558171239392857223930704730852279058431),(1042,499874915695716651596734930795573681417661),(146,620334920765148906956983736588315708751647),(1170,445429736785542401406050619224476461657373),(50,696558007682041813376860403909155583166463),(1074,499874798869037334563113286748343948543421),(10,340282365653287863235721666137881051135),(1034,244198179584053946053170766471134670269),(138,303063697817575767670921020409148079903),(1162,217613416844259592078282273013657988381),(74,340134709711373279075033535745542207743),(1098,244092711054114957366964446361470773437),(6,696898287452814322572762966619314349670399),(134,620637818594688394661402362021588743749407),(70,87112138274550681462234983765115316091135),(38,696600376824407457570162215127176947042303),(102,86814373030455855434807831126875131740415),(22,696558171239392857223783704987764848197631),(150,620334920765148906956864406987727121284895),(54,696558007682041813376713406277130477635583),(14,340282365653287863235145205935333441535),(142,303063697817575767670452672985936428831),(78,340134709711373279074458869945971128575),(1,1267650600228229401496703205375),(1025,1267237953646850242976289615293),(513,1267650600148365585782972799979),(257,1267650600202766024973472497511),(769,1267650600127531914079022537571),(129,909768056808676415680146308895),(1153,909433991586163828790688181533),(385,909768056801731858451225640711),(65,620981551675501307894049945855),(1089,620878470384173703363768756413),(577,620981551669425665018686740715),(33,1173559762016193870113177208831),(1057,1173152045585422827502433863101),(545,1173559761936619692150616359915),(97,536794347114546096431062450431),(1121,536696120415962881896128053437),(609,536794347108758965406961893611),(17,1128991795536863136550492438527),(1041,1128585495816036954833321815485),(529,1128991795457310069211187436523),(273,1128991795511498839219083804519),(785,1128991795436557462300547668835),(145,810725146763279827865555828511),(1169,810396219475500603150157573405),(401,810725146756362292234402529031),(49,1114136373394441976100021078015),(1073,1113730168120945451775754765757),(561,1114136373314890316135599703019),(9,157847026268445409696175620095),(1033,157840578762456766733618998717),(521,157847026268133178080564272107),(265,157847026268346306315097735015),(777,157847026268052093496044477283),(137,116993189812302894825260187423),(1161,116987952412725487209297964317),(393,116993189812275866630423052039),(73,145467505455244499368254781695),(1097,145461138229486065189666826429),(585,145467505454933464021294520555)]
 private def pair14_1lim : List Nat := [0,593742344229402273467084744946820497539072,696557835953414371653094945682696679030784,696898287452814322572615392665624893060816,696898287454081973172991196020261297061886,696898287454081973172991196020261297061887]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair14_1i : inds pair14_1base = pair14_1ind := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair14_1u : usable 6 2 pair14_1base = pair14_1use := by rw [usable,pair14_1i]; decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair14_1t : tagged 6 2 pair14_1base = pair14_1opt := by rw [tagged,pair14_1u,pair14_1i]; decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair14_1l : cells 6 pair14_1ind [] 6 1 = pair14_1lim := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair14_1v : universal pair14_1ind = 696898287454081973172991196020261297061887 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pairScan14_1 : (cutCatalog 2 20 pair14_1base).all (fun g => decide (normalizeFinal g = final14)) = true := by
   rw [cutCatalog,pair14_1t,pair14_1i,pair14_1l,pair14_1v]
   decide +kernel
@@ -2740,23 +2486,11 @@ private def pair14_2ind : List (Nat × Nat) := [(0,0),(1024,1),(512,1),(256,1),(
 private def pair14_2use : List Nat := [1024,512,256,768,128,1152,384,64,1088,576,32,1056,544,96,1120,608,16,1040,528,272,784,144,1168,400,48,1072,560,8,1032,520,264,776,136,1160,392,72,1096,584,4,1028,516,260,772,132,1156,388,36,1060,548,20,1044,532,276,788,148,1172,404,52,1076,564,2,1026,514,258,770,130,1154,386,66,1090,578,34,1058,546,98,1122,610,10,1034,522,266,778,138,1162,394,74,1098,586,6,1030,518,262,774,134,1158,390,38,1062,550,1,1025,513,257,769,129,1153,385,65,1089,577,33,1057,545,97,1121,609,17,1041,529,273,785,145,1169,401,49,1073,561,9,1033,521,265,777,137,1161,393,73,1097,585]
 private def pair14_2opt : List (Nat × Nat) := [(1024,500118995187352367926507687772631632407997),(512,341469937349755085128085792908270164696043),(256,645150112157402392707764720714397315497831),(768,295168938400094407869725262371444496980835),(128,620637818595817328276867969253724903178015),(1152,445647231717163335857848240082248493919517),(384,612467054075288973466569052100167432404743),(64,87112138275817790195111432098980923586815),(1088,64557460060020808656593570686002794211517),(576,80133016273356149566137322656292861778155),(32,696600376824565913597679636783231150196735),(1056,499906201880555182515570859746181527504317),(544,341342261365676773881523696092400101753835),(96,86814373030613769859425994756548126966015),(1120,64344770599160794131103972584265082339517),(608,80005402596840140850843563795250234654955),(16,696558171240660507824009629671602488737791),(1040,499874915696626362749344072254224309775805),(528,341303285389783551300519348820480821877739),(272,644835251275900840760368497836669693722471),(784,295024883316051217611998336126067268442979),(144,620334920766277840572327961704333106609951),(1168,445429736786353028998142880849031893970205),(400,612168143929736840509647782993554244239111),(48,696558007682200269404230540828708435920895),(1072,499874798869154763878073294509299986335165),(560,341303215293300591977756882173526227813355),(8,340282366920319795675186820402124947455),(1032,244198180493321120803135982405387251133),(520,166723328053503136171793285671850269675),(264,315026842223431716062797200116352548711),(776,144126279640498012308076256995106544483),(136,303063698945958415193770537875723517727),(1160,217613417654491563316410066315100515613),(392,299075984520133981570761650462180507399),(72,340134710978404942929906771201691105535),(1096,244092711963381940270793090119363078333),(584,166660046935539627852387550300235765995),(4,696898287452814941542780303466442585538559),(1028,500118995186443100967650921206163783249341),(516,341469937349134258198383044871396609416171),(260,645150112156229444520539688281819661205351),(772,295168938399557760862694073390418203433827),(132,620637818594688945931057291615419328626463),(1156,445647231716353104102134484169718599740701),(388,612467054074175446401229826059952551100167),(36,696600376824408076242670463553517534447615),(1060,499906201880438197181858178411217318184381),(548,341342261365531315926907399194428730377195),(20,696558171239393476193801041834893084065791),(1044,499874915695717095790488959634719612431805),(532,341303285389162724370817730061213829749739),(276,644835251274727892573145598984415506202471),(788,295024883315514570604968123300260207450979),(148,620334920765149458226519336581557706161951),(1172,445429736785542797242430598739480056786205),(404,612168143928623313444310582447271772815111),(52,696558007682042432049221654703471065040895),(1076,499874798869037778544360825969418170271165),(564,341303215293155134023140849862032964453355),(2,696898287452814322572765272461773807550463),(1026,500118995186442656773751547378484863790525),(514,341469937349133954930418250756420940520427),(258,645150112156228871490056119550111279742823),(770,295168938399557498698520587624933415639907),(130,620637818594688394661404415539323766570783),(1154,445647231716352708265636649576734834519325),(386,612467054074174902385187180869061262180103),(66,87112138274550681462237289607574773971199),(1090,64557460059111484551945845339771268376765),(578,80133016272735251597334829533192783272171),(34,696600376824407457570162502371840924452863),(1058,499906201880437753200463854457104233006525),(546,341342261365531012786445635003592562050027),(98,86814373030455855434808118371539109150975),(1122,64344770599043751675210723028317222076605),(610,80005402596694611871293756146320355492075),(10,340282365653287863237451048394791321599),(1034,244198179584053946054249060823029476797),(522,166723327432676076653519502088183667691),(266,315026841050483226961238466401833844583),(778,144126279103850875774802981357642767203),(138,303063697817575767672506190720959250207),(1162,217613416844259592079288448198863711517),(394,299075983406606614576262098827334385415),(74,340134709711373279076764712405429008639),(1098,244092711054114957368044535116342110397),(586,166660046314712683441796786664171247851),(6,696898287452814322572762966619314349670399),(1030,500118995186442656773749892623930421374397),(518,341469937349133954930417120927409296038891),(262,645150112156228871490053984928000545652583),(774,295168938399557498698519610993075892444003),(134,620637818594688394661402362021588743749407),(1158,445647231716352708265635175054126417145117),(390,612467054074174902385185154386118143115015),(38,696600376824407457570162215127176947042303),(1062,499906201880437753200463641558117990925757),(550,341342261365531012786445370287921837769707),(1,1267650600228229401496703205375),(1025,909711152757795149095735356861),(513,621130197668671981130240941035),(257,1173521217710735786905703546727),(769,536909171205651378601451772771),(129,1128933615465607232625756339999),(1153,810627592213065028473630453021),(385,1114071081383897714532440604423),(65,1267108732876448333934326855935),(1089,909324104649380100836895107261),(577,620897968803622952174936791275),(33,158456027517421656603723958271),(1057,117429315107218188457893037501),(545,145761095078325804747535549419),(97,157914424618163629741479690495),(1121,117042455893462454984861417661),(609,145528979550072364663716577515),(17,1267650600225924684387128049663),(1041,909711152756141202132390997437),(529,621130197667542703523546323947),(273,1173521217708602206581988392807),(785,536909171204675223382105578339),(145,1128933615463554717095343292191),(1169,810627592211591225495401884957),(401,1114071081381872220599794925319),(49,158456027517134552127445665791),(1073,117429315107005393375475008957),(561,145761095078061218269396730859),(9,1267031932440041614467059941375),(1033,909267174750541676136992828861),(521,620827059519403612595442605035),(265,1172948489103693355825501306727),(777,536647136534249907495100668771),(137,1128382647523317864890026163999),(1161,810231971238596140724825845021),(393,1113527366996526034578201116423),(73,1267031663855447901255988295935),(1097,909266982904403309557655939261),(585,620826944411720592647840471275)]
 private def pair14_2lim : List Nat := [0,593742344229402407808871188357269489188864,696557835953414381180804249717184326107136,696898287452814322572760660775205355779792,696898287454081973172991196020261297061886,696898287454081973172991196020261297061887]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair14_2i : inds pair14_2base = pair14_2ind := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair14_2u : usable 6 2 pair14_2base = pair14_2use := by rw [usable,pair14_2i]; decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair14_2t : tagged 6 2 pair14_2base = pair14_2opt := by rw [tagged,pair14_2u,pair14_2i]; decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair14_2l : cells 6 pair14_2ind [] 6 1 = pair14_2lim := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair14_2v : universal pair14_2ind = 696898287454081973172991196020261297061887 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pairScan14_2 : (cutCatalog 2 20 pair14_2base).all (fun g => decide (normalizeFinal g = final14)) = true := by
   rw [cutCatalog,pair14_2t,pair14_2i,pair14_2l,pair14_2v]
   decide +kernel
@@ -2766,23 +2500,11 @@ private def pair14_3ind : List (Nat × Nat) := [(0,0),(1024,1),(512,1),(256,1),(
 private def pair14_3use : List Nat := [1024,512,256,768,128,1152,384,64,1088,576,32,1056,544,96,1120,608,16,1040,528,272,784,144,1168,400,48,1072,560,8,1032,520,264,776,136,1160,392,72,1096,584,4,1028,516,260,772,132,1156,388,68,1092,580,12,1036,524,268,780,140,1164,396,76,1100,588,2,1026,514,258,770,130,1154,386,66,1090,578,34,1058,546,98,1122,610,18,1042,530,274,786,146,1170,402,50,1074,562,6,1030,518,262,774,134,1158,390,70,1094,582,1,1025,513,257,769,129,1153,385,65,1089,577,33,1057,545,97,1121,609,17,1041,529,273,785,145,1169,401,49,1073,561,9,1033,521,265,777,137,1161,393,73,1097,585]
 private def pair14_3opt : List (Nat × Nat) := [(1024,500118995187352367926507687772631632407997),(512,341469937349755085128085792908270164696043),(256,645150112157402392707764720714397315497831),(768,295168938400094407869725262371444496980835),(128,620637818595817328276867969253724903178015),(1152,445647231717163335857848240082248493919517),(384,612467054075288973466569052100167432404743),(64,87112138274709137518676900128746096179455),(1088,64557460059228913887711762135835060349117),(576,80133016272881012704808237526192221460715),(32,696600376825674566274114168753465977604095),(1056,499906201881347077284452668296349261366717),(544,341342261366151910742852781222500742071275),(96,86814373030613769859425994756548126966015),(1120,64344770599160794131103972584265082339517),(608,80005402596840140850843563795250234654955),(16,696558171240659889156223746602231639703551),(1040,499874915696625918771338472728623050747325),(528,341303285389783248162371209729821827455979),(272,644835251275900268031763588986421643444071),(784,295024883316050955577327910810412883434339),(144,620334920766277289604387724852616908373791),(1168,445429736786352633377169885764612528368925),(400,612168143929736296795262436808015330017031),(48,696558007683308845011644359470809620678655),(1072,499874798869946601525210339063321608586685),(560,341303215293775657814694329530640962159595),(8,340282366920938463461069889772973981695),(1032,244198180493765098808735508006646279613),(520,166723328053806274319932376330844691435),(264,315026842224004444667706050364402827111),(776,144126279640760046978501572649491553123),(136,303063698946509383134007389591921753887),(1160,217613417654887184289405150734466116893),(392,299075984520677695956107836001094729479),(72,340134709869829335516088129100506347775),(1096,244092711171544293133748536097740826813),(584,166660046460473790914940193185501419755),(4,696898287452814941542780303466442585538559),(1028,500118995186443100967650921206163783249341),(516,341469937349134258198383044871396609416171),(260,645150112156229444520539688281819661205351),(772,295168938399557760862694073390418203433827),(132,620637818594688945931057291615419328626463),(1156,445647231716353104102134484169718599740701),(388,612467054074175446401229826059952551100167),(68,87112138274551300163667726899032480430335),(1092,64557460059111928553999080800870851029181),(580,80133016272735554750191940628220850084075),(12,340282365653906833252482053063569309695),(1036,244198179584498139953622888501948935613),(524,166723327432979344618313617063852563435),(268,315026841051056257444807198110215307111),(780,144126279104113039948288746842430561123),(140,303063697818127037325382266816521305887),(1164,217613416844655428577123041182628932893),(396,299075983407150630618907289718623305479),(76,340134709711991980507202003863135467775),(1100,244092711054558959421279996215924762813),(588,166660046315015836298907881692238059755),(2,696898287452814322572765272461773807550463),(1026,500118995186442656773751547378484863790525),(514,341469937349133954930418250756420940520427),(258,645150112156228871490056119550111279742823),(770,295168938399557498698520587624933415639907),(130,620637818594688394661404415539323766570783),(1154,445647231716352708265636649576734834519325),(386,612467054074174902385187180869061262180103),(66,87112138274550681462235271009779293501695),(1090,64557460059111484551944403484203068041405),(578,80133016272735251597333964419851863070955),(34,696600376824407457570164520969636404922367),(1058,499906201880437753200465296312672433341885),(546,341342261365531012786446500116933482251243),(98,86814373030455855434808118371539109150975),(1122,64344770599043751675210723028317222076605),(610,80005402596694611871293756146320355492075),(18,696558171239392857223786010830224306077695),(1042,499874915695716651596589585807040692972989),(530,341303285389162421102852935946238160853995),(274,644835251274727319542662030252707124739943),(786,295024883315514308440794637534775419657059),(146,620334920765148906956866460505462144106271),(1170,445429736785542401405932764146496291564829),(402,612168143928622769428267937256380483895047),(50,696558007682041813376715712119589935515647),(1074,499874798869037334562967943870873285428669),(562,341303215293154830882679950784537716327403),(6,696898287452814322572762966619314349670399),(1030,500118995186442656773749892623930421374397),(518,341469937349133954930417120927409296038891),(262,645150112156228871490053984928000545652583),(774,295168938399557498698519610993075892444003),(134,620637818594688394661402362021588743749407),(1158,445647231716352708265635175054126417145117),(390,612467054074174902385185154386118143115015),(70,87112138274550681462234983765115316091135),(1094,64557460059111484551944190585216825960637),(582,80133016272735251597333699704181138790635),(1,1267650600228229401496703205375),(1025,909711152757795149095735356861),(513,621130197668671981130240941035),(257,1173521217710735786905703546727),(769,536909171205651378601451772771),(129,1128933615465607232625756339999),(1153,810627592213065028473630453021),(385,1114071081383897714532440604423),(65,158456056441916363699499448575),(1089,117429335767571550669161244861),(577,145761107474537822074296473835),(33,1267108703951953626838551365631),(1057,909324083989026738625626899901),(545,620897956407410934848175866859),(97,157914424618163629741479690495),(1121,117042455893462454984861417661),(609,145528979550072364663716577515),(17,1267031932440041615016279015423),(1041,909267174750541676531131968957),(529,620827059519403612864551902187),(273,1172948489103693356333938114407),(785,536647136534249907727720569699),(145,1128382647523317865379145056031),(1169,810231971238596141076036283677),(401,1113527366996526035060880703239),(49,1267031634930953194228630423551),(1073,909266962244049947397097260477),(561,620826932015508575384131077099),(9,1267650600225924683837908975615),(1033,909711152756141201738251857341),(521,621130197667542703254437026795),(265,1173521217708602206073551585127),(777,536909171204675223149485677411),(137,1128933615463554716606224400159),(1161,810627592211591225144191446301),(393,1114071081381872220117115338503),(73,158456056441629259154803538175),(1097,117429335767358755536033687741),(585,145761107474273235533106125035)]
 private def pair14_3lim : List Nat := [0,593742344229402407808871188357269489188864,696557835953414381180804249717184326107136,696898287452814322572760660775205355779792,696898287454081973172991196020261297061886,696898287454081973172991196020261297061887]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair14_3i : inds pair14_3base = pair14_3ind := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair14_3u : usable 6 2 pair14_3base = pair14_3use := by rw [usable,pair14_3i]; decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair14_3t : tagged 6 2 pair14_3base = pair14_3opt := by rw [tagged,pair14_3u,pair14_3i]; decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair14_3l : cells 6 pair14_3ind [] 6 1 = pair14_3lim := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair14_3v : universal pair14_3ind = 696898287454081973172991196020261297061887 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pairScan14_3 : (cutCatalog 2 20 pair14_3base).all (fun g => decide (normalizeFinal g = final14)) = true := by
   rw [cutCatalog,pair14_3t,pair14_3i,pair14_3l,pair14_3v]
   decide +kernel
@@ -2800,23 +2522,11 @@ private def pair15_0ind : List (Nat × Nat) := [(0,0),(2048,1),(1024,1),(512,1),
 private def pair15_0use : List Nat := [2048,1024,512,1536,256,2304,768,128,2176,1152,64,2112,1088,192,2240,1216,32,2080,1056,544,1568,288,2336,800,96,2144,1120,16,2064,1040,528,1552,272,2320,784,144,2192,1168,8,1032,520,1544,136,1160,72,1096,200,1224,40,1064,552,1576,104,1128,4,2052,516,260,2308,772,132,2180,68,2116,196,2244,36,2084,548,292,2340,804,100,2148,12,524,140,76,204,44,556,108,2,2050,1026,514,1538,258,2306,770,130,2178,1154,18,2066,1042,530,1554,274,2322,786,146,2194,1170,10,1034,522,1546,138,1162,6,2054,518,262,2310,774,134,2182,14,526,142,1,2049,1025,513,1537,257,2305,769,129,2177,1153,65,2113,1089,193,2241,1217,33,2081,1057,545,1569,289,2337,801,97,2145,1121,17,2065,1041,529,1553,273,2321,785,145,2193,1169]
 private def pair15_0opt : List (Nat × Nat) := [(2048,2097651101991415043935173312760813778602009783741),(1024,1432228724108537131272553844056048793543329111019),(512,2705955696021213113460147294216460210723695361895),(1536,1238028259008909948299690483064814177242508090211),(256,2603143685088147435714055756818849331888546381599),(2304,1869179966581659043439949092322444701871067852061),(768,2568873014775359513163012761953438764685130202887),(128,365374790015659034330057856442123720940358351103),(2176,270773612957882816992807712112910181866936084669),(1152,336102230686956163541456627364342121979262146795),(64,2921753746921436408899495552175868951999962548223),(2112,2096758582176865452858118744881952597619888489917),(1088,1431693212219807376626318783591642581438962205675),(192,364125872061291129143910874126313845326400585983),(2240,269881528704762884716986981853350231222597058749),(1216,335566980135084204175962111345224829967214706923),(32,2921576723867387330608276052342181885817737314303),(2080,2096627358407144997516573710127526414230415830461),(1056,1431529735126220687053452833774333436741514484715),(544,2704635073766487628120978398952179414832882253671),(1568,1237424048193687259228943422750061350263625669475),(288,2601873239510118644276952902020515061946868956959),(2336,1868267726723381650137057174183478682894081289501),(800,2567619294756229619693268477385750776031081529095),(96,2921576037858135617996332803346257484082738890751),(2144,2096626868400536631365185416127609613562455000509),(1120,1431529441122255667362619494585957148247216620523),(16,1427247692705919336046119294674731090778783743),(2064,1024241406359949564008540275927441632407547325),(1040,699288324459350704631266246422519901047938027),(528,1321318343419101320353390976936991828258848615),(1552,604509432842714249452322585306720365281991523),(272,1271141285182536436565368636447839515786084127),(2320,912736829557533207236575520051090507412761885),(784,1254415597337651506290212123411181153261977351),(144,1426628375639259609399573948150939505880086783),(2192,1023799036456395729260985087965649744911018173),(1168,699022901055586838104876830680931245527275755),(8,2923003274657150982838502766139268214923722751999),(1032,1432228724103883981426093651503090599555803569131),(520,2705955696017887974664898291845666085299047890791),(1544,1238028259005586188708294529007628391064782953315),(136,365374790013664583864083495033631917352878487807),(1160,336102230684962118723674338989282517101154015467),(72,2921753746916781555330634395280241846463745624063),(1096,1431693212215154226779864333436336740061131703275),(200,364125872059296678677941650652582531063793713407),(1224,335566980133090159358184960904907629646725906667),(40,2921576723862732477039417615529656829680883466239),(1064,1431529735121567537207001103702124367107233733611),(552,2704635073763162489325735441210512073001732800359),(1576,1237424048190363499637553513321983207380982225763),(104,2921576037853480764427475273228097666683347404799),(1128,1431529441117602517516168671208112965506677343211),(4,2923003274656491520572649597948244188082529632255),(2052,2097651101986479765771126309336665656430780181949),(516,2705955696017321486964668268225818000582272614247),(260,2603143685082978504191374672774285292211370196767),(2308,1869179966576827611213072791355266445094237728029),(772,2568873014771530194229836157436978473780347141895),(132,365374790013501634985327719852183664092321298687),(2180,270773612955772148319804410536519239998669203645),(68,2921753746916122093064781255561739748029899868159),(2116,2096758582171930174694077493346297470860803048893),(196,364125872059133729799185903832976163980791644415),(2244,269881528702652216043988827665648989304467882173),(36,2921576723862073014773564484969955247360110100479),(2084,2096627358402209719352535185269676426738138181053),(548,2704635073762596001625505449909330894976467468135),(292,2601873239504949712754280309823904890019521888031),(2340,1868267726718550217910189345879640457209146600733),(804,2567619294752400300760097946275309313259072519943),(100,2921576037852821302161622142806746137149814343679),(2148,2096626868395601353201147798010241197226332259773),(12,2923003274656488964989039537837734742481604444159),(524,2705955696017319418158888695755405491711889112935),(140,365374790013501026513039610302035366028263700735),(76,2921753746916119537481171195451257851792320235519),(204,364125872059133121326897794282854993067614535935),(44,2921576723862070459189954424859481267606250455039),(556,2704635073762593932819725877438947096553708453735),(108,2921576037852818746578012082696272685161536030719),(2,2923003274656488924424239673347507728104141357055),(2050,2097651101986477181076775919393733021197261303229),(1026,1432228724103221943700477923379719588686830427115),(514,2705955696017319380606226561880405647875321626471),(1538,1238028259005017615021202771148793914680800631651),(258,2603143685082975912481908235774942195297575501599),(2306,1869179966576825029689396321127614783478285692189),(770,2568873014771528089773798802920734705243936259847),(130,365374790013501021459786957055991216193201387775),(2178,270773612955771536102166620493552546084462143677),(1154,336102230684798556715712041714078124812803643627),(18,1427247687389047897928293884391183379171639295),(2066,1024241401422115802153830272424665456674827709),(1042,699288319144182999017096021875966625694800875),(530,1321318339525406000774649773612363921331584871),(1554,604509428950398143668835636081631204225768291),(274,1271141280011049312652913468512561182470569759),(2322,912736824723545384099987118225649601888349469),(786,1254415593506263749942343881092954408459697927),(146,1426628373481251789924034846369956347149957375),(2194,1023799034345118582150572267597965257388730557),(1170,699022898897984667014838893446767699775854827),(10,2923003274656488924424230039719846645780642267135),(1034,1432228724103221943700468289752082525194840103915),(522,2705955696017319380606219421662254282721006190439),(1546,1238028259005017615021195630930662060360320080739),(138,365374790013501021459778079006967841613680621823),(1162,336102230684798556715703163665078469997628889323),(6,2923003274656488924424230001940986839867762671615),(2054,2097651101986477181076766269630503135786955402685),(518,2705955696017319380606219389197347044732649340775),(262,2603143685082975912481898572634580264716137922335),(2310,1869179966576825029689386677268784153535794867485),(774,2568873014771528089773791633780315655381953019655),(134,365374790013501021459778041345705580569955285247),(2182,270773612955771536102157726348159250974023231677),(14,2923003274656488924424230001940950811620499521535),(526,2705955696017319380606219389197317778481897013095),(142,365374790013501021459778041345670000923436267775),(1,5316911983139663491615228241121378303),(2049,4937862858407043130346671456841854397),(1025,5315187572085592082862102778004036587),(513,3893732853927905019142432750732050279),(1537,3892333278494884599088621354144422755),(257,5171523232157184184305095909268520735),(2305,4834013750562415053696576934089813277),(769,3831423389221128173152376037080825607),(129,2158012870279815096453720085641443583),(2177,2111280890649985764786510590358726845),(1153,2157606825753501360561492735091415275),(65,5316911983133892621395031618268039167),(2113,4937862858401291241826126681184273853),(1089,5315187572079821212660272397515359211),(193,2158012870274648799824217432097947903),(2241,2111280890644838376069683489172750525),(1217,2157606825748335063950074848935805163),(33,5316911983131163379484549622079291391),(2081,4937862858398564564013070930631814589),(1057,5315187572077091970755068057142483947),(545,3893732853921828071320032017851219815),(1569,3892333278488807651285360919814658915),(289,5171523232148692336315762312134917919),(2337,4834013750553942390321079994957262109),(801,3831423389215054767104837456446488327),(97,5316911983130256546768730331795163135),(2145,4937862858397657823530972008895481277),(1121,5315187572076185138039600610579317739),(17,5316871438127496816840464195517415423),(2065,4937833761864359766768689833494408637),(1041,5315167705623841631079450927617727467),(529,3893695319585913886412497300600389479),(1553,3892316105790659632293447720759647075),(273,5171487123922118308333237162255318815),(2321,4833987823146232260692099095450053917),(785,3831387756355037382766542857773776647),(145,2158007819484454812102198428763568383),(2193,2111277147119306965796559244672772285),(1169,2157602171098953647531659051302000875)]
 private def pair15_0lim : List Nat := [0,2490335889370675805335505151976736006813272506368,2921575317570749713347003348213475796969007972352,2923003274656488924424220330534357864690302711504,2923003274661805836407369665432566039311865085950,2923003274661805836407369665432566039311865085951]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair15_0i : inds pair15_0base = pair15_0ind := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair15_0u : usable 6 2 pair15_0base = pair15_0use := by rw [usable,pair15_0i]; decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair15_0t : tagged 6 2 pair15_0base = pair15_0opt := by rw [tagged,pair15_0u,pair15_0i]; decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair15_0l : cells 6 pair15_0ind [] 6 1 = pair15_0lim := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair15_0v : universal pair15_0ind = 2923003274661805836407369665432566039311865085951 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pairScan15_0 : (cutCatalog 2 25 pair15_0base).all (fun g => decide (normalizeFinal g = final15)) = true := by
   rw [cutCatalog,pair15_0t,pair15_0i,pair15_0l,pair15_0v]
   decide +kernel
@@ -2826,23 +2536,11 @@ private def pair15_1ind : List (Nat × Nat) := [(0,0),(2048,1),(1024,1),(512,1),
 private def pair15_1use : List Nat := [2048,1024,512,1536,256,2304,768,128,2176,1152,64,2112,1088,192,2240,1216,32,2080,1056,544,1568,288,2336,800,96,2144,1120,16,2064,1040,528,1552,272,2320,784,144,2192,1168,8,1032,520,1544,136,1160,72,1096,200,1224,40,1064,552,1576,104,1128,4,2052,516,260,2308,772,68,2116,36,2084,548,292,2340,804,100,2148,12,524,76,44,556,108,2,2050,1026,514,1538,258,2306,770,130,2178,1154,18,2066,1042,530,1554,274,2322,786,146,2194,1170,10,1034,522,1546,138,1162,6,2054,518,262,2310,774,14,526,1,2049,1025,513,1537,257,2305,769,129,2177,1153,65,2113,1089,193,2241,1217,33,2081,1057,545,1569,289,2337,801,97,2145,1121,17,2065,1041,529,1553,273,2321,785,145,2193,1169]
 private def pair15_1opt : List (Nat × Nat) := [(2048,4096974808576992492292215396416676378661580221),(1024,2797321726774463008584326844106779849429277675),(512,5285069718787551225645258864446942315040210791),(1536,2418023943372877471370868329091754204380715875),(256,5084265009935800223549176176389471343080374047),(2304,3650742122228392991803667038267741234053999901),(768,5017330106978391525352129849557581228275662599),(128,713622636755472797773356181310197620478458111),(2176,528854712813864709502536905352235854589470909),(1152,656449669316594451874361210136404740751628523),(64,5706550286955930486131751741145191747451488255),(2112,4095231605814200322219768832459647938524218813),(1088,2796275805116787706540823482457264537787040747),(192,711183343875847982956586166468957046052880639),(2240,527112360756989841776248999832148206337786045),(1216,655404258082469531238553043548941314250113259),(32,5706204538803490880094171188255473632047923199),(2080,4094975309388965057880771375578869094156430781),(1056,2795956513918376203468777206948551898177788907),(544,5282490378446290512092110017645765600024330087),(1568,2416843844124395656779480878695477218801408867),(288,5081783670916212740273467187004057357811580703),(2336,3648960403755194958008839946113571755416186141),(800,5014881435066028452168951159966587196780183303),(96,5706203198941671128898961849566934336947619839),(2144,4094974352344808092741333437798449178222790077),(1120,2795955939691882024385110660853231168276923371),(16,2787593149815694376876860490724816074047487),(2064,2000471496806363294239701045714646090870205),(1040,1365797508685821800821314864387325420821483),(528,2580699885609282519891987164455941165809511),(1552,1180682482120920083431346187313209051372387),(272,2482697820633910980551470697665190271385375),(2320,1782689118819375154007279764957770517540125),(784,2450030458817089635752534396001815821811463),(144,2786383552309106218227656926538504205121791),(2192,1999607498578679291088704926700274292762813),(1168,1365279109757324362772177861267908107573483),(8,5708990770816011147951285692548799013798805503),(1032,2797321726766661252965073451699048579973176299),(520,5285069718784922752125579377507808083174227815),(1544,2418023943370270547911392722071956250304109411),(136,713622636747674845105903473567100610367338751),(1160,656449669308802837459909643564034978502547691),(72,5706550286948102109849978558520251232678709247),(1096,2796275805108985950921655092655408043059971051),(200,711183343868050030289218461349678840436097279),(1224,655404258074677916824186479582305589241708779),(40,5706204538795662503812445229303278297447268351),(1064,2795956513910574447849656040814162927809518571),(552,5282490378443662038572524978064999208687107943),(1576,2416843844121788733320099719014906806837238627),(104,5706203198933842752617245335348232507218724863),(1128,2795955939684080268765998939451983859059524587),(4,5708990770813495495335130410190344415747244031),(2052,4096974808567378630139934740816824095490141629),(516,5285069718783859827097285979375136729939836775),(260,5084265009927727824526772214395764002370092831),(2308,3650742122220401722419678886677838085935033629),(772,5017330106975673682465132466891745124206771975),(68,5706550286945586457233825053939207375039629311),(2116,4095231605804586460067573772058140676885972413),(36,5706204538793146851196292298869227250297995263),(2084,4094975309379351195728623951588089178221538749),(548,5282490378442599113544233599822093479024131943),(292,5081783670908140341251197286722905701267668767),(2340,3648960403747203688624984657197859500342734109),(804,5014881435063310609282050023187955672296849159),(100,5706203198931327100001092411831182722129201151),(2148,4094974352335194230589195460846478010792019389),(12,5708990770813455564341223220928169022333124607),(524,5285069718783827502006980159496132313255772007),(76,5706550286945546526239917864704581344971065343),(44,5706204538793106920202385109642517703949418495),(556,5282490378442566788453927779971799509964554087),(108,5706203198931287169007185222605000941361956863),(2,5708990770813454930516225338268371381519384575),(2050,4096974808567338244290708884226935996492246461),(1026,2797321726764105358790128170338562972155567083),(514,5285069718783826915246630525609925230155792231),(1538,2418023943369175029338380934317773061475457891),(258,5084265009927687329066358746877849282455535391),(2306,3650742122220361386112232747519420211446639901),(770,5017330106975640800339544843585415759128428295),(130,713622636745119182538780102730264467285620991),(2178,528854712804241281449676573128160028969806013),(1154,656449669306247181085508783679417018507204843),(18,2787593139431734175773425254471331689267199),(2066,2000471487152569926212616411880220624907709),(1042,1365797498328482420087491905274379102510059),(530,2580699881885558595357259776344089741492071),(1554,1180682478418746374447466519506650531289955),(274,2482697812521580688906945498103414922411807),(2322,1782689110788174578450845157331708648582429),(786,2450030456066921386700197023614982555696903),(146,2786383541955569902329082789597875831453951),(2194,1999607488955309730895228936842437656717501),(1170,1365279099410126302897059420371336186697963),(10,5708990770813454930516076583688132740432003071),(1034,2797321726764105358789979415782343162576952299),(522,5285069718783826915246524272334794412386156391),(1546,2418023943369175029338274681062153077540707171),(138,713622636745119182538631348150474426942372095),(1162,656449669306247181085360029123346742509967595),(6,5708990770813454930516074222576948349891510271),(2054,4096974808567338244290559120408034710430379453),(518,5285069718783826915246522244555278044789473127),(262,5084265009927687329066208149712872947757088543),(2310,3650742122220361386112083354076552280334363933),(774,5017330106975640800339436784756388586731863815),(14,5708990770813454930516074222540920102628360191),(526,5285069718783826915246522244526011794037145447),(1,10384593717069655257060992658440191),(2049,9654248001656276044670310018674109),(1025,10357649794349789471649594028252139),(513,3724310398736619920931029936766823),(1537,3702442032595675838383978036255587),(257,8112894482968026712627132183346975),(2305,8031605691583684227217552536464669),(769,2750725012693064830459375447441159),(129,10353615234727194306935900059089151),(2177,9623428053010096078556809127405757),(1153,10347270789003542160270699259107563),(65,10384593716982874827859871705991167),(2113,9654248001570680818775924972062141),(1089,10357649794263009060814715440464875),(193,10353615234640413878156991571820799),(2241,9623428052924500853084636545941693),(1217,10347270788916761749576558159724779),(33,10384593716935077000205397290778623),(2081,9654248001523044400132095524040125),(1057,10357649794215211238437896841124843),(545,3724310398640152644087117963722599),(1569,3702442032499208580680364614277987),(289,8112894482833964964605600712490783),(2337,8031605691450821517560812253834525),(801,2750725012596818914544348001599239),(97,10384593716925625349182864777807871),(2145,9654248001513597360795581438494141),(1121,10357649794205759587767208049116139),(17,10383960201254550963704763544240127),(2065,9653793368176848488763958983617981),(1041,10357339380884938662545393832090603),(529,3723723924643008472025287791476583),(1553,3702173709092160732209160917539683),(273,8112330291795122400566357549645599),(2321,8031200575705828086522240416050461),(785,2750168249160396230680256650936071),(145,10353536316049689863943306788878591),(2193,9623369560343239844338769409484989),(1169,10347198060026234144179485853227243)]
 private def pair15_1lim : List Nat := [0,4863937283925582375325759515957535172225662976,5706201792130334484756055684216778945445593088,5708990770813454930515923106777438377182361296,5708990770823839524233143877797980545530986494,5708990770823839524233143877797980545530986495]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair15_1i : inds pair15_1base = pair15_1ind := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair15_1u : usable 6 2 pair15_1base = pair15_1use := by rw [usable,pair15_1i]; decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair15_1t : tagged 6 2 pair15_1base = pair15_1opt := by rw [tagged,pair15_1u,pair15_1i]; decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair15_1l : cells 6 pair15_1ind [] 6 1 = pair15_1lim := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair15_1v : universal pair15_1ind = 5708990770823839524233143877797980545530986495 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pairScan15_1 : (cutCatalog 2 25 pair15_1base).all (fun g => decide (normalizeFinal g = final15)) = true := by
   rw [cutCatalog,pair15_1t,pair15_1i,pair15_1l,pair15_1v]
   decide +kernel
@@ -2852,23 +2550,11 @@ private def pair15_2ind : List (Nat × Nat) := [(0,0),(2048,1),(1024,1),(512,1),
 private def pair15_2use : List Nat := [2048,1024,512,1536,256,2304,768,128,2176,1152,64,2112,1088,192,2240,1216,32,2080,1056,544,1568,288,2336,800,96,2144,1120,16,2064,1040,528,1552,272,2320,784,144,2192,1168,8,1032,520,1544,136,1160,72,1096,200,1224,40,1064,552,1576,104,1128,4,2052,260,2308,132,2180,68,2116,196,2244,36,2084,292,2340,100,2148,12,140,76,204,44,108,2,2050,1026,514,1538,258,2306,770,130,2178,1154,18,2066,1042,530,1554,274,2322,786,146,2194,1170,10,1034,522,1546,138,1162,6,2054,262,2310,134,2182,14,142,1,2049,1025,513,1537,257,2305,769,129,2177,1153,65,2113,1089,193,2241,1217,33,2081,1057,545,1569,289,2337,801,97,2145,1121,17,2065,1041,529,1553,273,2321,785,145,2193,1169]
 private def pair15_2opt : List (Nat × Nat) := [(2048,4096974808576018936631239894010706897630096829),(1024,2797321726774463008584326844106779849429277675),(512,5285069718794203855995299446982772859723579239),(1536,2418023943379530101720908911627584749064084323),(256,5084265009937585075594297598759022064866164511),(2304,3650742122228879769634154678790261532312431901),(768,5017330106985530933532657851255003186702843655),(128,713622636748333389592847152089055472325114111),(2176,528854712807049819875686100231922427803347133),(1152,656449669309455043693852180915262592598284523),(64,5706550286955930486131732824009144158306306047),(2112,4095231605813226766558774431364374942057104829),(1088,2796275805116787706540804565321216948641858539),(192,711183343868708574776077137247814897899536639),(2240,527112360750174952149398194711834779551662269),(1216,655404258075330123058044014327799166096769259),(32,5706204538803490880094190105391521221193105407),(2080,4094975309387991502219814993223132013075197373),(1056,2795956513918376203468796124084599487322971115),(544,5282490378452943142442131406344387449919242087),(1568,2416843844131048287129502267394099068696320867),(288,5081783670917997592318607452722679373904346911),(2336,3648960403755681735839346485325395569110248733),(800,5014881435073167860349460189187729344933527303),(96,5706203198941671128898961849566934336947619839),(2144,4094974352343834537080358156753408581705926077),(1120,2795955939691882024385110660853231168276923371),(16,2787593149815694376876860490724816074047487),(2064,2000471495832807633264198639745165059386813),(1040,1365797508685821800821314864387325420821483),(528,2580699892261912869932569700286485849177959),(1552,1180682488773550433471928723143753734740835),(272,2482697822418763025672893067215912057175839),(2320,1782689119306152984494920287478068775972125),(784,2450030465956497816280536093423774248992519),(144,2786383545169698037718627705396356051777791),(2192,1999607491763789664237899806386847506639037),(1168,1365279102617916182263148640125759954229483),(8,5708990770816011147951285692548799013798805503),(1032,2797321726766661252965073451699048579973176299),(520,5285069718786383085617042631116762304721452903),(1544,2418023943371730881402855975680910471851334499),(136,713622636745727733783952883806903306769283327),(1160,656449669306855726137959053803837674904492267),(72,5706550286948102109849978530850135122114381823),(1096,2796275805108985950921655064985291932495643627),(200,711183343866102918967267871589481536838041855),(1224,655404258072730805502235889822108285643653355),(40,5706204538795662503812445256973394408011595775),(1064,2795956513910574447849656068484279038373845995),(552,5282490378445122372063987927302676214026731367),(1576,2416843844123249066811562668252583812176862051),(104,5706203198933842752617245335348232507218724863),(1128,2795955939684080268765998939451983859059524587),(4,5708990770813495495335130410190344415747244031),(2052,4096974808567378630139934740816824095490141629),(260,5084265009927727824526772214395764002370092831),(2308,3650742122220401722419678886677838085935033629),(132,713622636745128768875342713702561490694715647),(2180,528854712804250847350256249752383571418032317),(68,5706550286945586457233825053939207375039629311),(2116,4095231605804586460067573772058140676885972413),(196,711183343865503954058659479262972673641021695),(2244,527112360747375979624053939430640944699539645),(36,5706204538793146851196292298869227250297995263),(2084,4094975309379351195728623951588089178221538749),(292,5081783670908140341251197286722905701267668767),(2340,3648960403747203688624984657197859500342734109),(100,5706203198931327100001092411831182722129201151),(2148,4094974352335194230589195460846478010792019389),(12,5708990770813455564341223220928169022333124607),(140,713622636745119261495841001946470618901657855),(76,5706550286945546526239917864704581344971065343),(204,711183343865494446679157767534008952728453375),(44,5706204538793106920202385109642517703949418495),(108,5706203198931287169007185222605000941361956863),(2,5708990770813454930516225338268371381519384575),(2050,4096974808567338244290708662001315983522491837),(1026,2797321726764105358790128170338562972155567083),(514,5285069718783826915246673360246701076417347431),(1538,2418023943369175029338423768954548907737013091),(258,5084265009927687329066358822250092646128156447),(2306,3650742122220361386112232747951765775674207517),(770,5017330106975640800339587457293608285102931719),(130,713622636745119182538756461498351751584954623),(2178,528854712804241281449652729270292878615783613),(1154,656449669306247181085485142447504302806538475),(18,2787593139431734175773425254471331689267199),(2066,2000471487152569926212394186260207655153085),(1042,1365797498328482420087491905274379102510059),(530,2580699881885558595400094413119936003047271),(1554,1180682478418746374490301156282496792845155),(274,2482697812521580688907020870346778595032863),(2322,1782689110788174578450845589677272876150045),(786,2450030456066921386742810731807508530200327),(146,2786383541955569902305441557685160130787583),(2194,1999607488955309730871385078975287302695101),(1170,1365279099410126302873418188458620486031595),(10,5708990770813454930516076583688132740432003071),(1034,2797321726764105358789979415782343162576952299),(522,5285069718783826915246524605673224431840788327),(1546,2418023943369175029338275014400583096995339107),(138,713622636745119182538631318750976059467774207),(1162,656449669306247181085359999723848375035369707),(6,5708990770813454930516074222576948349891510271),(2054,4096974808567338244290559120408034710430379453),(262,5084265009927687329066208149712872947757088543),(2310,3650742122220361386112083354076552280334363933),(134,713622636745119182538628987038841435657746687),(2182,528854712804241281449526809309258742907939005),(14,5708990770813454930516074222540920102628360191),(142,713622636745119182538628987003261789138729215),(1,10384593717069655257060992658440191),(2049,8680692340680773638700828987190717),(1025,10357649794349789471649594028252139),(513,10376940748777202456761574620135271),(1537,10355072382636258374214522719624035),(257,9897746528089449082177853969137439),(2305,8518383522071324749737850794896669),(769,9890133193221066527881333874622215),(129,3214207054218165085793751905745151),(2177,2808538426159290958243382341281981),(1153,3207862608494512939128551105763563),(65,10384593716963957691812282560808959),(2113,8680692340576279723502928504948157),(1089,10357649794244091924767126295282667),(193,3214207054131384657014843418476799),(2241,2808538426073695732771209759817917),(1217,3207862608407732528434410006380779),(33,10384593716953994136252986435960831),(2081,8680692340566662044395014442806717),(1057,10357649794234128374485485986307051),(545,10376940748661541342708967858634599),(1569,10355072382520597279302214509189987),(289,9897746527974230683227616805256991),(2337,8518383521957360729384625947897117),(801,9890133193105848135686496154943239),(97,10384593716925625349182864777807871),(2145,8680692340538316315754984921630141),(1121,10357649794205759587767208049116139),(17,10383960201254550963704763544240127),(2065,8680237707201346082794477952134589),(1041,10357339380884938662545393832090603),(529,10376354274683591007855832474845031),(1553,10354804059132743268039705600908131),(273,9897182336916544770117079335436063),(2321,8517978406193468609042538674482461),(785,9889576429688397928102215078117127),(145,3214128135540660642801158635534591),(2193,2808479933492434724025342623361213),(1169,3207789879517204923037337699883243)]
 private def pair15_2lim : List Nat := [0,4863937283925257856772082070637612021657370624,5706201792130334484756055656258432458729553920,5708990770813454930515923106777438377182361296,5708990770823839524233143877797980545530986494,5708990770823839524233143877797980545530986495]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair15_2i : inds pair15_2base = pair15_2ind := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair15_2u : usable 6 2 pair15_2base = pair15_2use := by rw [usable,pair15_2i]; decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair15_2t : tagged 6 2 pair15_2base = pair15_2opt := by rw [tagged,pair15_2u,pair15_2i]; decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair15_2l : cells 6 pair15_2ind [] 6 1 = pair15_2lim := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pair15_2v : universal pair15_2ind = 5708990770823839524233143877797980545530986495 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 30000000 in
 private theorem pairScan15_2 : (cutCatalog 2 25 pair15_2base).all (fun g => decide (normalizeFinal g = final15)) = true := by
   rw [cutCatalog,pair15_2t,pair15_2i,pair15_2l,pair15_2v]
   decide +kernel
@@ -2930,53 +2616,21 @@ private def triSeed0O14 : List (Nat × Nat) := [(401,0xa3b8601f87981f9f07001ff07
 private def triSeed0O15 : List (Nat × Nat) := [(777,0x17a01b7fb6022a88006c6db63),(137,0x1fe018ff8e07fff800e3fff1f),(1161,0x1fe008aa8a07fff800a3b6d1d),(393,0x17a0187f86067f9800e0fff07),(73,0x1d601fe67e07e67800ffe38ff),(1097,0x1d600da25a07e67800b7a28bd),(585,0x1d601fe67e02a228007d618eb)]
 private def triSeed0Opts := triSeed0O0 ++ triSeed0O1 ++ triSeed0O2 ++ triSeed0O3 ++ triSeed0O4 ++ triSeed0O5 ++ triSeed0O6 ++ triSeed0O7 ++ triSeed0O8 ++ triSeed0O9 ++ triSeed0O10 ++ triSeed0O11 ++ triSeed0O12 ++ triSeed0O13 ++ triSeed0O14 ++ triSeed0O15
 private def triSeed0Cells : List Nat := [0x0,0x6d0da18000da16161001451000000000000,0x7feffdf6d0ffdfdfdd61f7dd46d0da18000,0x7ffffffffefffffffffdfffff7feffdf6d0,0x7fffffffffffffffffffffffffffffffffe,0x7ffffffffffffffffffffffffffffffffff]
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0op0 : ([768,1152,384,1088,576,1056,544,96] : List Nat).map (fun x => (x,compat triSeed0I x)) = triSeed0O0 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0op1 : ([1120,608,1040,528,272,784,144,1168] : List Nat).map (fun x => (x,compat triSeed0I x)) = triSeed0O1 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0op2 : ([400,48,1072,560,1032,520,264,776] : List Nat).map (fun x => (x,compat triSeed0I x)) = triSeed0O2 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0op3 : ([136,1160,392,72,1096,584,516,260] : List Nat).map (fun x => (x,compat triSeed0I x)) = triSeed0O3 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0op4 : ([772,68,580,36,548,100,612,20] : List Nat).map (fun x => (x,compat triSeed0I x)) = triSeed0O4 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0op5 : ([532,276,788,52,564,12,524,268] : List Nat).map (fun x => (x,compat triSeed0I x)) = triSeed0O5 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0op6 : ([780,76,588,1026,258,130,1154,386] : List Nat).map (fun x => (x,compat triSeed0I x)) = triSeed0O6 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0op7 : ([66,1090,34,1058,98,1122,18,1042] : List Nat).map (fun x => (x,compat triSeed0I x)) = triSeed0O7 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0op8 : ([274,146,1170,402,50,1074,10,1034] : List Nat).map (fun x => (x,compat triSeed0I x)) = triSeed0O8 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0op9 : ([266,138,1162,394,74,1098,6,262] : List Nat).map (fun x => (x,compat triSeed0I x)) = triSeed0O9 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0op10 : ([70,38,102,22,278,54,14,270] : List Nat).map (fun x => (x,compat triSeed0I x)) = triSeed0O10 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0op11 : ([78,1025,513,257,769,129,1153,385] : List Nat).map (fun x => (x,compat triSeed0I x)) = triSeed0O11 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0op12 : ([65,1089,577,33,1057,545,97,1121] : List Nat).map (fun x => (x,compat triSeed0I x)) = triSeed0O12 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0op13 : ([609,17,1041,529,273,785,145,1169] : List Nat).map (fun x => (x,compat triSeed0I x)) = triSeed0O13 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0op14 : ([401,49,1073,561,9,1033,521,265] : List Nat).map (fun x => (x,compat triSeed0I x)) = triSeed0O14 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0op15 : ([777,137,1161,393,73,1097,585] : List Nat).map (fun x => (x,compat triSeed0I x)) = triSeed0O15 := by decide +kernel
 private theorem triSeed0usable : usable 6 3 triSeed0=([768,1152,384,1088,576,1056,544,96] : List Nat) ++ ([1120,608,1040,528,272,784,144,1168] : List Nat) ++ ([400,48,1072,560,1032,520,264,776] : List Nat) ++ ([136,1160,392,72,1096,584,516,260] : List Nat) ++ ([772,68,580,36,548,100,612,20] : List Nat) ++ ([532,276,788,52,564,12,524,268] : List Nat) ++ ([780,76,588,1026,258,130,1154,386] : List Nat) ++ ([66,1090,34,1058,98,1122,18,1042] : List Nat) ++ ([274,146,1170,402,50,1074,10,1034] : List Nat) ++ ([266,138,1162,394,74,1098,6,262] : List Nat) ++ ([70,38,102,22,278,54,14,270] : List Nat) ++ ([78,1025,513,257,769,129,1153,385] : List Nat) ++ ([65,1089,577,33,1057,545,97,1121] : List Nat) ++ ([609,17,1041,529,273,785,145,1169] : List Nat) ++ ([401,49,1073,561,9,1033,521,265] : List Nat) ++ ([777,137,1161,393,73,1097,585] : List Nat) := by decide +kernel
 private theorem triSeed0opts_eq : tagged 6 3 triSeed0=triSeed0Opts := by
@@ -2985,53 +2639,21 @@ private theorem triSeed0opts_eq : tagged 6 3 triSeed0=triSeed0Opts := by
   simp only [List.map_append,triSeed0op0, triSeed0op1, triSeed0op2, triSeed0op3, triSeed0op4, triSeed0op5, triSeed0op6, triSeed0op7, triSeed0op8, triSeed0op9, triSeed0op10, triSeed0op11, triSeed0op12, triSeed0op13, triSeed0op14, triSeed0op15, triSeed0Opts]
 private theorem triSeed0univ_eq : universal (inds triSeed0)=0x7ffffffffffffffffffffffffffffffffff := by decide +kernel
 private theorem triSeed0cells_eq : cells 6 (inds triSeed0) [] 6 1=triSeed0Cells := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0sc0 : triSeed0O0.all (tailAgrees triSeed0 triSeed0Opts 0x7ffffffffffffffffffffffffffffffffff triSeed0Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0sc1 : triSeed0O1.all (tailAgrees triSeed0 triSeed0Opts 0x7ffffffffffffffffffffffffffffffffff triSeed0Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0sc2 : triSeed0O2.all (tailAgrees triSeed0 triSeed0Opts 0x7ffffffffffffffffffffffffffffffffff triSeed0Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0sc3 : triSeed0O3.all (tailAgrees triSeed0 triSeed0Opts 0x7ffffffffffffffffffffffffffffffffff triSeed0Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0sc4 : triSeed0O4.all (tailAgrees triSeed0 triSeed0Opts 0x7ffffffffffffffffffffffffffffffffff triSeed0Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0sc5 : triSeed0O5.all (tailAgrees triSeed0 triSeed0Opts 0x7ffffffffffffffffffffffffffffffffff triSeed0Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0sc6 : triSeed0O6.all (tailAgrees triSeed0 triSeed0Opts 0x7ffffffffffffffffffffffffffffffffff triSeed0Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0sc7 : triSeed0O7.all (tailAgrees triSeed0 triSeed0Opts 0x7ffffffffffffffffffffffffffffffffff triSeed0Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0sc8 : triSeed0O8.all (tailAgrees triSeed0 triSeed0Opts 0x7ffffffffffffffffffffffffffffffffff triSeed0Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0sc9 : triSeed0O9.all (tailAgrees triSeed0 triSeed0Opts 0x7ffffffffffffffffffffffffffffffffff triSeed0Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0sc10 : triSeed0O10.all (tailAgrees triSeed0 triSeed0Opts 0x7ffffffffffffffffffffffffffffffffff triSeed0Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0sc11 : triSeed0O11.all (tailAgrees triSeed0 triSeed0Opts 0x7ffffffffffffffffffffffffffffffffff triSeed0Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0sc12 : triSeed0O12.all (tailAgrees triSeed0 triSeed0Opts 0x7ffffffffffffffffffffffffffffffffff triSeed0Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0sc13 : triSeed0O13.all (tailAgrees triSeed0 triSeed0Opts 0x7ffffffffffffffffffffffffffffffffff triSeed0Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0sc14 : triSeed0O14.all (tailAgrees triSeed0 triSeed0Opts 0x7ffffffffffffffffffffffffffffffffff triSeed0Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed0sc15 : triSeed0O15.all (tailAgrees triSeed0 triSeed0Opts 0x7ffffffffffffffffffffffffffffffffff triSeed0Cells)=true := by decide +kernel
 
 private theorem triSeed0ok {g : List Nat} (hg : g ∈ grow 6 3 triSeed0) (he : edges_ g ≤ 25) :
@@ -3063,53 +2685,21 @@ private def triSeed4O14 : List (Nat × Nat) := [(401,0xa3b981f9e1807e1f07001ff07
 private def triSeed4O15 : List (Nat × Nat) := [(777,0x1fe07fff8028aa88006c6db63),(137,0x17a067f98067fe7800e3fff1f),(1161,0x17a022a88067fe7800a3b6d1d),(393,0x17a067f98061fe1800e0fff07),(73,0x1d607e67807f99f800ffe38ff),(1097,0x1d602a22807f99f800b7a28bd),(585,0x1d607e67803a89a8007d618eb)]
 private def triSeed4Opts := triSeed4O0 ++ triSeed4O1 ++ triSeed4O2 ++ triSeed4O3 ++ triSeed4O4 ++ triSeed4O5 ++ triSeed4O6 ++ triSeed4O7 ++ triSeed4O8 ++ triSeed4O9 ++ triSeed4O10 ++ triSeed4O11 ++ triSeed4O12 ++ triSeed4O13 ++ triSeed4O14 ++ triSeed4O15
 private def triSeed4Cells : List Nat := [0x0,0x6d0da18000da14510054544000000000000,0x7feffdf6d0ffdf7dd47f7f7546d0da18000,0x7ffffffffeffffffff7ffffff7feffdf6d0,0x7fffffffffffffffffffffffffffffffffe,0x7ffffffffffffffffffffffffffffffffff]
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4op0 : ([768,1152,384,1088,576,1056,544,96] : List Nat).map (fun x => (x,compat triSeed4I x)) = triSeed4O0 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4op1 : ([1120,608,1040,528,272,784,144,1168] : List Nat).map (fun x => (x,compat triSeed4I x)) = triSeed4O1 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4op2 : ([400,48,1072,560,1032,520,264,776] : List Nat).map (fun x => (x,compat triSeed4I x)) = triSeed4O2 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4op3 : ([136,1160,392,72,1096,584,516,260] : List Nat).map (fun x => (x,compat triSeed4I x)) = triSeed4O3 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4op4 : ([772,132,388,68,580,36,548,100] : List Nat).map (fun x => (x,compat triSeed4I x)) = triSeed4O4 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4op5 : ([612,20,532,276,788,148,404,52] : List Nat).map (fun x => (x,compat triSeed4I x)) = triSeed4O5 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4op6 : ([564,12,524,268,780,140,396,76] : List Nat).map (fun x => (x,compat triSeed4I x)) = triSeed4O6 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4op7 : ([588,1026,130,1154,66,1090,34,1058] : List Nat).map (fun x => (x,compat triSeed4I x)) = triSeed4O7 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4op8 : ([98,1122,18,1042,146,1170,50,1074] : List Nat).map (fun x => (x,compat triSeed4I x)) = triSeed4O8 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4op9 : ([10,1034,138,1162,74,1098,6,134] : List Nat).map (fun x => (x,compat triSeed4I x)) = triSeed4O9 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4op10 : ([70,38,102,22,150,54,14,142] : List Nat).map (fun x => (x,compat triSeed4I x)) = triSeed4O10 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4op11 : ([78,1025,513,257,769,129,1153,385] : List Nat).map (fun x => (x,compat triSeed4I x)) = triSeed4O11 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4op12 : ([65,1089,577,33,1057,545,97,1121] : List Nat).map (fun x => (x,compat triSeed4I x)) = triSeed4O12 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4op13 : ([609,17,1041,529,273,785,145,1169] : List Nat).map (fun x => (x,compat triSeed4I x)) = triSeed4O13 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4op14 : ([401,49,1073,561,9,1033,521,265] : List Nat).map (fun x => (x,compat triSeed4I x)) = triSeed4O14 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4op15 : ([777,137,1161,393,73,1097,585] : List Nat).map (fun x => (x,compat triSeed4I x)) = triSeed4O15 := by decide +kernel
 private theorem triSeed4usable : usable 6 3 triSeed4=([768,1152,384,1088,576,1056,544,96] : List Nat) ++ ([1120,608,1040,528,272,784,144,1168] : List Nat) ++ ([400,48,1072,560,1032,520,264,776] : List Nat) ++ ([136,1160,392,72,1096,584,516,260] : List Nat) ++ ([772,132,388,68,580,36,548,100] : List Nat) ++ ([612,20,532,276,788,148,404,52] : List Nat) ++ ([564,12,524,268,780,140,396,76] : List Nat) ++ ([588,1026,130,1154,66,1090,34,1058] : List Nat) ++ ([98,1122,18,1042,146,1170,50,1074] : List Nat) ++ ([10,1034,138,1162,74,1098,6,134] : List Nat) ++ ([70,38,102,22,150,54,14,142] : List Nat) ++ ([78,1025,513,257,769,129,1153,385] : List Nat) ++ ([65,1089,577,33,1057,545,97,1121] : List Nat) ++ ([609,17,1041,529,273,785,145,1169] : List Nat) ++ ([401,49,1073,561,9,1033,521,265] : List Nat) ++ ([777,137,1161,393,73,1097,585] : List Nat) := by decide +kernel
 private theorem triSeed4opts_eq : tagged 6 3 triSeed4=triSeed4Opts := by
@@ -3118,53 +2708,21 @@ private theorem triSeed4opts_eq : tagged 6 3 triSeed4=triSeed4Opts := by
   simp only [List.map_append,triSeed4op0, triSeed4op1, triSeed4op2, triSeed4op3, triSeed4op4, triSeed4op5, triSeed4op6, triSeed4op7, triSeed4op8, triSeed4op9, triSeed4op10, triSeed4op11, triSeed4op12, triSeed4op13, triSeed4op14, triSeed4op15, triSeed4Opts]
 private theorem triSeed4univ_eq : universal (inds triSeed4)=0x7ffffffffffffffffffffffffffffffffff := by decide +kernel
 private theorem triSeed4cells_eq : cells 6 (inds triSeed4) [] 6 1=triSeed4Cells := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4sc0 : triSeed4O0.all (tailAgrees triSeed4 triSeed4Opts 0x7ffffffffffffffffffffffffffffffffff triSeed4Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4sc1 : triSeed4O1.all (tailAgrees triSeed4 triSeed4Opts 0x7ffffffffffffffffffffffffffffffffff triSeed4Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4sc2 : triSeed4O2.all (tailAgrees triSeed4 triSeed4Opts 0x7ffffffffffffffffffffffffffffffffff triSeed4Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4sc3 : triSeed4O3.all (tailAgrees triSeed4 triSeed4Opts 0x7ffffffffffffffffffffffffffffffffff triSeed4Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4sc4 : triSeed4O4.all (tailAgrees triSeed4 triSeed4Opts 0x7ffffffffffffffffffffffffffffffffff triSeed4Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4sc5 : triSeed4O5.all (tailAgrees triSeed4 triSeed4Opts 0x7ffffffffffffffffffffffffffffffffff triSeed4Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4sc6 : triSeed4O6.all (tailAgrees triSeed4 triSeed4Opts 0x7ffffffffffffffffffffffffffffffffff triSeed4Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4sc7 : triSeed4O7.all (tailAgrees triSeed4 triSeed4Opts 0x7ffffffffffffffffffffffffffffffffff triSeed4Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4sc8 : triSeed4O8.all (tailAgrees triSeed4 triSeed4Opts 0x7ffffffffffffffffffffffffffffffffff triSeed4Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4sc9 : triSeed4O9.all (tailAgrees triSeed4 triSeed4Opts 0x7ffffffffffffffffffffffffffffffffff triSeed4Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4sc10 : triSeed4O10.all (tailAgrees triSeed4 triSeed4Opts 0x7ffffffffffffffffffffffffffffffffff triSeed4Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4sc11 : triSeed4O11.all (tailAgrees triSeed4 triSeed4Opts 0x7ffffffffffffffffffffffffffffffffff triSeed4Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4sc12 : triSeed4O12.all (tailAgrees triSeed4 triSeed4Opts 0x7ffffffffffffffffffffffffffffffffff triSeed4Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4sc13 : triSeed4O13.all (tailAgrees triSeed4 triSeed4Opts 0x7ffffffffffffffffffffffffffffffffff triSeed4Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4sc14 : triSeed4O14.all (tailAgrees triSeed4 triSeed4Opts 0x7ffffffffffffffffffffffffffffffffff triSeed4Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed4sc15 : triSeed4O15.all (tailAgrees triSeed4 triSeed4Opts 0x7ffffffffffffffffffffffffffffffffff triSeed4Cells)=true := by decide +kernel
 
 private theorem triSeed4ok {g : List Nat} (hg : g ∈ grow 6 3 triSeed4) (he : edges_ g ≤ 25) :
@@ -3196,53 +2754,21 @@ private def triSeed16O14 : List (Nat × Nat) := [(401,0xe0fc1ffe0e00383f07001ff0
 private def triSeed16O15 : List (Nat × Nat) := [(777,0x6c6001b6c6d8db18006c6db63),(137,0xe3e003fe3fc7f8f800e3fff1f),(1161,0xa3a002da3b4768e800a3b6d1d),(393,0xe0e003fe0fc1f83800e0fff07),(73,0xffe00071fffffff800ffe38ff),(1097,0xb7a000517b6f6de800b7a28bd),(585,0x7d600031d6fadf58007d618eb)]
 private def triSeed16Opts := triSeed16O0 ++ triSeed16O1 ++ triSeed16O2 ++ triSeed16O3 ++ triSeed16O4 ++ triSeed16O5 ++ triSeed16O6 ++ triSeed16O7 ++ triSeed16O8 ++ triSeed16O9 ++ triSeed16O10 ++ triSeed16O11 ++ triSeed16O12 ++ triSeed16O13 ++ triSeed16O14 ++ triSeed16O15
 private def triSeed16Cells : List Nat := [0x0,0x6d0da18000da1b430001b40000000000000,0x7feffdf6d0ffdffbeda1ffb686d0da18000,0x7ffffffffefffffffffdfffff7feffdf6d0,0x7fffffffffffffffffffffffffffffffffe,0x7ffffffffffffffffffffffffffffffffff]
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16op0 : ([768,1152,384,1088,576,1056,544,96] : List Nat).map (fun x => (x,compat triSeed16I x)) = triSeed16O0 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16op1 : ([1120,608,1040,528,272,784,144,1168] : List Nat).map (fun x => (x,compat triSeed16I x)) = triSeed16O1 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16op2 : ([400,48,1072,560,1032,520,264,776] : List Nat).map (fun x => (x,compat triSeed16I x)) = triSeed16O2 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16op3 : ([136,1160,392,72,1096,584,1028,516] : List Nat).map (fun x => (x,compat triSeed16I x)) = triSeed16O3 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16op4 : ([260,772,132,1156,388,36,1060,548] : List Nat).map (fun x => (x,compat triSeed16I x)) = triSeed16O4 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16op5 : ([20,1044,532,276,788,148,1172,404] : List Nat).map (fun x => (x,compat triSeed16I x)) = triSeed16O5 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16op6 : ([52,1076,564,1026,514,258,770,130] : List Nat).map (fun x => (x,compat triSeed16I x)) = triSeed16O6 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16op7 : ([1154,386,66,1090,578,34,1058,546] : List Nat).map (fun x => (x,compat triSeed16I x)) = triSeed16O7 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16op8 : ([98,1122,610,10,1034,522,266,778] : List Nat).map (fun x => (x,compat triSeed16I x)) = triSeed16O8 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16op9 : ([138,1162,394,74,1098,586,6,1030] : List Nat).map (fun x => (x,compat triSeed16I x)) = triSeed16O9 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16op10 : ([518,262,774,134,1158,390,38,1062] : List Nat).map (fun x => (x,compat triSeed16I x)) = triSeed16O10 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16op11 : ([550,1025,513,257,769,129,1153,385] : List Nat).map (fun x => (x,compat triSeed16I x)) = triSeed16O11 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16op12 : ([65,1089,577,33,1057,545,97,1121] : List Nat).map (fun x => (x,compat triSeed16I x)) = triSeed16O12 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16op13 : ([609,17,1041,529,273,785,145,1169] : List Nat).map (fun x => (x,compat triSeed16I x)) = triSeed16O13 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16op14 : ([401,49,1073,561,9,1033,521,265] : List Nat).map (fun x => (x,compat triSeed16I x)) = triSeed16O14 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16op15 : ([777,137,1161,393,73,1097,585] : List Nat).map (fun x => (x,compat triSeed16I x)) = triSeed16O15 := by decide +kernel
 private theorem triSeed16usable : usable 6 3 triSeed16=([768,1152,384,1088,576,1056,544,96] : List Nat) ++ ([1120,608,1040,528,272,784,144,1168] : List Nat) ++ ([400,48,1072,560,1032,520,264,776] : List Nat) ++ ([136,1160,392,72,1096,584,1028,516] : List Nat) ++ ([260,772,132,1156,388,36,1060,548] : List Nat) ++ ([20,1044,532,276,788,148,1172,404] : List Nat) ++ ([52,1076,564,1026,514,258,770,130] : List Nat) ++ ([1154,386,66,1090,578,34,1058,546] : List Nat) ++ ([98,1122,610,10,1034,522,266,778] : List Nat) ++ ([138,1162,394,74,1098,586,6,1030] : List Nat) ++ ([518,262,774,134,1158,390,38,1062] : List Nat) ++ ([550,1025,513,257,769,129,1153,385] : List Nat) ++ ([65,1089,577,33,1057,545,97,1121] : List Nat) ++ ([609,17,1041,529,273,785,145,1169] : List Nat) ++ ([401,49,1073,561,9,1033,521,265] : List Nat) ++ ([777,137,1161,393,73,1097,585] : List Nat) := by decide +kernel
 private theorem triSeed16opts_eq : tagged 6 3 triSeed16=triSeed16Opts := by
@@ -3251,53 +2777,21 @@ private theorem triSeed16opts_eq : tagged 6 3 triSeed16=triSeed16Opts := by
   simp only [List.map_append,triSeed16op0, triSeed16op1, triSeed16op2, triSeed16op3, triSeed16op4, triSeed16op5, triSeed16op6, triSeed16op7, triSeed16op8, triSeed16op9, triSeed16op10, triSeed16op11, triSeed16op12, triSeed16op13, triSeed16op14, triSeed16op15, triSeed16Opts]
 private theorem triSeed16univ_eq : universal (inds triSeed16)=0x7ffffffffffffffffffffffffffffffffff := by decide +kernel
 private theorem triSeed16cells_eq : cells 6 (inds triSeed16) [] 6 1=triSeed16Cells := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16sc0 : triSeed16O0.all (tailAgrees triSeed16 triSeed16Opts 0x7ffffffffffffffffffffffffffffffffff triSeed16Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16sc1 : triSeed16O1.all (tailAgrees triSeed16 triSeed16Opts 0x7ffffffffffffffffffffffffffffffffff triSeed16Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16sc2 : triSeed16O2.all (tailAgrees triSeed16 triSeed16Opts 0x7ffffffffffffffffffffffffffffffffff triSeed16Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16sc3 : triSeed16O3.all (tailAgrees triSeed16 triSeed16Opts 0x7ffffffffffffffffffffffffffffffffff triSeed16Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16sc4 : triSeed16O4.all (tailAgrees triSeed16 triSeed16Opts 0x7ffffffffffffffffffffffffffffffffff triSeed16Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16sc5 : triSeed16O5.all (tailAgrees triSeed16 triSeed16Opts 0x7ffffffffffffffffffffffffffffffffff triSeed16Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16sc6 : triSeed16O6.all (tailAgrees triSeed16 triSeed16Opts 0x7ffffffffffffffffffffffffffffffffff triSeed16Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16sc7 : triSeed16O7.all (tailAgrees triSeed16 triSeed16Opts 0x7ffffffffffffffffffffffffffffffffff triSeed16Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16sc8 : triSeed16O8.all (tailAgrees triSeed16 triSeed16Opts 0x7ffffffffffffffffffffffffffffffffff triSeed16Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16sc9 : triSeed16O9.all (tailAgrees triSeed16 triSeed16Opts 0x7ffffffffffffffffffffffffffffffffff triSeed16Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16sc10 : triSeed16O10.all (tailAgrees triSeed16 triSeed16Opts 0x7ffffffffffffffffffffffffffffffffff triSeed16Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16sc11 : triSeed16O11.all (tailAgrees triSeed16 triSeed16Opts 0x7ffffffffffffffffffffffffffffffffff triSeed16Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16sc12 : triSeed16O12.all (tailAgrees triSeed16 triSeed16Opts 0x7ffffffffffffffffffffffffffffffffff triSeed16Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16sc13 : triSeed16O13.all (tailAgrees triSeed16 triSeed16Opts 0x7ffffffffffffffffffffffffffffffffff triSeed16Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16sc14 : triSeed16O14.all (tailAgrees triSeed16 triSeed16Opts 0x7ffffffffffffffffffffffffffffffffff triSeed16Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed16sc15 : triSeed16O15.all (tailAgrees triSeed16 triSeed16Opts 0x7ffffffffffffffffffffffffffffffffff triSeed16Cells)=true := by decide +kernel
 
 private theorem triSeed16ok {g : List Nat} (hg : g ∈ grow 6 3 triSeed16) (he : edges_ g ≤ 25) :
@@ -3329,53 +2823,21 @@ private def triSeed29O14 : List (Nat × Nat) := [(401,0xe0e003fe0fc1f83f07001ff0
 private def triSeed29O15 : List (Nat × Nat) := [(777,0x6c6d8db6c6001b18006c6db63),(137,0xe3fc7ffe3e0038f800e3fff1f),(1161,0xa3b476da3a0028e800a3b6d1d),(393,0xe0fc1ffe0e00383800e0fff07),(73,0x1ffffc71fe0007f800ffe38ff),(1097,0x17b6f4517a0005e800b7a28bd),(585,0x1d6fac31d6000758007d618eb)]
 private def triSeed29Opts := triSeed29O0 ++ triSeed29O1 ++ triSeed29O2 ++ triSeed29O3 ++ triSeed29O4 ++ triSeed29O5 ++ triSeed29O6 ++ triSeed29O7 ++ triSeed29O8 ++ triSeed29O9 ++ triSeed29O10 ++ triSeed29O11 ++ triSeed29O12 ++ triSeed29O13 ++ triSeed29O14 ++ triSeed29O15
 private def triSeed29Cells : List Nat := [0x0,0x6d0da18000da1b430001b40000000000000,0x7feffdf6d0ffdffbeda1ffb686d0da18000,0x7ffffffffefffffffffdfffff7feffdf6d0,0x7fffffffffffffffffffffffffffffffffe,0x7ffffffffffffffffffffffffffffffffff]
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29op0 : ([768,1152,384,1088,576,1056,544,96] : List Nat).map (fun x => (x,compat triSeed29I x)) = triSeed29O0 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29op1 : ([1120,608,1040,528,272,784,144,1168] : List Nat).map (fun x => (x,compat triSeed29I x)) = triSeed29O1 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29op2 : ([400,48,1072,560,1032,520,264,776] : List Nat).map (fun x => (x,compat triSeed29I x)) = triSeed29O2 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29op3 : ([136,1160,392,72,1096,584,1028,516] : List Nat).map (fun x => (x,compat triSeed29I x)) = triSeed29O3 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29op4 : ([260,772,132,1156,388,68,1092,580] : List Nat).map (fun x => (x,compat triSeed29I x)) = triSeed29O4 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29op5 : ([12,1036,524,268,780,140,1164,396] : List Nat).map (fun x => (x,compat triSeed29I x)) = triSeed29O5 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29op6 : ([76,1100,588,1026,514,258,770,130] : List Nat).map (fun x => (x,compat triSeed29I x)) = triSeed29O6 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29op7 : ([1154,386,66,1090,578,34,1058,546] : List Nat).map (fun x => (x,compat triSeed29I x)) = triSeed29O7 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29op8 : ([98,1122,610,18,1042,530,274,786] : List Nat).map (fun x => (x,compat triSeed29I x)) = triSeed29O8 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29op9 : ([146,1170,402,50,1074,562,6,1030] : List Nat).map (fun x => (x,compat triSeed29I x)) = triSeed29O9 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29op10 : ([518,262,774,134,1158,390,70,1094] : List Nat).map (fun x => (x,compat triSeed29I x)) = triSeed29O10 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29op11 : ([582,1025,513,257,769,129,1153,385] : List Nat).map (fun x => (x,compat triSeed29I x)) = triSeed29O11 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29op12 : ([65,1089,577,33,1057,545,97,1121] : List Nat).map (fun x => (x,compat triSeed29I x)) = triSeed29O12 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29op13 : ([609,17,1041,529,273,785,145,1169] : List Nat).map (fun x => (x,compat triSeed29I x)) = triSeed29O13 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29op14 : ([401,49,1073,561,9,1033,521,265] : List Nat).map (fun x => (x,compat triSeed29I x)) = triSeed29O14 := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29op15 : ([777,137,1161,393,73,1097,585] : List Nat).map (fun x => (x,compat triSeed29I x)) = triSeed29O15 := by decide +kernel
 private theorem triSeed29usable : usable 6 3 triSeed29=([768,1152,384,1088,576,1056,544,96] : List Nat) ++ ([1120,608,1040,528,272,784,144,1168] : List Nat) ++ ([400,48,1072,560,1032,520,264,776] : List Nat) ++ ([136,1160,392,72,1096,584,1028,516] : List Nat) ++ ([260,772,132,1156,388,68,1092,580] : List Nat) ++ ([12,1036,524,268,780,140,1164,396] : List Nat) ++ ([76,1100,588,1026,514,258,770,130] : List Nat) ++ ([1154,386,66,1090,578,34,1058,546] : List Nat) ++ ([98,1122,610,18,1042,530,274,786] : List Nat) ++ ([146,1170,402,50,1074,562,6,1030] : List Nat) ++ ([518,262,774,134,1158,390,70,1094] : List Nat) ++ ([582,1025,513,257,769,129,1153,385] : List Nat) ++ ([65,1089,577,33,1057,545,97,1121] : List Nat) ++ ([609,17,1041,529,273,785,145,1169] : List Nat) ++ ([401,49,1073,561,9,1033,521,265] : List Nat) ++ ([777,137,1161,393,73,1097,585] : List Nat) := by decide +kernel
 private theorem triSeed29opts_eq : tagged 6 3 triSeed29=triSeed29Opts := by
@@ -3384,53 +2846,21 @@ private theorem triSeed29opts_eq : tagged 6 3 triSeed29=triSeed29Opts := by
   simp only [List.map_append,triSeed29op0, triSeed29op1, triSeed29op2, triSeed29op3, triSeed29op4, triSeed29op5, triSeed29op6, triSeed29op7, triSeed29op8, triSeed29op9, triSeed29op10, triSeed29op11, triSeed29op12, triSeed29op13, triSeed29op14, triSeed29op15, triSeed29Opts]
 private theorem triSeed29univ_eq : universal (inds triSeed29)=0x7ffffffffffffffffffffffffffffffffff := by decide +kernel
 private theorem triSeed29cells_eq : cells 6 (inds triSeed29) [] 6 1=triSeed29Cells := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29sc0 : triSeed29O0.all (tailAgrees triSeed29 triSeed29Opts 0x7ffffffffffffffffffffffffffffffffff triSeed29Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29sc1 : triSeed29O1.all (tailAgrees triSeed29 triSeed29Opts 0x7ffffffffffffffffffffffffffffffffff triSeed29Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29sc2 : triSeed29O2.all (tailAgrees triSeed29 triSeed29Opts 0x7ffffffffffffffffffffffffffffffffff triSeed29Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29sc3 : triSeed29O3.all (tailAgrees triSeed29 triSeed29Opts 0x7ffffffffffffffffffffffffffffffffff triSeed29Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29sc4 : triSeed29O4.all (tailAgrees triSeed29 triSeed29Opts 0x7ffffffffffffffffffffffffffffffffff triSeed29Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29sc5 : triSeed29O5.all (tailAgrees triSeed29 triSeed29Opts 0x7ffffffffffffffffffffffffffffffffff triSeed29Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29sc6 : triSeed29O6.all (tailAgrees triSeed29 triSeed29Opts 0x7ffffffffffffffffffffffffffffffffff triSeed29Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29sc7 : triSeed29O7.all (tailAgrees triSeed29 triSeed29Opts 0x7ffffffffffffffffffffffffffffffffff triSeed29Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29sc8 : triSeed29O8.all (tailAgrees triSeed29 triSeed29Opts 0x7ffffffffffffffffffffffffffffffffff triSeed29Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29sc9 : triSeed29O9.all (tailAgrees triSeed29 triSeed29Opts 0x7ffffffffffffffffffffffffffffffffff triSeed29Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29sc10 : triSeed29O10.all (tailAgrees triSeed29 triSeed29Opts 0x7ffffffffffffffffffffffffffffffffff triSeed29Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29sc11 : triSeed29O11.all (tailAgrees triSeed29 triSeed29Opts 0x7ffffffffffffffffffffffffffffffffff triSeed29Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29sc12 : triSeed29O12.all (tailAgrees triSeed29 triSeed29Opts 0x7ffffffffffffffffffffffffffffffffff triSeed29Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29sc13 : triSeed29O13.all (tailAgrees triSeed29 triSeed29Opts 0x7ffffffffffffffffffffffffffffffffff triSeed29Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29sc14 : triSeed29O14.all (tailAgrees triSeed29 triSeed29Opts 0x7ffffffffffffffffffffffffffffffffff triSeed29Cells)=true := by decide +kernel
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 30000000 in
 private theorem triSeed29sc15 : triSeed29O15.all (tailAgrees triSeed29 triSeed29Opts 0x7ffffffffffffffffffffffffffffffffff triSeed29Cells)=true := by decide +kernel
 
 private theorem triSeed29ok {g : List Nat} (hg : g ∈ grow 6 3 triSeed29) (he : edges_ g ≤ 25) :
@@ -3945,8 +3375,6 @@ lemma weighted_cost {d m c q : ℕ} (rows : List (ℕ × ℕ))
   omega
 
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
 theorem cost14_four :
     let enum : List Nat → List (Nat × Nat) := List.foldr (fun m t =>
       t.map (fun p => (2*p.1,p.2)) ++
@@ -3962,8 +3390,6 @@ theorem cost14_four :
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
 theorem cost14_five :
     let enum : List Nat → List (Nat × Nat) := List.foldr (fun m t =>
       t.map (fun p => (2*p.1,p.2)) ++
@@ -3979,8 +3405,6 @@ theorem cost14_five :
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
 theorem cost15_four :
     let enum : List Nat → List (Nat × Nat) := List.foldr (fun m t =>
       t.map (fun p => (2*p.1,p.2)) ++
@@ -3996,8 +3420,6 @@ theorem cost15_four :
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
 theorem cost15_five :
     let enum : List Nat → List (Nat × Nat) := List.foldr (fun m t =>
       t.map (fun p => (2*p.1,p.2)) ++

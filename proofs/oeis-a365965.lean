@@ -55,9 +55,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a365965.main := by
   intro p hp hp13
   have hp2 : p ≠ 2 := by omega
   have hp17 : 17 ≤ p := by
-    rcases Nat.lt_or_ge p 17 with h | h
-    · interval_cases p <;> norm_num at hp
-    · exact h
+    by_contra
+    interval_cases p <;> norm_num at hp
   refine ⟨?_, ?_⟩
   · unfold A139315
     rw [dif_neg]
@@ -106,17 +105,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a365965.main := by
     · exact hm 4 (by norm_num; omega) (by ring)
     · exact hm 6 (by norm_num; omega) (by ring)
   · rintro ⟨q1, q2, hq1, hq2, _, heq⟩
-    have h2 : 2 ∣ q1 * q2 := ⟨2 * p, by rw [← heq]; ring⟩
-    rcases (Nat.Prime.dvd_mul Nat.prime_two).mp h2 with h | h
-    · have e : 2 = q1 := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hq1).mp h
-      subst e
-      have hq2' : q2 = 2 * p := by omega
-      have h2q : 2 ∣ q2 := ⟨p, hq2'⟩
-      have e2 : 2 = q2 := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hq2).mp h2q
-      omega
-    · have e : 2 = q2 := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hq2).mp h
-      subst e
-      have hq1' : q1 = 2 * p := by omega
-      have h2q : 2 ∣ q1 := ⟨p, hq1'⟩
-      have e2 : 2 = q1 := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hq1).mp h2q
-      omega
+    rcases hq1.eq_two_or_odd' with rfl | ⟨s, rfl⟩ <;> rcases hq2.eq_two_or_odd' with rfl | ⟨t, rfl⟩ <;>
+      (try ring_nf at heq) <;> omega

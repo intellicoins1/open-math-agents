@@ -73,38 +73,20 @@ theorem count_eq (K m : ℕ) (hm : m ≤ (iter K).length) :
     rw [Nat.add_sub_cancel, List.getD_eq_getElem (iter K) 0 hlt] at hag
     simp [hag]
 
-theorem iter_last (k : ℕ) : ∃ t, iter k = t ++ [k % 2] := by
-  induction k with
-  | zero => exact ⟨[], by simp [iter]⟩
-  | succ k ih =>
-    obtain ⟨t, ht⟩ := ih
-    rw [iter_succ, ht, List.flatMap_append]
-    rcases Nat.mod_two_eq_zero_or_one k with h | h
-    · have h' : (k + 1) % 2 = 1 := by omega
-      refine ⟨t.flatMap sigma ++ [0], ?_⟩
-      rw [h, h']
-      simp [sigma]
-    · have h' : (k + 1) % 2 = 0 := by omega
-      refine ⟨t.flatMap sigma ++ [1, 1, 0], ?_⟩
-      rw [h, h']
-      simp [sigma]
+private theorem ones_flatMap (u : List ℕ) : u.length ≤ (u.flatMap sigma).count 1 := by
+  induction u with
+  | nil => simp
+  | cons x u ih =>
+    rw [List.flatMap_cons, List.count_append, List.length_cons]
+    have : 1 ≤ (sigma x).count 1 := by cases x <;> simp [sigma]
+    omega
 
 theorem infinite_ones : (Set.ofPred (fun i => 1 ≤ i ∧ A284935 i = 1)).Infinite := by
-  apply Set.infinite_of_not_bddAbove
-  rintro ⟨N, hN⟩
-  obtain ⟨t, ht⟩ := iter_last (2 * N + 1)
-  have h2 : (2 * N + 1) % 2 = 1 := by omega
-  rw [h2] at ht
-  have hlen := len_iter (2 * N + 1)
-  rw [ht, List.length_append, List.length_singleton] at hlen
-  have hmem : t.length + 1 ∈ Set.ofPred (fun i => 1 ≤ i ∧ A284935 i = 1) := by
-    show 1 ≤ t.length + 1 ∧ A284935 (t.length + 1) = 1
-    refine ⟨by omega, ?_⟩
-    rw [agree (2 * N + 1) (t.length + 1) (by omega) (by rw [ht]; simp), ht,
-      Nat.add_sub_cancel, List.getD_append_right _ _ _ _ le_rfl]
-    simp
-  have := hN hmem
-  omega
+  intro hfin
+  let k := hfin.toFinset.card
+  have hc := Nat.count_le_card hfin ((iter (k + 1)).length + 1)
+  rw [count_eq _ _ le_rfl, List.take_length, iter_succ] at hc
+  exact Nat.not_succ_le_self k ((len_iter k).trans ((ones_flatMap (iter k)).trans hc))
 
 theorem conjecture : ∀ n : ℕ, 1 ≤ n → (2 * n : ℤ) - a n ∈ ({0, 1, 2} : Set ℤ) := by
   intro n hn
@@ -121,26 +103,6 @@ theorem conjecture : ∀ n : ℕ, 1 ≤ n → (2 * n : ℤ) - a n ∈ ({0, 1, 2}
   rw [hcnt] at hk
   simp
   omega
-
-/-- Control: a(n) at the position m + 1 of a 1 in the fourth iterate (54 letters). -/
-theorem a_eq (k m : ℕ) (hm : m + 1 ≤ (iter 4).length)
-    (h1 : ((iter 4).take m).count 1 + 1 = k) (h2 : (iter 4).getD m 0 = 1) : a k = m + 1 := by
-  have hp : 1 ≤ m + 1 ∧ A284935 (m + 1) = 1 := by
-    refine ⟨by omega, ?_⟩
-    rw [agree 4 (m + 1) (by omega) hm, Nat.add_sub_cancel]
-    exact h2
-  have hc := count_eq 4 m (by omega)
-  unfold a
-  rw [← h1, Nat.add_sub_cancel, ← hc]
-  exact Nat.nth_count hp
-
-/-- Controls: a(1..8) = 2, 3, 4, 7, 8, 11, 12, 16, the entry's data. -/
-example : a 1 = 2 ∧ a 2 = 3 ∧ a 3 = 4 ∧ a 4 = 7 ∧ a 5 = 8 ∧ a 6 = 11 ∧ a 7 = 12 ∧ a 8 = 16 :=
-  ⟨a_eq 1 1 (by decide) (by decide) (by decide), a_eq 2 2 (by decide) (by decide) (by decide),
-    a_eq 3 3 (by decide) (by decide) (by decide), a_eq 4 6 (by decide) (by decide) (by decide),
-    a_eq 5 7 (by decide) (by decide) (by decide), a_eq 6 10 (by decide) (by decide) (by decide),
-    a_eq 7 11 (by decide) (by decide) (by decide),
-    a_eq 8 15 (by decide) (by decide) (by decide)⟩
 
 end OMA.S_oeis_a284937
 

@@ -43,7 +43,7 @@ theorem O (n : ℕ) (h : n % 2 = 1) : (a n : ℚ) = 2 ^ (2 * n + 1) - 1 - 2 ^ (n
   split_ifs <;> first | (exfalso; omega) | contradiction | simp
 
 theorem R (n : ℕ) (hn : 5 < n) : (a n : ℤ) = 25 * a (n - 2) - 152 * a (n - 4) + 128 * a (n - 6) := by
-  obtain ⟨p, rfl⟩ : ∃ p, n = p + 6 := ⟨n - 6, by omega⟩
+  obtain ⟨p, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 6 ≤ n)
   have h : (a (p + 6) : ℚ) = 25 * a (p + 4) - 152 * a (p + 2) + 128 * a p := by
     rcases Nat.even_or_odd p with ⟨q, hq⟩ | ⟨q, hq⟩ <;> subst hq
     · rw [E _ (by omega), E _ (by omega), E _ (by omega), E _ (by omega), show (q + q + 6) + (q + q + 6) / 2 = 3 * q + 9 by omega, show (q + q + 4) + (q + q + 4) / 2 = 3 * q + 6 by omega, show (q + q + 2) + (q + q + 2) / 2 = 3 * q + 3 by omega, show (q + q) + (q + q) / 2 = 3 * q by omega]
@@ -54,19 +54,17 @@ theorem R (n : ℕ) (hn : 5 < n) : (a n : ℤ) = 25 * a (n - 2) - 152 * a (n - 4
   exact_mod_cast h
 
 theorem G : (mk (fun n => (a n : ℤ))) * ((1 - X) * (1 + X) * (1 - 4 * X) * (1 + 4 * X) * (1 - 8 * X ^ 2)) = (1 + 2 * X) * (1 + 3 * X - 23 * X ^ 2 + 32 * X ^ 3 - 48 * X ^ 4) := by
-  have k : (mk (fun n => (a n : ℤ))) * ((1 - X) * (1 + X) * (1 - 4 * X) * (1 + 4 * X) * (1 - 8 * X ^ 2)) = (1 + 2 * X) * (1 + 3 * X - 23 * X ^ 2 + 32 * X ^ 3 - 48 * X ^ 4) := by
-    rw [show (mk (fun n => (a n : ℤ))) * ((1 - X) * (1 + X) * (1 - 4 * X) * (1 + 4 * X) * (1 - 8 * X ^ 2)) = C (1 : ℤ) * (mk (fun n => (a n : ℤ))) + C (-25 : ℤ) * ((mk (fun n => (a n : ℤ))) * X ^ 2) + C (152 : ℤ) * ((mk (fun n => (a n : ℤ))) * X ^ 4) + C (-128 : ℤ) * ((mk (fun n => (a n : ℤ))) * X ^ 6) by simp only [map_neg, map_ofNat, map_one]; ring,
-      show ((1 + 2 * X) * (1 + 3 * X - 23 * X ^ 2 + 32 * X ^ 3 - 48 * X ^ 4) : ℤ⟦X⟧) = C (1 : ℤ) + C (5 : ℤ) * X ^ 1 + C (-17 : ℤ) * X ^ 2 + C (-14 : ℤ) * X ^ 3 + C (16 : ℤ) * X ^ 4 + C (-96 : ℤ) * X ^ 5 by simp only [map_neg, map_ofNat, map_one]; ring]
-    ext n
-    simp only [map_add, coeff_C_mul, coeff_mul_X_pow', coeff_mk, coeff_C]
-    rcases Nat.lt_or_ge n 6 with hn | hn
-    · interval_cases n <;> decide
-    · obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
-      simp only [show 1 ≤ m + 6 by omega, show 2 ≤ m + 6 by omega, show 3 ≤ m + 6 by omega, show 4 ≤ m + 6 by omega, show 5 ≤ m + 6 by omega, show 6 ≤ m + 6 by omega, show m + 6 ≠ 0 by omega, show m + 6 - 1 ≠ 0 by omega, show m + 4 ≠ 0 by omega, show m + 6 - 3 ≠ 0 by omega, show m + 2 ≠ 0 by omega, show m + 6 - 5 ≠ 0 by omega, show m + 6 - 2 = m + 4 by omega, show m + 6 - 4 = m + 2 by omega, show m + 6 - 6 = m + 0 by omega, ↓reduceIte]
-      have h := (R (m + 6) (by omega))
-      simp only [show m + 6 - 2 = m + 4 by omega, show m + 6 - 4 = m + 2 by omega, show m + 6 - 6 = m + 0 by omega] at h
-      linear_combination h
-  exact k
+  rw [show (mk (fun n => (a n : ℤ))) * ((1 - X) * (1 + X) * (1 - 4 * X) * (1 + 4 * X) * (1 - 8 * X ^ 2)) = C (1 : ℤ) * (mk (fun n => (a n : ℤ))) + C (-25 : ℤ) * ((mk (fun n => (a n : ℤ))) * X ^ 2) + C (152 : ℤ) * ((mk (fun n => (a n : ℤ))) * X ^ 4) + C (-128 : ℤ) * ((mk (fun n => (a n : ℤ))) * X ^ 6) by simp only [map_neg, map_ofNat, map_one]; ring,
+    show ((1 + 2 * X) * (1 + 3 * X - 23 * X ^ 2 + 32 * X ^ 3 - 48 * X ^ 4) : ℤ⟦X⟧) = C (1 : ℤ) + C (5 : ℤ) * X ^ 1 + C (-17 : ℤ) * X ^ 2 + C (-14 : ℤ) * X ^ 3 + C (16 : ℤ) * X ^ 4 + C (-96 : ℤ) * X ^ 5 by simp only [map_neg, map_ofNat, map_one]; ring]
+  ext n
+  simp only [map_add, coeff_C_mul, coeff_mul_X_pow', coeff_mk, coeff_C]
+  rcases Nat.lt_or_ge n 6 with hn | hn
+  · interval_cases n <;> decide
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 6 ≤ n)
+    simp (disch := omega) only [show m + 6 - 2 = m + 4 by omega, show m + 6 - 4 = m + 2 by omega, show m + 6 - 6 = m + 0 by omega, ↓reduceIte, if_pos, if_neg]
+    have h := (R (m + 6) (by omega))
+    simp only [show m + 6 - 2 = m + 4 by omega, show m + 6 - 4 = m + 2 by omega, show m + 6 - 6 = m + 0 by omega] at h
+    linear_combination h
 
 end OMA.A267003Proof
 

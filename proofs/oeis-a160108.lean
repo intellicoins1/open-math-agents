@@ -1,5 +1,11 @@
 import OMAStatements.S_oeis_a160108
 
+/-!
+The rank calculation and the period-12 identity are from @jleguina's original
+merged proof. The recurrence follows by first establishing an affine
+formula on each of the six residue classes.
+-/
+
 namespace OMA.S_oeis_a160108
 
 open Finset
@@ -60,7 +66,7 @@ lemma closed (n : ℕ) : a n = r n + 8 * cnt n := by
     apply le_csInf ⟨_, hmem⟩
     rintro k ⟨hk1, hk2⟩
     by_contra hlt
-    push_neg at hlt
+    push Not at hlt
     have hk : k = r n + 8 * (k / 8) := by have := r_lt n; omega
     obtain ⟨j, hjn, hjr, hjc⟩ := exists_cnt n (k / 8) (by omega)
     exact hk2 ⟨j, hjn⟩ (by rw [ih j hjn, hjr, hjc]; omega)
@@ -109,35 +115,26 @@ lemma table : ∀ s, s < 6 → cper (r (s + 6)) = cper (r s) ∧
     2 * (r (s + 6) + 8 * cnt (s + 6)) = 2 * (r s + 8 * cnt s) + 8 * cper (r s) := by
   decide
 
-/-- Barker's conjecture: a(n) = 2 a(n-6) - a(n-12) for every n >= 12. -/
-theorem recurrence : ∀ n : ℕ, 12 ≤ n → (a n : ℤ) = 2 * a (n - 6) - a (n - 12) := by
-  intro n hn
-  obtain ⟨q, s, hs, rfl⟩ : ∃ q s, s < 12 ∧ n = 12 * (q + 1) + s :=
-    ⟨n / 12 - 1, n % 12, Nat.mod_lt _ (by norm_num), by omega⟩
-  rcases Nat.lt_or_ge s 6 with h6 | h6
-  · -- n - 6 = 12 q + (s + 6), n - 12 = 12 q + s
-    obtain ⟨t1, t2⟩ := table s h6
-    rw [show 12 * (q + 1) + s - 6 = 12 * q + (s + 6) by omega,
-      show 12 * (q + 1) + s - 12 = 12 * q + s by omega, a_period, a_period, a_period, t1]
-    have t2' : (2 * (r (s + 6) + 8 * cnt (s + 6)) : ℤ) = 2 * (r s + 8 * cnt s) + 8 * cper (r s) := by
-      exact_mod_cast t2
-    push_cast at t2' ⊢
-    linear_combination (-1 : ℤ) * t2'
-  · -- n - 6 = 12 (q + 1) + (s - 6), n - 12 = 12 q + s
-    obtain ⟨u, rfl⟩ : ∃ u, s = u + 6 := ⟨s - 6, by omega⟩
-    obtain ⟨t1, t2⟩ := table u (by omega)
-    rw [show 12 * (q + 1) + (u + 6) - 6 = 12 * (q + 1) + u by omega,
-      show 12 * (q + 1) + (u + 6) - 12 = 12 * q + (u + 6) by omega, a_period, a_period, a_period,
-      t1]
-    have t2' : (2 * (r (u + 6) + 8 * cnt (u + 6)) : ℤ) = 2 * (r u + 8 * cnt u) + 8 * cper (r u) := by
-      exact_mod_cast t2
-    push_cast at t2' ⊢
-    linear_combination t2'
+lemma a_six (q s : ℕ) (hs : s < 6) :
+    (a (6*q+s) : ℤ) = (r s + 8*cnt s : ℕ) + q * (4*cper (r s) : ℕ) := by
+  obtain ⟨t, rfl | rfl⟩ : ∃ t, q = 2*t ∨ q = 2*t+1 := ⟨q/2, by omega⟩
+  · rw [show 6*(2*t)+s = 12*t+s by omega, a_period]
+    push_cast
+    ring
+  · obtain ⟨hc, hb⟩ := table s hs
+    rw [show 6*(2*t+1)+s = 12*t+(s+6) by omega, a_period, hc]
+    have hb' := congrArg (fun x : ℕ => (x : ℤ)) hb
+    push_cast at hb' ⊢
+    nlinarith
 
-/-- Controls from the entry: a(0..14) = 0, 1, 9, 2, 3, 5, 8, 13, 21, 10, 7, 17, 16, 25, 33. -/
-example : (List.range 15).map (fun n => r n + 8 * cnt n) =
-    [0, 1, 9, 2, 3, 5, 8, 13, 21, 10, 7, 17, 16, 25, 33] := by
-  decide
+theorem recurrence : ∀ n : ℕ, 12 ≤ n → (a n : ℤ) = 2 * a (n-6) - a (n-12) := by
+  intro n hn
+  obtain ⟨q, s, hs, rfl⟩ : ∃ q s, s < 6 ∧ n = 6*(q+2)+s :=
+    ⟨n/6-2, n%6, by omega, by omega⟩
+  rw [show 6*(q+2)+s-6 = 6*(q+1)+s by omega,
+    show 6*(q+2)+s-12 = 6*q+s by omega, a_six _ _ hs, a_six _ _ hs, a_six _ _ hs]
+  push_cast
+  ring
 
 end OMA.S_oeis_a160108
 

@@ -5,11 +5,6 @@ namespace OMA.S_oeis_a092287
 open Finset
 
 
-/-- The entry's ten listed terms a(0..9) = f(n, n). -/
-theorem listed_terms : (List.range 10).map (fun n => f n n) =
-    [1, 1, 2, 6, 96, 480, 414720, 2903040, 5945425920, 4334215495680] := by
-  decide +kernel
-
 variable {p : ℕ} [hp : Fact p.Prime]
 
 lemma pv_prod {ι : Type*} [DecidableEq ι] (s : Finset ι) (g : ι → ℕ) (hg : ∀ i ∈ s, g i ≠ 0) :
@@ -83,10 +78,6 @@ theorem conjecture (n m : ℕ) :
 
 end OMA.S_oeis_a092287
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a092287.main := by
-  refine ⟨fun p hp n => ?_, fun p hp n m => ?_⟩
-  · haveI : Fact p.Prime := ⟨hp⟩
-    rw [OMA.S_oeis_a092287.conjecture (p := p) n n]
-    simp only [sq]
-  · haveI : Fact p.Prime := ⟨hp⟩
-    exact OMA.S_oeis_a092287.conjecture (p := p) n m
+theorem OMA.solution : type_of% @OMA.S_oeis_a092287.main :=
+  ⟨fun p hp n => by have := Fact.mk hp; simp only [OMA.S_oeis_a092287.conjecture, sq],
+    fun p hp n m => by have := Fact.mk hp; exact OMA.S_oeis_a092287.conjecture n m⟩

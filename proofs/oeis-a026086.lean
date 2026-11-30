@@ -101,45 +101,31 @@ lemma W_count : ∀ n y, (W n (· = y)).Finite ∧ (W n (· = y)).ncard = D n y
     obtain ⟨f1, c1⟩ := W_count n (y-1)
     obtain ⟨f2, c2⟩ := W_count n (y+1)
     obtain ⟨f3, c3⟩ := W_count n y
+    let Z := W n (fun v => 3 ≤ n ∧ v = y)
+    have hZ : Z = if 3 ≤ n then W n (· = y) else ∅ := by
+      by_cases h : 3 ≤ n <;> ext s <;> simp [Z, W, h]
+    have e : W n (fun v => y - v = 1 ∨ y - v = -1 ∨ (3 ≤ n ∧ y - v = 0)) =
+        (W n (· = y-1) ∪ W n (· = y+1)) ∪ Z := by
+      have endpoint (v : ℤ) :
+          (y - v = 1 ∨ y - v = -1 ∨ (3 ≤ n ∧ y - v = 0)) ↔
+            (v = y-1 ∨ v = y+1) ∨ (3 ≤ n ∧ v = y) := by omega
+      ext s
+      simp only [Z, W, Set.mem_ofPred_eq, Set.mem_union, endpoint]
+      tauto
+    obtain ⟨fz, cz⟩ : Z.Finite ∧ Z.ncard = (if 3 ≤ n then D n y else 0) := by
+      rw [hZ]
+      split_ifs
+      · exact ⟨f3, c3⟩
+      · simp
     have d12 : Disjoint (W n (· = y-1)) (W n (· = y+1)) := by
       rw [Set.disjoint_left]; rintro s ⟨-, a, -⟩ ⟨-, b, -⟩; omega
-    rw [W_succ, Set.ncard_image_of_injective _ inj]
-    by_cases h : 3 ≤ n
-    · have e : W n (fun v => y - v = 1 ∨ y - v = -1 ∨ (3 ≤ n ∧ y - v = 0)) =
-          (W n (· = y-1) ∪ W n (· = y+1)) ∪ W n (· = y) := by
-        ext s; simp only [W, Set.mem_ofPred_eq, Set.mem_union]
-        constructor
-        · rintro ⟨a, b, c⟩
-          rcases b with b | b | b
-          · exact Or.inl (Or.inl ⟨a, by omega, c⟩)
-          · exact Or.inl (Or.inr ⟨a, by omega, c⟩)
-          · exact Or.inr ⟨a, by omega, c⟩
-        · rintro ((⟨a, b, c⟩ | ⟨a, b, c⟩) | ⟨a, b, c⟩)
-          · exact ⟨a, by omega, c⟩
-          · exact ⟨a, by omega, c⟩
-          · exact ⟨a, by omega, c⟩
-      have d3 : Disjoint (W n (· = y-1) ∪ W n (· = y+1)) (W n (· = y)) := by
-        rw [Set.disjoint_left]; rintro s (⟨-, a, -⟩ | ⟨-, a, -⟩) ⟨-, b, -⟩ <;> omega
-      rw [e]
-      refine ⟨((f1.union f2).union f3).image _, ?_⟩
-      rw [Set.ncard_union_eq d3 (f1.union f2) f3, Set.ncard_union_eq d12 f1 f2, c1, c2, c3]
-      simp [D, h]
-    · have e : W n (fun v => y - v = 1 ∨ y - v = -1 ∨ (3 ≤ n ∧ y - v = 0)) =
-          W n (· = y-1) ∪ W n (· = y+1) := by
-        ext s; simp only [W, Set.mem_ofPred_eq, Set.mem_union]
-        constructor
-        · rintro ⟨a, b, c⟩
-          rcases b with b | b | b
-          · exact Or.inl ⟨a, by omega, c⟩
-          · exact Or.inr ⟨a, by omega, c⟩
-          · exact absurd b.1 h
-        · rintro (⟨a, b, c⟩ | ⟨a, b, c⟩)
-          · exact ⟨a, by omega, c⟩
-          · exact ⟨a, by omega, c⟩
-      rw [e]
-      refine ⟨(f1.union f2).image _, ?_⟩
-      rw [Set.ncard_union_eq d12 f1 f2, c1, c2]
-      simp [D, h]
+    have dz : Disjoint (W n (· = y-1) ∪ W n (· = y+1)) Z := by
+      rw [Set.disjoint_left]
+      rintro s (⟨-, a, -⟩ | ⟨-, a, -⟩) ⟨-, ⟨-, b⟩, -⟩ <;> omega
+    rw [W_succ, Set.ncard_image_of_injective _ inj, e]
+    refine ⟨((f1.union f2).union fz).image _, ?_⟩
+    rw [Set.ncard_union_eq dz (f1.union f2) fz, Set.ncard_union_eq d12 f1 f2, c1, c2, cz]
+    rfl
 
 lemma D_far : ∀ (n : ℕ) (y : ℤ), (n:ℤ) < |y| → D n y = 0
   | 0, y, h => by
@@ -226,12 +212,9 @@ open OMA.S_oeis_a026086 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a026086.main := by
   intro n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 8 := ⟨n - 8, by omega⟩
-  have h₀ : a (m + 8) = endpointCount (m + 5) := count_eq _
-  have h₁ : a (m + 8 - 1) = endpointCount (m + 4) := count_eq _
-  have h₂ : a (m + 8 - 2) = endpointCount (m + 3) := count_eq _
-  have h₃ : a (m + 8 - 3) = endpointCount (m + 2) := count_eq _
-  have h₄ : a (m + 8 - 4) = endpointCount (m + 1) := count_eq _
-  have h₅ : a (m + 8 - 5) = endpointCount m := count_eq _
-  rw [h₀, h₁, h₂, h₃, h₄, h₅]
+  have shift (j : ℕ) (hj : j ≤ 5) : a (m + 8 - j) = endpointCount (m + (5 - j)) := by
+    rw [show m + 8 - j = m + (5 - j) + 3 by omega, count_eq]
+  rw [show a (m + 8) = endpointCount (m + 5) from count_eq (m + 5)]
+  simp (disch := omega) only [shift, Nat.reduceSub, Nat.add_zero]
   push_cast
   linear_combination endpoint_recurrence m

@@ -1,5 +1,4 @@
 import OMAStatements.S_arxiv_2508_01163
-import Mathlib
 
 /-!
 Original Lean proof by @TheWaler (PR #6158). This revision replaces the manual
@@ -26,7 +25,7 @@ namespace OMA.Arxiv250801163Disproof
 
 open Matrix SimpleGraph OMA.S_arxiv_2508_01163
 
-private def pairOf : Fin 15 → ℕ × ℕ
+def pairOf : Fin 15 → ℕ × ℕ
   | ⟨5, _⟩ => (0, 1)
   | ⟨6, _⟩ => (0, 2)
   | ⟨7, _⟩ => (0, 3)
@@ -39,7 +38,7 @@ private def pairOf : Fin 15 → ℕ × ℕ
   | ⟨14, _⟩ => (3, 4)
   | _ => (0, 0)
 
-private def w5AdjBool (u v : Fin 15) : Bool :=
+def w5AdjBool (u v : Fin 15) : Bool :=
   if u.val < 5 then
     if v.val < 5 then
       u.val != v.val
@@ -55,10 +54,10 @@ private def w5AdjBool (u v : Fin 15) : Bool :=
       let pv := pairOf v
       pu.1 != pv.1 && pu.1 != pv.2 && pu.2 != pv.1 && pu.2 != pv.2
 
-private lemma w5AdjBool_symm : ∀ u v : Fin 15, w5AdjBool u v = true → w5AdjBool v u = true := by
+lemma w5AdjBool_symm : ∀ u v : Fin 15, w5AdjBool u v = true → w5AdjBool v u = true := by
   decide
 
-private lemma w5AdjBool_irrefl : ∀ u : Fin 15, w5AdjBool u u ≠ true := by
+lemma w5AdjBool_irrefl : ∀ u : Fin 15, w5AdjBool u u ≠ true := by
   decide
 
 def w5Graph : SimpleGraph (Fin 15) where
@@ -69,7 +68,7 @@ def w5Graph : SimpleGraph (Fin 15) where
 instance : DecidableRel w5Graph.Adj := fun u v =>
   inferInstanceAs (Decidable (w5AdjBool u v = true))
 
-private def bRows : Fin 11 → Fin 15 → ℤ
+def bRows : Fin 11 → Fin 15 → ℤ
   | ⟨0, _⟩ => ![1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
   | ⟨1, _⟩ => ![-1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
   | ⟨2, _⟩ => ![3, -3, 0, 0, 0, 0, 1, 1, 1, -1, -1, -1, 0, 0, 0]
@@ -82,66 +81,22 @@ private def bRows : Fin 11 → Fin 15 → ℤ
   | ⟨9, _⟩ => ![0, 0, 0, 0, 0, 1, -2, -1, 2, 1, 2, -4, -1, 2, 0]
   | ⟨10, _⟩ => ![0, 0, 0, 0, 0, 1, 1, -1, -1, 1, -1, -1, -1, -1, 3]
 
-private def diagVal : Fin 11 → ℤ :=
+def diagVal : Fin 11 → ℤ :=
   ![20, 10, 6, 18, 36, 60, 4, 12, 12, 36, 18]
 
-private lemma diagVal_pos (k : Fin 11) : (0 : ℝ) < (diagVal k : ℝ) := by
+lemma diagVal_pos (k : Fin 11) : (0 : ℝ) < (diagVal k : ℝ) := by
   have h : (0 : ℤ) < diagVal k := by fin_cases k <;> decide
   exact_mod_cast h
 
-private def gramInt (i j : Fin 11) : ℤ :=
-  (List.finRange 15).foldl (fun acc u =>
-    acc + bRows i u * (List.finRange 15).foldl (fun acc2 v =>
-      if w5AdjBool u v then acc2 + bRows j v else acc2) 0) 0
+def gramInt (i j : Fin 11) : ℤ :=
+  ∑ v : Fin 15, ∑ u : Fin 15, if w5AdjBool u v then bRows i u * bRows j v else 0
 
-private lemma gramInt_eq (i j : Fin 11) :
+lemma gramInt_eq (i j : Fin 11) :
     gramInt i j = if i = j then diagVal i else 0 := by
   revert i j
   decide
 
-private lemma list_foldl_add {α : Type*} (l : List α) (f : α → ℤ) (init : ℤ) :
-    l.foldl (fun acc x => acc + f x) init = init + (l.map f).sum := by
-  induction l generalizing init with
-  | nil => simp
-  | cons a t ih =>
-    simp only [List.foldl_cons, List.map_cons, List.sum_cons, ih]
-    ring
-
-private lemma list_foldl_ite {α : Type*} (l : List α) (p : α → Bool) (f : α → ℤ) (init : ℤ) :
-    l.foldl (fun acc x => if p x then acc + f x else acc) init =
-      init + (l.map (fun x => if p x then f x else 0)).sum := by
-  induction l generalizing init with
-  | nil => simp
-  | cons a t ih =>
-    simp only [List.foldl_cons, List.map_cons, List.sum_cons]
-    cases p a <;> simp [ih, add_assoc]
-
-private lemma gramInt_eq_sum (i j : Fin 11) :
-    (gramInt i j : ℝ) =
-      ∑ u : Fin 15, ∑ v : Fin 15,
-        (bRows i u : ℝ) * (w5Graph.adjMatrix ℝ u v) * (bRows j v : ℝ) := by
-  have h1 : gramInt i j =
-      ∑ u : Fin 15, bRows i u * ∑ v : Fin 15, if w5AdjBool u v then bRows j v else 0 := by
-    unfold gramInt
-    rw [list_foldl_add, zero_add]
-    have hinner : ∀ u : Fin 15,
-        (List.finRange 15).foldl (fun acc2 v => if w5AdjBool u v then acc2 + bRows j v else acc2) 0 =
-          ∑ v : Fin 15, if w5AdjBool u v then bRows j v else 0 := by
-      intro u
-      rw [list_foldl_ite, zero_add, ← Fin.sum_univ_def]
-    simp_rw [hinner]
-    rw [← Fin.sum_univ_def]
-  rw [h1]
-  push_cast
-  refine Finset.sum_congr rfl fun u _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun v _ => ?_
-  rw [SimpleGraph.adjMatrix_apply]
-  change (bRows i u : ℝ) * (if w5AdjBool u v = true then (bRows j v : ℝ) else 0) =
-    (bRows i u : ℝ) * (if w5AdjBool u v = true then (1 : ℝ) else 0) * (bRows j v : ℝ)
-  cases w5AdjBool u v <;> simp
-
-private noncomputable def liftLin : (Fin 11 → ℝ) →ₗ[ℝ] EuclideanSpace ℝ (Fin 15) where
+noncomputable def liftLin : (Fin 11 → ℝ) →ₗ[ℝ] EuclideanSpace ℝ (Fin 15) where
   toFun c := WithLp.toLp 2 (fun u => ∑ k : Fin 11, c k * (bRows k u : ℝ))
   map_add' c₁ c₂ := by
     ext u
@@ -150,19 +105,17 @@ private noncomputable def liftLin : (Fin 11 → ℝ) →ₗ[ℝ] EuclideanSpace 
     ext u
     simp [Finset.mul_sum, mul_assoc]
 
-private lemma quad_liftLin (c : Fin 11 → ℝ) :
+lemma quad_liftLin (c : Fin 11 → ℝ) :
     inner ℝ (liftLin c) (Matrix.toEuclideanLin (w5Graph.adjMatrix ℝ) (liftLin c)) =
       ∑ k : Fin 11, (diagVal k : ℝ) * (c k) ^ 2 := by
   let B : Matrix (Fin 11) (Fin 15) ℝ := fun i j => bRows i j
   have hG : B * w5Graph.adjMatrix ℝ * Bᵀ = diagonal (fun i => (diagVal i : ℝ)) := by
-    rw [Matrix.mul_assoc]
     ext i j
-    have h := congrArg (fun z : ℤ => (z : ℝ)) (gramInt_eq i j)
-    rw [gramInt_eq_sum] at h
-    change (∑ u : Fin 15, (bRows i u : ℝ) *
-      ∑ v : Fin 15, w5Graph.adjMatrix ℝ u v * (bRows j v : ℝ)) = _
-    simpa only [Finset.mul_sum, mul_assoc, Matrix.diagonal_apply,
-      Int.cast_ite, Int.cast_zero] using h
+    have h := gramInt_eq i j
+    simp only [Matrix.mul_apply, Finset.sum_mul, adjMatrix_apply, transpose_apply, mul_boole, ite_mul,
+      zero_mul]
+    simp only [B, diagonal_apply, gramInt] at h ⊢
+    exact_mod_cast h
   have hL : (liftLin c).ofLp = Bᵀ *ᵥ c := by
     ext u
     change (∑ k : Fin 11, c k * (bRows k u : ℝ)) = ∑ k : Fin 11, (bRows k u : ℝ) * c k
@@ -176,7 +129,7 @@ private lemma quad_liftLin (c : Fin 11 → ℝ) :
   intro i _
   ring
 
-private lemma quad_spectral (v : EuclideanSpace ℝ (Fin 15)) :
+lemma quad_spectral (v : EuclideanSpace ℝ (Fin 15)) :
     inner ℝ v (Matrix.toEuclideanLin (w5Graph.adjMatrix ℝ) v) =
       ∑ i : Fin 15,
         (w5Graph.isHermitian_adjMatrix ℝ).eigenvalues i *
@@ -257,27 +210,23 @@ lemma eleven_le_nPos_w5 : 11 ≤ nPos w5Graph := by
     exact Fintype.card_subtype _
   omega
 
-end OMA.Arxiv250801163Disproof
-
-theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_2508_01163.main) := by
+lemma d : ¬ (type_of% @main) := by
   intro h
-  have h15 := h 15 OMA.Arxiv250801163Disproof.w5Graph
-  have hpos : 11 ≤ OMA.S_arxiv_2508_01163.nPos OMA.Arxiv250801163Disproof.w5Graph :=
-    OMA.Arxiv250801163Disproof.eleven_le_nPos_w5
+  have h15 := h 15 w5Graph
+  have hpos := eleven_le_nPos_w5
   have hdisj : Disjoint
-      (Finset.univ.filter fun i : Fin 15 =>
-        0 < (OMA.Arxiv250801163Disproof.w5Graph.isHermitian_adjMatrix ℝ).eigenvalues i)
-      (Finset.univ.filter fun i : Fin 15 =>
-        (OMA.Arxiv250801163Disproof.w5Graph.isHermitian_adjMatrix ℝ).eigenvalues i < 0) := by
+      (Finset.univ.filter fun i : Fin 15 => 0 < (w5Graph.isHermitian_adjMatrix ℝ).eigenvalues i)
+      (Finset.univ.filter fun i : Fin 15 => (w5Graph.isHermitian_adjMatrix ℝ).eigenvalues i < 0) := by
     rw [Finset.disjoint_filter]
     intro i _ h1 h2
     linarith
-  have hsum :
-      OMA.S_arxiv_2508_01163.nPos OMA.Arxiv250801163Disproof.w5Graph +
-      OMA.S_arxiv_2508_01163.nNeg OMA.Arxiv250801163Disproof.w5Graph ≤ 15 := by
-    unfold OMA.S_arxiv_2508_01163.nPos OMA.S_arxiv_2508_01163.nNeg
+  have hsum : nPos w5Graph + nNeg w5Graph ≤ 15 := by
+    unfold nPos nNeg
     rw [← Finset.card_union_of_disjoint hdisj]
     exact le_trans (Finset.card_le_univ _) (by simp)
-  have hneg : OMA.S_arxiv_2508_01163.nNeg OMA.Arxiv250801163Disproof.w5Graph ≤ 4 := by omega
+  have hneg : nNeg w5Graph ≤ 4 := by omega
   nlinarith
 
+end OMA.Arxiv250801163Disproof
+
+theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_2508_01163.main) := OMA.Arxiv250801163Disproof.d

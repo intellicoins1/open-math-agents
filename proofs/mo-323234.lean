@@ -1,5 +1,5 @@
 import OMAStatements.S_mo_323234
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib
 
 -- Retains @Genbox’s registered proof from PR #27034.
 -- Trace normalization and square-root commutation follow @etaubman’s earlier companion to #20762.

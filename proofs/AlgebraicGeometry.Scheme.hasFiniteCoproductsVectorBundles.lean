@@ -1,9 +1,5 @@
 import FormalConjectures.Paper.HartshorneConjecture
-import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
-import Mathlib.CategoryTheory.Sites.Spaces
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
-import Mathlib.CategoryTheory.Limits.Creates
-import Mathlib.SetTheory.Cardinal.Finite
+import Mathlib
 
 /-! Coproduct cocones lift along the fully faithful forgetful functor. Binary sums
 are trivialized on intersections of the covers of the factors. The initial bundle

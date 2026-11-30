@@ -58,11 +58,6 @@ lemma N_two : N 2 = 7 * 19 * 397 * 661 := by norm_num [N, p, q, r]
 
 lemma second : Carmichael (N 2) := by
   have hN := N_two
-  have h7 : Nat.Prime 7 := by norm_num
-  have h19 : Nat.Prime 19 := by norm_num
-  have h397 : Nat.Prime 397 := by norm_num
-  have h661 : Nat.Prime 661 := by norm_num
-  have hNm : N 2 - 1 = 34901460 := by rw [hN]
   refine ⟨?_, ?_, ?_⟩
   · rw [hN]; norm_num
   · rw [hN]
@@ -70,20 +65,14 @@ lemma second : Carmichael (N 2) := by
   · intro a ha
     rw [hN] at ha
     simp only [Nat.coprime_mul_iff_right] at ha
-    rcases ha with ⟨⟨⟨ha7, ha19⟩, ha397⟩, ha661⟩
-    rw [hNm]
-    have e1 := fermat 7 a 34901460 h7 ha7 (by norm_num)
-    have e2 := fermat 19 a 34901460 h19 ha19 (by norm_num)
-    have e3 := fermat 397 a 34901460 h397 ha397 (by norm_num)
-    have e4 := fermat 661 a 34901460 h661 ha661 (by norm_num)
-    have c1 : Nat.Coprime 7 19 := by norm_num
-    have c2 : Nat.Coprime (7 * 19) 397 := by norm_num
-    have c3 : Nat.Coprime (7 * 19 * 397) 661 := by norm_num
-    have e12 := (Nat.modEq_and_modEq_iff_modEq_mul c1).mp ⟨e1, e2⟩
-    have e123 := (Nat.modEq_and_modEq_iff_modEq_mul c2).mp ⟨e12, e3⟩
-    have e1234 := (Nat.modEq_and_modEq_iff_modEq_mul c3).mp ⟨e123, e4⟩
-    rw [hN]
-    exact e1234
+    rcases ha with ⟨⟨⟨h7, h19⟩, h397⟩, h661⟩
+    rw [show N 2 - 1 = 34901460 by rw [hN], hN]
+    exact (Nat.modEq_and_modEq_iff_modEq_mul (by norm_num)).mp
+      ⟨(Nat.modEq_and_modEq_iff_modEq_mul (by norm_num)).mp
+        ⟨(Nat.modEq_and_modEq_iff_modEq_mul (by norm_num)).mp
+          ⟨fermat 7 a _ (by norm_num) h7 (by norm_num), fermat 19 a _ (by norm_num) h19 (by norm_num)⟩,
+          fermat 397 a _ (by norm_num) h397 (by norm_num)⟩,
+        fermat 661 a _ (by norm_num) h661 (by norm_num)⟩
 
 end A182416Proof
 

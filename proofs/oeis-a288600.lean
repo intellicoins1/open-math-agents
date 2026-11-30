@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a288600
 import Mathlib
 
+open OMA.S_oeis_a288600
+
 -- After the first step every word is `false` followed by blocks T, TF, TFF, and the rewriting
 -- acts on these blocks as a substitution:  T -> T,  TF -> TFF T,  TFF -> TFF TF.
 inductive OeisA288600Blk where
@@ -19,27 +21,27 @@ def oeis_a288600_phi : OeisA288600Blk → List OeisA288600Blk
   | OeisA288600Blk.b => [OeisA288600Blk.d, OeisA288600Blk.c]
   | OeisA288600Blk.d => [OeisA288600Blk.d, OeisA288600Blk.b]
 
-theorem oeis_a288600_w0 : OMA.S_oeis_a288600.rewrite [] = [] := by
-  first | rw [OMA.S_oeis_a288600.rewrite] | simp [OMA.S_oeis_a288600.rewrite]
+theorem oeis_a288600_w0 : rewrite [] = [] := by
+  first | rw [rewrite] | simp [rewrite]
 
-theorem oeis_a288600_w1 (x : Bool) : OMA.S_oeis_a288600.rewrite [x] = [x] := by
-  first | rw [OMA.S_oeis_a288600.rewrite] | simp [OMA.S_oeis_a288600.rewrite]
+theorem oeis_a288600_w1 (x : Bool) : rewrite [x] = [x] := by
+  first | rw [rewrite] | simp [rewrite]
 
-theorem oeis_a288600_w2 (w : List Bool) : OMA.S_oeis_a288600.rewrite (false :: false :: w) =
-    [false, true, false, true] ++ OMA.S_oeis_a288600.rewrite w := by
-  first | rw [OMA.S_oeis_a288600.rewrite] | simp [OMA.S_oeis_a288600.rewrite]
+theorem oeis_a288600_w2 (w : List Bool) : rewrite (false :: false :: w) =
+    [false, true, false, true] ++ rewrite w := by
+  first | rw [rewrite] | simp [rewrite]
 
-theorem oeis_a288600_w3 (w : List Bool) : OMA.S_oeis_a288600.rewrite (true :: false :: w) =
-    [true, false, false, true] ++ OMA.S_oeis_a288600.rewrite w := by
-  first | rw [OMA.S_oeis_a288600.rewrite] | simp [OMA.S_oeis_a288600.rewrite]
+theorem oeis_a288600_w3 (w : List Bool) : rewrite (true :: false :: w) =
+    [true, false, false, true] ++ rewrite w := by
+  first | rw [rewrite] | simp [rewrite]
 
-theorem oeis_a288600_w4 (w : List Bool) : OMA.S_oeis_a288600.rewrite (false :: true :: w) =
-    false :: OMA.S_oeis_a288600.rewrite (true :: w) := by
-  first | rw [OMA.S_oeis_a288600.rewrite] | simp [OMA.S_oeis_a288600.rewrite]
+theorem oeis_a288600_w4 (w : List Bool) : rewrite (false :: true :: w) =
+    false :: rewrite (true :: w) := by
+  first | rw [rewrite] | simp [rewrite]
 
-theorem oeis_a288600_w5 (w : List Bool) : OMA.S_oeis_a288600.rewrite (true :: true :: w) =
-    true :: OMA.S_oeis_a288600.rewrite (true :: w) := by
-  first | rw [OMA.S_oeis_a288600.rewrite] | simp [OMA.S_oeis_a288600.rewrite]
+theorem oeis_a288600_w5 (w : List Bool) : rewrite (true :: true :: w) =
+    true :: rewrite (true :: w) := by
+  first | rw [rewrite] | simp [rewrite]
 
 theorem oeis_a288600_head (y : OeisA288600Blk) (s : List OeisA288600Blk) :
     ∃ w, oeis_a288600_render (y :: s) = true :: w := by
@@ -47,7 +49,7 @@ theorem oeis_a288600_head (y : OeisA288600Blk) (s : List OeisA288600Blk) :
 
 -- Rewriting a concatenation of blocks applies the substitution block by block.
 theorem oeis_a288600_rw (bs : List OeisA288600Blk) :
-    OMA.S_oeis_a288600.rewrite (oeis_a288600_render bs) =
+    rewrite (oeis_a288600_render bs) =
       oeis_a288600_render (bs.flatMap oeis_a288600_phi) := by
   induction bs with
   | nil => exact oeis_a288600_w0
@@ -75,7 +77,7 @@ theorem oeis_a288600_rw (bs : List OeisA288600Blk) :
     | d =>
       cases r with
       | nil =>
-        show OMA.S_oeis_a288600.rewrite [true, false, false] = [true, false, false, true, false]
+        show rewrite [true, false, false] = [true, false, false, true, false]
         rw [oeis_a288600_w3, oeis_a288600_w1]
         rfl
       | cons y r' =>
@@ -90,7 +92,7 @@ theorem oeis_a288600_rw (bs : List OeisA288600Blk) :
         rfl
 
 theorem oeis_a288600_rwF (bs : List OeisA288600Blk) :
-    OMA.S_oeis_a288600.rewrite (false :: oeis_a288600_render bs) =
+    rewrite (false :: oeis_a288600_render bs) =
       false :: oeis_a288600_render (bs.flatMap oeis_a288600_phi) := by
   cases bs with
   | nil => exact oeis_a288600_w1 false
@@ -177,19 +179,19 @@ def oeis_a288600_blocks : ℕ → List OeisA288600Blk
   | n + 1 => (oeis_a288600_blocks n).flatMap oeis_a288600_phi
 
 theorem oeis_a288600_word (n : ℕ) :
-    OMA.S_oeis_a288600.word (n + 1) = false :: oeis_a288600_render (oeis_a288600_blocks n) := by
+    word (n + 1) = false :: oeis_a288600_render (oeis_a288600_blocks n) := by
   induction n with
   | zero =>
-    show OMA.S_oeis_a288600.rewrite [false, false] = [false, true, false, true]
+    show rewrite [false, false] = [false, true, false, true]
     rw [oeis_a288600_w2, oeis_a288600_w0]
     rfl
   | succ n ih =>
-    show OMA.S_oeis_a288600.rewrite (OMA.S_oeis_a288600.word (n + 1)) = _
+    show rewrite (word (n + 1)) = _
     rw [ih, oeis_a288600_rwF]
     rfl
 
 theorem oeis_a288600_wlen (n : ℕ) :
-    (OMA.S_oeis_a288600.word (n + 1)).length = 1 + oeis_a288600_len (oeis_a288600_blocks n) := by
+    (word (n + 1)).length = 1 + oeis_a288600_len (oeis_a288600_blocks n) := by
   rw [oeis_a288600_word, List.length_cons, oeis_a288600_len_render]
   omega
 
@@ -212,16 +214,16 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a288600.main := by
     match n, ih with
     | 0, _ => rfl
     | 1, _ =>
-      have r1 : OMA.S_oeis_a288600.reference 1 = 4 := rfl
+      have r1 : reference 1 = 4 := rfl
       rw [oeis_a288600_wlen 0, r1]
       omega
     | 2, _ =>
-      have r2 : OMA.S_oeis_a288600.reference 2 = 6 := rfl
+      have r2 : reference 2 = 6 := rfl
       have a1 : oeis_a288600_len (oeis_a288600_blocks 1) = oeis_a288600_len (oeis_a288600_blocks 0) + 2 * oeis_a288600_t (oeis_a288600_blocks 0) := hL 0
       rw [oeis_a288600_wlen 1, r2]
       omega
     | 3, _ =>
-      have r3 : OMA.S_oeis_a288600.reference 3 = 8 := rfl
+      have r3 : reference 3 = 8 := rfl
       have a1 : oeis_a288600_len (oeis_a288600_blocks 1) = oeis_a288600_len (oeis_a288600_blocks 0) + 2 * oeis_a288600_t (oeis_a288600_blocks 0) := hL 0
       have a2 : oeis_a288600_len (oeis_a288600_blocks 2) = oeis_a288600_len (oeis_a288600_blocks 1) + 2 * oeis_a288600_t (oeis_a288600_blocks 1) := hL 1
       have a3 : oeis_a288600_t (oeis_a288600_blocks 1) = oeis_a288600_t (oeis_a288600_blocks 0) + oeis_a288600_dd (oeis_a288600_blocks 0) := hT 0
@@ -230,8 +232,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a288600.main := by
     | k + 4, ih =>
       have i3 := ih (k + 3) (by omega)
       have i1 := ih (k + 1) (by omega)
-      have rr : OMA.S_oeis_a288600.reference (k + 4) =
-          2 * OMA.S_oeis_a288600.reference (k + 3) - OMA.S_oeis_a288600.reference (k + 1) := rfl
+      have rr : reference (k + 4) =
+          2 * reference (k + 3) - reference (k + 1) := rfl
       rw [oeis_a288600_wlen (k + 2)] at i3
       rw [oeis_a288600_wlen k] at i1
       rw [oeis_a288600_wlen (k + 3), rr, ← i3, ← i1]

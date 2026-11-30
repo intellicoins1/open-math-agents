@@ -1,8 +1,5 @@
 import OMAStatements.S_oeis_a291897
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Rat.Lemmas
-import Mathlib.RingTheory.Coprime.Lemmas
-import Mathlib.Tactic.Positivity
+import Mathlib
 
 /-! The arithmetic used in the centered expansion of the Euler polynomial. -/
 

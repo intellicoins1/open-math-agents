@@ -46,56 +46,11 @@ theorem parity (n : ℕ) (hn : 1 < n) (hr : ∃ t, x n t = 1) :
       have hxT1 := not_n n hn hr (T + 1) (by omega) hTS
       by_cases hc : ((x n (T + 1) : ℤ) - n) * ((x n T : ℤ) - n) < 0
       · rw [if_pos hc, Finset.card_insert_of_notMem (by simp)]
-        have hside : (x n (T + 1) < n ↔ ¬ x n T < n) := by
-          constructor
-          · intro h1 h2
-            have : (0 : ℤ) < ((x n (T + 1) : ℤ) - n) * ((x n T : ℤ) - n) := by
-              apply mul_pos_of_neg_of_neg <;> push_cast <;> omega
-            linarith
-          · intro h2
-            by_contra h1
-            have a1 : (n : ℤ) < x n (T + 1) := by
-              have : x n (T + 1) ≠ n := hxT1
-              omega
-            have a2 : (n : ℤ) < x n T := by
-              have : x n T ≠ n := hxT
-              omega
-            have : (0 : ℤ) < ((x n (T + 1) : ℤ) - n) * ((x n T : ℤ) - n) := by
-              apply mul_pos <;> linarith
-            linarith
-        by_cases hq : (x n T < n ↔ x n 1 < n)
-        · rw [if_pos hq] at ih'
-          rw [if_neg (by tauto)]
-          omega
-        · rw [if_neg hq] at ih'
-          rw [if_pos (by tauto)]
-          omega
+        rw [mul_neg_iff] at hc
+        split_ifs at ih' <;> split_ifs <;> omega
       · rw [if_neg hc]
-        have hside : (x n (T + 1) < n ↔ x n T < n) := by
-          constructor
-          · intro h1
-            by_contra h2
-            have a2 : (n : ℤ) < x n T := by
-              have : x n T ≠ n := hxT
-              omega
-            have : ((x n (T + 1) : ℤ) - n) * ((x n T : ℤ) - n) < 0 := by
-              apply mul_neg_of_neg_of_pos <;> push_cast <;> omega
-            exact hc this
-          · intro h2
-            by_contra h1
-            have a1 : (n : ℤ) < x n (T + 1) := by
-              have : x n (T + 1) ≠ n := hxT1
-              omega
-            have : ((x n (T + 1) : ℤ) - n) * ((x n T : ℤ) - n) < 0 := by
-              apply mul_neg_of_pos_of_neg <;> push_cast <;> omega
-            exact hc this
-        by_cases hq : (x n T < n ↔ x n 1 < n)
-        · rw [if_pos hq] at ih'
-          rw [if_pos (by tauto)]
-          exact ih'
-        · rw [if_neg hq] at ih'
-          rw [if_neg (by tauto)]
-          exact ih'
+        rw [mul_neg_iff] at hc
+        split_ifs at ih' <;> split_ifs <;> omega
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a304030.main := by
   intro hC n hn

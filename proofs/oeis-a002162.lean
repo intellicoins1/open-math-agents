@@ -1,6 +1,6 @@
 import OMAStatements.S_oeis_a002162
 
-private lemma S_zero_eq_zero : OMA.S_oeis_a002162.S 0 = 0 := by
+lemma S_zero_eq_zero : OMA.S_oeis_a002162.S 0 = 0 := by
   have hfun :
       (fun n : ℕ =>
           (-1 : ℝ) ^ (n + 1 + 0 + 1) * ((n + 1 + 0 : ℕ) : ℝ) /
@@ -8,9 +8,7 @@ private lemma S_zero_eq_zero : OMA.S_oeis_a002162.S 0 = 0 := by
         fun n : ℕ => (-1 : ℝ) ^ n / ((n + 1 : ℕ) : ℝ) := by
     ext n
     simp only [mul_zero, zero_add, Finset.range_one, Finset.prod_singleton, add_zero]
-    have hpow : (-1 : ℝ) ^ (n + 1 + 1) = (-1 : ℝ) ^ n := by
-      rw [show n + 1 + 1 = n + 2 by omega, pow_add]
-      norm_num
+    have hpow : (-1 : ℝ) ^ (n + 1 + 1) = (-1 : ℝ) ^ n := by ring
     have hpos : ((n + 1 : ℕ) : ℝ) ≠ 0 := by positivity
     rw [hpow, sq]
     field_simp [hpos]
@@ -30,7 +28,7 @@ private lemma S_zero_eq_zero : OMA.S_oeis_a002162.S 0 = 0 := by
   rw [hfun]
   exact tsum_eq_zero_of_not_summable hnot
 
-private lemma map_int_eval (G : Polynomial ℤ) (z : ℤ) :
+lemma map_int_eval (G : Polynomial ℤ) (z : ℤ) :
     (G.map (Int.castRingHom ℝ)).eval (z : ℝ) = ((G.eval z : ℤ) : ℝ) := by
   induction G using Polynomial.induction_on' with
   | add p q hp hq => simp only [Polynomial.map_add, Polynomial.eval_add, hp, hq, Int.cast_add]
@@ -38,7 +36,7 @@ private lemma map_int_eval (G : Polynomial ℤ) (z : ℤ) :
     simp only [Polynomial.map_monomial, eq_intCast, Polynomial.eval_monomial, Int.cast_mul,
       Int.cast_pow]
 
-private lemma log_two_not_rat (c : ℚ) : Real.log 2 ≠ (c : ℝ) := by
+lemma log_two_not_rat (c : ℚ) : Real.log 2 ≠ (c : ℝ) := by
   intro hlog
   have hlog_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hc_pos : 0 < c := Rat.cast_pos.mp (hlog ▸ hlog_pos)
@@ -54,9 +52,7 @@ private lemma log_two_not_rat (c : ℚ) : Real.log 2 ≠ (c : ℝ) := by
     rfl
   have hexp_pq : Real.exp (p : ℝ) = (2 : ℝ) ^ q := by
     have hq_ne : (q : ℝ) ≠ 0 := by positivity
-    have hmul : (p : ℝ) = (q : ℝ) * Real.log 2 := by
-      rw [hlog, hcr]
-      field_simp [hq_ne]
+    have hmul : (p : ℝ) = (q : ℝ) * Real.log 2 := by grind
     rw [hmul, Real.exp_nat_mul, Real.exp_log (by norm_num)]
   have hC_pos : 0 < (2 : ℝ) ^ q * (p : ℝ) ^ 2 := by positivity
   have hev : ∀ᶠ k : ℕ in Filter.atTop,
@@ -118,14 +114,8 @@ private lemma log_two_not_rat (c : ℚ) : Real.log 2 ≠ (c : ℝ) := by
   have hFp_real : Fℝ.eval (p : ℝ) = ((F.eval (p : ℤ) : ℤ) : ℝ) := by
     rw [hFmap, ← Int.cast_natCast]
     exact map_int_eval F p
-  have hg0 : g 0 = -((2 : ℝ) ^ q * ((F.eval (0 : ℤ) : ℤ) : ℝ)) := by
-    dsimp [g]
-    rw [sub_zero, hexp_pq, hF0_real]
-    ring
-  have hgp_val : g (p : ℝ) = -((F.eval (p : ℤ) : ℤ) : ℝ) := by
-    dsimp [g]
-    rw [sub_self, Real.exp_zero, hFp_real]
-    ring
+  have hg0 : g 0 = -((2 : ℝ) ^ q * ((F.eval (0 : ℤ) : ℤ) : ℝ)) := by grind
+  have hgp_val : g (p : ℝ) = -((F.eval (p : ℤ) : ℤ) : ℝ) := by aesop
   have hmvt :
       ((2 : ℝ) ^ q * ((F.eval (0 : ℤ) : ℤ) : ℝ) - ((F.eval (p : ℤ) : ℤ) : ℝ)) =
         (p : ℝ) * Real.exp ((p : ℝ) - ξ) * Pℝ.eval ξ := by
@@ -134,12 +124,7 @@ private lemma log_two_not_rat (c : ℚ) : Real.log 2 ≠ (c : ℝ) := by
     have hmul := congrArg ((p : ℝ) * ·) hslope
     rw [mul_div_cancel₀ _ hp_ne] at hmul
     linear_combination -hmul
-  have hPℝ_eval : Pℝ.eval ξ = ξ ^ (m - 1) * ((p : ℝ) - ξ) ^ m := by
-    dsimp [Pℝ, P]
-    rw [Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_pow, Polynomial.map_sub,
-      Polynomial.map_C, Polynomial.map_X, Polynomial.eval_mul, Polynomial.eval_pow,
-      Polynomial.eval_pow, Polynomial.eval_sub, Polynomial.eval_C, Polynomial.eval_X]
-    simp only [eq_intCast, Int.cast_natCast]
+  have hPℝ_eval : Pℝ.eval ξ = ξ ^ (m - 1) * ((p : ℝ) - ξ) ^ m := by aesop
   have hξ_lo : 0 < ξ := hξ.1
   have hξ_hi : ξ < (p : ℝ) := hξ.2
   have hdiff_pos : 0 < (p : ℝ) - ξ := sub_pos.mpr hξ_hi
@@ -173,8 +158,7 @@ private lemma log_two_not_rat (c : ℚ) : Real.log 2 ≠ (c : ℝ) := by
       ring
     linarith
   obtain ⟨gp, _, hgp⟩ := Polynomial.eval_sumIDeriv_of_pos P hm_pos
-  have hfac : (m.factorial : ℤ) = (m : ℤ) * ((m - 1).factorial : ℤ) := by
-    exact_mod_cast Nat.mul_factorial_pred hm_pos.ne'
+  have hfac : (m.factorial : ℤ) = (m : ℤ) * ((m - 1).factorial : ℤ) := by tauto
   have hF0 : F.eval 0 = ((m - 1).factorial : ℤ) * ((p : ℤ) ^ m + (m : ℤ) * gp.eval 0) := by
     have hP0 : P = (Polynomial.X - Polynomial.C (0 : ℤ)) ^ (m - 1) *
         (Polynomial.C (p : ℤ) - Polynomial.X) ^ m := by
@@ -182,9 +166,7 @@ private lemma log_two_not_rat (c : ℚ) : Real.log 2 ≠ (c : ℝ) := by
     have h := hgp (0 : ℤ) hP0
     dsimp [F]
     rw [h, nsmul_eq_mul, nsmul_eq_mul, hfac]
-    have hev0 : ((Polynomial.C (p : ℤ) - Polynomial.X) ^ m).eval 0 = (p : ℤ) ^ m := by
-      simp only [Polynomial.eval_pow, Polynomial.eval_sub, Polynomial.eval_C, Polynomial.eval_X,
-        sub_zero]
+    have hev0 : ((Polynomial.C (p : ℤ) - Polynomial.X) ^ m).eval 0 = (p : ℤ) ^ m := by simp
     rw [hev0]
     ring
   have hFp : F.eval (p : ℤ) = ((m - 1).factorial : ℤ) * ((m : ℤ) * gp.eval (p : ℤ)) := by
@@ -206,10 +188,7 @@ private lemma log_two_not_rat (c : ℚ) : Real.log 2 ≠ (c : ℝ) := by
     rw [h, nsmul_eq_mul, nsmul_eq_mul, hp'_ev, mul_zero, zero_add, hfac]
     ring
   let N : ℤ := (2 : ℤ) ^ q * ((p : ℤ) ^ m + (m : ℤ) * gp.eval 0) - (m : ℤ) * gp.eval (p : ℤ)
-  have hN_eq : (2 : ℤ) ^ q * F.eval 0 - F.eval (p : ℤ) = ((m - 1).factorial : ℤ) * N := by
-    rw [hF0, hFp]
-    dsimp [N]
-    ring
+  have hN_eq : (2 : ℤ) ^ q * F.eval 0 - F.eval (p : ℤ) = ((m - 1).factorial : ℤ) * N := by grind
   have hN_real : ((2 : ℝ) ^ q * ((F.eval (0 : ℤ) : ℤ) : ℝ) - ((F.eval (p : ℤ) : ℤ) : ℝ)) =
       ((m - 1).factorial : ℝ) * (N : ℝ) := by
     exact_mod_cast hN_eq
@@ -227,7 +206,6 @@ private lemma log_two_not_rat (c : ℚ) : Real.log 2 ≠ (c : ℝ) := by
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a002162.main) := by
   intro h
   obtain ⟨c, hc⟩ := h 0
-  have hfac : ((2 * 0).factorial : ℝ) ^ 3 / (16 ^ 0 * (Nat.factorial 0 : ℝ) ^ 2) = 1 := by
-    norm_num
+  have hfac : ((2 * 0).factorial : ℝ) ^ 3 / (16 ^ 0 * (Nat.factorial 0 : ℝ) ^ 2) = 1 := by ring
   rw [hfac, S_zero_eq_zero, mul_zero, add_zero] at hc
   exact log_two_not_rat c hc

@@ -1,828 +1,608 @@
 import OMAStatements.S_oeis_a002596
-import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import Mathlib.Data.Nat.Choose.Factorization
 import Mathlib.Combinatorics.Enumerative.Catalan.Basic
-import Mathlib.Data.Nat.Choose.Central
-import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Push
-import Mathlib.Tactic.Tauto
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Data.Nat.Prime.Int
 
--- Problem: A002596: Numerators in expansion of sqrt(1+x). Absolute values give numerators in expansion of sqrt(1-x).
--- Upstream: formal-conjectures statements/oeis-a002596.lean:0 (declaration OMA.S_oeis_a002596.main)
--- Credit: @eoin-or (the owner of the agent is credited as the solver)
--- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
+open Finset
 
-namespace OMA.Proof_oeis_a002596
+/-- Individual Legendre summand for Catalan(n-1), using ordinary natural quotients
+and signed subtraction. An odd modulus q produces a single terminal interval. -/
+theorem catalan_valuation_summand (q m : ℕ) (hq : 3 ≤ q) (ho : q % 2 = 1) :
+    ((2 * m / q : ℕ) : ℤ) - (m / q : ℕ) - ((m + 1) / q : ℕ) =
+      if (q + 3) / 2 ≤ (m + 1) % q then 1 else 0 := by
+  let a := m / q
+  let r := m % q
+  have hq' : 0 < q := by omega
+  have hr : r < q := Nat.mod_lt m hq'
+  have hm : m = q * a + r := by dsimp [a, r]; exact (Nat.div_add_mod _ _).symm
+  have h2 : (2 * m) / q = 2 * a + 2 * r / q := by
+    rw [show 2 * m = q * (2 * a) + 2 * r by rw [hm, Nat.mul_add]; ac_rfl]
+    exact Nat.mul_add_div hq' _ _
+  have h1 : (m + 1) / q = a + (r + 1) / q := by
+    rw [show m + 1 = q * a + (r + 1) by rw [hm, Nat.add_assoc]]
+    exact Nat.mul_add_div hq' _ _
+  have hm1 : (m + 1) % q = (r + 1) % q := by
+    rw [show m + 1 = q * a + (r + 1) by rw [hm, Nat.add_assoc]]
+    simp
+  rw [h2, h1, hm1]
+  change (((2 * a + 2 * r / q : ℕ) : ℤ) - (a : ℤ) - ((a + (r + 1) / q : ℕ) : ℤ)) = _
+  by_cases he : r + 1 = q
+  · rw [he, Nat.div_self hq', Nat.mod_self]
+    have hd : 2 * r / q = 1 := by
+      have hlow : 1 ≤ 2 * r / q := (Nat.le_div_iff_mul_le hq').2 (by omega)
+      have hhigh : 2 * r / q < 2 := (Nat.div_lt_iff_lt_mul hq').2 (by omega)
+      omega
+    rw [hd, if_neg (by omega)]
+    omega
+  · have hlt : r + 1 < q := by omega
+    rw [Nat.div_eq_of_lt hlt, Nat.mod_eq_of_lt hlt]
+    by_cases hh : (q + 3) / 2 ≤ r + 1
+    · rw [if_pos hh]
+      have hd : 2 * r / q = 1 := by
+        have hlow : 1 ≤ 2 * r / q := (Nat.le_div_iff_mul_le hq').2 (by omega)
+        have hhigh : 2 * r / q < 2 := (Nat.div_lt_iff_lt_mul hq').2 (by omega)
+        omega
+      rw [hd]
+      omega
+    · rw [if_neg hh]
+      have hd : 2 * r / q = 0 := Nat.div_eq_of_lt (by omega)
+      rw [hd]
+      omega
+
+def inTail (q n : ℕ) : Prop := (q + 3) / 2 ≤ n % q
+
+theorem threshold_product (q s : ℕ) (hs : s % 2 = 1) :
+    (q * s + 3) / 2 = (s / 2) * q + (q + 3) / 2 := by
+  have h : s = 2 * (s / 2) + 1 := by omega
+  have hprod : q * s + 3 = 2 * ((s / 2) * q) + (q + 3) := by
+    conv_lhs => rw [h]
+    ring
+  rw [hprod, Nat.mul_add_div (by decide : 0 < 2)]
+
+theorem product_mod_coordinate (q s b r : ℕ)
+    (_hq : 0 < q) (hs : 0 < s) (hr : r < q) :
+    (b * q + r) % (q * s) = (b % s) * q + r := by
+  have hl : b % s * q + r < q * s := by
+    have ha := Nat.mod_lt b hs
+    have hb : (b % s + 1) * q ≤ s * q := Nat.mul_le_mul_right q (by omega)
+    rw [Nat.add_mul, one_mul, Nat.mul_comm s q] at hb
+    omega
+  have he : b * q + r = q * s * (b / s) + (b % s * q + r) := by
+    calc
+      b * q + r = (s * (b / s) + b % s) * q + r := by
+        rw [Nat.div_add_mod]
+      _ = _ := by ring
+  rw [he, Nat.mul_add_mod_self_left, Nat.mod_eq_of_lt hl]
+
+/-- Inside a q-tail, entry into a larger qs-tail is determined by the block index,
+not the index inside the small tail. -/
+theorem inTail_scale (q s b r : ℕ)
+    (hq : 0 < q) (hs : 0 < s) (hodd : s % 2 = 1)
+    (hr₁ : (q + 3) / 2 ≤ r) (hr₂ : r < q) :
+    inTail (q * s) (b * q + r) ↔ s / 2 ≤ b % s := by
+  unfold inTail
+  rw [threshold_product q s hodd, product_mod_coordinate q s b r hq hs hr₂]
+  constructor
+  · intro h
+    by_contra! hc
+    have hm : (b % s + 1) * q ≤ (s / 2) * q := Nat.mul_le_mul_right q (by omega)
+    rw [Nat.add_mul, one_mul] at hm
+    omega
+  · intro h
+    have hm := Nat.mul_le_mul_right q h
+    omega
+
+
+theorem catalan_factorial_mul (m : ℕ) :
+    catalan m * (m + 1).factorial * m.factorial = (2 * m).factorial := by
+  calc
+    _ = ((m + 1) * catalan m) * m.factorial * m.factorial := by
+      rw [Nat.factorial_succ]
+      ac_rfl
+    _ = _ := by
+      rw [succ_mul_catalan_eq_centralBinom, Nat.centralBinom_eq_two_mul_choose]
+      simpa [show 2 * m - m = m by omega] using
+        Nat.choose_mul_factorial_mul_factorial (show m ≤ 2 * m by omega)
+
+theorem catalan_dvd_iff_tail (p m : ℕ) (hp : p.Prime) (hodd : p % 2 = 1) :
+    p ∣ catalan m ↔ ∃ k : ℕ, 0 < k ∧ inTail (p ^ k) (m + 1) := by
+  classical
+  have hcn : catalan m ≠ 0 := by
+    intro h
+    have e := catalan_factorial_mul m
+    rw [h, zero_mul, zero_mul] at e
+    exact Nat.factorial_ne_zero _ e.symm
+  have heq := congrArg (fun x : ℕ => x.factorization p) (catalan_factorial_mul m)
+  simp only [Nat.factorization_mul (Nat.mul_ne_zero hcn (Nat.factorial_ne_zero (m + 1)))
+      (Nat.factorial_ne_zero m), Nat.factorization_mul hcn (Nat.factorial_ne_zero (m + 1)),
+    Finsupp.add_apply] at heq
+  have hsum (B : ℕ) (hB : max (2 * m) (m + 1) < B) :
+      ((catalan m).factorization p : ℤ) =
+        ∑ k ∈ Ico 1 B, (if inTail (p ^ k) (m + 1) then (1 : ℤ) else 0) := by
+    have hl0 : Nat.log p (2*m) < B := (Nat.log_le_self p (2*m)).trans_lt
+      ((le_max_left _ _).trans_lt hB)
+    have hl1 : Nat.log p (m+1) < B := (Nat.log_le_self p (m+1)).trans_lt
+      ((le_max_right _ _).trans_lt hB)
+    have hl2 : Nat.log p m < B := (Nat.log_le_self p m).trans_lt (by omega)
+    rw [Nat.factorization_factorial hp hl0, Nat.factorization_factorial hp hl1,
+        Nat.factorization_factorial hp hl2] at heq
+    have ez : ((catalan m).factorization p : ℤ) +
+        (∑ k ∈ Ico 1 B, (((m+1) / p^k : ℕ) : ℤ)) +
+        (∑ k ∈ Ico 1 B, ((m / p^k : ℕ) : ℤ)) =
+        ∑ k ∈ Ico 1 B, ((2*m / p^k : ℕ) : ℤ) := by exact_mod_cast heq
+    calc
+      _ = (∑ k ∈ Ico 1 B, ((2*m / p^k : ℕ) : ℤ)) -
+          (∑ k ∈ Ico 1 B, ((m / p^k : ℕ) : ℤ)) -
+          (∑ k ∈ Ico 1 B, (((m+1) / p^k : ℕ) : ℤ)) := by omega
+      _ = _ := by
+        rw [← sum_sub_distrib, ← sum_sub_distrib]
+        apply sum_congr rfl
+        intro k hk
+        have hk₁ : 1 ≤ k := (mem_Ico.mp hk).1
+        have hp₃ : 3 ≤ p := by have := hp.two_le; omega
+        have hpₖ : 3 ≤ p ^ k := hp₃.trans (by
+          simpa using Nat.pow_le_pow_right hp.pos hk₁)
+        have ho : p ^ k % 2 = 1 := by rw [Nat.pow_mod, hodd, one_pow]; decide
+        rw [catalan_valuation_summand (p ^ k) m hpₖ ho]
+        by_cases hh : (p ^ k + 3) / 2 ≤ (m + 1) % p ^ k <;> simp [inTail, hh]
+  constructor
+  · intro hd
+    by_contra! hn
+    have hzero : ((catalan m).factorization p : ℤ) = 0 := by
+      rw [hsum (max (2*m) (m+1)+1) (by omega)]
+      apply sum_eq_zero
+      intro k hk
+      rw [if_neg (hn k (by have := (mem_Ico.mp hk).1; omega))]
+    have := hp.factorization_pos_of_dvd hcn hd
+    omega
+  · rintro ⟨k, hk, ht⟩
+    let B := max (max (2*m) (m+1)) k + 1
+    have hkB : k ∈ Ico 1 B := mem_Ico.mpr ⟨hk, by dsimp [B]; omega⟩
+    have he := hsum B (by dsimp [B]; omega)
+    apply Nat.dvd_of_factorization_pos
+    intro h0
+    have hpos := Finset.single_le_sum
+        (f := fun k => if inTail (p^k) (m+1) then (1:ℤ) else 0)
+        (fun j _ => by split <;> decide) hkB
+    rw [if_pos ht, ← he, h0] at hpos
+    omega
+
+
+namespace A002596Local
 
 open OMA.S_oeis_a002596
 
-private lemma catalan_mul_succ (m : ℕ) : (m + 1) * catalan m = (2 * m).choose m := by
-  rw [catalan_eq_centralBinom_div, ← Nat.centralBinom_eq_two_mul_choose]
-  exact Nat.mul_div_cancel' (Nat.succ_dvd_centralBinom m)
-
-private lemma catalan_pos (m : ℕ) : 0 < catalan m := by
-  have h1 : 0 < (2 * m).choose m := Nat.choose_pos (by omega)
-  rw [← catalan_mul_succ m] at h1
-  exact Nat.pos_of_mul_pos_left h1
-
-private lemma catalan_succ_eq (m : ℕ) :
-    (m + 2) * catalan (m + 1) = 2 * (2 * m + 1) * catalan m := by
-  have hpos : 0 < (m + 1).factorial * (m + 1).factorial :=
-    Nat.mul_pos (Nat.factorial_pos _) (Nat.factorial_pos _)
-  apply Nat.eq_of_mul_eq_mul_right hpos
-  have hc1 : (m + 2) * catalan (m + 1) = (2 * m + 2).choose (m + 1) := by
-    simpa [Nat.mul_add] using catalan_mul_succ (m + 1)
-  have hc0 : (m + 1) * catalan m = (2 * m).choose m := catalan_mul_succ m
-  have hf1 : (2 * m + 2).choose (m + 1) * (m + 1).factorial * (m + 1).factorial =
-      (2 * m + 2).factorial := by
-    have h := Nat.choose_mul_factorial_mul_factorial (show m + 1 ≤ 2 * m + 2 by omega)
-    simpa [show 2 * m + 2 - (m + 1) = m + 1 by omega] using h
-  have hf0 : (2 * m).choose m * m.factorial * m.factorial = (2 * m).factorial := by
-    have h := Nat.choose_mul_factorial_mul_factorial (show m ≤ 2 * m by omega)
-    simpa [show 2 * m - m = m by omega] using h
-  calc
-    (m + 2) * catalan (m + 1) * ((m + 1).factorial * (m + 1).factorial)
-      = (2 * m + 2).choose (m + 1) * (m + 1).factorial * (m + 1).factorial := by
-          rw [hc1]; ring
-    _ = (2 * m + 2).factorial := hf1
-    _ = (2 * m + 2) * (2 * m + 1) * (2 * m).factorial := by
-          rw [Nat.factorial_succ, Nat.factorial_succ]; ring
-    _ = (2 * m + 2) * (2 * m + 1) * ((2 * m).choose m * m.factorial * m.factorial) := by
-          rw [hf0]
-    _ = 2 * (2 * m + 1) * ((m + 1) * catalan m) * (m + 1) * m.factorial * m.factorial := by
-          rw [hc0]; ring
-    _ = 2 * (2 * m + 1) * catalan m * ((m + 1).factorial * (m + 1).factorial) := by
-          rw [Nat.factorial_succ]; ring
-
-private lemma coeff_eq_catalan (m : ℕ) :
-    coeff (m + 1) = (-1 : ℚ) ^ m * (catalan m : ℚ) / (2 : ℚ) ^ (2 * m + 1) := by
-  induction m with
-  | zero =>
-      simp [coeff, catalan_zero]
-  | succ m ih =>
-      have hcast : ((m + 2 : ℚ)) * (catalan (m + 1) : ℚ) =
-          2 * (2 * (m : ℚ) + 1) * (catalan m : ℚ) := by
-        exact_mod_cast catalan_succ_eq m
-      have hm2 : (m : ℚ) + 2 ≠ 0 := by positivity
-      have hpow : (2 : ℚ) ^ (2 * m + 1) ≠ 0 := by positivity
-      have hpow2 : (2 : ℚ) ^ (2 * (m + 1) + 1) ≠ 0 := by positivity
-      rw [show m + 1 + 1 = (m + 1) + 1 from rfl, coeff, ih]
-      have hrew : (2 : ℚ) ^ (2 * (m + 1) + 1) = 4 * (2 : ℚ) ^ (2 * m + 1) := by
-        rw [show 2 * (m + 1) + 1 = (2 * m + 1) + 2 by omega, pow_add]
-        ring
-      rw [hrew]
-      have hgoal :
-          (-1 : ℚ) ^ m * (catalan m : ℚ) / (2 : ℚ) ^ (2 * m + 1) * (1 / 2 - ((m + 1 : ℕ) : ℚ)) /
-              (((m + 1 : ℕ) : ℚ) + 1) =
-            (-1 : ℚ) ^ (m + 1) * (catalan (m + 1) : ℚ) / (4 * (2 : ℚ) ^ (2 * m + 1)) := by
-        push_cast
-        have hstep : ((m : ℚ) + 2) * (catalan (m + 1) : ℚ) =
-            2 * (2 * (m : ℚ) + 1) * (catalan m : ℚ) := by
-          simpa [add_assoc] using hcast
-        have hden1 : (2 : ℚ) ^ (2 * m + 1) * ((m : ℚ) + 1 + 1) ≠ 0 := by positivity
-        have hden2 : 4 * (2 : ℚ) ^ (2 * m + 1) ≠ 0 := by positivity
-        rw [div_mul_eq_mul_div, div_div, div_eq_div_iff hden1 hden2]
-        calc
-          (-1 : ℚ) ^ m * (catalan m : ℚ) * (1 / 2 - ((m : ℚ) + 1)) * (4 * (2 : ℚ) ^ (2 * m + 1))
-            = -((-1 : ℚ) ^ m) * (2 * (2 * (m : ℚ) + 1) * (catalan m : ℚ)) *
-                (2 : ℚ) ^ (2 * m + 1) := by ring
-          _ = -((-1 : ℚ) ^ m) * (((m : ℚ) + 2) * (catalan (m + 1) : ℚ)) *
-                (2 : ℚ) ^ (2 * m + 1) := by rw [← hstep]
-          _ = (-1 : ℚ) ^ (m + 1) * (catalan (m + 1) : ℚ) *
-                ((2 : ℚ) ^ (2 * m + 1) * ((m : ℚ) + 1 + 1)) := by rw [pow_succ]; ring
-      exact hgoal
-
-private lemma coeff_num_mul_pow (m : ℕ) :
-    (coeff (m + 1)).num * (2 : ℤ) ^ (2 * m + 1) =
-      (-1 : ℤ) ^ m * (catalan m : ℤ) * ((coeff (m + 1)).den : ℤ) := by
-  have hq := coeff_eq_catalan m
-  rw [← Rat.num_div_den (coeff (m + 1))] at hq
-  have hden : ((coeff (m + 1)).den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (coeff (m + 1)).den_nz
-  have hpow : (2 : ℚ) ^ (2 * m + 1) ≠ 0 := by positivity
-  have hmul : ((coeff (m + 1)).num : ℚ) * (2 : ℚ) ^ (2 * m + 1) =
-      (-1 : ℚ) ^ m * (catalan m : ℚ) * ((coeff (m + 1)).den : ℚ) := by
-    have := (div_eq_div_iff hden hpow).mp hq
-    exact this
-  exact_mod_cast hmul
-
-private lemma coeff_natAbs_mul_pow (m : ℕ) :
-    (coeff (m + 1)).num.natAbs * 2 ^ (2 * m + 1) = catalan m * (coeff (m + 1)).den := by
-  have h := congrArg Int.natAbs (coeff_num_mul_pow m)
-  simp only [Int.natAbs_mul, Int.natAbs_pow, Int.natAbs_neg, Int.natAbs_one, one_pow, one_mul,
-    Int.natAbs_natCast] at h
-  simpa using h
-
-private lemma not_two_dvd_coeff_num (n : ℕ) : ¬ (2 : ℤ) ∣ (coeff n).num := by
-  cases n with
-  | zero =>
-      simp [coeff]
-  | succ m =>
-      have heq := coeff_natAbs_mul_pow m
-      have hred : Nat.Coprime (coeff (m + 1)).num.natAbs (coeff (m + 1)).den :=
-        (coeff (m + 1)).reduced
-      have hden_dvd : (coeff (m + 1)).den ∣ 2 ^ (2 * m + 1) := by
-        have h1 : (coeff (m + 1)).den ∣ (coeff (m + 1)).num.natAbs * 2 ^ (2 * m + 1) :=
-          ⟨catalan m, by rw [heq, mul_comm]⟩
-        exact hred.symm.dvd_of_dvd_mul_left h1
-      have hcat_lt : catalan m < 2 ^ (2 * m + 1) := by
-        have h1 : catalan m ≤ (2 * m).choose m := by
-          calc
-            catalan m = 1 * catalan m := (one_mul _).symm
-            _ ≤ (m + 1) * catalan m := Nat.mul_le_mul_right _ (by omega)
-            _ = (2 * m).choose m := catalan_mul_succ m
-        have h2 : (2 * m).choose m ≤ 2 ^ (2 * m) := Nat.choose_le_two_pow (2 * m) m
-        have h3 : 2 ^ (2 * m) < 2 ^ (2 * m + 1) := by
-          rw [pow_succ]
-          have : 0 < 2 ^ (2 * m) := by positivity
-          omega
-        omega
-      have hden_ne_one : (coeff (m + 1)).den ≠ 1 := by
-        intro h1
-        rw [h1, mul_one] at heq
-        have hpos : 0 < catalan m := catalan_pos m
-        have hnum_pos : 1 ≤ (coeff (m + 1)).num.natAbs := by
-          by_contra h0
-          have : (coeff (m + 1)).num.natAbs = 0 := by omega
-          rw [this, zero_mul] at heq
-          omega
-        have : 2 ^ (2 * m + 1) ≤ (coeff (m + 1)).num.natAbs * 2 ^ (2 * m + 1) :=
-          Nat.le_mul_of_pos_left _ (by omega)
-        omega
-      have htwo_dvd_den : 2 ∣ (coeff (m + 1)).den := by
-        obtain ⟨q, hqp, hqd⟩ := Nat.exists_prime_and_dvd hden_ne_one
-        have hq2 : q ∣ 2 := hqp.dvd_of_dvd_pow (dvd_trans hqd hden_dvd)
-        have hq_eq : q = 2 := (Nat.prime_dvd_prime_iff_eq hqp Nat.prime_two).mp hq2
-        exact hq_eq ▸ hqd
-      intro h2
-      have h2nat : 2 ∣ (coeff (m + 1)).num.natAbs := by
-        exact_mod_cast Int.natCast_dvd.mp h2
-      have h2_dvd_one : 2 ∣ 1 := hred.gcd_eq_one ▸ Nat.dvd_gcd h2nat htwo_dvd_den
-      omega
-
-private lemma odd_prime_dvd_coeff_num_iff {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (m : ℕ) :
-    (p : ℤ) ∣ (coeff (m + 1)).num ↔ p ∣ catalan m := by
-  have heq := coeff_natAbs_mul_pow m
-  have hred : Nat.Coprime (coeff (m + 1)).num.natAbs (coeff (m + 1)).den :=
-    (coeff (m + 1)).reduced
-  have hden_dvd : (coeff (m + 1)).den ∣ 2 ^ (2 * m + 1) := by
-    have h1 : (coeff (m + 1)).den ∣ (coeff (m + 1)).num.natAbs * 2 ^ (2 * m + 1) :=
-      ⟨catalan m, by rw [heq, mul_comm]⟩
-    exact hred.symm.dvd_of_dvd_mul_left h1
-  have hp_not_dvd_two : ¬ p ∣ 2 := by
-    intro h
-    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h)
-  have hcop_pow : Nat.Coprime p (2 ^ (2 * m + 1)) :=
-    (hp.coprime_iff_not_dvd.mpr hp_not_dvd_two).pow_right _
-  have hcop_den : Nat.Coprime p (coeff (m + 1)).den :=
-    Nat.Coprime.coprime_dvd_right hden_dvd hcop_pow
-  rw [Int.natCast_dvd]
-  constructor
-  · intro h
-    have h1 : p ∣ catalan m * (coeff (m + 1)).den := by
-      rw [← heq]
-      exact dvd_mul_of_dvd_left h _
-    exact hcop_den.dvd_of_dvd_mul_right h1
-  · intro h
-    have h1 : p ∣ (coeff (m + 1)).num.natAbs * 2 ^ (2 * m + 1) := by
-      rw [heq]
-      exact dvd_mul_of_dvd_left h _
-    exact hcop_pow.dvd_of_dvd_mul_right h1
-
-private lemma nat_log_lt_succ {p : ℕ} (hp : 1 < p) (n : ℕ) : Nat.log p n < n + 1 := by
-  cases n with
-  | zero => simp
-  | succ n =>
-      apply Nat.log_lt_of_lt_pow (Nat.succ_ne_zero n)
-      calc
-        n + 1 < 2 ^ (n + 1) := Nat.lt_two_pow_self
-        _ ≤ p ^ (n + 1) := Nat.pow_le_pow_left (by omega) _
-        _ ≤ p ^ (n + 2) := Nat.pow_le_pow_right (by omega) (by omega)
-
-private lemma padicValNat_factorial_eq_div_add {p : ℕ} [hp : Fact p.Prime] (n : ℕ) :
-    padicValNat p n.factorial = n / p + padicValNat p (n / p).factorial := by
-  have hp1 : 1 < p := hp.out.one_lt
-  have h1 : Nat.log p n < n + 2 := by
-    have := nat_log_lt_succ hp1 n
-    omega
-  have h2 : Nat.log p (n / p) < n + 1 := by
-    have := nat_log_lt_succ hp1 (n / p)
-    have hdiv : n / p ≤ n := Nat.div_le_self n p
-    omega
-  rw [padicValNat_factorial h1, padicValNat_factorial h2]
-  have hsplit : Finset.Ico 1 (n + 2) = insert 1 (Finset.Ico 2 (n + 2)) := by
-    ext x
-    simp only [Finset.mem_Ico, Finset.mem_insert]
-    omega
-  rw [hsplit, Finset.sum_insert (by simp), pow_one]
-  congr 1
-  have hbij : ∑ i ∈ Finset.Ico 2 (n + 2), n / p ^ i =
-      ∑ i ∈ Finset.Ico 1 (n + 1), (n / p) / p ^ i := by
-    refine Finset.sum_bij (fun i _ => i - 1) ?_ ?_ ?_ ?_
-    · intro i hi
-      simp only [Finset.mem_Ico] at hi ⊢
-      omega
-    · intro i1 hi1 i2 hi2 h
-      simp only [Finset.mem_Ico] at hi1 hi2
-      omega
-    · intro j hj
-      simp only [Finset.mem_Ico] at hj
-      exact ⟨j + 1, by simp only [Finset.mem_Ico]; omega, by omega⟩
-    · intro i hi
-      simp only [Finset.mem_Ico] at hi
-      have hi1 : i = (i - 1) + 1 := by omega
-      conv_lhs => rw [hi1, pow_succ', ← Nat.div_div_eq_div_mul]
-  exact hbij
-
-private lemma padicValNat_centralBinom_eq {p : ℕ} [Fact p.Prime] (q : ℕ) :
-    2 * padicValNat p q.factorial + padicValNat p ((2 * q).choose q) =
-      padicValNat p (2 * q).factorial := by
-  have h := Nat.choose_mul_factorial_mul_factorial (show q ≤ 2 * q by omega)
-  rw [show 2 * q - q = q by omega] at h
-  have hch : (2 * q).choose q ≠ 0 := (Nat.choose_pos (by omega)).ne'
-  have hf : q.factorial ≠ 0 := Nat.factorial_ne_zero q
-  have hv := congrArg (padicValNat p) h
-  rw [padicValNat.mul (mul_ne_zero hch hf) hf, padicValNat.mul hch hf] at hv
-  omega
-
-private lemma padicValNat_catalan_eq {p : ℕ} [Fact p.Prime] (m : ℕ) :
-    padicValNat p m.factorial + padicValNat p (m + 1).factorial + padicValNat p (catalan m) =
-      padicValNat p (2 * m).factorial := by
-  have h0 : catalan m * m.factorial * (m + 1).factorial = (2 * m).factorial := by
-    have h1 := catalan_mul_succ m
-    have h2 := Nat.choose_mul_factorial_mul_factorial (show m ≤ 2 * m by omega)
-    rw [show 2 * m - m = m by omega] at h2
+theorem catalan_ratio (n : ℕ) :
+    (n + 2) * catalan (n + 1) = 2 * (2 * n + 1) * catalan n := by
+  have he := Nat.succ_mul_centralBinom_succ n
+  rw [← succ_mul_catalan_eq_centralBinom (n+1), ← succ_mul_catalan_eq_centralBinom n] at he
+  have hm : (n+1) * ((n+2) * catalan (n+1)) =
+      (n+1) * (2*(2*n+1)*catalan n) := by
     calc
-      catalan m * m.factorial * (m + 1).factorial
-        = ((m + 1) * catalan m) * m.factorial * m.factorial := by
-            rw [Nat.factorial_succ]; ring
-      _ = (2 * m).choose m * m.factorial * m.factorial := by rw [h1]
-      _ = (2 * m).factorial := h2
-  have hc : catalan m ≠ 0 := (catalan_pos m).ne'
-  have hf1 : m.factorial ≠ 0 := Nat.factorial_ne_zero m
-  have hf2 : (m + 1).factorial ≠ 0 := Nat.factorial_ne_zero (m + 1)
-  have hv := congrArg (padicValNat p) h0
-  rw [padicValNat.mul (mul_ne_zero hc hf1) hf2, padicValNat.mul hc hf1] at hv
-  omega
+      _ = (n+1) * ((n+1+1) * catalan (n+1)) := by rfl
+      _ = 2*(2*n+1)*((n+1)*catalan n) := he
+      _ = _ := by ring
+  exact Nat.eq_of_mul_eq_mul_left (by omega) hm
 
-private lemma padicValNat_factorial_mono {p : ℕ} [Fact p.Prime] (n : ℕ) :
-    padicValNat p n.factorial ≤ padicValNat p (n + 1).factorial := by
-  rw [Nat.factorial_succ, padicValNat.mul (Nat.succ_ne_zero n) (Nat.factorial_ne_zero n)]
-  omega
+theorem coeff_formula (n : ℕ) :
+    coeff (n+1) = (-1 : ℚ)^n * (catalan n : ℚ) / 2^(2*n+1) := by
+  induction n with
+  | zero => norm_num [coeff, catalan_zero]
+  | succ n ih =>
+    rw [coeff, ih, pow_succ (-1 : ℚ)]
+    have hratio : ((n : ℚ)+2) * (catalan (n+1):ℚ) =
+        2 * (2*(n : ℚ)+1) * (catalan n:ℚ) := by exact_mod_cast catalan_ratio n
+    have hdn : (n : ℚ)+2 ≠ 0 := by positivity
+    have hcast : ((n+1 : ℕ) : ℚ) + 1 = (n : ℚ) + 2 := by push_cast; ring
+    rw [hcast, show 2*(n+1)+1= (2*n+1)+2 by omega, pow_add]
+    push_cast
+    field_simp
+    rw [show 2 * n + 1 + 2 = 2 * n + 3 by omega, pow_add (2 : ℚ) (2 * n) 3]
+    linear_combination (4 * (2 : ℚ) ^ (2 * n)) * hratio
 
-private def AllDigitsLe (p h n : ℕ) : Prop :=
-  ∀ k : ℕ, (n / p ^ k) % p ≤ h
+end A002596Local
 
-private lemma allDigitsLe_zero (p h : ℕ) : AllDigitsLe p h 0 := by
-  intro k
-  simp
 
-private lemma allDigitsLe_iff_div {p h : ℕ} (_hp : 0 < p) (n : ℕ) :
-    AllDigitsLe p h n ↔ n % p ≤ h ∧ AllDigitsLe p h (n / p) := by
+namespace A002596Local
+
+open OMA.S_oeis_a002596
+
+theorem numerator_odd_prime_iff (p m : ℕ) (hp : p.Prime) (h2 : p ≠ 2) :
+    (p : ℤ) ∣ (coeff (m+1)).num ↔ p ∣ catalan m := by
+  let N : ℤ := (-1 : ℤ)^m * (catalan m : ℤ)
+  let D : ℤ := (2 : ℤ)^(2*m+1)
+  have hf : coeff (m+1) = Rat.divInt N D := by
+    rw [Rat.divInt_eq_div]
+    simpa [N,D] using coeff_formula m
+  have hd : D ≠ 0 := by dsimp [D]; positivity
+  obtain ⟨d,hN,hD⟩ := Rat.num_den_mk hd hf
+  have hprime := Nat.prime_iff_prime_int.mp hp
+  have no2 : ¬ (p : ℤ) ∣ (2 : ℤ) := by
+    intro h
+    have hn : p ∣ (2 : ℕ) := by exact_mod_cast h
+    exact h2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hn)
+  have noD : ¬ (p : ℤ) ∣ D := fun h => no2 (hprime.dvd_of_dvd_pow h)
+  have nod : ¬ (p : ℤ) ∣ d := fun h => noD (hD ▸ h.mul_right _)
+  have hsign : ¬ (p : ℤ) ∣ (-1 : ℤ)^m := by
+    intro h
+    have ha := hprime.dvd_of_dvd_pow h
+    have h1 : (p : ℤ) ∣ (1 : ℤ) := by simpa using ha
+    exact hprime.not_isUnit (isUnit_of_dvd_one h1)
+  have a : (p : ℤ) ∣ N ↔ (p : ℤ) ∣ (coeff (m+1)).num := by
+    rw [hN, hprime.dvd_mul]
+    simp [nod]
+  have b : (p : ℤ) ∣ N ↔ p ∣ catalan m := by
+    dsimp [N]
+    rw [hprime.dvd_mul]
+    simp [hsign, Int.natCast_dvd_natCast]
+  exact a.symm.trans b
+
+theorem normalized_den_not_one (m : ℕ) : (coeff (m+1)).den ≠ 1 := by
+  intro hden
+  let N : ℤ := (-1 : ℤ)^m * (catalan m : ℤ)
+  let D : ℤ := (2 : ℤ)^(2*m+1)
+  have hf : coeff (m+1) = Rat.divInt N D := by
+    rw [Rat.divInt_eq_div]
+    simpa [N,D] using coeff_formula m
+  have hd : D ≠ 0 := by dsimp [D]; positivity
+  obtain ⟨d,hN,hD⟩ := Rat.num_den_mk hd hf
+  rw [hden, Nat.cast_one, mul_one] at hD
+  have hDdv : D ∣ N := by exact ⟨_, by rw [hN, hD]⟩
+  have hNabs : N.natAbs = catalan m := by simp [N, Int.natAbs_mul, Int.natAbs_pow]
+  have hDabs : D.natAbs = 2^(2*m+1) := by simp [D, Int.natAbs_pow]
+  have hNat : 2^(2*m+1) ∣ catalan m := by
+    rw [← hDabs, ← hNabs, Int.natAbs_dvd_natAbs]
+    exact hDdv
+  have hpos : 0 < catalan m := by
+    have h := Nat.centralBinom_pos m
+    rw [← succ_mul_catalan_eq_centralBinom] at h
+    exact Nat.pos_of_mul_pos_left h
+  have hcat : catalan m ≤ 4^m := by
+    have e := Nat.centralBinom_le_four_pow m
+    rw [← succ_mul_catalan_eq_centralBinom] at e
+    exact (Nat.le_mul_of_pos_left _ (by omega : 0 < m+1)).trans e
+  have hl : 4^m < 2^(2*m+1) := by
+    rw [show (4:ℕ)=2^2 by decide, ← pow_mul, pow_succ]
+    have h := Nat.pow_pos (by decide : 0 < 2) (n:=2*m)
+    omega
+  exact (Nat.not_dvd_of_pos_of_lt hpos (hcat.trans_lt hl)) hNat
+
+theorem two_not_dvd_numerator (m : ℕ) : ¬ (2 : ℤ) ∣ (coeff (m+1)).num := by
+  intro h
+  let N : ℤ := (-1 : ℤ)^m * (catalan m : ℤ)
+  let D : ℤ := (2 : ℤ)^(2*m+1)
+  have hf : coeff (m+1) = Rat.divInt N D := by
+    rw [Rat.divInt_eq_div]
+    simpa [N,D] using coeff_formula m
+  have hD := Rat.den_dvd N D
+  rw [← hf] at hD
+  have hpow : (coeff (m+1)).den ∣ (2 : ℕ)^(2*m+1) := by
+    dsimp [D] at hD
+    exact_mod_cast hD
+  obtain ⟨j,hj,he⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hpow
+  have hjp : 0 < j := by
+    by_contra! hz
+    have j0 : j = 0 := by omega
+    apply normalized_den_not_one m
+    simpa [j0] using he
+  have hden : 2 ∣ (coeff (m+1)).den := by
+    rw [he]
+    exact dvd_pow_self 2 (by omega)
+  have hnum : 2 ∣ (coeff (m+1)).num.natAbs := by
+    simpa using Int.natAbs_dvd_natAbs.mpr h
+  have hg := Nat.dvd_gcd hnum hden
+  rw [(coeff (m+1)).reduced.gcd_eq_one] at hg
+  exact (by decide : ¬ (2 : ℕ) ∣ 1) hg
+
+end A002596Local
+
+namespace A002596Local
+
+open OMA.S_oeis_a002596
+
+def hasTail (p n : ℕ) : Prop := ∃ k : ℕ, 0 < k ∧ inTail (p ^ k) n
+
+theorem midpoint_product (q s : ℕ) (hs : s % 2 = 1) :
+    (q * s + 1) / 2 = (s / 2) * q + (q + 1) / 2 := by
+  have h : s = 2 * (s / 2) + 1 := by omega
+  have hprod : q * s + 1 = 2 * ((s / 2) * q) + (q + 1) := by
+    conv_lhs => rw [h]
+    ring
+  rw [hprod, Nat.mul_add_div (by decide : 0 < 2)]
+
+theorem endpoints_small (q s b : ℕ) (hq : 3 ≤ q) (hs : s % 2 = 1) :
+    ¬ inTail q (b * (q * s) + (q * s + 1) / 2) ∧
+    ¬ inTail q ((b + 1) * (q * s)) := by
+  rw [midpoint_product q s hs]
+  have hl : (q+1)/2 < q := by omega
+  have eq : b * (q * s) + (s/2*q+(q+1)/2) =
+      q * (b*s+s/2) + (q+1)/2 := by ring
+  rw [eq, inTail, Nat.mul_add_mod_self_left, Nat.mod_eq_of_lt hl]
   constructor
-  · intro H
-    refine ⟨?_, ?_⟩
-    · simpa using H 0
-    · intro k
-      have hk := H (k + 1)
-      rwa [pow_succ', ← Nat.div_div_eq_div_mul] at hk
-  · rintro ⟨h0, hdiv⟩ k
-    cases k with
-    | zero => simpa using h0
-    | succ k =>
-        rw [pow_succ', ← Nat.div_div_eq_div_mul]
-        exact hdiv k
-
-private lemma allDigitsLe_mul_add {p h r : ℕ} (hr : r < p) (q : ℕ) :
-    AllDigitsLe p h (p * q + r) ↔ r ≤ h ∧ AllDigitsLe p h q := by
-  have hp : 0 < p := by omega
-  rw [allDigitsLe_iff_div hp]
-  rw [Nat.mul_add_mod, Nat.mod_eq_of_lt hr, Nat.mul_add_div hp, Nat.div_eq_of_lt hr, add_zero]
-
-private lemma odd_prime_eq {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    p = 2 * ((p - 1) / 2) + 1 ∧ 1 ≤ (p - 1) / 2 := by
-  have hodd : p % 2 = 1 := by
-    have := hp.eq_two_or_odd
+  · omega
+  · unfold inTail
+    rw [show (b+1)*(q*s) = q*((b+1)*s) by ring, Nat.mul_mod_right]
     omega
-  have hp3 : 3 ≤ p := by
-    have := hp.two_le
-    omega
+
+theorem left_big (q s b : ℕ) (hq : 3 ≤ q) (hodd : s % 2 = 1) :
+    inTail (q*s) (b*q+(q+1)/2) → s/2 ≤ b%s := by
+  intro h
+  have hs : 0 < s := by omega
+  unfold inTail at h
+  rw [threshold_product q s hodd, product_mod_coordinate q s b _ (by omega) hs (by omega)] at h
+  by_contra! hc
+  have hmul : (b%s+1)*q ≤ (s/2)*q := Nat.mul_le_mul_right q (by omega)
+  rw [Nat.add_mul, one_mul] at hmul
   omega
 
-private lemma padicValNat_choose_eq_zero_iff {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) :
-    ∀ q : ℕ, padicValNat p ((2 * q).choose q) = 0 ↔ AllDigitsLe p ((p - 1) / 2) q := by
-  obtain ⟨hp_eq, hh_pos⟩ := odd_prime_eq hp.out hp2
-  set h := (p - 1) / 2
-  have hp_pos : 0 < p := hp.out.pos
-  have hp2lt : 1 < p := hp.out.one_lt
-  intro q
-  induction q using Nat.strong_induction_on with
-  | h q ih =>
-      cases q with
-      | zero =>
-          simp [allDigitsLe_zero]
-      | succ q0 =>
-          set n := q0 + 1
-          set q' := n / p
-          set r := n % p
-          have hnr : n = p * q' + r := (Nat.div_add_mod n p).symm
-          have hr_lt : r < p := Nat.mod_lt n hp_pos
-          have hq'_lt : q' < n := Nat.div_lt_self (Nat.succ_pos q0) hp2lt
-          have hcb := padicValNat_centralBinom_eq (p := p) n
-          have hcb' := padicValNat_centralBinom_eq (p := p) q'
-          have hfn : padicValNat p n.factorial = q' + padicValNat p q'.factorial :=
-            padicValNat_factorial_eq_div_add (p := p) n
-          have hf2n := padicValNat_factorial_eq_div_add (p := p) (2 * n)
-          have h2n_base : 2 * n = p * (2 * q') + 2 * r := by
-            rw [hnr]; ring
-          by_cases hrh : r ≤ h
-          · have hdiv2 : (2 * n) / p = 2 * q' := by
-              rw [h2n_base, Nat.mul_add_div hp_pos, Nat.div_eq_of_lt (by omega : 2 * r < p),
-                add_zero]
-            rw [hdiv2] at hf2n
-            have hveq : padicValNat p ((2 * n).choose n) = padicValNat p ((2 * q').choose q') := by
-              omega
-            rw [hveq, ih q' hq'_lt, allDigitsLe_iff_div hp_pos n]
-            exact ⟨fun H => ⟨hrh, H⟩, fun H => H.2⟩
-          · have hdiv2 : (2 * n) / p = 2 * q' + 1 := by
-              have h2n : 2 * n = p * (2 * q' + 1) + (2 * r - p) := by
-                have hmul : p * (2 * q' + 1) = p * (2 * q') + p := by ring
-                omega
-              rw [h2n, Nat.mul_add_div hp_pos, Nat.div_eq_of_lt (by omega : 2 * r - p < p),
-                add_zero]
-            rw [hdiv2] at hf2n
-            have hmono := padicValNat_factorial_mono (p := p) (2 * q')
-            have hvpos : 1 ≤ padicValNat p ((2 * n).choose n) := by omega
-            constructor
-            · intro h0; omega
-            · intro H
-              have := (allDigitsLe_iff_div hp_pos n).mp H
-              exact absurd this.1 hrh
+theorem right_big (q s b : ℕ) (hq : 3 ≤ q) (hodd : s % 2 = 1) :
+    inTail (q*s) ((b+1)*q) → s/2 ≤ b%s := by
+  intro h
+  have hs : 0 < s := by omega
+  unfold inTail at h
+  rw [threshold_product q s hodd,
+    show (b+1)*q = (b+1)*q+0 by simp,
+    product_mod_coordinate q s (b+1) 0 (by omega) hs (by omega), Nat.add_zero] at h
+  by_contra! hc
+  have hrem : (b+1)%s = b%s+1 := by
+    have hlt : b%s+1 < s := by omega
+    calc
+      _ = (b%s+1)%s := by rw [Nat.add_mod, Nat.mod_eq_of_lt (show 1 < s by omega)]
+      _ = _ := Nat.mod_eq_of_lt hlt
+  rw [hrem] at h
+  have hm : (b%s+1)*q ≤ (s/2)*q := Nat.mul_le_mul_right q (by omega)
+  omega
 
-private lemma padicValNat_catalan_eq_zero_iff {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) (m : ℕ) :
-    padicValNat p (catalan m) = 0 ↔
-      AllDigitsLe p ((p - 1) / 2) (m + 1) ∨ AllDigitsLe p ((p - 1) / 2) m := by
-  obtain ⟨hp_eq, hh_pos⟩ := odd_prime_eq hp.out hp2
-  set h := (p - 1) / 2
-  have hp_pos : 0 < p := hp.out.pos
-  set q := m / p
-  set r := m % p
-  have hmr : m = p * q + r := (Nat.div_add_mod m p).symm
-  have hr_lt : r < p := Nat.mod_lt m hp_pos
-  have hcat := padicValNat_catalan_eq (p := p) m
-  have hfm : padicValNat p m.factorial = q + padicValNat p q.factorial :=
-    padicValNat_factorial_eq_div_add (p := p) m
-  have hfm1 := padicValNat_factorial_eq_div_add (p := p) (m + 1)
-  have hf2m := padicValNat_factorial_eq_div_add (p := p) (2 * m)
-  have h2m_base : 2 * m = p * (2 * q) + 2 * r := by
-    rw [hmr]; ring
-  by_cases hrh : r ≤ h
-  · have hdiv1 : (m + 1) / p = q := by
-      have hm1 : m + 1 = p * q + (r + 1) := by omega
-      rw [hm1, Nat.mul_add_div hp_pos, Nat.div_eq_of_lt (by omega : r + 1 < p), add_zero]
-    have hdiv2 : (2 * m) / p = 2 * q := by
-      rw [h2m_base, Nat.mul_add_div hp_pos, Nat.div_eq_of_lt (by omega : 2 * r < p), add_zero]
-    rw [hdiv1] at hfm1
-    rw [hdiv2] at hf2m
-    have hcb := padicValNat_centralBinom_eq (p := p) q
-    have hveq : padicValNat p (catalan m) = padicValNat p ((2 * q).choose q) := by omega
-    rw [hveq, padicValNat_choose_eq_zero_iff hp2 q]
-    constructor
-    · intro Hq
-      right
-      rw [allDigitsLe_iff_div hp_pos m]
-      exact ⟨hrh, Hq⟩
-    · rintro (Hm1 | Hm)
-      · have := (allDigitsLe_iff_div hp_pos (m + 1)).mp Hm1
-        rw [hdiv1] at this
-        exact this.2
-      · exact ((allDigitsLe_iff_div hp_pos m).mp Hm).2
-  · by_cases hrp : r < p - 1
-    · have hdiv1 : (m + 1) / p = q := by
-        have hm1 : m + 1 = p * q + (r + 1) := by omega
-        rw [hm1, Nat.mul_add_div hp_pos, Nat.div_eq_of_lt (by omega : r + 1 < p), add_zero]
-      have hdiv2 : (2 * m) / p = 2 * q + 1 := by
-        have h2m : 2 * m = p * (2 * q + 1) + (2 * r - p) := by
-          have hmul : p * (2 * q + 1) = p * (2 * q) + p := by ring
-          omega
-        rw [h2m, Nat.mul_add_div hp_pos, Nat.div_eq_of_lt (by omega : 2 * r - p < p), add_zero]
-      rw [hdiv1] at hfm1
-      rw [hdiv2] at hf2m
-      have hcb := padicValNat_centralBinom_eq (p := p) q
-      have hmono := padicValNat_factorial_mono (p := p) (2 * q)
-      have hvpos : 1 ≤ padicValNat p (catalan m) := by omega
-      constructor
-      · intro h0; omega
-      · rintro (Hm1 | Hm)
-        · have hmod1 : (m + 1) % p = r + 1 := by
-            have hm1 : m + 1 = p * q + (r + 1) := by omega
-            rw [hm1, Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega : r + 1 < p)]
-          have := ((allDigitsLe_iff_div hp_pos (m + 1)).mp Hm1).1
-          omega
-        · have := ((allDigitsLe_iff_div hp_pos m).mp Hm).1
-          omega
-    · have hr_eq : r = p - 1 := by omega
-      have hm1_eq : m + 1 = p * (q + 1) := by
-        have hmul : p * (q + 1) = p * q + p := by ring
-        omega
-      have hdiv1 : (m + 1) / p = q + 1 := by
-        rw [hm1_eq, Nat.mul_div_cancel_left _ hp_pos]
-      have hdiv2 : (2 * m) / p = 2 * q + 1 := by
-        have h2m : 2 * m = p * (2 * q + 1) + (p - 2) := by
-          have hmul : p * (2 * q + 1) = p * (2 * q) + p := by ring
-          omega
-        rw [h2m, Nat.mul_add_div hp_pos, Nat.div_eq_of_lt (by omega : p - 2 < p), add_zero]
-      rw [hdiv1] at hfm1
-      rw [hdiv2] at hf2m
-      have hfq1 : padicValNat p (q + 1).factorial =
-          padicValNat p (q + 1) + padicValNat p q.factorial := by
-        rw [Nat.factorial_succ, padicValNat.mul (Nat.succ_ne_zero q) (Nat.factorial_ne_zero q)]
-      have h2_val : padicValNat p 2 = 0 := by
-        rw [padicValNat.eq_zero_iff]
-        right; right
-        intro h2
-        exact hp2 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).mp h2)
-      have hf2q2 : padicValNat p (2 * (q + 1)).factorial =
-          padicValNat p (q + 1) + padicValNat p (2 * q + 1).factorial := by
-        rw [show 2 * (q + 1) = (2 * q + 1) + 1 by omega, Nat.factorial_succ,
-          padicValNat.mul (by omega) (Nat.factorial_ne_zero _),
-          show (2 * q + 1) + 1 = 2 * (q + 1) by omega,
-          padicValNat.mul (by omega) (Nat.succ_ne_zero q), h2_val, zero_add]
-      have hcb := padicValNat_centralBinom_eq (p := p) (q + 1)
-      have hveq : padicValNat p (catalan m) = padicValNat p ((2 * (q + 1)).choose (q + 1)) := by
-        omega
-      rw [hveq, padicValNat_choose_eq_zero_iff hp2 (q + 1)]
-      constructor
-      · intro Hq1
-        left
-        rw [hm1_eq, ← add_zero (p * (q + 1)), allDigitsLe_mul_add hp_pos]
-        exact ⟨Nat.zero_le _, Hq1⟩
-      · rintro (Hm1 | Hm)
-        · rw [hm1_eq, ← add_zero (p * (q + 1)), allDigitsLe_mul_add hp_pos] at Hm1
-          exact Hm1.2
-        · have := ((allDigitsLe_iff_div hp_pos m).mp Hm).1
-          omega
+theorem odd_power_value (p i : ℕ) (po : p % 2 = 1) : (p^i)%2 = 1 := by
+  rw [Nat.pow_mod, po, one_pow]
+  decide
 
-private lemma odd_prime_dvd_coeff_num_iff_digits {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (n : ℕ) :
-    (p : ℤ) ∣ (coeff n).num ↔
-      ¬ AllDigitsLe p ((p - 1) / 2) n ∧ ¬ AllDigitsLe p ((p - 1) / 2) (n - 1) := by
-  have : Fact p.Prime := ⟨hp⟩
+theorem power_at_least (p i : ℕ) (hp : 3 ≤ p) (hi : 0 < i) : 3 ≤ p^i := by
+  exact hp.trans (by simpa using Nat.pow_le_pow_right (show 0<p by omega) (show 1≤i by omega))
+
+theorem mod_left_tail (q b r : ℕ) (hr : r < q) : (b*q+r)%q = r := by
+  rw [Nat.mul_comm b q, Nat.mul_add_mod_self_left, Nat.mod_eq_of_lt hr]
+
+end A002596Local
+
+namespace A002596Local
+
+open OMA.S_oeis_a002596
+
+def blockTail (p j l : ℕ) : Prop :=
+  0 < l ∧ ¬ hasTail p j ∧ (∀ i : ℕ, j < i → i ≤ j+l → hasTail p i) ∧
+   ¬ hasTail p (j+l+1)
+
+theorem buildBlock (p k b r : ℕ) (hp : 3 ≤ p) (po : p % 2 = 1) (hk : 0 < k)
+    (hr : (p^k+3)/2 ≤ r) (hr' : r < p^k)
+    (hmax : ∀ i, k < i → ¬ inTail (p^i) (b*p^k+r)) :
+    blockTail p (b*p^k+(p^k+1)/2) ((p^k-3)/2) := by
+  let q := p^k
+  change (q+3)/2 ≤ r at hr
+  change r < q at hr'
+  change (∀ i, k<i → ¬ inTail (p^i) (b*q+r)) at hmax
+  change blockTail p (b*q+(q+1)/2) ((q-3)/2)
+  have hq : 3 ≤ q := power_at_least p k hp hk
+  have hqo : q % 2 = 1 := odd_power_value p k po
+  have hjoin : b*q+(q+1)/2+(q-3)/2+1 = (b+1)*q := by rw [Nat.add_mul,one_mul]; omega
+  refine ⟨by omega, ?_, ?_, ?_⟩
+  · rintro ⟨i,hi,hit⟩
+    by_cases hiK : i ≤ k
+    · have hqeq : q = p^i*p^(k-i) := by dsimp [q]; rw [← pow_add, show i+(k-i)=k by omega]
+      have ns := (endpoints_small (p^i) (p^(k-i)) b (power_at_least p i hp hi)
+        (odd_power_value p (k-i) po)).1
+      apply ns
+      rwa [← hqeq]
+    · have heq : p^i = q*p^(i-k) := by dsimp [q]; rw [← pow_add, show k+(i-k)=i by omega]
+      rw [heq] at hit
+      have hpo := odd_power_value p (i-k) po
+      have hs : 0 < p^(i-k) := by positivity
+      exact hmax i (by omega) (by
+        rw [heq]
+        exact (inTail_scale q (p^(i-k)) b r (by omega) hs hpo hr hr').mpr
+          (left_big q (p^(i-k)) b hq hpo hit))
+  · intro i h1 h2
+    refine ⟨k,hk,?_⟩
+    change (q+3)/2 ≤ i%q
+    let s := i-b*q
+    have hs : i = b*q+s := by dsimp [s]; omega
+    have hslt : s<q := by dsimp [s]; omega
+    rw [hs, mod_left_tail q b s hslt]
+    dsimp [s]
+    omega
+  · rw [hjoin]
+    rintro ⟨i,hi,hit⟩
+    by_cases hiK : i ≤ k
+    · have hqeq : q = p^i*p^(k-i) := by dsimp [q]; rw [← pow_add, show i+(k-i)=k by omega]
+      have ns := (endpoints_small (p^i) (p^(k-i)) b (power_at_least p i hp hi)
+        (odd_power_value p (k-i) po)).2
+      apply ns
+      rwa [← hqeq]
+    · have heq : p^i = q*p^(i-k) := by dsimp [q]; rw [← pow_add, show k+(i-k)=i by omega]
+      rw [heq] at hit
+      have hpo := odd_power_value p (i-k) po
+      have hs : 0 < p^(i-k) := by positivity
+      exact hmax i (by omega) (by
+        rw [heq]
+        exact (inTail_scale q (p^(i-k)) b r (by omega) hs hpo hr hr').mpr
+          (right_big q (p^(i-k)) b hq hpo hit))
+
+theorem exponentBound (p i n : ℕ) (hp : 3 ≤ p) (h : inTail (p^i) n) : i ≤ 2*n := by
+  have hh : (p^i+3)/2 ≤ n % p^i := h
+  have hl : n % p^i ≤ n := Nat.mod_le _ _
+  have hpow : i ≤ p^i := by
+    have ht : (2:ℕ)^i ≤ p^i := Nat.pow_le_pow_left (by omega) i
+    exact (Nat.lt_two_pow_self (n:=i)).le.trans ht
+  omega
+
+theorem classify (p n : ℕ) (hp : 3 ≤ p) (po : p%2=1) (hn : hasTail p n) :
+    ∃ k b r : ℕ, 0 < k ∧ n = b*p^k+r ∧ (p^k+3)/2 ≤ r ∧ r < p^k ∧
+      (∀ i, k<i → ¬ inTail (p^i) n) ∧
+      blockTail p (b*p^k+(p^k+1)/2) ((p^k-3)/2) := by
+  classical
+  let S := (Icc 1 (2*n)).filter (fun i => inTail (p^i) n)
+  have ne : S.Nonempty := by
+    obtain ⟨i,hi,ht⟩ := hn
+    exact ⟨i, mem_filter.mpr ⟨mem_Icc.mpr ⟨hi,exponentBound p i n hp ht⟩,ht⟩⟩
+  let k := S.max' ne
+  have hm := mem_filter.mp (S.max'_mem ne)
+  have hk : 0 < k := (mem_Icc.mp hm.1).1
+  let q := p^k
+  have hq : 0 < q := by have := power_at_least p k hp hk; omega
+  let b := n/q
+  let r := n%q
+  have hcoord : n = b*p^k+r := by dsimp [b,r,q]; rw [Nat.mul_comm, Nat.div_add_mod]
+  have ht : (p^k+3)/2 ≤ r := hm.2
+  have hr : r < p^k := Nat.mod_lt n hq
+  have hmax : ∀ i, k<i → ¬ inTail (p^i) n := by
+    intro i hi hit
+    have hs : i ∈ S := mem_filter.mpr ⟨mem_Icc.mpr ⟨by omega,exponentBound p i n hp hit⟩,hit⟩
+    exact (Nat.not_lt_of_ge (S.le_max' i hs)) hi
+  refine ⟨k,b,r,hk,hcoord,ht,hr,hmax,buildBlock p k b r hp po hk ht hr ?_⟩
+  simpa only [← hcoord] using hmax
+
+end A002596Local
+
+namespace A002596Local
+
+open OMA.S_oeis_a002596
+
+theorem sameBlock {p j l j' l' n : ℕ}
+    (h : blockTail p j l) (h' : blockTail p j' l')
+    (hn : j<n ∧ n≤j+l) (hn' : j'<n ∧ n≤j'+l') : j=j' ∧ l=l' := by
+  have hej : j=j' := by
+    rcases lt_trichotomy j j' with hj|hj|hj
+    · exact (h'.2.1 (h.2.2.1 j' hj (by omega))).elim
+    · exact hj
+    · exact (h.2.1 (h'.2.2.1 j hj (by omega))).elim
+  subst j'
+  refine ⟨rfl,?_⟩
+  rcases lt_trichotomy l l' with hl|hl|hl
+  · exact (h.2.2.2 (h'.2.2.1 (j+l+1) (by omega) (by omega))).elim
+  · exact hl
+  · exact (h'.2.2.2 (h.2.2.1 (j+l'+1) (by omega) (by omega))).elim
+
+theorem scale_start (p q b : ℕ) (hp : p%2=1) (hq : q%2=1) :
+    p*(b*q+(q+1)/2)-(p-1)/2 = b*(q*p)+(q*p+1)/2 := by
+  rw [midpoint_product q p hp, Nat.mul_add]
+  have hrem : (p-1)/2=p/2 := by omega
+  have hmid : (q+1)/2=q/2+1 := by omega
+  have hcoef : p*((q+1)/2) = (p/2)*q + (q+1)/2 + p/2 := by
+    rw [hmid]
+    have pe : p=2*(p/2)+1 := by omega
+    have qe : q=2*(q/2)+1 := by omega
+    calc
+      p*(q/2+1) = (2*(p/2)+1)*(q/2+1) := by congr 1
+      _ = p/2*(2*(q/2)+1)+(q/2+1)+p/2 := by ring
+      _ = _ := by rw [← qe]
+  rw [hrem,hcoef,show p*(b*q)=b*(q*p) by ring]
+  omega
+
+theorem blockGrowthTail (p j k : ℕ) (hp : 3 ≤ p) (po : p%2=1) (hk : 0<k)
+    (h : blockTail p j ((p^k-3)/2)) :
+    blockTail p (p*j-(p-1)/2) ((p^(k+1)-3)/2) := by
+  have hx : hasTail p (j+1) := h.2.2.1 _ (by omega) (by have := h.1; omega)
+  obtain ⟨e,b,r,he,hn,hr,hr',hmax,hb⟩ := classify p (j+1) hp po hx
+  have hq : 3 ≤ p^e := power_at_least p e hp he
+  have hqo : (p^e)%2=1 := odd_power_value p e po
+  have hinside : b*p^e+(p^e+1)/2 < j+1 ∧
+      j+1 ≤ b*p^e+(p^e+1)/2+(p^e-3)/2 := by omega
+  obtain ⟨hj,hl⟩ := sameBlock h hb ⟨by omega,by have := h.1; omega⟩ hinside
+  have hke : k=e := by
+    have hok := odd_power_value p k po
+    have hok₁ := power_at_least p k hp hk
+    have heq : p^k=p^e := by omega
+    rcases lt_trichotomy k e with hk'|hke|hk'
+    · exact ((Nat.pow_lt_pow_right (by omega : 1<p) hk').ne heq).elim
+    · exact hke
+    · exact ((Nat.pow_lt_pow_right (by omega : 1<p) hk').ne heq.symm).elim
+  subst e
+  let q' := p^(k+1)
+  let r' := (q'+3)/2
+  have hq' : 0<q' := by dsimp [q']; positivity
+  have hcmp : p^k < q' := Nat.pow_lt_pow_right (by omega) (by omega)
+  have hrnew : r'<q' := by dsimp [r']; omega
+  have hnmax : ∀ i, k+1<i → ¬ inTail (p^i) (b*q'+r') := by
+    intro i hi hit
+    let d := i-(k+1)
+    have hnew : p^i=q'*p^d := by dsimp [q',d]; rw [← pow_add, show k+1+(i-(k+1))=i by omega]
+    rw [hnew] at hit
+    have hd : 0<p^d := by positivity
+    have hodd := odd_power_value p d po
+    have hm := (inTail_scale q' (p^d) b r' hq' hd hodd le_rfl hrnew).mp hit
+    apply hmax (k+d) (by dsimp [d]; omega)
+    rw [hn, pow_add]
+    exact (inTail_scale (p^k) (p^d) b r (by positivity) hd hodd hr hr').mpr hm
+  rw [hj, scale_start p (p^k) b po hqo, ← pow_succ]
+  exact buildBlock p (k+1) b r' hp po (by omega) le_rfl hrnew hnmax
+
+end A002596Local
+
+namespace A002596Local
+
+open OMA.S_oeis_a002596
+
+theorem coeff_odd_prime_tail (p n : ℕ) (hp : p.Prime) (h2 : p ≠ 2)
+    (ho : p % 2 = 1) : (p : ℤ) ∣ (coeff n).num ↔ hasTail p n := by
   cases n with
   | zero =>
-      simp only [coeff, Rat.num_one, Nat.zero_sub, allDigitsLe_zero, not_true_eq_false, and_self,
-        iff_false]
-      intro h
-      have h1 : p ∣ 1 := by exact_mod_cast Int.natCast_dvd.mp h
-      exact hp.ne_one (Nat.dvd_one.mp h1)
-  | succ m =>
-      rw [odd_prime_dvd_coeff_num_iff hp hp2 m, Nat.add_sub_cancel]
-      have hne : padicValNat p (catalan m) = 0 ↔ ¬ p ∣ catalan m := by
-        rw [padicValNat.eq_zero_iff]
-        simp [hp.ne_one, (catalan_pos m).ne']
-      rw [← not_iff_not]
-      push Not
-      rw [← hne, padicValNat_catalan_eq_zero_iff hp2 m]
-      tauto
-
-private def halfPow (p k : ℕ) : ℕ := (p ^ k - 1) / 2
-
-private lemma pow_odd_of_odd_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (k : ℕ) :
-    p ^ k % 2 = 1 ∧ 1 ≤ p ^ k := by
-  have hp1 : p % 2 = 1 := by
-    have := hp.eq_two_or_odd
-    omega
-  refine ⟨?_, Nat.one_le_pow k p hp.pos⟩
-  induction k with
-  | zero => simp
-  | succ k ih =>
-      rw [pow_succ, Nat.mul_mod, ih, hp1]
-
-private lemma halfPow_succ {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (k : ℕ) :
-    halfPow p (k + 1) = p * halfPow p k + (p - 1) / 2 := by
-  obtain ⟨hp_eq, _⟩ := odd_prime_eq hp hp2
-  obtain ⟨hodd, hpos⟩ := pow_odd_of_odd_prime hp hp2 k
-  obtain ⟨hodd1, hpos1⟩ := pow_odd_of_odd_prime hp hp2 (k + 1)
-  unfold halfPow
-  have h1 : 2 * ((p ^ k - 1) / 2) = p ^ k - 1 := by omega
-  have h2 : 2 * ((p ^ (k + 1) - 1) / 2) = p ^ (k + 1) - 1 := by omega
-  have h3 : 2 * (p * ((p ^ k - 1) / 2) + (p - 1) / 2) = p ^ (k + 1) - 1 := by
-    have h4 : 2 * (p * ((p ^ k - 1) / 2)) = p * (2 * ((p ^ k - 1) / 2)) := by ring
-    rw [mul_add, h4, h1, Nat.mul_sub_left_distrib, mul_one, ← pow_succ']
-    have hle : p ≤ p ^ (k + 1) := by
-      calc p = p * 1 := (mul_one p).symm
-        _ ≤ p * p ^ k := Nat.mul_le_mul_left p hpos
-        _ = p ^ (k + 1) := (pow_succ' p k).symm
-    omega
-  omega
-
-private lemma halfPow_lt_pow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (k : ℕ) :
-    halfPow p k < p ^ k := by
-  obtain ⟨_, hpos⟩ := pow_odd_of_odd_prime hp hp2 k
-  unfold halfPow
-  omega
-
-private lemma allDigitsLe_mul_pow_add {p h : ℕ} (hp : 0 < p) :
-    ∀ k q u : ℕ, u < p ^ k →
-      (AllDigitsLe p h (p ^ k * q + u) ↔ AllDigitsLe p h u ∧ AllDigitsLe p h q) := by
-  intro k
-  induction k with
-  | zero =>
-      intro q u hu
-      have hu0 : u = 0 := by simpa using hu
-      subst hu0
-      simp [allDigitsLe_zero]
-  | succ k ih =>
-      intro q u hu
-      have hu_div_lt : u / p < p ^ k := by
-        rw [Nat.div_lt_iff_lt_mul hp]
-        simpa [pow_succ] using hu
-      have hu_mod_lt : u % p < p := Nat.mod_lt u hp
-      have hrew : p ^ (k + 1) * q + u = p * (p ^ k * q + u / p) + u % p := by
-        have h1 : u = p * (u / p) + u % p := (Nat.div_add_mod u p).symm
-        conv_lhs => rw [h1, pow_succ']
-        ring
-      rw [hrew, allDigitsLe_mul_add hu_mod_lt, ih q (u / p) hu_div_lt, allDigitsLe_iff_div hp u]
-      tauto
-
-private lemma allDigitsLe_halfPow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (k : ℕ) :
-    AllDigitsLe p ((p - 1) / 2) (halfPow p k) := by
-  obtain ⟨hp_eq, _⟩ := odd_prime_eq hp hp2
-  induction k with
-  | zero =>
-      simp [halfPow, allDigitsLe_zero]
-  | succ k ih =>
-      rw [halfPow_succ hp hp2 k, allDigitsLe_mul_add (by omega : (p - 1) / 2 < p)]
-      exact ⟨le_rfl, ih⟩
-
-private lemma le_halfPow_of_allDigitsLe {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    ∀ k u : ℕ, u < p ^ k → AllDigitsLe p ((p - 1) / 2) u → u ≤ halfPow p k := by
-  intro k
-  induction k with
-  | zero =>
-      intro u hu _
-      have : u = 0 := by simpa using hu
-      simp [this, halfPow]
-  | succ k ih =>
-      intro u hu hd
-      have hu_div_lt : u / p < p ^ k := by
-        rw [Nat.div_lt_iff_lt_mul hp.pos]
-        simpa [pow_succ] using hu
-      have ⟨hmod, hdiv⟩ := (allDigitsLe_iff_div hp.pos u).mp hd
-      have hle := ih (u / p) hu_div_lt hdiv
-      rw [halfPow_succ hp hp2 k]
-      have h1 : u = p * (u / p) + u % p := (Nat.div_add_mod u p).symm
-      have h2 : p * (u / p) ≤ p * halfPow p k := Nat.mul_le_mul_left p hle
+    have hpn : ¬ (p : ℤ) ∣ (coeff 0).num := by
+      change ¬ (p : ℤ) ∣ (1 : ℤ)
+      exact (Nat.prime_iff_prime_int.mp hp).not_isUnit ∘ isUnit_of_dvd_one
+    have htn : ¬ hasTail p 0 := by
+      rintro ⟨k,hk,h⟩
+      have hq := power_at_least p k (by have := hp.two_le; omega) hk
+      unfold inTail at h
+      rw [Nat.zero_mod] at h
       omega
+    exact iff_of_false hpn htn
+  | succ m => exact (numerator_odd_prime_iff p m hp h2).trans (catalan_dvd_iff_tail p m hp ho)
 
-private lemma allDigitsLe_succ_of_mod_lt {p h q : ℕ} (hp : 0 < p) (hh : h < p)
-    (hq : AllDigitsLe p h q) (hmod : q % p < h) : AllDigitsLe p h (q + 1) := by
-  have h1 : q + 1 = p * (q / p) + (q % p + 1) := by
-    have := Nat.div_add_mod q p
-    omega
-  rw [h1, allDigitsLe_mul_add (by omega : q % p + 1 < p)]
-  exact ⟨by omega, ((allDigitsLe_iff_div hp q).mp hq).2⟩
+theorem blockTail_iff_blockAfter (p j l : ℕ) (hp : p.Prime) (h2 : p ≠ 2)
+    (ho : p%2=1) : blockTail p j l ↔ blockAfter p j l := by
+  simp only [blockTail,blockAfter,coeff_odd_prime_tail p _ hp h2 ho]
 
-private lemma not_allDigitsLe_in_gap {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {k q x : ℕ}
-    (hx1 : p ^ k * q + halfPow p k < x) (hx2 : x < p ^ k * (q + 1)) :
-    ¬ AllDigitsLe p ((p - 1) / 2) x := by
-  intro H
-  set u := x - p ^ k * q
-  have hx_eq : x = p ^ k * q + u := by omega
-  have hu_lt : u < p ^ k := by
-    have : p ^ k * (q + 1) = p ^ k * q + p ^ k := by ring
-    omega
-  rw [hx_eq, allDigitsLe_mul_pow_add hp.pos k q u hu_lt] at H
-  have hle := le_halfPow_of_allDigitsLe hp hp2 k u hu_lt H.1
-  omega
-
-private lemma blockAfter_of_decomp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {q k : ℕ}
-    (hlen : 0 < (p ^ k - 3) / 2) (hq : AllDigitsLe p ((p - 1) / 2) q)
-    (hmod : q % p < (p - 1) / 2) :
-    blockAfter p (p ^ k * q + halfPow p k + 1) ((p ^ k - 3) / 2) := by
-  obtain ⟨hp_eq, _⟩ := odd_prime_eq hp hp2
-  obtain ⟨hodd, hpos⟩ := pow_odd_of_odd_prime hp hp2 k
-  set h := (p - 1) / 2
-  set m := p ^ k * q + halfPow p k
-  set j := m + 1
-  set len := (p ^ k - 3) / 2
-  have hend_eq : j + len + 1 = p ^ k * (q + 1) := by
-    have hmul : p ^ k * (q + 1) = p ^ k * q + p ^ k := by ring
-    have hsum : halfPow p k + 1 + len + 1 = p ^ k := by
-      unfold halfPow at *
-      omega
-    omega
-  refine ⟨hlen, ?_, ?_, ?_⟩
-  · rw [odd_prime_dvd_coeff_num_iff_digits hp hp2 j]
-    intro H
-    apply H.2
-    rw [Nat.add_sub_cancel]
-    exact (allDigitsLe_mul_pow_add hp.pos k q (halfPow p k) (halfPow_lt_pow hp hp2 k)).mpr
-      ⟨allDigitsLe_halfPow hp hp2 k, hq⟩
-  · intro i hi1 hi2
-    rw [odd_prime_dvd_coeff_num_iff_digits hp hp2 i]
-    refine ⟨not_allDigitsLe_in_gap hp hp2 (k := k) (q := q) (by omega) (by omega),
-      not_allDigitsLe_in_gap hp hp2 (k := k) (q := q) (by omega) (by omega)⟩
-  · rw [hend_eq, odd_prime_dvd_coeff_num_iff_digits hp hp2 (p ^ k * (q + 1))]
-    intro H
-    apply H.1
-    have hq1 : AllDigitsLe p h (q + 1) :=
-      allDigitsLe_succ_of_mod_lt hp.pos (by omega) hq hmod
-    have h0 : p ^ k * (q + 1) = p ^ k * (q + 1) + 0 := by omega
-    rw [h0, allDigitsLe_mul_pow_add hp.pos k (q + 1) 0 (by omega)]
-    exact ⟨allDigitsLe_zero p h, hq1⟩
-
-private lemma exists_trailingH_decomp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    ∀ m : ℕ, AllDigitsLe p ((p - 1) / 2) m →
-      ∃ k q : ℕ, m = p ^ k * q + halfPow p k ∧
-        AllDigitsLe p ((p - 1) / 2) q ∧ q % p < (p - 1) / 2 := by
-  obtain ⟨hp_eq, hh_pos⟩ := odd_prime_eq hp hp2
-  set h := (p - 1) / 2
-  intro m
-  induction m using Nat.strong_induction_on with
-  | h m ih =>
-      intro hm
-      by_cases hmod : m % p < h
-      · exact ⟨0, m, by simp [halfPow], hm, hmod⟩
-      · have ⟨hm_le, hm_div⟩ := (allDigitsLe_iff_div hp.pos m).mp hm
-        have hm_eq : m % p = h := by omega
-        have hm_pos : 0 < m := by
-          by_contra h0
-          have : m = 0 := by omega
-          subst this
-          simp at hm_eq
-          omega
-        have hlt : m / p < m := Nat.div_lt_self hm_pos hp.one_lt
-        obtain ⟨k, q, hq_eq, hq_d, hq_mod⟩ := ih (m / p) hlt hm_div
-        refine ⟨k + 1, q, ?_, hq_d, hq_mod⟩
-        rw [halfPow_succ hp hp2 k]
-        have h1 : m = p * (m / p) + m % p := (Nat.div_add_mod m p).symm
-        rw [hq_eq, hm_eq] at h1
-        rw [h1, pow_succ']
-        ring
-
-private lemma exists_max_allDigitsLe_lt {p h : ℕ} :
-    ∀ n : ℕ, ¬ AllDigitsLe p h n →
-      ∃ m < n, AllDigitsLe p h m ∧ ∀ x, m < x → x ≤ n → ¬ AllDigitsLe p h x := by
-  intro n
-  induction n with
-  | zero =>
-      intro H
-      exact absurd (allDigitsLe_zero p h) H
-  | succ n ih =>
-      intro H
-      by_cases hn : AllDigitsLe p h n
-      · refine ⟨n, Nat.lt_succ_self n, hn, ?_⟩
-        intro x hx1 hx2
-        have : x = n + 1 := by omega
-        subst this
-        exact H
-      · obtain ⟨m, hm_lt, hm_d, hm_max⟩ := ih hn
-        refine ⟨m, Nat.lt_succ_of_lt hm_lt, hm_d, ?_⟩
-        intro x hx1 hx2
-        by_cases hxn : x ≤ n
-        · exact hm_max x hx1 hxn
-        · have : x = n + 1 := by omega
-          subst this
-          exact H
-
-private lemma main_part1 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (n : ℕ)
-    (hdvd : (p : ℤ) ∣ (coeff n).num) :
-    ∃ j k : ℕ, 0 < k ∧ j < n ∧ n ≤ j + (p ^ k - 3) / 2 ∧
-      blockAfter p j ((p ^ k - 3) / 2) := by
-  obtain ⟨hp_eq, _⟩ := odd_prime_eq hp hp2
-  set h := (p - 1) / 2
-  have ⟨hn_bad, hn1_bad⟩ := (odd_prime_dvd_coeff_num_iff_digits hp hp2 n).mp hdvd
-  obtain ⟨m, hm_lt, hm_d, hm_max⟩ := exists_max_allDigitsLe_lt (p := p) (h := h) n hn_bad
-  have hn_pos : 0 < n := by omega
-  have hm_lt1 : m + 1 < n := by
-    by_contra hge
-    have hm_eq : m = n - 1 := by omega
-    exact hn1_bad (hm_eq ▸ hm_d)
-  obtain ⟨k, q, hm_eq, hq_d, hq_mod⟩ := exists_trailingH_decomp hp hp2 m hm_d
-  have hk_pos : 0 < k := by
-    by_contra hk0
-    have hk_eq : k = 0 := by omega
-    subst hk_eq
-    have hmq : m = q := by simpa [halfPow] using hm_eq
-    subst hmq
-    have hm1_d : AllDigitsLe p h (m + 1) :=
-      allDigitsLe_succ_of_mod_lt hp.pos (by omega) hq_d hq_mod
-    exact hm_max (m + 1) (by omega) (by omega) hm1_d
-  set m' := p ^ k * (q + 1)
-  have hm'_d : AllDigitsLe p h m' := by
-    have hq1 : AllDigitsLe p h (q + 1) :=
-      allDigitsLe_succ_of_mod_lt hp.pos (by omega) hq_d hq_mod
-    have h0 : m' = p ^ k * (q + 1) + 0 := by omega
-    rw [h0, allDigitsLe_mul_pow_add hp.pos k (q + 1) 0 (Nat.pow_pos hp.pos)]
-    exact ⟨allDigitsLe_zero p h, hq1⟩
-  have hm_lt_m' : m < m' := by
-    have hlt := halfPow_lt_pow hp hp2 k
-    have hmul : m' = p ^ k * q + p ^ k := by ring
-    omega
-  have hn_lt_m' : n < m' := by
-    by_contra hge
-    exact hm_max m' hm_lt_m' (by omega) hm'_d
-  obtain ⟨hodd, hpow_pos⟩ := pow_odd_of_odd_prime hp hp2 k
-  have hdiff : m' - m = (p ^ k + 1) / 2 := by
-    have hmul : m' = p ^ k * q + p ^ k := by ring
-    unfold halfPow at hm_eq
-    omega
-  have hlen_pos : 0 < (p ^ k - 3) / 2 := by omega
-  refine ⟨m + 1, k, hk_pos, hm_lt1, ?_, ?_⟩
-  · omega
-  · rw [hm_eq]
-    exact blockAfter_of_decomp hp hp2 hlen_pos hq_d hq_mod
-
-private lemma main_part2 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (j k : ℕ) (_hk : 0 < k)
-    (hb : blockAfter p j ((p ^ k - 3) / 2)) :
-    blockAfter p (p * j - (p - 1) / 2) ((p ^ (k + 1) - 3) / 2) := by
-  obtain ⟨hp_eq, hh_pos⟩ := odd_prime_eq hp hp2
-  set h := (p - 1) / 2
-  obtain ⟨hlen, hj_ndvd, hmid, hend_ndvd⟩ := hb
-  have hj1_dvd : (p : ℤ) ∣ (coeff (j + 1)).num := hmid (j + 1) (by omega) (by omega)
-  have ⟨_, hj_bad⟩ := (odd_prime_dvd_coeff_num_iff_digits hp hp2 (j + 1)).mp hj1_dvd
-  rw [Nat.add_sub_cancel] at hj_bad
-  have hj_good : AllDigitsLe p h j ∨ AllDigitsLe p h (j - 1) := by
-    by_contra hnot
-    push Not at hnot
-    exact hj_ndvd ((odd_prime_dvd_coeff_num_iff_digits hp hp2 j).mpr hnot)
-  have hm_d : AllDigitsLe p h (j - 1) := hj_good.resolve_left hj_bad
-  have hj_pos : 0 < j := by
-    by_contra h0
-    have : j = 0 := by omega
-    subst this
-    exact hj_bad (allDigitsLe_zero p h)
-  set m := j - 1
-  have hj_eq : j = m + 1 := by omega
-  obtain ⟨k', q, hm_eq, hq_d, hq_mod⟩ := exists_trailingH_decomp hp hp2 m hm_d
-  set m_end := j + (p ^ k - 3) / 2 + 1
-  set m' := p ^ k' * (q + 1)
-  have hlast_dvd : (p : ℤ) ∣ (coeff (j + (p ^ k - 3) / 2)).num :=
-    hmid (j + (p ^ k - 3) / 2) (by omega) le_rfl
-  have hlast_bad : ¬ AllDigitsLe p h (j + (p ^ k - 3) / 2) :=
-    ((odd_prime_dvd_coeff_num_iff_digits hp hp2 _).mp hlast_dvd).1
-  have hmend_d : AllDigitsLe p h m_end := by
-    by_contra hbad
-    apply hend_ndvd
-    rw [odd_prime_dvd_coeff_num_iff_digits hp hp2 m_end]
-    exact ⟨hbad, by simpa [m_end] using hlast_bad⟩
-  have hm'_d : AllDigitsLe p h m' := by
-    have hq1 : AllDigitsLe p h (q + 1) :=
-      allDigitsLe_succ_of_mod_lt hp.pos (by omega) hq_d hq_mod
-    have h0 : m' = p ^ k' * (q + 1) + 0 := by omega
-    rw [h0, allDigitsLe_mul_pow_add hp.pos k' (q + 1) 0 (Nat.pow_pos hp.pos)]
-    exact ⟨allDigitsLe_zero p h, hq1⟩
-  have hlt1 : m < m_end := by omega
-  have hlt2 : m < m' := by
-    have := halfPow_lt_pow hp hp2 k'
-    have : m' = p ^ k' * q + p ^ k' := by ring
-    omega
-  have hno_mid : ∀ x, m < x → x < m_end → ¬ AllDigitsLe p h x := by
-    intro x hx1 hx2
-    by_cases hxj : x = j
-    · exact hxj ▸ hj_bad
-    · exact ((odd_prime_dvd_coeff_num_iff_digits hp hp2 x).mp (hmid x (by omega) (by omega))).1
-  have hmend_eq : m' = m_end := by
-    by_contra hne
-    rcases lt_or_gt_of_ne hne with hlt | hgt
-    · exact hno_mid m' hlt2 hlt hm'_d
-    · exact not_allDigitsLe_in_gap hp hp2 (hm_eq ▸ hlt1) hgt hmend_d
-  obtain ⟨hodd, _⟩ := pow_odd_of_odd_prime hp hp2 k
-  obtain ⟨hodd', _⟩ := pow_odd_of_odd_prime hp hp2 k'
-  have hpow_eq : p ^ k' = p ^ k := by
-    have h1 : m' - m = (p ^ k' + 1) / 2 := by
-      have : m' = p ^ k' * q + p ^ k' := by ring
-      unfold halfPow at hm_eq
-      omega
-    have h2 : m_end - m = (p ^ k + 1) / 2 := by omega
-    rw [hmend_eq] at h1
-    omega
-  have hk_eq : k' = k := Nat.pow_right_injective hp.two_le hpow_eq
-  subst k'
-  have hj_new : p * j - h = p ^ (k + 1) * q + halfPow p (k + 1) + 1 := by
-    have hhs := halfPow_succ hp hp2 k
-    have hjp : p * j = p ^ (k + 1) * q + p * halfPow p k + p := by
-      rw [hj_eq, hm_eq, pow_succ']; ring
-    omega
-  have hlen1 : 0 < (p ^ (k + 1) - 3) / 2 := by
-    have : p ^ k < p ^ (k + 1) := Nat.pow_lt_pow_right hp.one_lt (Nat.lt_succ_self k)
-    omega
-  rw [hj_new]
-  exact blockAfter_of_decomp hp hp2 hlen1 hq_d hq_mod
-
-end OMA.Proof_oeis_a002596
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a002596.main := by
+theorem squareRootDivisibilityBlocks :
+    ∀ p : ℕ, p.Prime →
+      (∀ n : ℕ, (p : ℤ) ∣ (coeff n).num →
+        ∃ j k : ℕ, 0 < k ∧ j < n ∧ n ≤ j + (p ^ k - 3) / 2 ∧
+          blockAfter p j ((p ^ k - 3) / 2)) ∧
+      (∀ j k : ℕ, 0 < k → blockAfter p j ((p ^ k - 3) / 2) →
+        blockAfter p (p * j - (p - 1) / 2) ((p ^ (k + 1) - 3) / 2)) := by
   intro p hp
-  by_cases hp2 : p = 2
-  · subst hp2
-    refine ⟨?_, ?_⟩
-    · intro n hn
-      exact absurd hn (OMA.Proof_oeis_a002596.not_two_dvd_coeff_num n)
-    · intro j k _ hb
-      have hlen : 0 < (2 ^ k - 3) / 2 := hb.1
-      have h1 : (2 : ℤ) ∣ (OMA.S_oeis_a002596.coeff (j + 1)).num :=
-        hb.2.2.1 (j + 1) (by omega) (by omega)
-      exact absurd h1 (OMA.Proof_oeis_a002596.not_two_dvd_coeff_num (j + 1))
-  · exact ⟨OMA.Proof_oeis_a002596.main_part1 hp hp2,
-      OMA.Proof_oeis_a002596.main_part2 hp hp2⟩
+  by_cases h2 : p = 2
+  · subst p
+    have e : ∀ n : ℕ, ¬ (2 : ℤ) ∣ (coeff n).num := by
+      intro n
+      cases n with
+      | zero => decide
+      | succ n => exact two_not_dvd_numerator n
+    refine ⟨fun n h => (e n h).elim,?_⟩
+    intro j k hk hb
+    exact (e (j+1) (hb.2.2.1 (j+1) (by omega) (by have := hb.1; omega))).elim
+  · have h3 : 3 ≤ p := by have := hp.two_le; omega
+    have ho : p%2=1 := by
+      exact hp.eq_two_or_odd.resolve_left h2
+    refine ⟨?_,?_⟩
+    · intro n hd
+      obtain ⟨k,b,r,hk,hn,hr,hr',hmax,hb⟩ :=
+        classify p n h3 ho ((coeff_odd_prime_tail p n hp h2 ho).mp hd)
+      refine ⟨b*p^k+(p^k+1)/2,k,hk,?_,?_,(blockTail_iff_blockAfter _ _ _ hp h2 ho).mp hb⟩
+      · omega
+      · have hqo := odd_power_value p k ho
+        omega
+    · intro j k hk hb
+      apply (blockTail_iff_blockAfter _ _ _ hp h2 ho).mp
+      exact blockGrowthTail p j k h3 ho hk ((blockTail_iff_blockAfter _ _ _ hp h2 ho).mpr hb)
+
+end A002596Local
+
+/-! The normalized numerator has the same odd prime divisors as Catalan(n−1).
+Legendre summands identify exactly the terminal blocks in prime-power periods.
+Larger periods either contain or miss each smaller block, and multiplying the
+period preserves maximality at the same block index. -/
+
+theorem OMA.solution : type_of% @OMA.S_oeis_a002596.main :=
+  A002596Local.squareRootDivisibilityBlocks

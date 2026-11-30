@@ -107,389 +107,141 @@ private theorem join {f : ℕ → ℤ} {k lo : ℕ} {a b : ℤ}
 
 
 set_option maxRecDepth 10000 in
+section
 set_option maxHeartbeats 1800000 in
+section
+
 private theorem chunk9_0 : treeSum term 9 0 = (-373074018027 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_1 : treeSum term 9 512 = (250867530058 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_2 : treeSum term 9 1024 = (206640348501 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_3 : treeSum term 9 1536 = (264976157829 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_4 : treeSum term 9 2048 = (-439866822364 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_5 : treeSum term 9 2560 = (35130446963 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_6 : treeSum term 9 3072 = (190718259648 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_7 : treeSum term 9 3584 = (-471936304042 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_8 : treeSum term 9 4096 = (358069588389 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_9 : treeSum term 9 4608 = (-7327002897 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_10 : treeSum term 9 5120 = (225359136461 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_11 : treeSum term 9 5632 = (-280725122210 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_12 : treeSum term 9 6144 = (-106712494327 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_13 : treeSum term 9 6656 = (133910803148 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_14 : treeSum term 9 7168 = (59589221429 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_15 : treeSum term 9 7680 = (189355928823 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_16 : treeSum term 9 8192 = (-55846691096 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_17 : treeSum term 9 8704 = (-164828509380 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_18 : treeSum term 9 9216 = (-265734042461 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_19 : treeSum term 9 9728 = (137980534873 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_20 : treeSum term 9 10240 = (-25746087354 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_21 : treeSum term 9 10752 = (127699608388 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_22 : treeSum term 9 11264 = (310178542750 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_23 : treeSum term 9 11776 = (-145403473203 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_24 : treeSum term 9 12288 = (-47659334499 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_25 : treeSum term 9 12800 = (-183154963489 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_26 : treeSum term 9 13312 = (97846397418 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_27 : treeSum term 9 13824 = (59260304446 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_28 : treeSum term 9 14336 = (-144189871709 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_29 : treeSum term 9 14848 = (33833805629 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_30 : treeSum term 9 15360 = (-68444520602 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_31 : treeSum term 9 15872 = (-51225392750 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_32 : treeSum term 9 16384 = (83559231051 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_33 : treeSum term 9 16896 = (8719216991 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_34 : treeSum term 9 17408 = (45993255742 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_35 : treeSum term 9 17920 = (-72516127414 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_36 : treeSum term 9 18432 = (213210593296 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_37 : treeSum term 9 18944 = (51799652061 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_38 : treeSum term 9 19456 = (-24933782642 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_39 : treeSum term 9 19968 = (-53098373248 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_40 : treeSum term 9 20480 = (52060190471 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_41 : treeSum term 9 20992 = (-61213364281 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_42 : treeSum term 9 21504 = (-75755045515 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_43 : treeSum term 9 22016 = (-81437908809 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_44 : treeSum term 9 22528 = (-17708749138 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_45 : treeSum term 9 23040 = (-17719280466 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_46 : treeSum term 9 23552 = (-68453940845 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_47 : treeSum term 9 24064 = (-3803738276 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_48 : treeSum term 9 24576 = (125371234566 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_49 : treeSum term 9 25088 = (16629289000 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_50 : treeSum term 9 25600 = (47092195129 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_51 : treeSum term 9 26112 = (21484087665 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_52 : treeSum term 9 26624 = (-88543825943 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_53 : treeSum term 9 27136 = (107393624833 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_54 : treeSum term 9 27648 = (-50022131674 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_55 : treeSum term 9 28160 = (-34188533505 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_56 : treeSum term 9 28672 = (5235616353 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_57 : treeSum term 9 29184 = (77500269581 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_58 : treeSum term 9 29696 = (-40593700575 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_59 : treeSum term 9 30208 = (61864945907 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_60 : treeSum term 9 30720 = (18973396213 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_61 : treeSum term 9 31232 = (20966485246 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_62 : treeSum term 9 31744 = (25943376508 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_63 : treeSum term 9 32256 = (-68044342422 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_64 : treeSum term 9 32768 = (-39801151914 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_65 : treeSum term 9 33280 = (-80495491190 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_66 : treeSum term 9 33792 = (-9562117668 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_67 : treeSum term 9 34304 = (-7121575831 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_68 : treeSum term 9 34816 = (5015137566 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_69 : treeSum term 9 35328 = (36702437763 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_70 : treeSum term 9 35840 = (18150351699 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_71 : treeSum term 9 36352 = (-6606571022 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_72 : treeSum term 9 36864 = (-54981516547 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_73 : treeSum term 9 37376 = (-6545568117 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_74 : treeSum term 9 37888 = (-10508076836 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_75 : treeSum term 9 38400 = (44672843516 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_76 : treeSum term 9 38912 = (-8086354257 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_77 : treeSum term 9 39424 = (24805946922 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_78 : treeSum term 9 39936 = (10117689593 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_79 : treeSum term 9 40448 = (66850635 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_80 : treeSum term 9 40960 = (-5931376463 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_81 : treeSum term 9 41472 = (-56733253482 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_82 : treeSum term 9 41984 = (-44472781194 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_83 : treeSum term 9 42496 = (-28814634793 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_84 : treeSum term 9 43008 = (66236057595 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_85 : treeSum term 9 43520 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_86 : treeSum term 9 44032 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_87 : treeSum term 9 44544 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_88 : treeSum term 9 45056 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_89 : treeSum term 9 45568 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_90 : treeSum term 9 46080 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_91 : treeSum term 9 46592 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_92 : treeSum term 9 47104 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_93 : treeSum term 9 47616 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_94 : treeSum term 9 48128 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_95 : treeSum term 9 48640 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_96 : treeSum term 9 49152 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_97 : treeSum term 9 49664 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_98 : treeSum term 9 50176 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_99 : treeSum term 9 50688 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_100 : treeSum term 9 51200 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_101 : treeSum term 9 51712 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_102 : treeSum term 9 52224 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_103 : treeSum term 9 52736 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_104 : treeSum term 9 53248 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_105 : treeSum term 9 53760 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_106 : treeSum term 9 54272 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_107 : treeSum term 9 54784 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_108 : treeSum term 9 55296 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_109 : treeSum term 9 55808 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_110 : treeSum term 9 56320 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_111 : treeSum term 9 56832 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_112 : treeSum term 9 57344 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_113 : treeSum term 9 57856 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_114 : treeSum term 9 58368 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_115 : treeSum term 9 58880 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_116 : treeSum term 9 59392 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_117 : treeSum term 9 59904 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_118 : treeSum term 9 60416 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_119 : treeSum term 9 60928 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_120 : treeSum term 9 61440 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_121 : treeSum term 9 61952 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_122 : treeSum term 9 62464 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_123 : treeSum term 9 62976 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_124 : treeSum term 9 63488 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_125 : treeSum term 9 64000 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_126 : treeSum term 9 64512 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1800000 in
 private theorem chunk9_127 : treeSum term 9 65024 = (0 : ℤ) := by decide +kernel
+end
+end
+
 private theorem chunk10_0 : treeSum term 10 0 = (-122206487969 : ℤ) := join chunk9_0 chunk9_1
 private theorem chunk10_1 : treeSum term 10 1024 = (471616506330 : ℤ) := join chunk9_2 chunk9_3
 private theorem chunk10_2 : treeSum term 10 2048 = (-404736375401 : ℤ) := join chunk9_4 chunk9_5

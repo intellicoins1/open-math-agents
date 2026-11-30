@@ -290,13 +290,9 @@ theorem linear_recurrence (n : ℕ) (hn : 1 ≤ n) :
           closed_scaled (n+1) (by omega), closed_scaled n hn]
         push_cast
         by_cases he : n % 2 = 0
-        · simp only [if_pos he, if_pos (show (n+2)%2=0 by omega),
-            if_pos (show (n+4)%2=0 by omega), if_neg (show (n+1)%2≠0 by omega),
-            if_neg (show (n+3)%2≠0 by omega), if_neg (show (n+5)%2≠0 by omega)]
+        · simp (disch := omega) only [if_pos, if_neg, if_pos he]
           ring
-        · simp only [if_neg he, if_neg (show (n+2)%2≠0 by omega),
-            if_neg (show (n+4)%2≠0 by omega), if_pos (show (n+1)%2=0 by omega),
-            if_pos (show (n+3)%2=0 by omega), if_pos (show (n+5)%2=0 by omega)]
+        · simp (disch := omega) only [if_pos, if_neg, if_neg he]
           ring
   omega
 
@@ -329,15 +325,10 @@ theorem generating_function :
   · obtain ⟨h1,h2,h3,h4,h5⟩ := initial_values
     interval_cases n <;> norm_num [seriesCoeff, h1, h2, h3, h4, h5]
   obtain ⟨k,rfl⟩ : ∃ k, n = k + 5 := ⟨n-5, by omega⟩
-  simp only [if_pos (show 1 ≤ k+5 by omega), if_pos (show 2 ≤ k+5 by omega),
-    if_pos (show 3 ≤ k+5 by omega), if_pos (show 4 ≤ k+5 by omega),
-    if_pos (show 5 ≤ k+5 by omega), if_neg (show k+5≠1 by omega),
-    if_neg (show k+5≠2 by omega), if_neg (show k+5≠4 by omega), if_neg (show k+5≠5 by omega)]
+  simp (disch := omega) only [if_pos, if_neg]
   change seriesCoeff (k+5) - 3*seriesCoeff (k+4) + 2*seriesCoeff (k+3) +
       2*seriesCoeff (k+2) - 3*seriesCoeff (k+1) + seriesCoeff k = _
-  simp only [seriesCoeff, if_neg (show k+5≠0 by omega), if_neg (show k+4≠0 by omega),
-    if_neg (show k+3≠0 by omega), if_neg (show k+2≠0 by omega), if_neg (show k+1≠0 by omega),
-    if_neg (show k≠0 by omega)]
+  simp (disch := omega) only [if_neg, seriesCoeff]
   have h := linear_recurrence k (by omega)
   omega
 

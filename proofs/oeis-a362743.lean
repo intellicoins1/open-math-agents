@@ -3,7 +3,7 @@ import OMAStatements.S_oeis_a362743
 -- Problem: OEIS A362743, exact classification of positive integers not representable
 -- as sums of distinct numbers 4^a + 5^b.
 -- Credit: @CubeJerry
--- Original proof: finite subset-sum certificates and an explicit interval-extension induction.
+-- Check the initial interval by computing all sums of subsets, then extend it inductively.
 -- Three new summands 4^k+1, 4^k+5, 4^k+25 extend the interval at every scale.
 
 namespace A362743Interval
@@ -100,113 +100,31 @@ theorem covers_all
     (m : ℕ) (hm : 19 ≤ m) :
     ∃ T : Finset ℕ, (∀ x ∈ T, ∃ a b : ℕ, x = 4^a + 5^b) ∧ ∑ x ∈ T, x = m := by
   obtain ⟨S, hgood, _, hcover⟩ := stages hseed m
-  have hp : m ≤ 4^(m+3)+20 := by
-    have haux : ∀ n : ℕ, n ≤ 4^(n+3) := by
-      intro n
-      induction n with
-      | zero => omega
-      | succ n ih =>
-        have hpow : 4^(n+1+3) = 4^(n+3)*4 := by
-          rw [show n+1+3 = (n+3)+1 by omega, pow_succ]
-        have hpos : 1 ≤ 4^(n+3) := Nat.one_le_pow (n+3) 4 (by omega)
-        rw [hpow]
-        omega
-    have := haux m
-    omega
-  obtain ⟨T, hsub, hsum⟩ := hcover m hm hp
+  have hp := Nat.lt_pow_self (n := m + 3) (by decide : 1 < (4 : ℕ))
+  obtain ⟨T, hsub, hsum⟩ := hcover m hm (by omega)
   exact ⟨T, fun x hx => hgood x (hsub hx), hsum⟩
 
 end A362743Interval
 
 namespace OMA.A362743Proof
 
-def seedSet : Finset ℕ := {2, 5, 6, 9, 17, 21, 26, 29, 41}
+def seedSet : Finset ℕ :=
+  ((Finset.range 3).product (Finset.range 3)).image (fun p => 4 ^ p.1 + 5 ^ p.2)
 
+set_option maxRecDepth 10000 in
 lemma seed_covers : A362743Interval.Covers seedSet 19 84 := by
+  have covered : Finset.Icc 19 84 ⊆ seedSet.powerset.image (fun U => ∑ x ∈ U, x) := by
+    decide +kernel
   intro n hn hu
-  interval_cases n
-  · exact ⟨{2, 17}, by decide, by decide⟩
-  · exact ⟨{5, 6, 9}, by decide, by decide⟩
-  · exact ⟨{21}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 9}, by decide, by decide⟩
-  · exact ⟨{6, 17}, by decide, by decide⟩
-  · exact ⟨{2, 5, 17}, by decide, by decide⟩
-  · exact ⟨{2, 6, 17}, by decide, by decide⟩
-  · exact ⟨{9, 17}, by decide, by decide⟩
-  · exact ⟨{6, 21}, by decide, by decide⟩
-  · exact ⟨{5, 6, 17}, by decide, by decide⟩
-  · exact ⟨{2, 6, 21}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 17}, by decide, by decide⟩
-  · exact ⟨{5, 9, 17}, by decide, by decide⟩
-  · exact ⟨{6, 9, 17}, by decide, by decide⟩
-  · exact ⟨{2, 5, 9, 17}, by decide, by decide⟩
-  · exact ⟨{2, 6, 9, 17}, by decide, by decide⟩
-  · exact ⟨{5, 9, 21}, by decide, by decide⟩
-  · exact ⟨{6, 9, 21}, by decide, by decide⟩
-  · exact ⟨{5, 6, 9, 17}, by decide, by decide⟩
-  · exact ⟨{2, 6, 9, 21}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 9, 17}, by decide, by decide⟩
-  · exact ⟨{2, 17, 21}, by decide, by decide⟩
-  · exact ⟨{5, 6, 9, 21}, by decide, by decide⟩
-  · exact ⟨{2, 5, 9, 26}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 9, 21}, by decide, by decide⟩
-  · exact ⟨{6, 17, 21}, by decide, by decide⟩
-  · exact ⟨{2, 5, 17, 21}, by decide, by decide⟩
-  · exact ⟨{2, 6, 17, 21}, by decide, by decide⟩
-  · exact ⟨{9, 17, 21}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 9, 26}, by decide, by decide⟩
-  · exact ⟨{5, 6, 17, 21}, by decide, by decide⟩
-  · exact ⟨{2, 5, 17, 26}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 17, 21}, by decide, by decide⟩
-  · exact ⟨{5, 9, 17, 21}, by decide, by decide⟩
-  · exact ⟨{6, 9, 17, 21}, by decide, by decide⟩
-  · exact ⟨{2, 5, 9, 17, 21}, by decide, by decide⟩
-  · exact ⟨{2, 6, 9, 17, 21}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 17, 26}, by decide, by decide⟩
-  · exact ⟨{5, 9, 17, 26}, by decide, by decide⟩
-  · exact ⟨{5, 6, 9, 17, 21}, by decide, by decide⟩
-  · exact ⟨{2, 5, 9, 17, 26}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 9, 17, 21}, by decide, by decide⟩
-  · exact ⟨{5, 9, 21, 26}, by decide, by decide⟩
-  · exact ⟨{6, 9, 21, 26}, by decide, by decide⟩
-  · exact ⟨{5, 6, 9, 17, 26}, by decide, by decide⟩
-  · exact ⟨{2, 6, 9, 21, 26}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 9, 17, 26}, by decide, by decide⟩
-  · exact ⟨{2, 17, 21, 26}, by decide, by decide⟩
-  · exact ⟨{5, 6, 9, 21, 26}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 9, 17, 29}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 9, 21, 26}, by decide, by decide⟩
-  · exact ⟨{6, 17, 21, 26}, by decide, by decide⟩
-  · exact ⟨{2, 5, 17, 21, 26}, by decide, by decide⟩
-  · exact ⟨{2, 6, 17, 21, 26}, by decide, by decide⟩
-  · exact ⟨{9, 17, 21, 26}, by decide, by decide⟩
-  · exact ⟨{2, 5, 17, 21, 29}, by decide, by decide⟩
-  · exact ⟨{5, 6, 17, 21, 26}, by decide, by decide⟩
-  · exact ⟨{9, 17, 21, 29}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 17, 21, 26}, by decide, by decide⟩
-  · exact ⟨{5, 9, 17, 21, 26}, by decide, by decide⟩
-  · exact ⟨{6, 9, 17, 21, 26}, by decide, by decide⟩
-  · exact ⟨{2, 5, 9, 17, 21, 26}, by decide, by decide⟩
-  · exact ⟨{2, 6, 9, 17, 21, 26}, by decide, by decide⟩
-  · exact ⟨{6, 9, 17, 21, 29}, by decide, by decide⟩
-  · exact ⟨{2, 5, 9, 17, 21, 29}, by decide, by decide⟩
-  · exact ⟨{5, 6, 9, 17, 21, 26}, by decide, by decide⟩
+  obtain ⟨U, hU, hsum⟩ := Finset.mem_image.mp (covered (Finset.mem_Icc.mpr ⟨hn, hu⟩))
+  exact ⟨U, Finset.mem_powerset.mp hU, hsum⟩
 
 lemma seed_bound : ∀ x ∈ seedSet, x ≤ 41 := by decide
 
 lemma seed_allowed : ∀ x ∈ seedSet, ∃ a b : ℕ, x = 4 ^ a + 5 ^ b := by
   intro x hx
-  simp only [seedSet, Finset.mem_insert, Finset.mem_singleton] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact ⟨0, 0, by decide⟩
-  · exact ⟨1, 0, by decide⟩
-  · exact ⟨0, 1, by decide⟩
-  · exact ⟨1, 1, by decide⟩
-  · exact ⟨2, 0, by decide⟩
-  · exact ⟨2, 1, by decide⟩
-  · exact ⟨0, 2, by decide⟩
-  · exact ⟨1, 2, by decide⟩
-  · exact ⟨2, 2, by decide⟩
+  obtain ⟨⟨a, b⟩, _, rfl⟩ := Finset.mem_image.mp hx
+  exact ⟨a, b, rfl⟩
 
 lemma seed : ∃ S : Finset ℕ, (∀ x ∈ S, ∃ a b : ℕ, x = 4 ^ a + 5 ^ b) ∧ (∀ x ∈ S, x ≤ 4^2+25) ∧ A362743Interval.Covers S 19 (4^3+20) := by
   exact ⟨seedSet, seed_allowed, seed_bound, seed_covers⟩
@@ -219,14 +137,8 @@ open OMA.S_oeis_a362743
 def exceptions : Finset ℕ := {1, 3, 4, 10, 12, 18}
 def smallValues : Finset ℕ := {2, 5, 6, 9, 17}
 
-lemma small_allowed {x : ℕ} (hx : x ∈ smallValues) : ∃ a b : ℕ, x = 4^a + 5^b := by
-  norm_num [smallValues] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl
-  · exact ⟨0,0,by norm_num⟩
-  · exact ⟨1,0,by norm_num⟩
-  · exact ⟨0,1,by norm_num⟩
-  · exact ⟨1,1,by norm_num⟩
-  · exact ⟨2,0,by norm_num⟩
+lemma small_allowed {x : ℕ} (hx : x ∈ smallValues) : ∃ a b : ℕ, x = 4^a + 5^b :=
+  seed_allowed x ((show smallValues ⊆ seedSet by decide) hx)
 
 lemma allowed_small {x : ℕ} (hx : x ≤ 18) (h : ∃ a b : ℕ, x = 4^a + 5^b) :
     x ∈ smallValues := by

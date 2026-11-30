@@ -15,29 +15,10 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a382407.main) := by
     unfold a
     rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     rintro ⟨x, y, z⟩ hmem ⟨hxy, hyz, hs, r, hr⟩
-    have hx1 : 1 ≤ x := (Finset.mem_Icc.mp (Finset.mem_product.mp hmem).1).1
-    have hxy' : x ≤ y := hxy
-    have hyz' : y ≤ z := hyz
-    have hs' : x + y + z = 10 := hs
-    have hr' : x * y + y * z + x * z = r * r := hr
-    clear hxy hyz hs hr hmem
-    have hx : x ≤ 3 := by omega
-    have hy : y ≤ 4 := by omega
-    have hr8 : r < 8 := by
-      by_contra hge
-      have h64 : 8 * 8 ≤ r * r := Nat.mul_le_mul (by omega) (by omega)
-      interval_cases x <;> interval_cases y <;> omega
+    simp only [Finset.mem_product, Finset.mem_Icc] at hmem
+    dsimp only at *
+    have : x ≤ 3 := by omega
+    have : y ≤ 4 := by omega
+    have : r < 6 := by nlinarith
     interval_cases x <;> interval_cases y <;> interval_cases r <;> omega
-  have h10 := (H 10 (by norm_num)).mp ha
-  rcases h10 with h1 | ⟨j, hj⟩ | ⟨j, hj⟩
-  · simp at h1
-  · cases j with
-    | zero => simp at hj
-    | succ i =>
-      rw [pow_succ] at hj
-      omega
-  · cases j with
-    | zero => simp at hj
-    | succ i =>
-      rw [pow_succ] at hj
-      omega
+  rcases (H 10 (by norm_num)).mp ha with h | ⟨_ | j, h⟩ | ⟨_ | j, h⟩ <;> simp [pow_succ] at h <;> omega

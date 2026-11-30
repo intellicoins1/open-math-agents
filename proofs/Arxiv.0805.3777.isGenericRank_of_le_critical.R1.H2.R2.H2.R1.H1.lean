@@ -23,244 +23,124 @@ def A : Matrix I J ℤ := fun (i,j,k) (t,s) =>
   | .inl h => if h = i then ((Y t j).val : ℤ) * ((Z t k).val : ℤ) else 0
   | .inr (.inl h) => if h = j then ((X t i).val : ℤ) * ((Z t k).val : ℤ) else 0
   | .inr (.inr h) => if h = k then ((X t i).val : ℤ) * ((Y t j).val : ℤ) else 0
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row0 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (0,0,0) l =
     (1 : Matrix I I (ZMod 3)) (0,0,0) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row1 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (0,0,1) l =
     (1 : Matrix I I (ZMod 3)) (0,0,1) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row2 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (0,0,2) l =
     (1 : Matrix I I (ZMod 3)) (0,0,2) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row3 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (0,0,3) l =
     (1 : Matrix I I (ZMod 3)) (0,0,3) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row4 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (0,0,4) l =
     (1 : Matrix I I (ZMod 3)) (0,0,4) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row5 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (0,1,0) l =
     (1 : Matrix I I (ZMod 3)) (0,1,0) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row6 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (0,1,1) l =
     (1 : Matrix I I (ZMod 3)) (0,1,1) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row7 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (0,1,2) l =
     (1 : Matrix I I (ZMod 3)) (0,1,2) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row8 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (0,1,3) l =
     (1 : Matrix I I (ZMod 3)) (0,1,3) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row9 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (0,1,4) l =
     (1 : Matrix I I (ZMod 3)) (0,1,4) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row10 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (0,2,0) l =
     (1 : Matrix I I (ZMod 3)) (0,2,0) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row11 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (0,2,1) l =
     (1 : Matrix I I (ZMod 3)) (0,2,1) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row12 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (0,2,2) l =
     (1 : Matrix I I (ZMod 3)) (0,2,2) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row13 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (0,2,3) l =
     (1 : Matrix I I (ZMod 3)) (0,2,3) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row14 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (0,2,4) l =
     (1 : Matrix I I (ZMod 3)) (0,2,4) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row15 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (0,3,0) l =
     (1 : Matrix I I (ZMod 3)) (0,3,0) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row16 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (0,3,1) l =
     (1 : Matrix I I (ZMod 3)) (0,3,1) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row17 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (0,3,2) l =
     (1 : Matrix I I (ZMod 3)) (0,3,2) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row18 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (0,3,3) l =
     (1 : Matrix I I (ZMod 3)) (0,3,3) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row19 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (0,3,4) l =
     (1 : Matrix I I (ZMod 3)) (0,3,4) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row20 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (1,0,0) l =
     (1 : Matrix I I (ZMod 3)) (1,0,0) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row21 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (1,0,1) l =
     (1 : Matrix I I (ZMod 3)) (1,0,1) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row22 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (1,0,2) l =
     (1 : Matrix I I (ZMod 3)) (1,0,2) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row23 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (1,0,3) l =
     (1 : Matrix I I (ZMod 3)) (1,0,3) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row24 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (1,0,4) l =
     (1 : Matrix I I (ZMod 3)) (1,0,4) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row25 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (1,1,0) l =
     (1 : Matrix I I (ZMod 3)) (1,1,0) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row26 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (1,1,1) l =
     (1 : Matrix I I (ZMod 3)) (1,1,1) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row27 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (1,1,2) l =
     (1 : Matrix I I (ZMod 3)) (1,1,2) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row28 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (1,1,3) l =
     (1 : Matrix I I (ZMod 3)) (1,1,3) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row29 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (1,1,4) l =
     (1 : Matrix I I (ZMod 3)) (1,1,4) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row30 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (1,2,0) l =
     (1 : Matrix I I (ZMod 3)) (1,2,0) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row31 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (1,2,1) l =
     (1 : Matrix I I (ZMod 3)) (1,2,1) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row32 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (1,2,2) l =
     (1 : Matrix I I (ZMod 3)) (1,2,2) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row33 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (1,2,3) l =
     (1 : Matrix I I (ZMod 3)) (1,2,3) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row34 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (1,2,4) l =
     (1 : Matrix I I (ZMod 3)) (1,2,4) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row35 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (1,3,0) l =
     (1 : Matrix I I (ZMod 3)) (1,3,0) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row36 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (1,3,1) l =
     (1 : Matrix I I (ZMod 3)) (1,3,1) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row37 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (1,3,2) l =
     (1 : Matrix I I (ZMod 3)) (1,3,2) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row38 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (1,3,3) l =
     (1 : Matrix I I (ZMod 3)) (1,3,3) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row39 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (1,3,4) l =
     (1 : Matrix I I (ZMod 3)) (1,3,4) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row40 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (2,0,0) l =
     (1 : Matrix I I (ZMod 3)) (2,0,0) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row41 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (2,0,1) l =
     (1 : Matrix I I (ZMod 3)) (2,0,1) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row42 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (2,0,2) l =
     (1 : Matrix I I (ZMod 3)) (2,0,2) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row43 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (2,0,3) l =
     (1 : Matrix I I (ZMod 3)) (2,0,3) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row44 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (2,0,4) l =
     (1 : Matrix I I (ZMod 3)) (2,0,4) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row45 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (2,1,0) l =
     (1 : Matrix I I (ZMod 3)) (2,1,0) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row46 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (2,1,1) l =
     (1 : Matrix I I (ZMod 3)) (2,1,1) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row47 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (2,1,2) l =
     (1 : Matrix I I (ZMod 3)) (2,1,2) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row48 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (2,1,3) l =
     (1 : Matrix I I (ZMod 3)) (2,1,3) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row49 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (2,1,4) l =
     (1 : Matrix I I (ZMod 3)) (2,1,4) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row50 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (2,2,0) l =
     (1 : Matrix I I (ZMod 3)) (2,2,0) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row51 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (2,2,1) l =
     (1 : Matrix I I (ZMod 3)) (2,2,1) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row52 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (2,2,2) l =
     (1 : Matrix I I (ZMod 3)) (2,2,2) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row53 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (2,2,3) l =
     (1 : Matrix I I (ZMod 3)) (2,2,3) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row54 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (2,2,4) l =
     (1 : Matrix I I (ZMod 3)) (2,2,4) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row55 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (2,3,0) l =
     (1 : Matrix I I (ZMod 3)) (2,3,0) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row56 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (2,3,1) l =
     (1 : Matrix I I (ZMod 3)) (2,3,1) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row57 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (2,3,2) l =
     (1 : Matrix I I (ZMod 3)) (2,3,2) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row58 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (2,3,3) l =
     (1 : Matrix I I (ZMod 3)) (2,3,3) l := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def row59 : ∀ l : I, (A.map (Int.castRingHom (ZMod 3)) * B) (2,3,4) l =
     (1 : Matrix I I (ZMod 3)) (2,3,4) l := by decide +kernel
 end TensorCertificate

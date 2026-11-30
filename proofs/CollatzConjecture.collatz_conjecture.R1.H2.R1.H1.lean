@@ -4,7 +4,6 @@ import Mathlib
 /-! Every `0 < n < 1000` reaches `1` under the Collatz map, by a kernel-checked search with at
 most `200` steps per start (the longest trajectory below `1000`, from `871`, takes `178`). -/
 
-namespace OMA.Step_CollatzConjecture_collatz_conjecture_R1_H2_R1_H1
 
 open CollatzConjecture
 
@@ -53,8 +52,6 @@ theorem checkFrom_spec (test : ℕ → Bool) : ∀ c s : ℕ, checkFrom test c s
 
 theorem check_all : checkFrom (reachB 200) 999 1 = true := by decide +kernel
 
-end OMA.Step_CollatzConjecture_collatz_conjecture_R1_H2_R1_H1
 
-open OMA.Step_CollatzConjecture_collatz_conjecture_R1_H2_R1_H1 in
 theorem OMA.solution : OMA.R_CollatzConjecture_collatz_conjecture_R1_H2_R1.H1 :=
   fun n h0 h1 => reachB_spec 200 n (checkFrom_spec (reachB 200) 999 1 check_all n h0 (by omega))

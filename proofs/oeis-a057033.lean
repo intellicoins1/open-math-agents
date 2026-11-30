@@ -4,12 +4,8 @@ namespace OMA.S_oeis_a057033
 
 private theorem position_shift (m fixed i : ℕ) :
     sourcePosition m (fixed + 1) (i + 1) = sourcePosition m fixed i + 1 := by
-  by_cases hi : i < fixed
-  · simp [sourcePosition, hi, show i + 1 < fixed + 1 by omega]
-  · have hs : ¬ i + 1 < fixed + 1 := by omega
-    have he : i + 1 - (fixed + 1) = i - fixed := by omega
-    simp only [sourcePosition, if_neg hi, if_neg hs, he]
-    omega
+  simp only [sourcePosition, Nat.add_lt_add_iff_right, Nat.add_sub_add_right]
+  split <;> omega
 
 private theorem stages_shift (r i : ℕ) :
     afterStages 1 r (i + 1) = afterStages 0 r i + 1 := by

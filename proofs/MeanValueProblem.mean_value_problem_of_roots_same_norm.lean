@@ -31,41 +31,14 @@ theorem hadamard {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) :
 theorem vdm {n : ℕ} (u : Fin n → ℂ) (hu : ∀ i, ‖u i‖ = 1) :
     ∏ i, ∏ k ∈ univ.erase i, ‖u i - u k‖ ≤ (n : ℝ) ^ n := by
   have hdet := hadamard (Matrix.vandermonde u)
-  have hrow : ∀ i, ‖(WithLp.toLp 2 (Matrix.vandermonde u i) : EuclideanSpace ℂ (Fin n))‖ =
-      Real.sqrt n := by
-    intro i
-    rw [EuclideanSpace.norm_eq]
-    congr 1
-    simp [Matrix.vandermonde_apply, norm_pow, hu]
-  simp only [hrow, Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hdet
-  rw [Matrix.det_vandermonde, norm_prod] at hdet
-  simp_rw [norm_prod] at hdet
-  have e : ∀ i : Fin n, univ.erase i = Iio i ∪ Ioi i := by
-    intro i
-    ext k
-    simp only [mem_erase, mem_univ, and_true, mem_union, mem_Iio, mem_Ioi]
-    exact ne_iff_lt_or_gt
-  have hdisj : ∀ i : Fin n, Disjoint (Iio i) (Ioi i) := by
-    intro i
-    exact Finset.disjoint_left.mpr fun k h1 h2 => by
-      simp at h1 h2
-      exact lt_asymm h1 h2
-  have hsplit : ∏ i, ∏ k ∈ univ.erase i, ‖u i - u k‖ =
-      (∏ i, ∏ j ∈ Ioi i, ‖u j - u i‖) ^ 2 := by
-    simp_rw [e]
-    rw [Finset.prod_congr rfl (fun i _ => Finset.prod_union (hdisj i)), Finset.prod_mul_distrib,
-      sq]
-    congr 1
-    · rw [Finset.prod_comm' (t' := univ) (s' := fun k => Ioi k)]
-      intro x y
-      simp
-    · refine Finset.prod_congr rfl (fun i _ => Finset.prod_congr rfl (fun j _ => ?_))
-      rw [norm_sub_rev]
-  rw [hsplit]
-  calc (∏ i, ∏ j ∈ Ioi i, ‖u j - u i‖) ^ 2 ≤ (Real.sqrt n ^ n) ^ 2 :=
-        pow_le_pow_left₀ (by positivity) hdet 2
-    _ = (n : ℝ) ^ n := by
-        rw [← pow_mul, mul_comm, pow_mul, Real.sq_sqrt (Nat.cast_nonneg _)]
+  simp only [EuclideanSpace.norm_eq, Matrix.vandermonde_apply, norm_pow, hu, one_pow, sum_const,
+    card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one, prod_const, Matrix.det_vandermonde, norm_prod] at hdet
+  have := prod_prod_Ioi_mul_eq_prod_prod_off_diag fun j i => ‖u i - u j‖
+  simp only [compl_singleton, fun a b : ℂ => (by rw [norm_sub_rev a, sq] : ‖a - b‖ * ‖b - a‖ = ‖b - a‖ ^ 2),
+    prod_pow] at this
+  rw [← this]
+  calc _ ≤ (√n ^ n) ^ 2 := pow_le_pow_left₀ (by positivity) hdet 2
+    _ = _ := by rw [← pow_mul, mul_comm, pow_mul, Real.sq_sqrt n.cast_nonneg]
 
 theorem split (q : ℂ[X]) :
     ∃ (n : ℕ) (v : Fin n → ℂ), n = q.natDegree ∧ q = C q.leadingCoeff * ∏ i, (X - C (v i)) := by

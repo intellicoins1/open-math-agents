@@ -1,159 +1,138 @@
 import OMAStatements.S_oeis_a387737
-import Mathlib
+import Mathlib.Data.Fin.Rev
+import Mathlib.Data.Int.Interval
 
-namespace A387737Proof
+/-! Adding i − (r−1−i) to smaller part i opens two places between
+adjacent parts. Reversing the indices pairs opposite displacements,
+so that their sum is zero. The exceptional case is a balanced two-part
+partition. -/
 
 open Finset OMA.S_oeis_a387737
+namespace OMA.Partition387737
 
-private theorem twice_sum_indices (r : ℕ) :
-    2 * (∑ i : Fin r, (i.val : ℤ)) = (r : ℤ) * ((r : ℤ) - 1) := by
-  induction r with
-  | zero => simp
-  | succ r ih =>
-    rw [Fin.sum_univ_castSucc]
-    simp only [Fin.val_castSucc, Fin.val_last, Nat.cast_succ]
-    nlinarith only [ih]
-
-private def shift (r : ℕ) (i : Fin r) : ℤ := 2 * (i.val : ℤ) - ((r : ℤ) - 1)
-private def up {r : ℕ} (f : Fin r → ℤ) (i : Fin r) : ℤ := f i + shift r i
-private def down {r : ℕ} (f : Fin r → ℤ) (i : Fin r) : ℤ := f i - shift r i
-
-private theorem sum_shift (r : ℕ) : (∑ i : Fin r, shift r i) = 0 := by
-  simp only [shift, sum_sub_distrib, ← mul_sum, sum_const, card_univ, Fintype.card_fin,
-    nsmul_eq_mul, twice_sum_indices]
-  ring
-
-private theorem sum_up {r : ℕ} (f : Fin r → ℤ) : (∑ i, up f i) = ∑ i, f i := by
-  simp only [up, sum_add_distrib, sum_shift, add_zero]
-
-private theorem sum_down {r : ℕ} (f : Fin r → ℤ) : (∑ i, down f i) = ∑ i, f i := by
-  simp only [down, sum_sub_distrib, sum_shift, sub_zero]
-
-private theorem single_le_total {r : ℕ} {f : Fin r → ℤ} (h : ∀ i, 0 ≤ f i) (i : Fin r) :
-    f i ≤ ∑ j, f j :=
-  single_le_sum (f := f) (fun j _ => h j) (mem_univ i)
-
-private theorem pair_le_total {r : ℕ} {f : Fin r → ℤ} (h : ∀ i, 0 ≤ f i)
-    (i j : Fin r) (hij : i ≠ j) : f i + f j ≤ ∑ k, f k := by
-  classical
-  rw [← sum_pair hij]
-  exact sum_le_sum_of_subset_of_nonneg (by simp) fun k _ _ => h k
-
-private theorem another_index {r : ℕ} (hr : 2 ≤ r) (i : Fin r) : ∃ j : Fin r, i ≠ j := by
-  let z : Fin r := ⟨0, by omega⟩
-  let o : Fin r := ⟨1, by omega⟩
-  by_cases hi : i = z
-  · refine ⟨o, ?_⟩
-    rw [hi]
-    intro h
-    have hv := congrArg Fin.val h
-    simp [z, o] at hv
-  · exact ⟨z, hi⟩
-
-private theorem up_valid {n r : ℕ} (hr : 2 ≤ r) {f : Fin r → ℤ} (hf : A n r f) :
-    B n r (up f) := by
-  obtain ⟨hlow, hmin, hmono, htotal⟩ := hf
-  have hl : largest n (up f) = largest n f := by simp only [largest, sum_up]
-  have hmin' (i : Fin r) : 2 ≤ up f i := by
-    have h := hmin i
-    dsimp [up, shift]
-    omega
-  have htotal' : (∑ i, up f i) ≤ largest n (up f) := by
-    simpa only [hl, sum_up] using htotal
-  refine ⟨by rw [hl]; omega, hmin', ?_, ?_, htotal'⟩
-  · intro i j hij
-    have h := hmono hij
-    dsimp [up, shift]
-    omega
-  · intro i
-    obtain ⟨j, hij⟩ := another_index hr i
-    have hj := hmin' j
-    have hp := (pair_le_total (fun k => (by norm_num : (0 : ℤ) ≤ 2).trans (hmin' k)) i j hij).trans htotal'
-    omega
-
-private theorem down_valid {n r : ℕ} (hr : 2 ≤ r) {f : Fin r → ℤ} (hf : B n r f) :
-    A n r (down f) := by
-  obtain ⟨_, hmin, hgap, _, htotal⟩ := hf
-  let z : Fin r := ⟨0, by omega⟩
-  have hmin' (i : Fin r) : (r : ℤ) + 1 ≤ down f i := by
-    have h := hgap z i (by change 0 ≤ i.val; omega)
-    have hz := hmin z
-    have hzval : z.val = 0 := rfl
-    simp only [hzval, Nat.cast_zero, mul_zero, add_zero] at h
-    dsimp [down, shift]
-    omega
-  have htotal' : (∑ i, down f i) ≤ largest n (down f) := by
-    simpa only [largest, sum_down] using htotal
-  refine ⟨?_, hmin', ?_, htotal'⟩
-  · have hnonneg (i : Fin r) : 0 ≤ down f i := by
-      have := hmin' i
-      omega
-    exact (hmin' z).trans ((single_le_total hnonneg z).trans htotal')
-  · intro i j hij
-    have h := hgap i j hij
-    dsimp [down, shift]
-    omega
-
-private theorem equal_multi (n r : ℕ) (hr : 2 ≤ r) : countA n r = countB n r := by
-  unfold countA countB
-  exact Nat.card_congr {
-    toFun := fun f => ⟨up f.val, up_valid hr f.property⟩
-    invFun := fun f => ⟨down f.val, down_valid hr f.property⟩
-    left_inv := fun f => Subtype.ext (funext fun i => by simp [up, down])
-    right_inv := fun f => Subtype.ext (funext fun i => by simp [up, down]) }
-
-private theorem equal_empty (n : ℕ) (hn : 4 ≤ n) : countA n 0 = countB n 0 := by
-  unfold countA countB
-  exact Nat.card_congr {
-    toFun := fun f => ⟨f.val, by simp [B, largest] <;> omega⟩
-    invFun := fun f => ⟨f.val, by simp [A, largest, Monotone] <;> omega⟩
-    left_inv := fun _ => rfl
-    right_inv := fun _ => rfl }
-
-private def evaluate {P : (Fin 1 → ℤ) → Prop} {Q : ℤ → Prop}
-    (h : ∀ f, P f ↔ Q (f 0)) : {f // P f} ≃ {x // Q x} where
-  toFun f := ⟨f.val 0, (h f.val).mp f.property⟩
-  invFun x := ⟨fun _ => x.val, (h (fun _ => x.val)).mpr x.property⟩
-  left_inv f := Subtype.ext (funext fun i => by fin_cases i; rfl)
-  right_inv _ := rfl
-
-private theorem interval_card (a b : ℤ) :
-    Nat.card {x : ℤ // a ≤ x ∧ x ≤ b} = (b + 1 - a).toNat := by
-  have hm : ∀ x : ℤ, x ∈ Icc a b ↔ a ≤ x ∧ x ≤ b := fun _ => mem_Icc
-  letI : Fintype {x : ℤ // a ≤ x ∧ x ≤ b} := Fintype.ofFinset (Icc a b) hm
-  rw [Nat.card_eq_fintype_card]
-  exact (Fintype.card_ofFinset (Icc a b) hm).trans (Int.card_Icc a b)
-
-private theorem one_difference (n : ℕ) (hn : 4 ≤ n) : countA n 1 = countB n 1 + 1 := by
-  have ha (f : Fin 1 → ℤ) : A n 1 f ↔ 2 ≤ f 0 ∧ f 0 ≤ (n : ℤ) / 2 := by
-    simp [A, largest, Monotone, Fin.forall_fin_one] <;> omega
-  have hb (f : Fin 1 → ℤ) : B n 1 f ↔ 2 ≤ f 0 ∧ f 0 ≤ (n : ℤ) / 2 - 1 := by
-    simp [B, largest, Fin.forall_fin_one] <;> omega
-  have hA := Nat.card_congr
-    (evaluate (P := A n 1) (Q := fun x => 2 ≤ x ∧ x ≤ (n : ℤ) / 2) ha)
-  have hB := Nat.card_congr
-    (evaluate (P := B n 1) (Q := fun x => 2 ≤ x ∧ x ≤ (n : ℤ) / 2 - 1) hb)
-  unfold countA countB
-  rw [hA, hB, interval_card, interval_card]
+lemma offsetFormula {r : ℕ} (i : Fin r) :
+    (i.val : ℤ) - (i.rev.val : ℤ) = 2 * (i.val : ℤ) + 1 - (r : ℤ) := by
+  have h := i.isLt
+  change (i.val : ℤ) - ((r - (i.val + 1) : ℕ) : ℤ) = _
   omega
 
-end A387737Proof
+def offset {r : ℕ} (i : Fin r) : ℤ := (i.val : ℤ) - (i.rev.val : ℤ)
 
-open Finset OMA.S_oeis_a387737 A387737Proof
+lemma offset_sum (r : ℕ) : ∑ i : Fin r, offset i = 0 := by
+  simp only [offset, sum_sub_distrib]
+  have e := Equiv.sum_comp (Fin.revPerm (n := r)) (fun i : Fin r => (i.val : ℤ))
+  change (∑ i : Fin r, (i.rev.val : ℤ)) = _ at e
+  omega
+
+lemma forward {n r : ℕ} (hr : 2 ≤ r) (f : Fin r → ℤ) (h : A n r f) :
+    B n r (fun i => f i + offset i) := by
+  obtain ⟨hL, hmin, hmono, hsum⟩ := h
+  have eqsum : ∑ i, (f i + offset i) = ∑ i, f i := by rw [sum_add_distrib, offset_sum, add_zero]
+  have eqL : largest n (fun i => f i + offset i) = largest n f := by simp only [largest, eqsum]
+  unfold B
+  rw [eqsum, eqL]
+  refine ⟨by omega, ?_, ?_, ?_, hsum⟩
+  · intro i
+    have hi := hmin i
+    simp only [offset, offsetFormula]
+    omega
+  · intro i j hij
+    have hm := hmono hij
+    simp only [offset, offsetFormula]
+    omega
+  · intro i
+    let : Nontrivial (Fin r) := Fin.nontrivial_iff_two_le.mpr hr
+    obtain ⟨j, hji⟩ := exists_ne i
+    have hadd := Finset.add_le_sum (s := (univ : Finset (Fin r))) (f := f)
+      (fun k _ => by have := hmin k; omega) (mem_univ i) (mem_univ j) (Ne.symm hji)
+    have hj := hmin j
+    have hi := i.isLt
+    simp only [offset, offsetFormula]
+    omega
+
+lemma backward {n r : ℕ} (hr : 2 ≤ r) (g : Fin r → ℤ) (h : B n r g) :
+    A n r (fun i => g i - offset i) := by
+  obtain ⟨hL, hmin, hgap, _, hsum⟩ := h
+  have eqsum : ∑ i, (g i - offset i) = ∑ i, g i := by rw [sum_sub_distrib, offset_sum, sub_zero]
+  have eqL : largest n (fun i => g i - offset i) = largest n g := by simp only [largest, eqsum]
+  let z : Fin r := ⟨0, by omega⟩
+  have hz : (z.val : ℤ) = 0 := rfl
+  have lower : ∀ i, (r : ℤ) + 1 ≤ g i - offset i := by
+    intro i
+    have hh := hgap z i (show z.val ≤ i.val from Nat.zero_le _)
+    have hm := hmin z
+    simp only [offset, offsetFormula]
+    omega
+  unfold A
+  rw [eqL, eqsum]
+  refine ⟨?_, lower, ?_, hsum⟩
+  · have hzsum := Finset.single_le_sum (s := (univ : Finset (Fin r)))
+      (f := fun i => g i - offset i) (fun k _ => by have := lower k; omega) (mem_univ z)
+    rw [eqsum] at hzsum
+    have hh := lower z
+    omega
+  · intro i j hij
+    have hh := hgap i j hij
+    simp only [offset, offsetFormula]
+    omega
+
+lemma regular (n r : ℕ) (hr : 2 ≤ r) : countA n r = countB n r := by
+  apply Nat.card_congr
+  exact {
+    toFun := fun f => ⟨fun i => f.val i + offset i, forward hr f.val f.property⟩
+    invFun := fun g => ⟨fun i => g.val i - offset i, backward hr g.val g.property⟩
+    left_inv := fun f => Subtype.ext (funext fun i => add_sub_cancel_right (f.val i) (offset i))
+    right_inv := fun g => Subtype.ext (funext fun i => sub_add_cancel (g.val i) (offset i)) }
+
+lemma zeroCounts (n : ℕ) (hn : 4 ≤ n) : countA n 0 = countB n 0 := by
+  unfold countA countB
+  apply Nat.card_congr
+  apply Equiv.subtypeEquivRight
+  intro f
+  have hm : Monotone f := fun i => Fin.elim0 i
+  simp [A, B, largest, hm]
+  omega
+
+lemma countInterval {P : (Fin 1 → ℤ) → Prop} {h : ℤ}
+    (hp : ∀ f, P f ↔ f 0 ∈ Finset.Icc (2 : ℤ) h) :
+    Nat.card {f // P f} = (h + 1 - 2).toNat := by
+  let e : {f // P f} ≃ ↥(Finset.Icc (2 : ℤ) h) :=
+    { toFun := fun f => ⟨f.val 0, (hp f.val).mp f.property⟩
+      invFun := fun v => ⟨fun _ => v.val, (hp (fun _ => v.val)).mpr v.property⟩
+      left_inv := fun f => by
+        apply Subtype.ext
+        funext i
+        exact congrArg f.val (Subsingleton.elim 0 i)
+      right_inv := fun _ => rfl }
+  rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe, Int.card_Icc]
+
+lemma oneCounts (n : ℕ) (hn : 4 ≤ n) : countA n 1 = countB n 1 + 1 := by
+  have hA : countA n 1 = ((n : ℤ) / 2 + 1 - 2).toNat := by
+    apply countInterval
+    intro f
+    have hm : Monotone f := fun i j _ => by rw [Subsingleton.elim i j]
+    simp [A, largest, Fin.forall_fin_one, hm]
+    omega
+  have hB : countB n 1 = (((n : ℤ) - 2) / 2 + 1 - 2).toNat := by
+    apply countInterval
+    intro f
+    simp [B, largest, Fin.forall_fin_one]
+    omega
+  omega
+
+end OMA.Partition387737
+
+open OMA.Partition387737
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a387737.main := by
   intro n hn
-  have h1 : 1 ∈ range n := mem_range.mpr (by omega)
-  have hA := sum_erase_add (range n) (countA n) h1
-  have hB := sum_erase_add (range n) (countB n) h1
-  have hrest : (∑ r ∈ (range n).erase 1, countA n r) =
-      ∑ r ∈ (range n).erase 1, countB n r := by
-    apply sum_congr rfl
-    intro r hr
-    have hne : r ≠ 1 := (mem_erase.mp hr).1
-    by_cases hz : r = 0
-    · subst r
-      exact equal_empty n hn
-    · exact equal_multi n r (by omega)
-  rw [← hA, ← hB, hrest, one_difference n hn]
-  omega
+  calc
+    (∑ r ∈ range n, countA n r) = ∑ r ∈ range n, (countB n r + if r = 1 then 1 else 0) := by
+      apply sum_congr rfl
+      intro r _
+      by_cases h : r = 1
+      · simpa [h] using oneCounts n hn
+      by_cases hz : r = 0
+      · simpa [hz] using zeroCounts n hn
+      simpa [h] using regular n r (by omega)
+    _ = _ := by rw [sum_add_distrib]; simp [show 1 < n by omega]

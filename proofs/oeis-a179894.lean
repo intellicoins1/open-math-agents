@@ -12,8 +12,6 @@ form of the entry (a(n) = 2n - 3 for odd n > 1 and a(n) = 5n/2 - 3 for even n). 
 forms are 0 mod 3 exactly when n is, and a(1) = 1.
 -/
 
-namespace OMA.P179894
-
 open OMA.S_oeis_a179894 PowerSeries
 
 lemma u_add_two (i : ℕ) : u (i + 2) = u i := by
@@ -86,7 +84,7 @@ lemma S_odd (k : ℕ) : coeff (2 * k + 1) (F * G) = 5 * k + 2 := by
     rw [hv1, hv2]
     ring
 
-theorem sol : type_of% @OMA.S_oeis_a179894.main := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a179894.main := by
   intro n hn
   show 3 ∣ coeff (n - 1) (F * G) ↔ n % 3 = 0
   obtain ⟨k, hk | hk⟩ := Nat.even_or_odd' (n - 1)
@@ -103,6 +101,3 @@ theorem sol : type_of% @OMA.S_oeis_a179894.main := by
   · rw [hk, S_odd]
     omega
 
-end OMA.P179894
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a179894.main := OMA.P179894.sol

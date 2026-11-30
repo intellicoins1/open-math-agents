@@ -55,18 +55,10 @@ lemma a_odd_mul (m : ℕ) : (a (2 * m + 1) : ℚ) * 9 = (10 : ℚ) ^ (2 * m) - 1
     rw [← Finset.sum_range_reflect (fun k => if cell 1 (2 * m + 1) (k : ℤ) 0 then (10 : ℤ) ^ (2 * m + 1 - k) else 0) (2 * m + 1 + 1)]
     simp only [Nat.add_sub_cancel]
     rw [Finset.sum_range_succ, Finset.sum_range_succ]
-    have h1 : cell 1 (2 * m + 1) ((2 * m + 1 - (2 * m + 1) : ℕ) : ℤ) 0 = false := by
-      rw [cell_odd]; simp
-    have h2 : cell 1 (2 * m + 1) ((2 * m + 1 - 2 * m : ℕ) : ℤ) 0 = false := by
-      rw [cell_odd]; simp [show 2 * m + 1 - 2 * m = 1 by omega]
-    rw [h1, h2]
-    simp only [Bool.false_eq_true, ↓reduceIte, add_zero]
+    simp [cell_odd, show 2 * m + 1 - 2 * m = 1 by omega]
     refine Finset.sum_congr rfl fun j hj => ?_
     have hj' : j < 2 * m := Finset.mem_range.mp hj
-    have hc : cell 1 (2 * m + 1) ((2 * m + 1 - j : ℕ) : ℤ) 0 = true := by
-      rw [cell_odd, decide_eq_true_eq]
-      omega
-    rw [hc, if_pos rfl]
+    rw [if_pos (by omega)]
     congr 1
     omega
   rw [ha]
@@ -79,19 +71,12 @@ lemma closed_form (n : ℕ) :
   rcases Nat.even_or_odd' n with ⟨m, rfl | rfl⟩
   · rw [a_even]
     push_cast
-    have h1 : (-10 : ℚ) ^ (2 * m) = (10 : ℚ) ^ (2 * m) := by
-      rw [pow_mul, pow_mul]; norm_num
-    have h2 : (-1 : ℚ) ^ (2 * m) = 1 := by
-      rw [pow_mul]; norm_num
-    rw [h1, h2]
+    simp only [pow_mul]
+    norm_num
     ring
   · have hm := a_odd_mul m
-    have h1 : (-10 : ℚ) ^ (2 * m + 1) = -10 * (10 : ℚ) ^ (2 * m) := by
-      rw [pow_succ, pow_mul, pow_mul]; norm_num; ring
-    have h2 : (-1 : ℚ) ^ (2 * m + 1) = -1 := by
-      rw [pow_succ, pow_mul]; norm_num
-    have h3 : (10 : ℚ) ^ (2 * m + 1) = 10 * (10 : ℚ) ^ (2 * m) := by ring
-    rw [h1, h2, h3]
+    simp only [pow_succ, pow_mul] at hm ⊢
+    norm_num at hm ⊢
     linarith
 
 lemma recurrence (n : ℕ) (hn : 4 ≤ n) :

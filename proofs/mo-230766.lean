@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_230766
-import Mathlib
 
 /-!
 MathOverflow 230766: in `ℝ^(k+3)` take `u = e₀`, `v = -e₀`, `w = e₁`, `x = -e₁` and
@@ -43,16 +42,9 @@ lemma admits (k : ℕ) : Admits (k + 3) := by
     simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false,
       not_or, List.nodup_nil, and_true, not_false_eq_true]
     refine ⟨⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩ <;> intro h
-    · have := congrArg (fun z => z ⟨0, by omega⟩) h; simp only [h0] at this; norm_num at this
-    · have := congrArg (fun z => z ⟨0, by omega⟩) h; simp only [h0] at this; norm_num at this
-    · have := congrArg (fun z => z ⟨0, by omega⟩) h; simp only [h0] at this; norm_num at this
-    · have := congrArg (fun z => z ⟨0, by omega⟩) h; simp only [h0] at this; norm_num at this
-    · have := congrArg (fun z => z ⟨0, by omega⟩) h; simp only [h0] at this; norm_num at this
-    · have := congrArg (fun z => z ⟨0, by omega⟩) h; simp only [h0] at this; norm_num at this
-    · have := congrArg (fun z => z ⟨0, by omega⟩) h; simp only [h0] at this; norm_num at this
-    · have := congrArg (fun z => z ⟨1, by omega⟩) h; simp only [h1] at this; norm_num at this
-    · have := congrArg (fun z => z ⟨1, by omega⟩) h; simp only [h1] at this; norm_num at this
-    · have := congrArg (fun z => z ⟨1, by omega⟩) h; simp only [h1] at this; norm_num at this
+    all_goals
+      have a0 := congrArg (· ⟨0, by omega⟩) h; have a1 := congrArg (· ⟨1, by omega⟩) h
+      rw [h0, h0] at a0; rw [h1, h1] at a1; linarith
   all_goals
     try simp only [v3_add]
     apply norm_v3_one

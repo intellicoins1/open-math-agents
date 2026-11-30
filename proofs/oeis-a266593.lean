@@ -1,124 +1,57 @@
 import OMAStatements.S_oeis_a266593
 import Mathlib
 
-open OMA.S_oeis_a266593
+open OMA.S_oeis_a266593 PowerSeries Finset
 
-private def live (t : ℕ) (i : ℤ) : Prop :=
-  (t = 0 ∧ i = 0) ∨ (t = 1 ∧ i ≠ -1 ∧ i ≠ 1) ∨ (2 ≤ t ∧ t % 2 = 0 ∧ -1 ≤ i ∧ i ≤ 1) ∨ (3 ≤ t ∧ t % 2 = 1 ∧ (i ≤ -3 ∨ 3 ≤ i))
-
-private lemma table (l c r : Bool) :
-    eca 37 l c r = true ↔ (l = false ∧ r = false) ∨ (l = true ∧ c = false ∧ r = true) := by
-  cases l <;> cases c <;> cases r <;> decide
-
-set_option maxHeartbeats 4000000 in
-private lemma state_iff (t : ℕ) (i : ℤ) : state t i = true ↔ live t i := by
+lemma S (t : ℕ) (i : ℤ) : state t i = decide ((t = 0 ∧ i = 0) ∨ (t = 1 ∧ i ≠ -1 ∧ i ≠ 1) ∨
+    (2 ≤ t ∧ t % 2 = 0 ∧ -1 ≤ i ∧ i ≤ 1) ∨ (3 ≤ t ∧ t % 2 = 1 ∧ (i ≤ -3 ∨ 3 ≤ i))) := by
   induction t generalizing i with
-  | zero => simp [state, live]
+  | zero => simp [state]
   | succ t ih =>
-    rw [state, table]
-    simp only [Bool.eq_false_iff, ne_eq, ih, live]
+    have e : ∀ l c r, eca 37 l c r = (!l && !r || l && !c && r) := by decide
+    rw [Bool.eq_iff_iff, state, e, ih, ih, ih]
+    simp
     omega
 
-private lemma cnt2 (t : ℕ) (ht : 2 ≤ t) (p : ℕ → Bool) (c : Bool)
-    (h : ∀ k < 2 * t + 1, (k < t - 2 ∨ t + 2 < k) → p k = c) :
-    ((Finset.range (2 * t + 1)).filter fun k => p k = true).card =
-      (if c then 2 * t - 4 else 0) + ((if p (t - 2) then 1 else 0) + (if p (t - 2 + 1) then 1 else 0) +
-        (if p (t - 2 + 2) then 1 else 0) + (if p (t - 2 + 3) then 1 else 0) +
-        (if p (t - 2 + 4) then 1 else 0)) := by
-  have h1 : ∑ x ∈ Finset.range (t - 2), (if p x = true then 1 else 0) =
-      ∑ x ∈ Finset.range (t - 2), (if c = true then 1 else 0) :=
-    Finset.sum_congr rfl (fun k hk => by simp at hk; rw [h k (by omega) (by omega)])
-  have h3 : ∑ x ∈ Finset.range (t - 2), (if p (t - 2 + 5 + x) = true then 1 else 0) =
-      ∑ x ∈ Finset.range (t - 2), (if c = true then 1 else 0) :=
-    Finset.sum_congr rfl (fun k hk => by simp at hk; rw [h _ (by omega) (by omega)])
-  rw [Finset.card_filter, show 2 * t + 1 = (t - 2) + 5 + (t - 2) by omega, Finset.sum_range_add,
-    Finset.sum_range_add, h1, h3]
-  simp only [Finset.sum_const, Finset.card_range, Finset.sum_range_succ, Finset.sum_range_zero,
-    smul_eq_mul, zero_add, Nat.add_zero]
-  cases c <;> simp <;> omega
+lemma B (t : ℕ) (h : 1 < t) : (black t : ℤ) = if t % 2 = 0 then 3 else 2 * (t : ℤ) - 4 := by
+  unfold black
+  simp only [S]
+  rcases Nat.mod_two_eq_zero_or_one t with h2 | h2
+  · rw [show (range (2 * t + 1)).filter _ = Ico (t - 1) (t + 2) by ext k; simp; omega]
+    simp [h2]
+    omega
+  · rw [show (range (2 * t + 1)).filter _ = range (2 * t + 1) \ Ico (t - 2) (t + 3) by
+      ext k; simp; omega, card_sdiff_of_subset (by intro k; simp; omega)]
+    simp [h2]
+    omega
 
-private def blk (t : ℕ) : ℕ :=
-  ((Finset.range (2 * t + 1)).filter fun i : ℕ => state t ((i : ℤ) - (t : ℤ))).card
+lemma K (n : ℕ) (hn : 1 < n) : 2 * (a n : ℤ) = -2 * (-1) ^ n * n + 2 * n + 7 * (-1) ^ n - 1 := by
+  rw [a, B n hn]
+  rcases Nat.even_or_odd n with h | h
+  · rw [h.neg_one_pow, if_pos (Nat.even_iff.mp h)]; ring
+  · rw [h.neg_one_pow, if_neg (by rw [Nat.odd_iff] at h; omega)]; ring
 
-private def bf (t : ℕ) : ℕ := if t ≤ 1 then 1 else if t % 2 = 0 then 3 else 2 * t - 4
-
-private def bz (t : ℕ) : ℤ := if t ≤ 1 then 1 else if t % 2 = 0 then 3 else 2 * (t : ℤ) - 4
-
-private lemma bfz (t : ℕ) : (bf t : ℤ) = bz t := by
-  unfold bf bz; split_ifs <;> push_cast <;> omega
-
-private lemma blk_eq (t : ℕ) : blk t = bf t := by
-  rcases Nat.lt_or_ge t 2 with h | h
-  · interval_cases t <;> decide
-  · unfold blk
-    rw [cnt2 t h _ (decide (t % 2 = 1))]
-    · unfold bf
-      have e0 : state t (((t - 2 : ℕ) : ℤ) - t) = decide (t = t + 1) := by
-        apply Bool.eq_iff_iff.mpr; rw [state_iff, decide_eq_true_iff]; unfold live
-        omega
-      have e1 : state t (((t - 2 + 1 : ℕ) : ℤ) - t) = decide (t % 2 = 0) := by
-        apply Bool.eq_iff_iff.mpr; rw [state_iff, decide_eq_true_iff]; unfold live
-        omega
-      have e2 : state t (((t - 2 + 2 : ℕ) : ℤ) - t) = decide (t % 2 = 0) := by
-        apply Bool.eq_iff_iff.mpr; rw [state_iff, decide_eq_true_iff]; unfold live
-        omega
-      have e3 : state t (((t - 2 + 3 : ℕ) : ℤ) - t) = decide (t % 2 = 0) := by
-        apply Bool.eq_iff_iff.mpr; rw [state_iff, decide_eq_true_iff]; unfold live
-        omega
-      have e4 : state t (((t - 2 + 4 : ℕ) : ℤ) - t) = decide (t = t + 1) := by
-        apply Bool.eq_iff_iff.mpr; rw [state_iff, decide_eq_true_iff]; unfold live
-        omega
-      rw [e0, e1, e2, e3, e4]
-      split_ifs <;> simp_all <;> omega
-    · intro k hk hk'
-      apply Bool.eq_iff_iff.mpr; rw [state_iff]; simp only [decide_eq_true_eq, live]
-      omega
-
-private lemma cf (t : ℕ) : (black t : ℤ) = bz t := by
-  rw [← bfz, ← blk_eq]; rfl
-
-private lemma cn (t : ℕ) : black t = bf t := blk_eq t
-
-private lemma ev (m : ℕ) : (-1 : ℤ) ^ (2 * m) = 1 := by rw [pow_mul]; norm_num
-private lemma od (m : ℕ) : (-1 : ℤ) ^ (2 * m + 1) = -1 := by rw [pow_succ, pow_mul]; norm_num
-
-private lemma closed (n : ℕ) (hn : 1 < n) : 2 * (a n : ℤ) = -2 * (-1) ^ n * n + 2 * n + 7 * (-1) ^ n - 1 := by
-  rcases Nat.even_or_odd' n with ⟨m, rfl | rfl⟩
-  · rw [ev, a, cf]; unfold bz; split_ifs <;> push_cast <;> first | contradiction | omega | ring
-  · rw [od, a, cf]; unfold bz; split_ifs <;> push_cast <;> first | contradiction | omega | ring
-
-private lemma recur (n : ℕ) (hn : 5 < n) :
-    (a n : ℤ) = (2 : ℤ) * a (n - 2) + (-1 : ℤ) * a (n - 4) := by
+lemma R (n : ℕ) (hn : 5 < n) : (a n : ℤ) = 2 * a (n - 2) - a (n - 4) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
-  simp only [show m + 6 - 2 = m + 4 by omega, show m + 6 - 4 = m + 2 by omega]
-  have h0 := closed (m + 6) (by omega)
-  have h2 := closed (m + 4) (by omega)
-  have h4 := closed (m + 2) (by omega)
-  simp only [pow_add] at h0 h2 h4
-  push_cast at h0 h2 h4
-  apply mul_left_cancel₀ (a := (2 : ℤ)) (by decide)
-  linear_combination h0 - (2) * h2 - (-1) * h4
-
-open PowerSeries in
-private lemma gf : mk (fun n => (a n : ℤ)) * ((1 - X) ^ 2 * (1 + X) ^ 2) = (1 + X + X ^ 2 - 2 * X ^ 4 + 3 * X ^ 5 : PowerSeries ℤ) := by
-  have v0 : a 0 = 1 := by simp [a, cn, bf]
-  have v1 : a 1 = 1 := by simp [a, cn, bf]
-  have v2 : a 2 = 3 := by simp [a, cn, bf]
-  have v3 : a 3 = 2 := by simp [a, cn, bf]
-  have v4 : a 4 = 3 := by simp [a, cn, bf]
-  have v5 : a 5 = 6 := by simp [a, cn, bf]
-  set F : PowerSeries ℤ := mk (fun n => (a n : ℤ)) with hF
-  have product : F * ((1 - X) ^ 2 * (1 + X) ^ 2) = F + (-2 : ℤ) • (F * X ^ 2) + (1 : ℤ) • (F * X ^ 4) := by
-    simp only [zsmul_eq_mul]; push_cast; ring
-  have rhs : (1 + X + X ^ 2 - 2 * X ^ 4 + 3 * X ^ 5 : PowerSeries ℤ) = (1 : ℤ) • X ^ 0 + (1 : ℤ) • X ^ 1 + (1 : ℤ) • X ^ 2 + (-2 : ℤ) • X ^ 4 + (3 : ℤ) • X ^ 5 := by
-    simp only [zsmul_eq_mul]; push_cast; ring
-  rw [product, rhs]
-  ext n
-  simp only [map_add, map_sub, map_zsmul, coeff_mul_X_pow', hF, coeff_mk, coeff_X_pow, smul_eq_mul]
-  by_cases h : 5 < n
-  · have hr := recur n (by omega)
-    split_ifs <;> first | omega | linarith
-  · interval_cases n <;> simp [v0, v1, v2, v3, v4, v5]
+  have h0 := K (m + 6) (by omega)
+  have h2 := K (m + 4) (by omega)
+  have h4 := K (m + 2) (by omega)
+  simp only [pow_add, show m + 6 - 2 = m + 4 by omega, show m + 6 - 4 = m + 2 by omega] at *
+  push_cast at *
+  linarith
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a266593.main := by
-  exact ⟨closed, fun n hn => by have := recur n hn; linarith, gf⟩
+  refine ⟨K, R, ?_⟩
+  have v : a 0 = 1 ∧ a 1 = 1 ∧ a 2 = 3 ∧ a 3 = 2 ∧ a 4 = 3 ∧ a 5 = 6 := by decide
+  set F := mk fun n => (a n : ℤ)
+  rw [show F * ((1 - X) ^ 2 * (1 + X) ^ 2) = F - (2 : ℤ) • (F * X ^ 2) + F * X ^ 4 by
+      simp only [zsmul_eq_mul]; push_cast; ring,
+    show (1 + X + X ^ 2 - 2 * X ^ 4 + 3 * X ^ 5 : ℤ⟦X⟧) =
+      X ^ 0 + X ^ 1 + X ^ 2 - (2 : ℤ) • X ^ 4 + (3 : ℤ) • X ^ 5 by
+      simp only [zsmul_eq_mul]; push_cast; ring]
+  ext n
+  simp only [map_add, map_sub, map_zsmul, coeff_mul_X_pow', F, coeff_mk, coeff_X_pow, smul_eq_mul]
+  rcases Nat.lt_or_ge n 6 with h | h
+  · interval_cases n <;> simp [v.1, v.2.1, v.2.2.1, v.2.2.2.1, v.2.2.2.2.1, v.2.2.2.2.2]
+  · have := R n (by omega)
+    split_ifs <;> first | omega | linarith

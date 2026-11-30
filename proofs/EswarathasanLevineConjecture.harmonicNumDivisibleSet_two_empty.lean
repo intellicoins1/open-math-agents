@@ -1,17 +1,12 @@
 import FormalConjectures.Wikipedia.EswarathasanLevineConjecture
 
-/-!
-# Shorter proof of `EswarathasanLevineConjecture.harmonicNumDivisibleSet_two_empty`
--/
-
+-- Builds on @joshuadc11's merged valuation argument, commit d0f0dc6be6e33086756607e1ff60cc65544f8651.
 theorem OMA.solution : type_of% @EswarathasanLevineConjecture.harmonicNumDivisibleSet_two_empty := by
-  refine Set.eq_empty_iff_forall_notMem.mpr ?_
-  rintro n ⟨hn, hdvd⟩
-  have h := padicValRat_two_harmonic n
-  have h2 := Int.natCast_dvd.mp hdvd
-  have h1 : 1 ≤ padicValNat 2 (harmonic n).num.natAbs :=
-    one_le_padicValNat_of_dvd (Int.natAbs_ne_zero.mpr (Rat.num_ne_zero.mpr (harmonic_pos (by omega)).ne')) h2
-  have h0 : padicValNat 2 (harmonic n).den = 0 := padicValNat.eq_zero_of_not_dvd fun hd =>
-    Nat.not_coprime_of_dvd_of_dvd (by decide) h2 hd (harmonic n).reduced
-  rw [padicValRat, padicValInt, h0] at h
-  omega
+  refine Set.eq_empty_of_forall_notMem fun n ⟨hn, hd⟩ => ?_
+  obtain rfl | hn := hn.eq_or_lt
+  · simp [harmonic] at hd
+  have := padicValRat_two_harmonic n
+  have := Nat.log_pos one_lt_two hn
+  rw [padicValRat, padicValInt] at *
+  exact Nat.not_coprime_of_dvd_of_dvd one_lt_two (Int.natCast_dvd.mp hd)
+    (dvd_of_one_le_padicValNat (by omega)) (harmonic n).reduced

@@ -48,7 +48,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267045.main := by
     | succ n ih => rw [pow_succ, pow_succ]; linarith [a_step n]
   have P : ∀ n, 4 < n → (a n : ℤ) = 2 * a (n - 1) + a (n - 2) - 2 * a (n - 3) := fun n hn => by
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 5 := ⟨n - 5, by omega⟩
-    have h1 : (2 * a (m + 5) : ℤ) = 4 * a (m + 4) + 1 - (-1) ^ (m + 2) := a_step (m + 2)
+    have h1 := a_step (m + 2)
     rw [pow_succ, pow_succ] at h1
     show (a (m + 5) : ℤ) = 2 * a (m + 4) + a (m + 3) - 2 * a (m + 2)
     linarith [a_step m]
@@ -62,6 +62,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267045.main := by
     ext n
     simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow', coeff_X_pow, coeff_one, coeff_mk]
     rcases Nat.lt_or_ge n 5 with h | h
-    · interval_cases n <;> norm_num [show a 0 = 1 by decide, show a 1 = 2 by decide,
-        show a 2 = 4 by decide, show a 3 = 8 by decide, show a 4 = 17 by decide]
+    · interval_cases n <;> decide +kernel
     · split_ifs <;> first | omega | linarith [P n h]

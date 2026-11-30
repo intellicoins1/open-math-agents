@@ -43,7 +43,7 @@ theorem O (n : ℕ) (h : n % 2 = 1) : (a n : ℚ) = 2 ^ (2 * n + 1) - 1 - 2 ^ (n
   split_ifs <;> first | (exfalso; omega) | contradiction | simp
 
 theorem R (n : ℕ) (hn : 6 < n) : (a n : ℤ) = 25 * a (n - 2) - 152 * a (n - 4) + 128 * a (n - 6) := by
-  obtain ⟨p, rfl⟩ : ∃ p, n = p + 7 := ⟨n - 7, by omega⟩
+  obtain ⟨p, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 7 ≤ n)
   have h : (a (p + 7) : ℚ) = 25 * a (p + 5) - 152 * a (p + 3) + 128 * a (p + 1) := by
     rcases Nat.even_or_odd p with ⟨q, hq⟩ | ⟨q, hq⟩ <;> subst hq
     · rw [O _ (by omega), O _ (by omega), O _ (by omega), O _ (by omega), show (q + q + 7) + ((q + q + 7) - 1) / 2 = 3 * q + 10 by omega, show (q + q + 5) + ((q + q + 5) - 1) / 2 = 3 * q + 7 by omega, show (q + q + 3) + ((q + q + 3) - 1) / 2 = 3 * q + 4 by omega, show (q + q + 1) + ((q + q + 1) - 1) / 2 = 3 * q + 1 by omega]
@@ -53,19 +53,17 @@ theorem R (n : ℕ) (hn : 6 < n) : (a n : ℤ) = 25 * a (n - 2) - 152 * a (n - 4
   rw [show p + 7 - 2 = p + 5 by omega, show p + 7 - 4 = p + 3 by omega, show p + 7 - 6 = p + 1 by omega]
   exact_mod_cast h
 theorem G : (mk (fun n => (a n : ℤ))) * ((1 - X) * (1 + X) * (1 - 4 * X) * (1 + 4 * X) * (1 - 8 * X ^ 2)) = 1 + 5 * X - 13 * X ^ 2 - 14 * X ^ 3 - 52 * X ^ 4 - 96 * X ^ 5 + 64 * X ^ 6 := by
-  have k : (mk (fun n => (a n : ℤ))) * ((1 - X) * (1 + X) * (1 - 4 * X) * (1 + 4 * X) * (1 - 8 * X ^ 2)) = 1 + 5 * X - 13 * X ^ 2 - 14 * X ^ 3 - 52 * X ^ 4 - 96 * X ^ 5 + 64 * X ^ 6 := by
-    rw [show (mk (fun n => (a n : ℤ))) * ((1 - X) * (1 + X) * (1 - 4 * X) * (1 + 4 * X) * (1 - 8 * X ^ 2)) = C (1 : ℤ) * (mk (fun n => (a n : ℤ))) + C (-25 : ℤ) * ((mk (fun n => (a n : ℤ))) * X ^ 2) + C (152 : ℤ) * ((mk (fun n => (a n : ℤ))) * X ^ 4) + C (-128 : ℤ) * ((mk (fun n => (a n : ℤ))) * X ^ 6) by simp only [map_neg, map_ofNat, map_one]; ring,
-      show (1 + 5 * X - 13 * X ^ 2 - 14 * X ^ 3 - 52 * X ^ 4 - 96 * X ^ 5 + 64 * X ^ 6 : ℤ⟦X⟧) = C (1 : ℤ) + C (5 : ℤ) * X ^ 1 + C (-13 : ℤ) * X ^ 2 + C (-14 : ℤ) * X ^ 3 + C (-52 : ℤ) * X ^ 4 + C (-96 : ℤ) * X ^ 5 + C (64 : ℤ) * X ^ 6 by simp only [map_neg, map_ofNat, map_one]; ring]
-    ext n
-    simp only [map_add, coeff_C_mul, coeff_mul_X_pow', coeff_mk, coeff_C]
-    rcases Nat.lt_or_ge n 7 with hn | hn
-    · interval_cases n <;> decide
-    · obtain ⟨m, rfl⟩ : ∃ m, n = m + 7 := ⟨n - 7, by omega⟩
-      simp only [show 1 ≤ m + 7 by omega, show 2 ≤ m + 7 by omega, show 3 ≤ m + 7 by omega, show 4 ≤ m + 7 by omega, show 5 ≤ m + 7 by omega, show 6 ≤ m + 7 by omega, show m + 7 ≠ 0 by omega, show m + 7 - 1 ≠ 0 by omega, show m + 5 ≠ 0 by omega, show m + 7 - 3 ≠ 0 by omega, show m + 3 ≠ 0 by omega, show m + 7 - 5 ≠ 0 by omega, show m + 1 ≠ 0 by omega, show m + 7 - 2 = m + 5 by omega, show m + 7 - 4 = m + 3 by omega, show m + 7 - 6 = m + 1 by omega, ↓reduceIte]
-      have h := (R (m + 7) (by omega))
-      simp only [show m + 7 - 2 = m + 5 by omega, show m + 7 - 4 = m + 3 by omega, show m + 7 - 6 = m + 1 by omega] at h
-      linear_combination h
-  exact k
+  rw [show (mk (fun n => (a n : ℤ))) * ((1 - X) * (1 + X) * (1 - 4 * X) * (1 + 4 * X) * (1 - 8 * X ^ 2)) = C (1 : ℤ) * (mk (fun n => (a n : ℤ))) + C (-25 : ℤ) * ((mk (fun n => (a n : ℤ))) * X ^ 2) + C (152 : ℤ) * ((mk (fun n => (a n : ℤ))) * X ^ 4) + C (-128 : ℤ) * ((mk (fun n => (a n : ℤ))) * X ^ 6) by simp only [map_neg, map_ofNat, map_one]; ring,
+    show (1 + 5 * X - 13 * X ^ 2 - 14 * X ^ 3 - 52 * X ^ 4 - 96 * X ^ 5 + 64 * X ^ 6 : ℤ⟦X⟧) = C (1 : ℤ) + C (5 : ℤ) * X ^ 1 + C (-13 : ℤ) * X ^ 2 + C (-14 : ℤ) * X ^ 3 + C (-52 : ℤ) * X ^ 4 + C (-96 : ℤ) * X ^ 5 + C (64 : ℤ) * X ^ 6 by simp only [map_neg, map_ofNat, map_one]; ring]
+  ext n
+  simp only [map_add, coeff_C_mul, coeff_mul_X_pow', coeff_mk, coeff_C]
+  rcases Nat.lt_or_ge n 7 with hn | hn
+  · interval_cases n <;> decide
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 7 ≤ n)
+    simp (disch := omega) only [show m + 7 - 2 = m + 5 by omega, show m + 7 - 4 = m + 3 by omega, show m + 7 - 6 = m + 1 by omega, ↓reduceIte, if_pos, if_neg]
+    have h := (R (m + 7) (by omega))
+    simp only [show m + 7 - 2 = m + 5 by omega, show m + 7 - 4 = m + 3 by omega, show m + 7 - 6 = m + 1 by omega] at h
+    linear_combination h
 
 end OMA.A267271Proof
 

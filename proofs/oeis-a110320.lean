@@ -1,6 +1,7 @@
 import OMAStatements.S_oeis_a110320
 import Mathlib
 
+-- Shorter proof: @midnitefox.
 open PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a110320.main := by
   intro S A B C _ _ hA hB hC n _
@@ -17,7 +18,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a110320.main := by
   have l4 : coeff (n + 2) (X ^ 2 * C) = coeff n C := by
     rw [coeff_X_pow_mul']; simp
   have l5 : coeff (n + 2) (1 : ℚ⟦X⟧) = 0 := by simp [coeff_one]
-  rw [l1, map_sub, map_sub, map_sub, l3, l4, l5] at c1
-  rw [map_add, map_sub, l4, l5] at c2
-  rw [c2]
-  linarith
+  grind

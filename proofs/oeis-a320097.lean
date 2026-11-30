@@ -1,12 +1,5 @@
 import OMAStatements.S_oeis_a320097
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Int.Basic
-import Mathlib.Data.Matrix.Mul
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.RingTheory.PowerSeries.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.NormNum
+import Mathlib
 
 open Finset Matrix
 
@@ -14,9 +7,9 @@ namespace OpenMath.A320097
 
 open OMA.S_oeis_a320097
 
-private theorem state_succ (n : ℕ) : state (n+1) = transfer *ᵥ state n := rfl
+theorem state_succ (n : ℕ) : state (n+1) = transfer *ᵥ state n := rfl
 
-private def entries : Matrix (Fin 16) (Fin 16) ℤ :=
+def E : Matrix (Fin 16) (Fin 16) ℤ :=
     !![1, 0, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 2;
     0, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 1, 2, 2, 3;
     0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2;
@@ -36,10 +29,10 @@ private def entries : Matrix (Fin 16) (Fin 16) ℤ :=
 
 set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 4000 in
-private theorem entries_match : entries = transfer := by
+theorem E_match : E = transfer := by
   decide +kernel
 
-private def table : Fin 8 → Fin 16 → ℤ :=
+def T : Fin 8 → Fin 16 → ℤ :=
     !![1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;
     1, 0, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 2;
     15, 20, 16, 28, 16, 28, 23, 36, 20, 35, 28, 44, 28, 44, 36, 59;
@@ -49,33 +42,33 @@ private def table : Fin 8 → Fin 16 → ℤ :=
     20788249, 33635952, 27286857, 44151134, 27286857, 44151134, 36563451, 59160865, 33635952, 54424201, 44151134, 71437991, 44151134, 71437991, 59160865, 95724316;
     741026781, 1199006178, 972683006, 1573834337, 972683006, 1573834337, 1303360031, 2108880730, 1199006178, 1940032959, 1573834337, 2546517343, 1573834337, 2546517343, 2108880730, 3412240761]
 
-private theorem table_initial : state 0 = table 0 := by
+theorem T_initial : state 0 = T 0 := by
   decide +kernel
 
 set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 4000 in
-private theorem table_step : ∀ j : Fin 7, entries *ᵥ table j.castSucc = table j.succ := by
+theorem T_step : ∀ j : Fin 7, E *ᵥ T j.castSucc = T j.succ := by
   decide +kernel
 
-private theorem table_match (n : ℕ) (hn : n ≤ 7) :
-    state n = table ⟨n, by omega⟩ := by
+theorem T_match (n : ℕ) (hn : n ≤ 7) :
+    state n = T ⟨n, by omega⟩ := by
   induction n with
-  | zero => exact table_initial
+  | zero => exact T_initial
   | succ n ih =>
-    rw [state_succ, ih (by omega), ← entries_match]
-    exact table_step ⟨n,by omega⟩
+    rw [state_succ, ih (by omega), ← E_match]
+    exact T_step ⟨n,by omega⟩
 
-private theorem base_vec :
-    table 7 = (36 : ℤ) • table 6 - (7 : ℤ) • table 5 - (201 : ℤ) • table 4
-      + (49 : ℤ) • table 3 + (20 : ℤ) • table 2 - (5 : ℤ) • table 1 := by decide +kernel
+theorem base_vec :
+    T 7 = (36 : ℤ) • T 6 - (7 : ℤ) • T 5 - (201 : ℤ) • T 4
+      + (49 : ℤ) • T 3 + (20 : ℤ) • T 2 - (5 : ℤ) • T 1 := by decide +kernel
 
-private theorem state_recurrence (k : ℕ) :
+theorem state_recurrence (k : ℕ) :
     state (k + 7) = (36 : ℤ) • state (k + 6) - (7 : ℤ) • state (k + 5) - (201 : ℤ) • state (k + 4)
       + (49 : ℤ) • state (k + 3) + (20 : ℤ) • state (k + 2) - (5 : ℤ) • state (k + 1) := by
   induction k with
   | zero =>
     simp only [Nat.zero_add]
-    rw [table_match 7 (by omega), table_match 6 (by omega), table_match 5 (by omega), table_match 4 (by omega), table_match 3 (by omega), table_match 2 (by omega), table_match 1 (by omega)]
+    rw [T_match 7 (by omega), T_match 6 (by omega), T_match 5 (by omega), T_match 4 (by omega), T_match 3 (by omega), T_match 2 (by omega), T_match 1 (by omega)]
     exact base_vec
   | succ k ih =>
     have h := congrArg (fun v : Fin 16 → ℤ => transfer *ᵥ v) ih
@@ -92,8 +85,8 @@ theorem recurrence (n : ℕ) (hn : 7 ≤ n) :
   simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply] at hh
   simpa [a, zsmul_eq_mul] using hh
 
-private theorem count_table (n : ℕ) (hn : n ≤ 7) : a n = table ⟨n,by omega⟩ 0 :=
-  congrFun (table_match n hn) 0
+theorem count_T (n : ℕ) (hn : n ≤ 7) : a n = T ⟨n,by omega⟩ 0 :=
+  congrFun (T_match n hn) 0
 
 open PowerSeries in
 theorem generating_function :
@@ -104,17 +97,8 @@ theorem generating_function :
   simp only [sub_mul, add_mul, one_mul, mul_assoc, map_add, map_sub, coeff_C_mul,
     coeff_X_pow_mul', coeff_mk, coeff_X_pow]
   by_cases hn : n < 7
-  · interval_cases n <;> norm_num [series, count_table, table]
-  · simp only [if_pos (show 1 ≤ n by omega), if_pos (show 2 ≤ n by omega),
-      if_pos (show 3 ≤ n by omega), if_pos (show 4 ≤ n by omega),
-      if_pos (show 5 ≤ n by omega), if_pos (show 6 ≤ n by omega),
-      if_neg (show n ≠ 1 by omega), if_neg (show n ≠ 2 by omega),
-      if_neg (show n ≠ 3 by omega), if_neg (show n ≠ 4 by omega),
-      if_neg (show n ≠ 5 by omega), if_neg (show n ≠ 6 by omega),
-      series, if_neg (show n ≠ 0 by omega), if_neg (show n - 1 ≠ 0 by omega),
-      if_neg (show n - 2 ≠ 0 by omega), if_neg (show n - 3 ≠ 0 by omega),
-      if_neg (show n - 4 ≠ 0 by omega), if_neg (show n - 5 ≠ 0 by omega),
-      if_neg (show n - 6 ≠ 0 by omega)]
+  · interval_cases n <;> norm_num [series, count_T, T]
+  · simp (disch := omega) only [if_pos, if_neg, series]
     have h := recurrence n (by omega)
     omega
 

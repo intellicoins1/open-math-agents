@@ -9,6 +9,11 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Positivity
 
 namespace RectCertificate
+set_option maxRecDepth 12000 in
+section
+set_option maxHeartbeats 0 in
+section
+
 
 structure Bounds (α : Type) where
   x₀ : α
@@ -187,550 +192,364 @@ theorem node {ps : List Pt} {q n d k : ℤ}
   · apply h₁ A B hA hB t _ _ hc <;> push_cast <;> linarith
   · apply h₂ A B hA hB t _ _ hc <;> push_cast <;> linarith
 
+end
+
+end
+
 end RectCertificate
 
 namespace RectCertificate
+set_option maxRecDepth 12000 in
+section
+set_option maxHeartbeats 0 in
+section
+
 def witnesses : List Pt := [(0,512), (1792,1536), (3072,3584), (768,3328), (1794,3442), (2432,2560), (384,1920), (896,1024), (243,1403), (1386,1304), (448,768), (534,2470), (2361,3505), (2787,3128), (2147,2104), (1162,1176), (171,1139), (1589,1420), (1452,3404), (2118,3478), (312,1656), (714,920), (2292,2336), (287,676), (1029,1100), (2597,2824), (1274,1240), (459,2195), (123,963), (2028,3468), (1992,1856), (623,868), (1687,1476), (1686,3430), (1491,1364), (182,616), (1920,3456), (1119,3367), (2253,3493), (1099,1140), (1605,3421), (1218,1208), (805,972), (1330,1272), (560,832), (1272,3384), (2073,3473), (225,1337), (1435,1332), (966,1064), (348,1788)]
+end
+
+end
+
 end RectCertificate
 
 namespace RectCertificate
 set_option maxRecDepth 12000 in
+section
 set_option maxHeartbeats 0 in
-theorem cell0 : valid witnesses 100 (9501*256^2) 64 (-64) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell1 : valid witnesses 100 (9501*256^2) 64 (-63) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell2 : valid witnesses 100 (9501*256^2) 64 (-62) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell3 : valid witnesses 100 (9501*256^2) 64 (-61) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell4 : valid witnesses 100 (9501*256^2) 64 (-60) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell5 : valid witnesses 100 (9501*256^2) 64 (-59) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell6 : valid witnesses 100 (9501*256^2) 64 (-58) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell7 : valid witnesses 100 (9501*256^2) 64 (-57) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell8 : valid witnesses 100 (9501*256^2) 64 (-56) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell9 : valid witnesses 100 (9501*256^2) 64 (-55) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell10 : valid witnesses 100 (9501*256^2) 64 (-54) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell11 : valid witnesses 100 (9501*256^2) 64 (-53) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
+section
+
+theorem cell0 : valid witnesses 100 (9501*256^2) 64 (-64) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell1 : valid witnesses 100 (9501*256^2) 64 (-63) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell2 : valid witnesses 100 (9501*256^2) 64 (-62) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell3 : valid witnesses 100 (9501*256^2) 64 (-61) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell4 : valid witnesses 100 (9501*256^2) 64 (-60) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell5 : valid witnesses 100 (9501*256^2) 64 (-59) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell6 : valid witnesses 100 (9501*256^2) 64 (-58) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell7 : valid witnesses 100 (9501*256^2) 64 (-57) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell8 : valid witnesses 100 (9501*256^2) 64 (-56) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell9 : valid witnesses 100 (9501*256^2) 64 (-55) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell10 : valid witnesses 100 (9501*256^2) 64 (-54) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell11 : valid witnesses 100 (9501*256^2) 64 (-53) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+end
+
+end
+
 end RectCertificate
 
 namespace RectCertificate
 set_option maxRecDepth 12000 in
+section
 set_option maxHeartbeats 0 in
-theorem cell12 : valid witnesses 100 (9501*256^2) 64 (-52) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell13 : valid witnesses 100 (9501*256^2) 64 (-51) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell14 : valid witnesses 100 (9501*256^2) 128 (-100) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell15 : valid witnesses 100 (9501*256^2) 128 (-99) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell16 : valid witnesses 100 (9501*256^2) 128 (-98) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell17 : valid witnesses 100 (9501*256^2) 128 (-97) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell18 : valid witnesses 100 (9501*256^2) 64 (-48) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell19 : valid witnesses 100 (9501*256^2) 128 (-94) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell20 : valid witnesses 100 (9501*256^2) 128 (-93) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell21 : valid witnesses 100 (9501*256^2) 128 (-92) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell22 : valid witnesses 100 (9501*256^2) 128 (-91) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell23 : valid witnesses 100 (9501*256^2) 128 (-90) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
+section
+
+theorem cell12 : valid witnesses 100 (9501*256^2) 64 (-52) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell13 : valid witnesses 100 (9501*256^2) 64 (-51) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell14 : valid witnesses 100 (9501*256^2) 128 (-100) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell15 : valid witnesses 100 (9501*256^2) 128 (-99) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell16 : valid witnesses 100 (9501*256^2) 128 (-98) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell17 : valid witnesses 100 (9501*256^2) 128 (-97) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell18 : valid witnesses 100 (9501*256^2) 64 (-48) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell19 : valid witnesses 100 (9501*256^2) 128 (-94) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell20 : valid witnesses 100 (9501*256^2) 128 (-93) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell21 : valid witnesses 100 (9501*256^2) 128 (-92) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell22 : valid witnesses 100 (9501*256^2) 128 (-91) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell23 : valid witnesses 100 (9501*256^2) 128 (-90) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+end
+
+end
+
 end RectCertificate
 
 namespace RectCertificate
 set_option maxRecDepth 12000 in
+section
 set_option maxHeartbeats 0 in
-theorem cell24 : valid witnesses 100 (9501*256^2) 128 (-89) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell25 : valid witnesses 100 (9501*256^2) 128 (-88) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell26 : valid witnesses 100 (9501*256^2) 256 (-174) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell27 : valid witnesses 100 (9501*256^2) 256 (-173) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell28 : valid witnesses 100 (9501*256^2) 256 (-172) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell29 : valid witnesses 100 (9501*256^2) 256 (-171) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell30 : valid witnesses 100 (9501*256^2) 256 (-170) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell31 : valid witnesses 100 (9501*256^2) 256 (-169) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell32 : valid witnesses 100 (9501*256^2) 256 (-168) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell33 : valid witnesses 100 (9501*256^2) 256 (-167) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell34 : valid witnesses 100 (9501*256^2) 256 (-166) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell35 : valid witnesses 100 (9501*256^2) 256 (-165) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
+section
+
+theorem cell24 : valid witnesses 100 (9501*256^2) 128 (-89) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell25 : valid witnesses 100 (9501*256^2) 128 (-88) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell26 : valid witnesses 100 (9501*256^2) 256 (-174) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell27 : valid witnesses 100 (9501*256^2) 256 (-173) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell28 : valid witnesses 100 (9501*256^2) 256 (-172) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell29 : valid witnesses 100 (9501*256^2) 256 (-171) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell30 : valid witnesses 100 (9501*256^2) 256 (-170) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell31 : valid witnesses 100 (9501*256^2) 256 (-169) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell32 : valid witnesses 100 (9501*256^2) 256 (-168) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell33 : valid witnesses 100 (9501*256^2) 256 (-167) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell34 : valid witnesses 100 (9501*256^2) 256 (-166) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell35 : valid witnesses 100 (9501*256^2) 256 (-165) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+end
+
+end
+
 end RectCertificate
 
 namespace RectCertificate
 set_option maxRecDepth 12000 in
+section
 set_option maxHeartbeats 0 in
-theorem cell36 : valid witnesses 100 (9501*256^2) 128 (-82) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell37 : valid witnesses 100 (9501*256^2) 128 (-81) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell38 : valid witnesses 100 (9501*256^2) 256 (-160) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell39 : valid witnesses 100 (9501*256^2) 256 (-159) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell40 : valid witnesses 100 (9501*256^2) 128 (-79) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell41 : valid witnesses 100 (9501*256^2) 128 (-78) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell42 : valid witnesses 100 (9501*256^2) 128 (-77) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell43 : valid witnesses 100 (9501*256^2) 128 (-76) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell44 : valid witnesses 100 (9501*256^2) 128 (-75) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell45 : valid witnesses 100 (9501*256^2) 128 (-74) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell46 : valid witnesses 100 (9501*256^2) 128 (-73) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell47 : valid witnesses 100 (9501*256^2) 128 (-72) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
+section
+
+theorem cell36 : valid witnesses 100 (9501*256^2) 128 (-82) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell37 : valid witnesses 100 (9501*256^2) 128 (-81) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell38 : valid witnesses 100 (9501*256^2) 256 (-160) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell39 : valid witnesses 100 (9501*256^2) 256 (-159) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell40 : valid witnesses 100 (9501*256^2) 128 (-79) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell41 : valid witnesses 100 (9501*256^2) 128 (-78) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell42 : valid witnesses 100 (9501*256^2) 128 (-77) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell43 : valid witnesses 100 (9501*256^2) 128 (-76) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell44 : valid witnesses 100 (9501*256^2) 128 (-75) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell45 : valid witnesses 100 (9501*256^2) 128 (-74) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell46 : valid witnesses 100 (9501*256^2) 128 (-73) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell47 : valid witnesses 100 (9501*256^2) 128 (-72) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+end
+
+end
+
 end RectCertificate
 
 namespace RectCertificate
 set_option maxRecDepth 12000 in
+section
 set_option maxHeartbeats 0 in
-theorem cell48 : valid witnesses 100 (9501*256^2) 128 (-71) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell49 : valid witnesses 100 (9501*256^2) 128 (-70) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell50 : valid witnesses 100 (9501*256^2) 128 (-69) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell51 : valid witnesses 100 (9501*256^2) 128 (-68) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell52 : valid witnesses 100 (9501*256^2) 128 (-67) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell53 : valid witnesses 100 (9501*256^2) 128 (-66) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell54 : valid witnesses 100 (9501*256^2) 128 (-65) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell55 : valid witnesses 100 (9501*256^2) 128 (-64) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell56 : valid witnesses 100 (9501*256^2) 128 (-63) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell57 : valid witnesses 100 (9501*256^2) 128 (-62) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell58 : valid witnesses 100 (9501*256^2) 128 (-61) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell59 : valid witnesses 100 (9501*256^2) 128 (-60) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
+section
+
+theorem cell48 : valid witnesses 100 (9501*256^2) 128 (-71) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell49 : valid witnesses 100 (9501*256^2) 128 (-70) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell50 : valid witnesses 100 (9501*256^2) 128 (-69) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell51 : valid witnesses 100 (9501*256^2) 128 (-68) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell52 : valid witnesses 100 (9501*256^2) 128 (-67) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell53 : valid witnesses 100 (9501*256^2) 128 (-66) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell54 : valid witnesses 100 (9501*256^2) 128 (-65) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell55 : valid witnesses 100 (9501*256^2) 128 (-64) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell56 : valid witnesses 100 (9501*256^2) 128 (-63) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell57 : valid witnesses 100 (9501*256^2) 128 (-62) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell58 : valid witnesses 100 (9501*256^2) 128 (-61) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell59 : valid witnesses 100 (9501*256^2) 128 (-60) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+end
+
+end
+
 end RectCertificate
 
 namespace RectCertificate
 set_option maxRecDepth 12000 in
+section
 set_option maxHeartbeats 0 in
-theorem cell60 : valid witnesses 100 (9501*256^2) 128 (-59) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell61 : valid witnesses 100 (9501*256^2) 128 (-58) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell62 : valid witnesses 100 (9501*256^2) 128 (-57) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell63 : valid witnesses 100 (9501*256^2) 128 (-56) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell64 : valid witnesses 100 (9501*256^2) 128 (-55) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell65 : valid witnesses 100 (9501*256^2) 128 (-54) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell66 : valid witnesses 100 (9501*256^2) 128 (-53) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell67 : valid witnesses 100 (9501*256^2) 128 (-52) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell68 : valid witnesses 100 (9501*256^2) 128 (-51) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell69 : valid witnesses 100 (9501*256^2) 128 (-50) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell70 : valid witnesses 100 (9501*256^2) 128 (-49) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell71 : valid witnesses 100 (9501*256^2) 128 (-48) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
+section
+
+theorem cell60 : valid witnesses 100 (9501*256^2) 128 (-59) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell61 : valid witnesses 100 (9501*256^2) 128 (-58) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell62 : valid witnesses 100 (9501*256^2) 128 (-57) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell63 : valid witnesses 100 (9501*256^2) 128 (-56) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell64 : valid witnesses 100 (9501*256^2) 128 (-55) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell65 : valid witnesses 100 (9501*256^2) 128 (-54) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell66 : valid witnesses 100 (9501*256^2) 128 (-53) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell67 : valid witnesses 100 (9501*256^2) 128 (-52) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell68 : valid witnesses 100 (9501*256^2) 128 (-51) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell69 : valid witnesses 100 (9501*256^2) 128 (-50) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell70 : valid witnesses 100 (9501*256^2) 128 (-49) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell71 : valid witnesses 100 (9501*256^2) 128 (-48) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+end
+
+end
+
 end RectCertificate
 
 namespace RectCertificate
 set_option maxRecDepth 12000 in
+section
 set_option maxHeartbeats 0 in
-theorem cell72 : valid witnesses 100 (9501*256^2) 128 (-47) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell73 : valid witnesses 100 (9501*256^2) 128 (-46) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell74 : valid witnesses 100 (9501*256^2) 128 (-45) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell75 : valid witnesses 100 (9501*256^2) 128 (-44) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell76 : valid witnesses 100 (9501*256^2) 128 (-43) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell77 : valid witnesses 100 (9501*256^2) 256 (-84) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell78 : valid witnesses 100 (9501*256^2) 256 (-83) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell79 : valid witnesses 100 (9501*256^2) 256 (-82) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell80 : valid witnesses 100 (9501*256^2) 256 (-81) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell81 : valid witnesses 100 (9501*256^2) 256 (-80) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell82 : valid witnesses 100 (9501*256^2) 256 (-79) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell83 : valid witnesses 100 (9501*256^2) 256 (-78) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
+section
+
+theorem cell72 : valid witnesses 100 (9501*256^2) 128 (-47) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell73 : valid witnesses 100 (9501*256^2) 128 (-46) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell74 : valid witnesses 100 (9501*256^2) 128 (-45) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell75 : valid witnesses 100 (9501*256^2) 128 (-44) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell76 : valid witnesses 100 (9501*256^2) 128 (-43) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell77 : valid witnesses 100 (9501*256^2) 256 (-84) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell78 : valid witnesses 100 (9501*256^2) 256 (-83) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell79 : valid witnesses 100 (9501*256^2) 256 (-82) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell80 : valid witnesses 100 (9501*256^2) 256 (-81) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell81 : valid witnesses 100 (9501*256^2) 256 (-80) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell82 : valid witnesses 100 (9501*256^2) 256 (-79) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell83 : valid witnesses 100 (9501*256^2) 256 (-78) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+end
+
+end
+
 end RectCertificate
 
 namespace RectCertificate
 set_option maxRecDepth 12000 in
+section
 set_option maxHeartbeats 0 in
-theorem cell84 : valid witnesses 100 (9501*256^2) 256 (-77) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell85 : valid witnesses 100 (9501*256^2) 256 (-76) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell86 : valid witnesses 100 (9501*256^2) 256 (-75) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell87 : valid witnesses 100 (9501*256^2) 256 (-74) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell88 : valid witnesses 100 (9501*256^2) 256 (-73) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell89 : valid witnesses 100 (9501*256^2) 256 (-72) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell90 : valid witnesses 100 (9501*256^2) 256 (-71) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell91 : valid witnesses 100 (9501*256^2) 256 (-70) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell92 : valid witnesses 100 (9501*256^2) 256 (-69) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell93 : valid witnesses 100 (9501*256^2) 128 (-34) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell94 : valid witnesses 100 (9501*256^2) 128 (-33) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell95 : valid witnesses 100 (9501*256^2) 128 (-32) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
+section
+
+theorem cell84 : valid witnesses 100 (9501*256^2) 256 (-77) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell85 : valid witnesses 100 (9501*256^2) 256 (-76) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell86 : valid witnesses 100 (9501*256^2) 256 (-75) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell87 : valid witnesses 100 (9501*256^2) 256 (-74) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell88 : valid witnesses 100 (9501*256^2) 256 (-73) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell89 : valid witnesses 100 (9501*256^2) 256 (-72) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell90 : valid witnesses 100 (9501*256^2) 256 (-71) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell91 : valid witnesses 100 (9501*256^2) 256 (-70) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell92 : valid witnesses 100 (9501*256^2) 256 (-69) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell93 : valid witnesses 100 (9501*256^2) 128 (-34) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell94 : valid witnesses 100 (9501*256^2) 128 (-33) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell95 : valid witnesses 100 (9501*256^2) 128 (-32) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+end
+
+end
+
 end RectCertificate
 
 namespace RectCertificate
 set_option maxRecDepth 12000 in
+section
 set_option maxHeartbeats 0 in
-theorem cell96 : valid witnesses 100 (9501*256^2) 128 (-31) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell97 : valid witnesses 100 (9501*256^2) 64 (-15) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell98 : valid witnesses 100 (9501*256^2) 64 (-14) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell99 : valid witnesses 100 (9501*256^2) 64 (-13) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell100 : valid witnesses 100 (9501*256^2) 32 (-6) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell101 : valid witnesses 100 (9501*256^2) 32 (-5) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell102 : valid witnesses 100 (9501*256^2) 32 (-4) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell103 : valid witnesses 100 (9501*256^2) 32 (-3) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell104 : valid witnesses 100 (9501*256^2) 32 (-2) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell105 : valid witnesses 100 (9501*256^2) 32 (-1) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell106 : valid witnesses 100 (9501*256^2) 64 (0) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell107 : valid witnesses 100 (9501*256^2) 64 (1) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
+section
+
+theorem cell96 : valid witnesses 100 (9501*256^2) 128 (-31) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell97 : valid witnesses 100 (9501*256^2) 64 (-15) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell98 : valid witnesses 100 (9501*256^2) 64 (-14) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell99 : valid witnesses 100 (9501*256^2) 64 (-13) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell100 : valid witnesses 100 (9501*256^2) 32 (-6) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell101 : valid witnesses 100 (9501*256^2) 32 (-5) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell102 : valid witnesses 100 (9501*256^2) 32 (-4) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell103 : valid witnesses 100 (9501*256^2) 32 (-3) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell104 : valid witnesses 100 (9501*256^2) 32 (-2) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell105 : valid witnesses 100 (9501*256^2) 32 (-1) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell106 : valid witnesses 100 (9501*256^2) 64 (0) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell107 : valid witnesses 100 (9501*256^2) 64 (1) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+end
+
+end
+
 end RectCertificate
 
 namespace RectCertificate
 set_option maxRecDepth 12000 in
+section
 set_option maxHeartbeats 0 in
-theorem cell108 : valid witnesses 100 (9501*256^2) 64 (2) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell109 : valid witnesses 100 (9501*256^2) 64 (3) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell110 : valid witnesses 100 (9501*256^2) 64 (4) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell111 : valid witnesses 100 (9501*256^2) 128 (10) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell112 : valid witnesses 100 (9501*256^2) 128 (11) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell113 : valid witnesses 100 (9501*256^2) 256 (24) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell114 : valid witnesses 100 (9501*256^2) 256 (25) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell115 : valid witnesses 100 (9501*256^2) 256 (26) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell116 : valid witnesses 100 (9501*256^2) 256 (27) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell117 : valid witnesses 100 (9501*256^2) 128 (14) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell118 : valid witnesses 100 (9501*256^2) 128 (15) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell119 : valid witnesses 100 (9501*256^2) 64 (8) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
+section
+
+theorem cell108 : valid witnesses 100 (9501*256^2) 64 (2) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell109 : valid witnesses 100 (9501*256^2) 64 (3) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell110 : valid witnesses 100 (9501*256^2) 64 (4) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell111 : valid witnesses 100 (9501*256^2) 128 (10) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell112 : valid witnesses 100 (9501*256^2) 128 (11) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell113 : valid witnesses 100 (9501*256^2) 256 (24) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell114 : valid witnesses 100 (9501*256^2) 256 (25) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell115 : valid witnesses 100 (9501*256^2) 256 (26) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell116 : valid witnesses 100 (9501*256^2) 256 (27) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell117 : valid witnesses 100 (9501*256^2) 128 (14) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell118 : valid witnesses 100 (9501*256^2) 128 (15) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell119 : valid witnesses 100 (9501*256^2) 64 (8) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+end
+
+end
+
 end RectCertificate
 
 namespace RectCertificate
 set_option maxRecDepth 12000 in
+section
 set_option maxHeartbeats 0 in
-theorem cell120 : valid witnesses 100 (9501*256^2) 64 (9) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell121 : valid witnesses 100 (9501*256^2) 32 (5) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell122 : valid witnesses 100 (9501*256^2) 64 (12) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell123 : valid witnesses 100 (9501*256^2) 64 (13) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell124 : valid witnesses 100 (9501*256^2) 32 (7) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell125 : valid witnesses 100 (9501*256^2) 32 (8) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell126 : valid witnesses 100 (9501*256^2) 32 (9) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell127 : valid witnesses 100 (9501*256^2) 32 (10) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell128 : valid witnesses 100 (9501*256^2) 32 (11) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell129 : valid witnesses 100 (9501*256^2) 32 (12) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell130 : valid witnesses 100 (9501*256^2) 32 (13) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell131 : valid witnesses 100 (9501*256^2) 32 (14) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
+section
+
+theorem cell120 : valid witnesses 100 (9501*256^2) 64 (9) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell121 : valid witnesses 100 (9501*256^2) 32 (5) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell122 : valid witnesses 100 (9501*256^2) 64 (12) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell123 : valid witnesses 100 (9501*256^2) 64 (13) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell124 : valid witnesses 100 (9501*256^2) 32 (7) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell125 : valid witnesses 100 (9501*256^2) 32 (8) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell126 : valid witnesses 100 (9501*256^2) 32 (9) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell127 : valid witnesses 100 (9501*256^2) 32 (10) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell128 : valid witnesses 100 (9501*256^2) 32 (11) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell129 : valid witnesses 100 (9501*256^2) 32 (12) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell130 : valid witnesses 100 (9501*256^2) 32 (13) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell131 : valid witnesses 100 (9501*256^2) 32 (14) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+end
+
+end
+
 end RectCertificate
 
 namespace RectCertificate
 set_option maxRecDepth 12000 in
+section
 set_option maxHeartbeats 0 in
-theorem cell132 : valid witnesses 100 (9501*256^2) 32 (15) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell133 : valid witnesses 100 (9501*256^2) 64 (32) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell134 : valid witnesses 100 (9501*256^2) 64 (33) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell135 : valid witnesses 100 (9501*256^2) 64 (34) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell136 : valid witnesses 100 (9501*256^2) 64 (35) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell137 : valid witnesses 100 (9501*256^2) 64 (36) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell138 : valid witnesses 100 (9501*256^2) 64 (37) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell139 : valid witnesses 100 (9501*256^2) 128 (76) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell140 : valid witnesses 100 (9501*256^2) 128 (77) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell141 : valid witnesses 100 (9501*256^2) 128 (78) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell142 : valid witnesses 100 (9501*256^2) 128 (79) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell143 : valid witnesses 100 (9501*256^2) 128 (80) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
+section
+
+theorem cell132 : valid witnesses 100 (9501*256^2) 32 (15) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell133 : valid witnesses 100 (9501*256^2) 64 (32) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell134 : valid witnesses 100 (9501*256^2) 64 (33) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell135 : valid witnesses 100 (9501*256^2) 64 (34) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell136 : valid witnesses 100 (9501*256^2) 64 (35) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell137 : valid witnesses 100 (9501*256^2) 64 (36) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell138 : valid witnesses 100 (9501*256^2) 64 (37) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell139 : valid witnesses 100 (9501*256^2) 128 (76) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell140 : valid witnesses 100 (9501*256^2) 128 (77) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell141 : valid witnesses 100 (9501*256^2) 128 (78) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell142 : valid witnesses 100 (9501*256^2) 128 (79) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell143 : valid witnesses 100 (9501*256^2) 128 (80) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+end
+
+end
+
 end RectCertificate
 
 namespace RectCertificate
 set_option maxRecDepth 12000 in
+section
 set_option maxHeartbeats 0 in
-theorem cell144 : valid witnesses 100 (9501*256^2) 128 (81) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell145 : valid witnesses 100 (9501*256^2) 64 (41) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell146 : valid witnesses 100 (9501*256^2) 64 (42) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell147 : valid witnesses 100 (9501*256^2) 64 (43) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell148 : valid witnesses 100 (9501*256^2) 64 (44) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell149 : valid witnesses 100 (9501*256^2) 64 (45) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell150 : valid witnesses 100 (9501*256^2) 32 (23) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell151 : valid witnesses 100 (9501*256^2) 64 (48) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell152 : valid witnesses 100 (9501*256^2) 64 (49) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell153 : valid witnesses 100 (9501*256^2) 64 (50) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell154 : valid witnesses 100 (9501*256^2) 64 (51) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell155 : valid witnesses 100 (9501*256^2) 32 (26) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
+section
+
+theorem cell144 : valid witnesses 100 (9501*256^2) 128 (81) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell145 : valid witnesses 100 (9501*256^2) 64 (41) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell146 : valid witnesses 100 (9501*256^2) 64 (42) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell147 : valid witnesses 100 (9501*256^2) 64 (43) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell148 : valid witnesses 100 (9501*256^2) 64 (44) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell149 : valid witnesses 100 (9501*256^2) 64 (45) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell150 : valid witnesses 100 (9501*256^2) 32 (23) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell151 : valid witnesses 100 (9501*256^2) 64 (48) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell152 : valid witnesses 100 (9501*256^2) 64 (49) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell153 : valid witnesses 100 (9501*256^2) 64 (50) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell154 : valid witnesses 100 (9501*256^2) 64 (51) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell155 : valid witnesses 100 (9501*256^2) 32 (26) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+end
+
+end
+
 end RectCertificate
 
 namespace RectCertificate
 set_option maxRecDepth 12000 in
+section
 set_option maxHeartbeats 0 in
-theorem cell156 : valid witnesses 100 (9501*256^2) 32 (27) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell157 : valid witnesses 100 (9501*256^2) 32 (28) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell158 : valid witnesses 100 (9501*256^2) 32 (29) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell159 : valid witnesses 100 (9501*256^2) 32 (30) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell160 : valid witnesses 100 (9501*256^2) 64 (62) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-theorem cell161 : valid witnesses 100 (9501*256^2) 64 (63) := leaf (by decide) (by decide) (by decide) (by decide +kernel)
+section
+
+theorem cell156 : valid witnesses 100 (9501*256^2) 32 (27) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell157 : valid witnesses 100 (9501*256^2) 32 (28) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell158 : valid witnesses 100 (9501*256^2) 32 (29) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell159 : valid witnesses 100 (9501*256^2) 32 (30) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell160 : valid witnesses 100 (9501*256^2) 64 (62) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+theorem cell161 : valid witnesses 100 (9501*256^2) 64 (63) := by refine leaf ?_ ?_ ?_ ?_ <;> decide +kernel
+end
+
+end
+
 end RectCertificate
 
 namespace RectCertificate
 set_option maxRecDepth 12000 in
+section
 set_option maxHeartbeats 0 in
+section
+
 theorem lowerNeg : valid witnesses 100 (9501*256^2) 1 (-1) := (@node witnesses 100 (9501*256^2) 1 (-1) (@node witnesses 100 (9501*256^2) 2 (-2) (@node witnesses 100 (9501*256^2) 4 (-4) (@node witnesses 100 (9501*256^2) 8 (-8) (@node witnesses 100 (9501*256^2) 16 (-16) (@node witnesses 100 (9501*256^2) 32 (-32) cell0 cell1) (@node witnesses 100 (9501*256^2) 32 (-31) cell2 cell3)) (@node witnesses 100 (9501*256^2) 16 (-15) (@node witnesses 100 (9501*256^2) 32 (-30) cell4 cell5) (@node witnesses 100 (9501*256^2) 32 (-29) cell6 cell7))) (@node witnesses 100 (9501*256^2) 8 (-7) (@node witnesses 100 (9501*256^2) 16 (-14) (@node witnesses 100 (9501*256^2) 32 (-28) cell8 cell9) (@node witnesses 100 (9501*256^2) 32 (-27) cell10 cell11)) (@node witnesses 100 (9501*256^2) 16 (-13) (@node witnesses 100 (9501*256^2) 32 (-26) cell12 cell13) (@node witnesses 100 (9501*256^2) 32 (-25) (@node witnesses 100 (9501*256^2) 64 (-50) cell14 cell15) (@node witnesses 100 (9501*256^2) 64 (-49) cell16 cell17))))) (@node witnesses 100 (9501*256^2) 4 (-3) (@node witnesses 100 (9501*256^2) 8 (-6) (@node witnesses 100 (9501*256^2) 16 (-12) (@node witnesses 100 (9501*256^2) 32 (-24) cell18 (@node witnesses 100 (9501*256^2) 64 (-47) cell19 cell20)) (@node witnesses 100 (9501*256^2) 32 (-23) (@node witnesses 100 (9501*256^2) 64 (-46) cell21 cell22) (@node witnesses 100 (9501*256^2) 64 (-45) cell23 cell24))) (@node witnesses 100 (9501*256^2) 16 (-11) (@node witnesses 100 (9501*256^2) 32 (-22) (@node witnesses 100 (9501*256^2) 64 (-44) cell25 (@node witnesses 100 (9501*256^2) 128 (-87) cell26 cell27)) (@node witnesses 100 (9501*256^2) 64 (-43) (@node witnesses 100 (9501*256^2) 128 (-86) cell28 cell29) (@node witnesses 100 (9501*256^2) 128 (-85) cell30 cell31))) (@node witnesses 100 (9501*256^2) 32 (-21) (@node witnesses 100 (9501*256^2) 64 (-42) (@node witnesses 100 (9501*256^2) 128 (-84) cell32 cell33) (@node witnesses 100 (9501*256^2) 128 (-83) cell34 cell35)) (@node witnesses 100 (9501*256^2) 64 (-41) cell36 cell37)))) (@node witnesses 100 (9501*256^2) 8 (-5) (@node witnesses 100 (9501*256^2) 16 (-10) (@node witnesses 100 (9501*256^2) 32 (-20) (@node witnesses 100 (9501*256^2) 64 (-40) (@node witnesses 100 (9501*256^2) 128 (-80) cell38 cell39) cell40) (@node witnesses 100 (9501*256^2) 64 (-39) cell41 cell42)) (@node witnesses 100 (9501*256^2) 32 (-19) (@node witnesses 100 (9501*256^2) 64 (-38) cell43 cell44) (@node witnesses 100 (9501*256^2) 64 (-37) cell45 cell46))) (@node witnesses 100 (9501*256^2) 16 (-9) (@node witnesses 100 (9501*256^2) 32 (-18) (@node witnesses 100 (9501*256^2) 64 (-36) cell47 cell48) (@node witnesses 100 (9501*256^2) 64 (-35) cell49 cell50)) (@node witnesses 100 (9501*256^2) 32 (-17) (@node witnesses 100 (9501*256^2) 64 (-34) cell51 cell52) (@node witnesses 100 (9501*256^2) 64 (-33) cell53 cell54)))))) (@node witnesses 100 (9501*256^2) 2 (-1) (@node witnesses 100 (9501*256^2) 4 (-2) (@node witnesses 100 (9501*256^2) 8 (-4) (@node witnesses 100 (9501*256^2) 16 (-8) (@node witnesses 100 (9501*256^2) 32 (-16) (@node witnesses 100 (9501*256^2) 64 (-32) cell55 cell56) (@node witnesses 100 (9501*256^2) 64 (-31) cell57 cell58)) (@node witnesses 100 (9501*256^2) 32 (-15) (@node witnesses 100 (9501*256^2) 64 (-30) cell59 cell60) (@node witnesses 100 (9501*256^2) 64 (-29) cell61 cell62))) (@node witnesses 100 (9501*256^2) 16 (-7) (@node witnesses 100 (9501*256^2) 32 (-14) (@node witnesses 100 (9501*256^2) 64 (-28) cell63 cell64) (@node witnesses 100 (9501*256^2) 64 (-27) cell65 cell66)) (@node witnesses 100 (9501*256^2) 32 (-13) (@node witnesses 100 (9501*256^2) 64 (-26) cell67 cell68) (@node witnesses 100 (9501*256^2) 64 (-25) cell69 cell70)))) (@node witnesses 100 (9501*256^2) 8 (-3) (@node witnesses 100 (9501*256^2) 16 (-6) (@node witnesses 100 (9501*256^2) 32 (-12) (@node witnesses 100 (9501*256^2) 64 (-24) cell71 cell72) (@node witnesses 100 (9501*256^2) 64 (-23) cell73 cell74)) (@node witnesses 100 (9501*256^2) 32 (-11) (@node witnesses 100 (9501*256^2) 64 (-22) cell75 cell76) (@node witnesses 100 (9501*256^2) 64 (-21) (@node witnesses 100 (9501*256^2) 128 (-42) cell77 cell78) (@node witnesses 100 (9501*256^2) 128 (-41) cell79 cell80)))) (@node witnesses 100 (9501*256^2) 16 (-5) (@node witnesses 100 (9501*256^2) 32 (-10) (@node witnesses 100 (9501*256^2) 64 (-20) (@node witnesses 100 (9501*256^2) 128 (-40) cell81 cell82) (@node witnesses 100 (9501*256^2) 128 (-39) cell83 cell84)) (@node witnesses 100 (9501*256^2) 64 (-19) (@node witnesses 100 (9501*256^2) 128 (-38) cell85 cell86) (@node witnesses 100 (9501*256^2) 128 (-37) cell87 cell88))) (@node witnesses 100 (9501*256^2) 32 (-9) (@node witnesses 100 (9501*256^2) 64 (-18) (@node witnesses 100 (9501*256^2) 128 (-36) cell89 cell90) (@node witnesses 100 (9501*256^2) 128 (-35) cell91 cell92)) (@node witnesses 100 (9501*256^2) 64 (-17) cell93 cell94))))) (@node witnesses 100 (9501*256^2) 4 (-1) (@node witnesses 100 (9501*256^2) 8 (-2) (@node witnesses 100 (9501*256^2) 16 (-4) (@node witnesses 100 (9501*256^2) 32 (-8) (@node witnesses 100 (9501*256^2) 64 (-16) cell95 cell96) cell97) (@node witnesses 100 (9501*256^2) 32 (-7) cell98 cell99)) (@node witnesses 100 (9501*256^2) 16 (-3) cell100 cell101)) (@node witnesses 100 (9501*256^2) 8 (-1) (@node witnesses 100 (9501*256^2) 16 (-2) cell102 cell103) (@node witnesses 100 (9501*256^2) 16 (-1) cell104 cell105)))))
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem lowerPos : valid witnesses 100 (9501*256^2) 1 0 := (@node witnesses 100 (9501*256^2) 1 (0) (@node witnesses 100 (9501*256^2) 2 (0) (@node witnesses 100 (9501*256^2) 4 (0) (@node witnesses 100 (9501*256^2) 8 (0) (@node witnesses 100 (9501*256^2) 16 (0) (@node witnesses 100 (9501*256^2) 32 (0) cell106 cell107) (@node witnesses 100 (9501*256^2) 32 (1) cell108 cell109)) (@node witnesses 100 (9501*256^2) 16 (1) (@node witnesses 100 (9501*256^2) 32 (2) cell110 (@node witnesses 100 (9501*256^2) 64 (5) cell111 cell112)) (@node witnesses 100 (9501*256^2) 32 (3) (@node witnesses 100 (9501*256^2) 64 (6) (@node witnesses 100 (9501*256^2) 128 (12) cell113 cell114) (@node witnesses 100 (9501*256^2) 128 (13) cell115 cell116)) (@node witnesses 100 (9501*256^2) 64 (7) cell117 cell118)))) (@node witnesses 100 (9501*256^2) 8 (1) (@node witnesses 100 (9501*256^2) 16 (2) (@node witnesses 100 (9501*256^2) 32 (4) cell119 cell120) cell121) (@node witnesses 100 (9501*256^2) 16 (3) (@node witnesses 100 (9501*256^2) 32 (6) cell122 cell123) cell124))) (@node witnesses 100 (9501*256^2) 4 (1) (@node witnesses 100 (9501*256^2) 8 (2) (@node witnesses 100 (9501*256^2) 16 (4) cell125 cell126) (@node witnesses 100 (9501*256^2) 16 (5) cell127 cell128)) (@node witnesses 100 (9501*256^2) 8 (3) (@node witnesses 100 (9501*256^2) 16 (6) cell129 cell130) (@node witnesses 100 (9501*256^2) 16 (7) cell131 cell132)))) (@node witnesses 100 (9501*256^2) 2 (1) (@node witnesses 100 (9501*256^2) 4 (2) (@node witnesses 100 (9501*256^2) 8 (4) (@node witnesses 100 (9501*256^2) 16 (8) (@node witnesses 100 (9501*256^2) 32 (16) cell133 cell134) (@node witnesses 100 (9501*256^2) 32 (17) cell135 cell136)) (@node witnesses 100 (9501*256^2) 16 (9) (@node witnesses 100 (9501*256^2) 32 (18) cell137 cell138) (@node witnesses 100 (9501*256^2) 32 (19) (@node witnesses 100 (9501*256^2) 64 (38) cell139 cell140) (@node witnesses 100 (9501*256^2) 64 (39) cell141 cell142)))) (@node witnesses 100 (9501*256^2) 8 (5) (@node witnesses 100 (9501*256^2) 16 (10) (@node witnesses 100 (9501*256^2) 32 (20) (@node witnesses 100 (9501*256^2) 64 (40) cell143 cell144) cell145) (@node witnesses 100 (9501*256^2) 32 (21) cell146 cell147)) (@node witnesses 100 (9501*256^2) 16 (11) (@node witnesses 100 (9501*256^2) 32 (22) cell148 cell149) cell150))) (@node witnesses 100 (9501*256^2) 4 (3) (@node witnesses 100 (9501*256^2) 8 (6) (@node witnesses 100 (9501*256^2) 16 (12) (@node witnesses 100 (9501*256^2) 32 (24) cell151 cell152) (@node witnesses 100 (9501*256^2) 32 (25) cell153 cell154)) (@node witnesses 100 (9501*256^2) 16 (13) cell155 cell156)) (@node witnesses 100 (9501*256^2) 8 (7) (@node witnesses 100 (9501*256^2) 16 (14) cell157 cell158) (@node witnesses 100 (9501*256^2) 16 (15) cell159 (@node witnesses 100 (9501*256^2) 32 (31) cell160 cell161))))))
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem common_lower {A B : RB} (ha : good A) (hb : good B) {t : ℝ}
     (ht₀ : -1 ≤ t) (ht₁ : t ≤ 1)
     (hc : ∀ p ∈ witnesses, inside A t ((p.1:ℝ)/256) ((p.2:ℝ)/256) ∨
@@ -751,6 +570,10 @@ theorem common_lower {A B : RB} (ha : good A) (hb : good B) {t : ℝ}
     · apply lowerPos (S A) (S B) (sg A ha) (sg B hb) t _ _ hc' <;> norm_num <;> linarith
   norm_num [S,scale,vol] at hlarge ⊢
   linarith
+end
+
+end
+
 end RectCertificate
 
 namespace Mixed337315

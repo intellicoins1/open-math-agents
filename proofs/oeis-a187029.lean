@@ -56,22 +56,27 @@ private theorem recur (n : ℕ) (hn : 6 ≤ n) :
       Nat.cast_sub (show h ≤ n by omega),Nat.cast_add,Nat.cast_ofNat,Nat.cast_one]
     ring
 
-private lemma slice0 : ∀ n : Fin 9, (∑ j : Fin 16, ∑ k : Fin 16, placements n.val (spans 0 j k)) = (![0,0,2,96,497,1335,2630,4359,6522] : Fin 9 → ℕ) n := by decide +kernel
-private lemma slice1 : ∀ n : Fin 9, (∑ j : Fin 16, ∑ k : Fin 16, placements n.val (spans 1 j k)) = (![0,0,4,146,646,1605,3018,4869,7158] : Fin 9 → ℕ) n := by decide +kernel
-private lemma slice2 : ∀ n : Fin 9, (∑ j : Fin 16, ∑ k : Fin 16, placements n.val (spans 2 j k)) = (![0,0,2,96,497,1335,2630,4359,6522] : Fin 9 → ℕ) n := by decide +kernel
-private lemma slice3 : ∀ n : Fin 9, (∑ j : Fin 16, ∑ k : Fin 16, placements n.val (spans 3 j k)) = (![0,0,4,146,646,1605,3018,4869,7158] : Fin 9 → ℕ) n := by decide +kernel
-private lemma slice4 : ∀ n : Fin 9, (∑ j : Fin 16, ∑ k : Fin 16, placements n.val (spans 4 j k)) = (![0,0,4,146,646,1605,3018,4869,7158] : Fin 9 → ℕ) n := by decide +kernel
-private lemma slice5 : ∀ n : Fin 9, (∑ j : Fin 16, ∑ k : Fin 16, placements n.val (spans 5 j k)) = (![0,0,2,96,497,1335,2630,4359,6522] : Fin 9 → ℕ) n := by decide +kernel
-private lemma slice6 : ∀ n : Fin 9, (∑ j : Fin 16, ∑ k : Fin 16, placements n.val (spans 6 j k)) = (![0,0,4,146,646,1605,3018,4869,7158] : Fin 9 → ℕ) n := by decide +kernel
-private lemma slice7 : ∀ n : Fin 9, (∑ j : Fin 16, ∑ k : Fin 16, placements n.val (spans 7 j k)) = (![0,0,2,96,497,1335,2630,4359,6522] : Fin 9 → ℕ) n := by decide +kernel
-private lemma slice8 : ∀ n : Fin 9, (∑ j : Fin 16, ∑ k : Fin 16, placements n.val (spans 8 j k)) = (![0,0,0,24,211,764,1765,3241,5161] : Fin 9 → ℕ) n := by decide +kernel
-private lemma slice9 : ∀ n : Fin 9, (∑ j : Fin 16, ∑ k : Fin 16, placements n.val (spans 9 j k)) = (![0,0,0,70,410,1188,2424,4121,6254] : Fin 9 → ℕ) n := by decide +kernel
-private lemma slice10 : ∀ n : Fin 9, (∑ j : Fin 16, ∑ k : Fin 16, placements n.val (spans 10 j k)) = (![0,0,0,24,211,764,1765,3241,5161] : Fin 9 → ℕ) n := by decide +kernel
-private lemma slice11 : ∀ n : Fin 9, (∑ j : Fin 16, ∑ k : Fin 16, placements n.val (spans 11 j k)) = (![0,0,0,70,410,1188,2424,4121,6254] : Fin 9 → ℕ) n := by decide +kernel
-private lemma slice12 : ∀ n : Fin 9, (∑ j : Fin 16, ∑ k : Fin 16, placements n.val (spans 12 j k)) = (![0,0,0,70,410,1188,2424,4121,6254] : Fin 9 → ℕ) n := by decide +kernel
-private lemma slice13 : ∀ n : Fin 9, (∑ j : Fin 16, ∑ k : Fin 16, placements n.val (spans 13 j k)) = (![0,0,0,24,211,764,1765,3241,5161] : Fin 9 → ℕ) n := by decide +kernel
-private lemma slice14 : ∀ n : Fin 9, (∑ j : Fin 16, ∑ k : Fin 16, placements n.val (spans 14 j k)) = (![0,0,0,70,410,1188,2424,4121,6254] : Fin 9 → ℕ) n := by decide +kernel
-private lemma slice15 : ∀ n : Fin 9, (∑ j : Fin 16, ∑ k : Fin 16, placements n.val (spans 15 j k)) = (![0,0,0,24,211,764,1765,3241,5161] : Fin 9 → ℕ) n := by decide +kernel
+def S : Fin 16 → Fin 9 → ℕ := ![
+  ![0,0,2,96,497,1335,2630,4359,6522],
+  ![0,0,4,146,646,1605,3018,4869,7158],
+  ![0,0,2,96,497,1335,2630,4359,6522],
+  ![0,0,4,146,646,1605,3018,4869,7158],
+  ![0,0,4,146,646,1605,3018,4869,7158],
+  ![0,0,2,96,497,1335,2630,4359,6522],
+  ![0,0,4,146,646,1605,3018,4869,7158],
+  ![0,0,2,96,497,1335,2630,4359,6522],
+  ![0,0,0,24,211,764,1765,3241,5161],
+  ![0,0,0,70,410,1188,2424,4121,6254],
+  ![0,0,0,24,211,764,1765,3241,5161],
+  ![0,0,0,70,410,1188,2424,4121,6254],
+  ![0,0,0,70,410,1188,2424,4121,6254],
+  ![0,0,0,24,211,764,1765,3241,5161],
+  ![0,0,0,70,410,1188,2424,4121,6254],
+  ![0,0,0,24,211,764,1765,3241,5161]]
+set_option maxHeartbeats 20000000 in
+private lemma slice (i : Fin 16) : ∀ n : Fin 9,
+    (∑ j : Fin 16, ∑ k : Fin 16, placements n.val (spans i j k)) = S i n := by
+  fin_cases i <;> decide +kernel
 private lemma smallValues (n : Fin 9) : term n.val = (![0,0,24,1344,7056,19568,39348,66360,100380] : Fin 9 → ℕ) n := by
   unfold term
   let f (i : Fin 16) := ∑ j : Fin 16, ∑ k : Fin 16, placements n.val (spans i j k)
@@ -79,7 +84,7 @@ private lemma smallValues (n : Fin 9) : term n.val = (![0,0,24,1344,7056,19568,3
   rw [show (Finset.univ : Finset (Fin 16)) = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15} by decide]
   simp (disch := decide) only [Finset.sum_insert,Finset.sum_singleton]
   dsimp only [f]
-  rw [slice0 n, slice1 n, slice2 n, slice3 n, slice4 n, slice5 n, slice6 n, slice7 n, slice8 n, slice9 n, slice10 n, slice11 n, slice12 n, slice13 n, slice14 n, slice15 n]
+  simp only [slice]
   fin_cases n <;> decide
 
 open PowerSeries in

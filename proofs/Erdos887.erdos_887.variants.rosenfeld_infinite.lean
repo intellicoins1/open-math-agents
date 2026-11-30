@@ -20,12 +20,6 @@ lemma Qy (y : ℝ) (hy : 4096 ≤ y) :
   · nlinarith [mul_nonneg h0 h0, mul_nonneg h0 (by linarith : (0:ℝ) ≤ y),
       mul_nonneg (mul_nonneg h0 h0) (by linarith : (0:ℝ) ≤ y)]
 
-lemma Qbounds (x : ℝ) (hx : 64 ≤ x) :
-    ((x^2)^2-35*x^2-57)^2 ≤ (x^2-1)*(x^2-4)*(x^2-16)*(x^2-49) ∧
-    (x^2-20)^4 ≤ (x^2-1)*(x^2-4)*(x^2-16)*(x^2-49) := by
-  have hy : (4096:ℝ) ≤ x^2 := by nlinarith
-  exact Qy (x^2) hy
-
 lemma dA_bounds (x : ℝ) (hx : 64 ≤ x) :
     (x^2-1)*(x^2-4)*(x^2-16)*(x^2-49) < ((x^2-1)*(x^2-4))^2 ∧
     (x^2-1)*(x^2-4) < ((x^2)^2-35*x^2-57) + 40*(x^2-20) := by
@@ -128,7 +122,7 @@ lemma key (k : ℕ) : 4 ≤ #{ d ∈ Ioo ⌊√((f k : ℕ) : ℝ)⌋₊ ⌈√(
   have hy : (4096:ℝ) ≤ x^2 := by nlinarith
   have hN : ((f k : ℕ) : ℝ) = (x^2-1)*(x^2-4)*(x^2-16)*(x^2-49) := by
     unfold f; push_cast; rw [hxk]; ring
-  obtain ⟨hL, hM4⟩ := Qbounds x hx
+  obtain ⟨hL, hM4⟩ := Qy (x^2) hy
   have hdA : (((k+63)*(k+65)*(k+62)*(k+66) : ℕ) : ℝ) = (x^2-1)*(x^2-4) := by
     push_cast; rw [hxk]; ring
   have hdB : (((k+63)*(k+65)*(k+60)*(k+68) : ℕ) : ℝ) = (x^2-1)*(x^2-16) := by
@@ -157,21 +151,9 @@ lemma key (k : ℕ) : 4 ≤ #{ d ∈ Ioo ⌊√((f k : ℕ) : ℝ)⌋₊ ⌈√(
     (by rw [hN]; exact hL) (by rw [hdC]; exact hC2) (by rw [hN]; exact hM4)
   have mD := mem_win (f k) _ ((x^2)^2-35*x^2-57) (x^2-20) vD (by rw [hN, hdD]; exact hD1)
     (by rw [hN]; exact hL) (by rw [hdD]; exact hD2) (by rw [hN]; exact hM4)
-  have r1R : (x^2)^2-35*x^2+90*x-56 < (x^2-4)*(x^2-16) := by nlinarith
-  have r2R : (x^2-4)*(x^2-16) < (x^2-1)*(x^2-16) := by nlinarith
-  have r3R : (x^2-1)*(x^2-16) < (x^2-1)*(x^2-4) := by nlinarith
-  have r1 : (k+63)*(k+62)*(k+60)*(k+71) < (k+62)*(k+66)*(k+60)*(k+68) := by
-    have : (((k+63)*(k+62)*(k+60)*(k+71) : ℕ) : ℝ) < (((k+62)*(k+66)*(k+60)*(k+68) : ℕ) : ℝ) := by
-      rw [hdD, hdC]; exact r1R
-    exact_mod_cast this
-  have r2 : (k+62)*(k+66)*(k+60)*(k+68) < (k+63)*(k+65)*(k+60)*(k+68) := by
-    have : (((k+62)*(k+66)*(k+60)*(k+68) : ℕ) : ℝ) < (((k+63)*(k+65)*(k+60)*(k+68) : ℕ) : ℝ) := by
-      rw [hdC, hdB]; exact r2R
-    exact_mod_cast this
-  have r3 : (k+63)*(k+65)*(k+60)*(k+68) < (k+63)*(k+65)*(k+62)*(k+66) := by
-    have : (((k+63)*(k+65)*(k+60)*(k+68) : ℕ) : ℝ) < (((k+63)*(k+65)*(k+62)*(k+66) : ℕ) : ℝ) := by
-      rw [hdB, hdA]; exact r3R
-    exact_mod_cast this
+  have r1 : (k+63)*(k+62)*(k+60)*(k+71) < (k+62)*(k+66)*(k+60)*(k+68) := by ring_nf; omega
+  have r2 : (k+62)*(k+66)*(k+60)*(k+68) < (k+63)*(k+65)*(k+60)*(k+68) := by ring_nf; omega
+  have r3 : (k+63)*(k+65)*(k+60)*(k+68) < (k+63)*(k+65)*(k+62)*(k+66) := by ring_nf; omega
   refine le_trans (le_of_eq (card_four _ _ _ _ r1 r2 r3).symm) (Finset.card_le_card ?_)
   intro d hd
   simp only [Finset.mem_insert, Finset.mem_singleton] at hd

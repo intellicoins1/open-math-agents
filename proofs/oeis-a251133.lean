@@ -295,417 +295,279 @@ noncomputable def V : ℕ → ℕ → ℕ
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s0 (n : ℕ) : V (n + 1) 0 = V n 0 + V n 11 + 14 * V n 14 + V n 40 + V n 55 + 2 * V n 60 + V n 68 := by
-  have h : V (n + 1) 0 = 0 + 1 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 1 * V n 11 + 0 * V n 12 + 0 * V n 13 + 14 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 1 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 2 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 1 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s1 (n : ℕ) : V (n + 1) 1 = V n 0 + V n 1 + V n 11 + 20 * V n 14 + V n 27 + V n 40 + V n 41 + V n 55 + 2 * V n 60 + V n 61 + V n 68 := by
-  have h : V (n + 1) 1 = 0 + 1 * V n 0 + 1 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 1 * V n 11 + 0 * V n 12 + 0 * V n 13 + 20 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 1 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 1 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 1 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 2 * V n 60 + 1 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 1 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s2 (n : ℕ) : V (n + 1) 2 = V n 0 + V n 1 + V n 2 + V n 11 + 28 * V n 14 + V n 27 + V n 28 + V n 40 + V n 41 + V n 42 + V n 55 + V n 56 + 2 * V n 60 + 2 * V n 61 + V n 62 + V n 68 := by
-  have h : V (n + 1) 2 = 0 + 1 * V n 0 + 1 * V n 1 + 1 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 1 * V n 11 + 0 * V n 12 + 0 * V n 13 + 28 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 1 * V n 27 + 1 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 1 * V n 41 + 1 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 1 * V n 55 + 1 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 2 * V n 60 + 2 * V n 61 + 1 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 1 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s3 (n : ℕ) : V (n + 1) 3 = V n 3 + V n 11 + 8 * V n 14 + V n 43 + V n 60 := by
-  have h : V (n + 1) 3 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 1 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 1 * V n 11 + 0 * V n 12 + 0 * V n 13 + 8 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 1 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 1 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s4 (n : ℕ) : V (n + 1) 4 = V n 0 + V n 3 + 2 * V n 11 + 14 * V n 14 + V n 40 + V n 43 + 2 * V n 60 := by
-  have h : V (n + 1) 4 = 0 + 1 * V n 0 + 0 * V n 1 + 0 * V n 2 + 1 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 2 * V n 11 + 0 * V n 12 + 0 * V n 13 + 14 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 0 * V n 41 + 0 * V n 42 + 1 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 2 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s5 (n : ℕ) : V (n + 1) 5 = V n 0 + V n 1 + V n 3 + V n 4 + 2 * V n 11 + 24 * V n 14 + 2 * V n 27 + V n 40 + V n 41 + V n 43 + V n 44 + V n 55 + 3 * V n 60 + V n 61 + V n 63 := by
-  have h : V (n + 1) 5 = 0 + 1 * V n 0 + 1 * V n 1 + 0 * V n 2 + 1 * V n 3 + 1 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 2 * V n 11 + 0 * V n 12 + 0 * V n 13 + 24 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 2 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 1 * V n 41 + 0 * V n 42 + 1 * V n 43 + 1 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 1 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 3 * V n 60 + 1 * V n 61 + 0 * V n 62 + 1 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s6 (n : ℕ) : V (n + 1) 6 = V n 6 + V n 11 + 6 * V n 14 + V n 43 + V n 60 := by
-  have h : V (n + 1) 6 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 1 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 1 * V n 11 + 0 * V n 12 + 0 * V n 13 + 6 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 1 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 1 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s7 (n : ℕ) : V (n + 1) 7 = V n 0 + V n 3 + V n 6 + 3 * V n 11 + 18 * V n 14 + V n 40 + 2 * V n 43 + 3 * V n 60 := by
-  have h : V (n + 1) 7 = 0 + 1 * V n 0 + 0 * V n 1 + 0 * V n 2 + 1 * V n 3 + 0 * V n 4 + 0 * V n 5 + 1 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 3 * V n 11 + 0 * V n 12 + 0 * V n 13 + 18 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 0 * V n 41 + 0 * V n 42 + 2 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 3 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s8 (n : ℕ) : V (n + 1) 8 = V n 8 + 6 * V n 14 + V n 47 + V n 60 := by
-  have h : V (n + 1) 8 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 1 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 6 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 1 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 1 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s9 (n : ℕ) : V (n + 1) 9 = V n 8 + V n 9 + 10 * V n 14 + V n 47 + V n 48 + V n 60 + V n 61 := by
-  have h : V (n + 1) 9 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 1 * V n 8 + 1 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 10 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 1 * V n 47 + 1 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 1 * V n 60 + 1 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s10 (n : ℕ) : V (n + 1) 10 = V n 8 + V n 9 + V n 10 + 15 * V n 14 + V n 47 + V n 48 + V n 49 + V n 60 + V n 61 + V n 62 := by
-  have h : V (n + 1) 10 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 1 * V n 8 + 1 * V n 9 + 1 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 15 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 1 * V n 47 + 1 * V n 48 + 1 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 1 * V n 60 + 1 * V n 61 + 1 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s11 (n : ℕ) : V (n + 1) 11 = V n 14 := by
-  have h : V (n + 1) 11 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 1 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 0 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s12 (n : ℕ) : V (n + 1) 12 = V n 0 + V n 8 + V n 11 + 7 * V n 14 + V n 40 + V n 47 + 2 * V n 60 := by
-  have h : V (n + 1) 12 = 0 + 1 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 1 * V n 8 + 0 * V n 9 + 0 * V n 10 + 1 * V n 11 + 0 * V n 12 + 0 * V n 13 + 7 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 1 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 2 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s13 (n : ℕ) : V (n + 1) 13 = V n 0 + V n 1 + V n 8 + V n 9 + V n 11 + 14 * V n 14 + V n 27 + V n 40 + V n 41 + V n 47 + V n 48 + 2 * V n 60 + 2 * V n 61 := by
-  have h : V (n + 1) 13 = 0 + 1 * V n 0 + 1 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 1 * V n 8 + 1 * V n 9 + 0 * V n 10 + 1 * V n 11 + 0 * V n 12 + 0 * V n 13 + 14 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 1 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 1 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 1 * V n 47 + 1 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 2 * V n 60 + 2 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s14 (n : ℕ) : V (n + 1) 14 = 0 := by
-  have h : V (n + 1) 14 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 0 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s15 (n : ℕ) : V (n + 1) 15 = V n 0 + V n 3 + V n 8 + 3 * V n 11 + 14 * V n 14 + V n 40 + V n 43 + V n 47 + 3 * V n 60 := by
-  have h : V (n + 1) 15 = 0 + 1 * V n 0 + 0 * V n 1 + 0 * V n 2 + 1 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 1 * V n 8 + 0 * V n 9 + 0 * V n 10 + 3 * V n 11 + 0 * V n 12 + 0 * V n 13 + 14 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 0 * V n 41 + 0 * V n 42 + 1 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 1 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 3 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s16 (n : ℕ) : V (n + 1) 16 = 3 * V n 14 + V n 16 + V n 47 + V n 60 := by
-  have h : V (n + 1) 16 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 3 * V n 14 + 0 * V n 15 + 1 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 1 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 1 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s17 (n : ℕ) : V (n + 1) 17 = 6 * V n 14 + V n 16 + V n 17 + V n 47 + V n 48 + V n 60 + V n 61 := by
-  have h : V (n + 1) 17 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 6 * V n 14 + 0 * V n 15 + 1 * V n 16 + 1 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 1 * V n 47 + 1 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 1 * V n 60 + 1 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s18 (n : ℕ) : V (n + 1) 18 = 9 * V n 14 + V n 16 + V n 17 + V n 18 + V n 47 + V n 48 + V n 49 + V n 60 + V n 61 + V n 62 := by
-  have h : V (n + 1) 18 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 9 * V n 14 + 0 * V n 15 + 1 * V n 16 + 1 * V n 17 + 1 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 1 * V n 47 + 1 * V n 48 + 1 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 1 * V n 60 + 1 * V n 61 + 1 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s19 (n : ℕ) : V (n + 1) 19 = V n 0 + V n 8 + V n 11 + 8 * V n 14 + V n 16 + V n 40 + 2 * V n 47 + 3 * V n 60 := by
-  have h : V (n + 1) 19 = 0 + 1 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 1 * V n 8 + 0 * V n 9 + 0 * V n 10 + 1 * V n 11 + 0 * V n 12 + 0 * V n 13 + 8 * V n 14 + 0 * V n 15 + 1 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 2 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 3 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s20 (n : ℕ) : V (n + 1) 20 = V n 11 + 5 * V n 14 + V n 20 := by
-  have h : V (n + 1) 20 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 1 * V n 11 + 0 * V n 12 + 0 * V n 13 + 5 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 1 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 0 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s21 (n : ℕ) : V (n + 1) 21 = V n 11 + 8 * V n 14 + V n 20 + V n 21 + V n 27 := by
-  have h : V (n + 1) 21 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 1 * V n 11 + 0 * V n 12 + 0 * V n 13 + 8 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 1 * V n 20 + 1 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 1 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 0 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s22 (n : ℕ) : V (n + 1) 22 = V n 11 + 12 * V n 14 + V n 20 + V n 21 + V n 22 + V n 27 + V n 28 := by
-  have h : V (n + 1) 22 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 1 * V n 11 + 0 * V n 12 + 0 * V n 13 + 12 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 1 * V n 20 + 1 * V n 21 + 1 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 1 * V n 27 + 1 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 0 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s23 (n : ℕ) : V (n + 1) 23 = V n 11 + 3 * V n 14 + V n 23 := by
-  have h : V (n + 1) 23 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 1 * V n 11 + 0 * V n 12 + 0 * V n 13 + 3 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 1 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 0 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s24 (n : ℕ) : V (n + 1) 24 = 2 * V n 11 + 6 * V n 14 + V n 20 + V n 23 := by
-  have h : V (n + 1) 24 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 2 * V n 11 + 0 * V n 12 + 0 * V n 13 + 6 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 1 * V n 20 + 0 * V n 21 + 0 * V n 22 + 1 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 0 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s25 (n : ℕ) : V (n + 1) 25 = 2 * V n 11 + 12 * V n 14 + V n 20 + V n 21 + V n 23 + V n 24 + 2 * V n 27 := by
-  have h : V (n + 1) 25 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 2 * V n 11 + 0 * V n 12 + 0 * V n 13 + 12 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 1 * V n 20 + 1 * V n 21 + 0 * V n 22 + 1 * V n 23 + 1 * V n 24 + 0 * V n 25 + 0 * V n 26 + 2 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 0 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s26 (n : ℕ) : V (n + 1) 26 = 3 * V n 11 + 9 * V n 14 + V n 20 + 2 * V n 23 := by
-  have h : V (n + 1) 26 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 3 * V n 11 + 0 * V n 12 + 0 * V n 13 + 9 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 1 * V n 20 + 0 * V n 21 + 0 * V n 22 + 2 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 0 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s27 (n : ℕ) : V (n + 1) 27 = 2 * V n 14 := by
-  have h : V (n + 1) 27 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 2 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 0 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s28 (n : ℕ) : V (n + 1) 28 = 3 * V n 14 := by
-  have h : V (n + 1) 28 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 3 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 0 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s29 (n : ℕ) : V (n + 1) 29 = V n 0 + V n 11 + 3 * V n 14 + V n 20 + V n 40 + V n 60 := by
-  have h : V (n + 1) 29 = 0 + 1 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 1 * V n 11 + 0 * V n 12 + 0 * V n 13 + 3 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 1 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 1 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s30 (n : ℕ) : V (n + 1) 30 = V n 0 + V n 1 + V n 11 + 6 * V n 14 + V n 20 + V n 21 + V n 27 + V n 40 + V n 41 + V n 60 + V n 61 := by
-  have h : V (n + 1) 30 = 0 + 1 * V n 0 + 1 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 1 * V n 11 + 0 * V n 12 + 0 * V n 13 + 6 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 1 * V n 20 + 1 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 1 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 1 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 1 * V n 60 + 1 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s31 (n : ℕ) : V (n + 1) 31 = V n 0 + V n 3 + 2 * V n 11 + 6 * V n 14 + V n 20 + V n 23 + V n 40 + V n 43 + 2 * V n 60 := by
-  have h : V (n + 1) 31 = 0 + 1 * V n 0 + 0 * V n 1 + 0 * V n 2 + 1 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 2 * V n 11 + 0 * V n 12 + 0 * V n 13 + 6 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 1 * V n 20 + 0 * V n 21 + 0 * V n 22 + 1 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 0 * V n 41 + 0 * V n 42 + 1 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 2 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s32 (n : ℕ) : V (n + 1) 32 = V n 0 + V n 8 + 2 * V n 11 + 5 * V n 14 + V n 20 + V n 40 + V n 47 + 2 * V n 60 := by
-  have h : V (n + 1) 32 = 0 + 1 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 1 * V n 8 + 0 * V n 9 + 0 * V n 10 + 2 * V n 11 + 0 * V n 12 + 0 * V n 13 + 5 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 1 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 1 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 2 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s33 (n : ℕ) : V (n + 1) 33 = 2 * V n 14 + V n 33 := by
-  have h : V (n + 1) 33 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 2 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 1 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 0 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s34 (n : ℕ) : V (n + 1) 34 = 4 * V n 14 + V n 33 + V n 34 := by
-  have h : V (n + 1) 34 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 4 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 1 * V n 33 + 1 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 0 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s35 (n : ℕ) : V (n + 1) 35 = 6 * V n 14 + V n 33 + V n 34 + V n 35 := by
-  have h : V (n + 1) 35 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 6 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 1 * V n 33 + 1 * V n 34 + 1 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 0 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s36 (n : ℕ) : V (n + 1) 36 = 4 * V n 14 + 2 * V n 33 := by
-  have h : V (n + 1) 36 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 4 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 2 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 0 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s37 (n : ℕ) : V (n + 1) 37 = 8 * V n 14 + 2 * V n 33 + V n 34 + V n 36 := by
-  have h : V (n + 1) 37 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 8 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 2 * V n 33 + 1 * V n 34 + 0 * V n 35 + 1 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 0 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s38 (n : ℕ) : V (n + 1) 38 = 6 * V n 14 + 3 * V n 33 := by
-  have h : V (n + 1) 38 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 6 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 3 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 0 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s39 (n : ℕ) : V (n + 1) 39 = V n 0 + V n 11 + 3 * V n 14 + V n 20 + V n 33 + V n 40 + V n 60 := by
-  have h : V (n + 1) 39 = 0 + 1 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 1 * V n 11 + 0 * V n 12 + 0 * V n 13 + 3 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 1 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 1 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 1 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s40 (n : ℕ) : V (n + 1) 40 = 3 * V n 14 + V n 40 + 2 * V n 60 := by
-  have h : V (n + 1) 40 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 3 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 2 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s41 (n : ℕ) : V (n + 1) 41 = 5 * V n 14 + V n 40 + V n 41 + 2 * V n 60 + V n 61 := by
-  have h : V (n + 1) 41 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 5 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 1 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 2 * V n 60 + 1 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s42 (n : ℕ) : V (n + 1) 42 = 7 * V n 14 + V n 40 + V n 41 + V n 42 + 2 * V n 60 + 2 * V n 61 + V n 62 := by
-  have h : V (n + 1) 42 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 7 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 1 * V n 41 + 1 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 2 * V n 60 + 2 * V n 61 + 1 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s43 (n : ℕ) : V (n + 1) 43 = 2 * V n 14 + V n 43 + V n 60 := by
-  have h : V (n + 1) 43 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 2 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 1 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 1 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s44 (n : ℕ) : V (n + 1) 44 = 4 * V n 14 + V n 40 + V n 43 + 2 * V n 60 := by
-  have h : V (n + 1) 44 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 4 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 0 * V n 41 + 0 * V n 42 + 1 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 2 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s45 (n : ℕ) : V (n + 1) 45 = 7 * V n 14 + V n 40 + V n 41 + V n 43 + V n 44 + 3 * V n 60 + V n 61 + V n 63 := by
-  have h : V (n + 1) 45 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 7 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 1 * V n 41 + 0 * V n 42 + 1 * V n 43 + 1 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 3 * V n 60 + 1 * V n 61 + 0 * V n 62 + 1 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s46 (n : ℕ) : V (n + 1) 46 = 6 * V n 14 + V n 40 + 2 * V n 43 + 3 * V n 60 := by
-  have h : V (n + 1) 46 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 6 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 0 * V n 41 + 0 * V n 42 + 2 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 3 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s47 (n : ℕ) : V (n + 1) 47 = V n 14 + V n 47 + V n 60 := by
-  have h : V (n + 1) 47 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 1 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 1 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 1 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s48 (n : ℕ) : V (n + 1) 48 = 2 * V n 14 + V n 47 + V n 48 + V n 60 + V n 61 := by
-  have h : V (n + 1) 48 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 2 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 1 * V n 47 + 1 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 1 * V n 60 + 1 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s49 (n : ℕ) : V (n + 1) 49 = 3 * V n 14 + V n 47 + V n 48 + V n 49 + V n 60 + V n 61 + V n 62 := by
-  have h : V (n + 1) 49 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 3 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 1 * V n 47 + 1 * V n 48 + 1 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 1 * V n 60 + 1 * V n 61 + 1 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s50 (n : ℕ) : V (n + 1) 50 = 2 * V n 14 + V n 40 + V n 47 + 2 * V n 60 := by
-  have h : V (n + 1) 50 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 2 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 1 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 2 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s51 (n : ℕ) : V (n + 1) 51 = 4 * V n 14 + V n 40 + V n 41 + V n 47 + V n 48 + 2 * V n 60 + 2 * V n 61 := by
-  have h : V (n + 1) 51 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 4 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 1 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 1 * V n 47 + 1 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 2 * V n 60 + 2 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s52 (n : ℕ) : V (n + 1) 52 = 6 * V n 14 + V n 40 + V n 43 + V n 47 + 3 * V n 60 := by
-  have h : V (n + 1) 52 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 6 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 0 * V n 41 + 0 * V n 42 + 1 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 1 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 3 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s53 (n : ℕ) : V (n + 1) 53 = 3 * V n 14 + V n 40 + 2 * V n 47 + 3 * V n 60 := by
-  have h : V (n + 1) 53 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 3 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 2 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 3 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s54 (n : ℕ) : V (n + 1) 54 = 4 * V n 14 := by
-  have h : V (n + 1) 54 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 4 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 0 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s55 (n : ℕ) : V (n + 1) 55 = V n 0 + V n 14 + V n 40 + V n 60 := by
-  have h : V (n + 1) 55 = 0 + 1 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 1 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 1 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s56 (n : ℕ) : V (n + 1) 56 = V n 0 + V n 1 + 2 * V n 14 + V n 40 + V n 41 + V n 60 + V n 61 := by
-  have h : V (n + 1) 56 = 0 + 1 * V n 0 + 1 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 2 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 1 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 1 * V n 60 + 1 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s57 (n : ℕ) : V (n + 1) 57 = V n 0 + V n 3 + 2 * V n 14 + V n 40 + V n 43 + 2 * V n 60 := by
-  have h : V (n + 1) 57 = 0 + 1 * V n 0 + 0 * V n 1 + 0 * V n 2 + 1 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 2 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 0 * V n 41 + 0 * V n 42 + 1 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 2 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s58 (n : ℕ) : V (n + 1) 58 = V n 0 + V n 8 + 2 * V n 14 + V n 40 + V n 47 + 2 * V n 60 := by
-  have h : V (n + 1) 58 = 0 + 1 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 1 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 2 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 1 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 2 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s59 (n : ℕ) : V (n + 1) 59 = V n 0 + V n 11 + V n 14 + V n 20 + V n 40 + V n 60 := by
-  have h : V (n + 1) 59 = 0 + 1 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 1 * V n 11 + 0 * V n 12 + 0 * V n 13 + 1 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 1 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 1 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s60 (n : ℕ) : V (n + 1) 60 = V n 60 := by
-  have h : V (n + 1) 60 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 1 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s61 (n : ℕ) : V (n + 1) 61 = V n 60 + V n 61 := by
-  have h : V (n + 1) 61 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 1 * V n 60 + 1 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s62 (n : ℕ) : V (n + 1) 62 = V n 60 + V n 61 + V n 62 := by
-  have h : V (n + 1) 62 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 1 * V n 60 + 1 * V n 61 + 1 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s63 (n : ℕ) : V (n + 1) 63 = 2 * V n 60 := by
-  have h : V (n + 1) 63 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 2 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s64 (n : ℕ) : V (n + 1) 64 = 2 * V n 60 + V n 61 + V n 63 := by
-  have h : V (n + 1) 64 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 2 * V n 60 + 1 * V n 61 + 0 * V n 62 + 1 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s65 (n : ℕ) : V (n + 1) 65 = 3 * V n 60 := by
-  have h : V (n + 1) 65 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 3 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s66 (n : ℕ) : V (n + 1) 66 = 2 * V n 60 + 2 * V n 61 := by
-  have h : V (n + 1) 66 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 2 * V n 60 + 2 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s67 (n : ℕ) : V (n + 1) 67 = V n 14 + 3 * V n 60 := by
-  have h : V (n + 1) 67 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 1 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 3 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem V_s68 (n : ℕ) : V (n + 1) 68 = V n 0 + V n 40 + V n 60 := by
-  have h : V (n + 1) 68 = 0 + 1 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 + 0 * V n 52 + 0 * V n 53 + 0 * V n 54 + 0 * V n 55 + 0 * V n 56 + 0 * V n 57 + 0 * V n 58 + 0 * V n 59 + 1 * V n 60 + 0 * V n 61 + 0 * V n 62 + 0 * V n 63 + 0 * V n 64 + 0 * V n 65 + 0 * V n 66 + 0 * V n 67 + 0 * V n 68 := rfl
-  rw [h]
-  ring
+  simp only [V, List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, Nat.zero_mul, Nat.one_mul, Nat.zero_add, Nat.add_zero]
 
 theorem V_z (c : ℕ) : V 0 c = ([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] : List ℕ).getD c 0 := rfl
 

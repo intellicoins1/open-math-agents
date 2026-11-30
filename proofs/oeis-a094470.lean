@@ -40,29 +40,12 @@ private theorem power_sum (m : ℕ) : sigmaPow m k =
     sigma_apply_prime_pow prime_443, sigma_apply_prime_pow large_prime]
   simp only [geometric, ← pow_mul, Nat.mul_comm m]
 
-private theorem squares_divisible : k.totient ∣ sigmaPow 2 k := by
-  rw [totient_value, power_sum]
-  decide
-
-private theorem residue (t : ℕ) : (sigmaPow (6*(t+1)) k : ZMod 7) = 5 := by
-  rw [power_sum]
-  simp only [geometric, Nat.cast_mul, Nat.cast_sum, Nat.cast_pow, Nat.cast_ofNat, pow_mul,
-    show (2 : ZMod 7)^6 = 1 by decide, show (5 : ZMod 7)^6 = 1 by decide,
-    show (7 : ZMod 7)^6 = 0 by decide, show (443 : ZMod 7)^6 = 1 by decide,
-    show (50344799 : ZMod 7)^6 = 1 by decide, one_pow, zero_pow (Nat.succ_ne_zero t)]
-  decide
-
-theorem six_multiples_fail (t : ℕ) : ¬ k.totient ∣ sigmaPow (6*(t+1)) k := by
-  intro h
-  have seven : 7 ∣ k.totient := by rw [totient_value]; decide
-  have eq := (ZMod.natCast_eq_zero_iff (sigmaPow (6*(t+1)) k) 7).mpr (seven.trans h)
-  rw [residue] at eq
-  exact (by decide : (5 : ZMod 7) ≠ 0) eq
-
 end TotientCounterexample
 
 open OMA.S_oeis_a094470 TotientCounterexample
 
-theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a094470.main) := by
-  intro claim
-  exact six_multiples_fail 0 (claim 1 k (by decide) squares_divisible)
+theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a094470.main) := fun h => by
+  have := h 1 k (by decide) (by rw [totient_value, power_sum]; decide)
+  rw [totient_value, power_sum] at this
+  revert this
+  decide

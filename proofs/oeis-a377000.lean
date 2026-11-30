@@ -215,23 +215,21 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a377000.main := by
     obtain ⟨m, rfl⟩ : ∃ m, k = m + 4 := ⟨k - 4, by omega⟩
     have h := rowrec [1, -2, -1, 1] 6 0 (by decide +kernel) m
     simp [Finset.sum_range_succ] at h
-    rw [show m + 4 - 1 = m + 3 by omega, show m + 4 - 2 = m + 2 by omega,
-      show m + 4 - 3 = m + 1 by omega]
+    simp only [Nat.reduceSubDiff]
     ring_nf at h ⊢
     linarith
   · intro k hk
     obtain ⟨m, rfl⟩ : ∃ m, k = m + 5 := ⟨k - 5, by omega⟩
     have h := rowrec [2, 0, -4, 0, 1] 7 0 (by decide +kernel) m
     simp [Finset.sum_range_succ] at h
-    rw [show m + 5 - 2 = m + 3 by omega, show m + 5 - 4 = m + 1 by omega]
+    simp only [Nat.reduceSubDiff]
     ring_nf at h ⊢
     linarith
   · intro k hk
     obtain ⟨m, rfl⟩ : ∃ m, k = m + 5 := ⟨k - 5, by omega⟩
     have h := rowrec [1, 2, -3, -1, 1] 8 0 (by decide +kernel) m
     simp [Finset.sum_range_succ] at h
-    rw [show m + 5 - 1 = m + 4 by omega, show m + 5 - 2 = m + 3 by omega,
-      show m + 5 - 3 = m + 2 by omega, show m + 5 - 4 = m + 1 by omega]
+    simp only [Nat.reduceSubDiff]
     ring_nf at h ⊢
     linarith
   · intro k hk
@@ -241,33 +239,28 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a377000.main := by
     · obtain ⟨m, rfl⟩ : ∃ m, k = m + 6 := ⟨k - 6, by omega⟩
       have h := rowrec [5, 0, -5, 0, 1] 9 1 (by decide +kernel) m
       simp [Finset.sum_range_succ] at h
-      rw [show m + 6 - 2 = m + 4 by omega, show m + 6 - 4 = m + 2 by omega]
+      simp only [Nat.reduceSubDiff]
       ring_nf at h ⊢
       linarith
   · intro k hk
     obtain ⟨m, rfl⟩ : ∃ m, k = m + 6 := ⟨k - 6, by omega⟩
     have h := rowrec [-1, 3, 3, -4, -1, 1] 10 0 (by decide +kernel) m
     simp [Finset.sum_range_succ] at h
-    rw [show m + 6 - 1 = m + 5 by omega, show m + 6 - 2 = m + 4 by omega,
-      show m + 6 - 3 = m + 3 by omega, show m + 6 - 4 = m + 2 by omega,
-      show m + 6 - 5 = m + 1 by omega]
+    simp only [Nat.reduceSubDiff]
     ring_nf at h ⊢
     linarith
   · intro k hk
     obtain ⟨m, rfl⟩ : ∃ m, k = m + 7 := ⟨k - 7, by omega⟩
     have h := rowrec [-2, 0, 9, 0, -6, 0, 1] 11 0 (by decide +kernel) m
     simp [Finset.sum_range_succ] at h
-    rw [show m + 7 - 2 = m + 5 by omega, show m + 7 - 4 = m + 3 by omega,
-      show m + 7 - 6 = m + 1 by omega]
+    simp only [Nat.reduceSubDiff]
     ring_nf at h ⊢
     linarith
   · intro k hk
     obtain ⟨m, rfl⟩ : ∃ m, k = m + 7 := ⟨k - 7, by omega⟩
     have h := rowrec [-1, -3, 6, 4, -5, -1, 1] 12 0 (by decide +kernel) m
     simp [Finset.sum_range_succ] at h
-    rw [show m + 7 - 1 = m + 6 by omega, show m + 7 - 2 = m + 5 by omega,
-      show m + 7 - 3 = m + 4 by omega, show m + 7 - 4 = m + 3 by omega,
-      show m + 7 - 5 = m + 2 by omega, show m + 7 - 6 = m + 1 by omega]
+    simp only [Nat.reduceSubDiff]
     ring_nf at h ⊢
     linarith
 

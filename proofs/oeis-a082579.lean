@@ -32,8 +32,9 @@ theorem descFactorial_add_mod (k x i : ℕ) :
 /-- The `i`-th term of `a(m)`, in the order of decreasing `k = m - i`. -/
 def T (i m : ℕ) : ℕ := m.descFactorial i * (m + (m - i) - 1).choose i
 
-theorem T_eq (i m : ℕ) : T i m = m.choose i * (m + (m - i) - 1).descFactorial i := by
-  rw [T, Nat.descFactorial_eq_factorial_mul_choose, Nat.descFactorial_eq_factorial_mul_choose]
+private theorem swap (i x y : ℕ) :
+    x.descFactorial i * y.choose i = x.choose i * y.descFactorial i := by
+  rw [Nat.descFactorial_eq_factorial_mul_choose, Nat.descFactorial_eq_factorial_mul_choose]
   ring
 
 theorem a_eq (n : ℕ) : a n = ∑ i ∈ Finset.range (n + 1), T i n := by
@@ -52,25 +53,10 @@ theorem T_mod (k i n : ℕ) : ((T i (n + k) : ℕ) : ZMod k) = ((T i n : ℕ) : 
     simp
   · rcases Nat.eq_zero_or_pos i with rfl | hi
     · simp [T]
-    · have hN : n + k + (n + k - i) - 1 = (n + (n - i) - 1 + k) + k := by omega
-      calc ((T i (n + k) : ℕ) : ZMod k)
-          = (((n + k).choose i : ℕ) : ZMod k)
-              * (((n + (n - i) - 1 + k + k).descFactorial i : ℕ) : ZMod k) := by
-            rw [T_eq, hN, Nat.cast_mul]
-        _ = (((n + k).choose i : ℕ) : ZMod k)
-              * (((n + (n - i) - 1).descFactorial i : ℕ) : ZMod k) := by
-            rw [descFactorial_add_mod, descFactorial_add_mod]
-        _ = (((n + k).descFactorial i : ℕ) : ZMod k)
-              * (((n + (n - i) - 1).choose i : ℕ) : ZMod k) := by
-            rw [Nat.descFactorial_eq_factorial_mul_choose (n + (n - i) - 1),
-              Nat.descFactorial_eq_factorial_mul_choose (n + k)]
-            push_cast
-            ring
-        _ = ((n.descFactorial i : ℕ) : ZMod k)
-              * (((n + (n - i) - 1).choose i : ℕ) : ZMod k) := by
-            rw [descFactorial_add_mod]
-        _ = ((T i n : ℕ) : ZMod k) := by
-            rw [T, Nat.cast_mul]
+    · have hN : n + k + (n + k - i) - 1 = n + (n - i) - 1 + k + k := by omega
+      rw [T, swap, hN, Nat.cast_mul, descFactorial_add_mod, descFactorial_add_mod,
+        ← Nat.cast_mul, ← swap, Nat.cast_mul, descFactorial_add_mod]
+      exact (Nat.cast_mul _ _).symm
 
 theorem a_mod (k n : ℕ) : ((a (n + k) : ℕ) : ZMod k) = ((a n : ℕ) : ZMod k) := by
   have h1 : a n = ∑ i ∈ Finset.range (n + k + 1), T i n := by

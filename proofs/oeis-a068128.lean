@@ -1,6 +1,5 @@
 import OMAStatements.S_oeis_a068128
-import Mathlib.Data.Nat.Digits.Lemmas
-import Mathlib.Algebra.Order.BigOperators.Group.List
+import Mathlib
 
 /-!
 Shortening of the n = 0 disproof in PR #10565, originally

@@ -1,6 +1,7 @@
 import OMAStatements.S_oeis_a025756
 import Mathlib
 
+-- Shorter proof: @midnitefox.
 open OMA.S_oeis_a025756 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a025756.main := by
   intro n hn
@@ -14,5 +15,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a025756.main := by
   have b2 := t (1/3) (k+2)
   have b1 := t (1/3) (k+1)
   simp [a, d, term, Finset.sum_range_succ, add_assoc] at a1 a2 b1 b2 ⊢
-  linear_combination (1/3 : ℚ) * ((k+2) * (-9)^(k+3) * a2 + (-9) * (2/3+k) * (-9)^(k+2) * a1) +
-    (-2/3 : ℚ) * ((k+2) * (-9)^(k+3) * b2 + (-9) * (1/3+k) * (-9)^(k+2) * b1)
+  grind

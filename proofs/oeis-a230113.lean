@@ -119,16 +119,7 @@ theorem generating_function :
   by_cases hn : n ≤ 17
   · interval_cases n <;> decide
   · have hgt : 17 < n := by omega
-    have hne (k : ℕ) (hk : k ≤ 17) : n ≠ k := by omega
-    simp only [if_pos (show 1 ≤ n by omega), if_pos (show 16 ≤ n by omega),
-      if_pos (show 17 ≤ n by omega),
-      if_neg (hne 1 (by decide)), if_neg (hne 2 (by decide)),
-      if_neg (hne 3 (by decide)), if_neg (hne 4 (by decide)),
-      if_neg (hne 6 (by decide)), if_neg (hne 7 (by decide)),
-      if_neg (hne 8 (by decide)), if_neg (hne 9 (by decide)),
-      if_neg (hne 10 (by decide)), if_neg (hne 12 (by decide)),
-      if_neg (hne 13 (by decide)), if_neg (hne 14 (by decide)),
-      if_neg (hne 16 (by decide)), if_neg (hne 17 (by decide))]
+    simp (disch := omega) only [if_pos, if_neg]
     have hr := recurrence n hgt
     omega
 

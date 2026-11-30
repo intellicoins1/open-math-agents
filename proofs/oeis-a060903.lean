@@ -18,20 +18,14 @@ lemma sigma_le (n : ℕ) : ((∑ d ∈ n.divisors, d : ℕ) : ℝ) ≤ n * (1 + 
       exact Nat.cast_div_le
   have h3 : ∑ d ∈ n.divisors, (n : ℝ) * (d : ℝ)⁻¹ ≤ ∑ d ∈ Finset.Icc 1 n, (n : ℝ) * (d : ℝ)⁻¹ := by
     apply Finset.sum_le_sum_of_subset_of_nonneg
-    · intro d hd
-      rw [Nat.mem_divisors] at hd
-      rw [Finset.mem_Icc]
-      exact ⟨Nat.pos_of_dvd_of_pos hd.1 (Nat.pos_of_ne_zero hd.2), Nat.le_of_dvd
-        (Nat.pos_of_ne_zero hd.2) hd.1⟩
-    · intro d _ _
-      positivity
+    · exact fun d hd => Finset.mem_Icc.2 ⟨Nat.pos_of_mem_divisors hd, Nat.divisor_le hd⟩
+    · intros; positivity
   have h4 : ∑ d ∈ Finset.Icc 1 n, (n : ℝ) * (d : ℝ)⁻¹ = n * (harmonic n : ℝ) := by
     rw [← Finset.mul_sum, harmonic_eq_sum_Icc]
     push_cast
     rfl
   have h5 := harmonic_le_one_add_log n
-  have h6 : (0 : ℝ) ≤ n := by positivity
-  nlinarith
+  nlinarith [Nat.cast_nonneg (α := ℝ) n]
 
 lemma large (n : ℕ) (hn : 100 ≤ n) :
     ((∑ d ∈ n.divisors, d : ℕ) : ℝ) + 1 ≤ 6 * n * √n / π ^ 2 := by
@@ -39,15 +33,9 @@ lemma large (n : ℕ) (hn : 100 ≤ n) :
   have hnR : (100 : ℝ) ≤ n := by exact_mod_cast hn
   set s := √(n : ℝ) with hs
   have hs2 : s ^ 2 = n := Real.sq_sqrt (by positivity)
-  have hs10 : 10 ≤ s := by
-    rw [hs, show (10 : ℝ) = √100 by
-      rw [show (100 : ℝ) = 10 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
-    exact Real.sqrt_le_sqrt hnR
+  have hs10 : 10 ≤ s := Real.le_sqrt_of_sq_le (by linarith)
   have hspos : 0 < s := by linarith
-  have hlog : Real.log n = 2 * Real.log s := by
-    rw [← hs2, Real.log_pow]
-    push_cast
-    ring
+  have hlog : Real.log n = 2 * Real.log s := by rw [← hs2, Real.log_pow]; push_cast; ring
   have he1 := Real.exp_one_gt_d9
   have hE : (7.389 : ℝ) < Real.exp 2 := by
     rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]
@@ -105,11 +93,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a060903.main := by
       have : (((S + 1) ^ 2 * 9742 : ℕ) : ℝ) ≤ ((3600 * n ^ 3 : ℕ) : ℝ) := by exact_mod_cast hsm
       push_cast at this
       linarith
-    have hn0 : (0 : ℝ) ≤ n := by positivity
-    have hsq := Real.sq_sqrt hn0
+    have hsq := Real.sq_sqrt (Nat.cast_nonneg (α := ℝ) n)
     have hsq0 := Real.sqrt_nonneg (n : ℝ)
-    rw [le_div_iff₀ (by positivity)]
-    rw [← pow_le_pow_iff_left₀ (by positivity) (by positivity) (two_ne_zero)]
+    rw [le_div_iff₀ (by positivity), ← pow_le_pow_iff_left₀ (by positivity) (by positivity) two_ne_zero]
     have hS0 : (0 : ℝ) ≤ ((S : ℝ) + 1) ^ 2 := by positivity
     calc (((S : ℝ) + 1) * π ^ 2) ^ 2 = ((S : ℝ) + 1) ^ 2 * π ^ 4 := by ring
       _ ≤ ((S : ℝ) + 1) ^ 2 * 97.42 := by gcongr

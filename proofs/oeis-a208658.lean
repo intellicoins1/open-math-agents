@@ -34,8 +34,7 @@ theorem closed (n : ℕ) (hn : 1 ≤ n) : a n = (n : ℤ) * ((2 : ℤ) ^ n - 1) 
 theorem rec4 (m : ℕ) : a (m + 5) = 6 * a (m + 4) - 13 * a (m + 3) + 12 * a (m + 2) - 4 * a (m + 1) := by
   rw [closed _ (by omega), closed _ (by omega), closed _ (by omega), closed _ (by omega),
     closed _ (by omega)]
-  simp only [Nat.add_sub_cancel, show m + 5 - 1 = m + 4 by omega, show m + 4 - 1 = m + 3 by omega,
-    show m + 3 - 1 = m + 2 by omega, show m + 2 - 1 = m + 1 by omega]
+  simp only [Nat.add_sub_cancel, Nat.reduceSubDiff]
   push_cast
   ring
 
@@ -64,8 +63,7 @@ theorem gf : ((1-PowerSeries.X)^2*(1-2*PowerSeries.X)^2*F =
       show 4 ≤ n by omega, show n - 2 ≠ 0 by omega, show n - 3 ≠ 0 by omega,
       show n - 4 ≠ 0 by omega, ↓reduceIte]
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 5 := ⟨n - 5, by omega⟩
-    simp only [show m + 5 - 1 = m + 4 by omega, show m + 5 - 2 = m + 3 by omega,
-      show m + 5 - 3 = m + 2 by omega, show m + 5 - 4 = m + 1 by omega]
+    simp only [Nat.reduceSubDiff]
     rw [rec4]
     ring
 

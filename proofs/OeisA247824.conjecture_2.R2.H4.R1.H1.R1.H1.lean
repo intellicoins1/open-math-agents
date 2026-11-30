@@ -121,392 +121,263 @@ private theorem glue {lo a b : ℕ} (left : valid lo a) (right : valid (lo+a) b)
   rw [←List.range'_append_1,List.all_append,left,right]
   rfl
 
-set_option maxRecDepth 6000 in
 private theorem leaf0 : valid 0 430 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf430 : valid 430 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf861 : valid 861 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf1292 : valid 1292 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf1723 : valid 1723 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf2154 : valid 2154 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf2585 : valid 2585 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf3016 : valid 3016 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf3447 : valid 3447 430 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf3877 : valid 3877 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf4308 : valid 4308 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf4739 : valid 4739 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf5170 : valid 5170 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf5601 : valid 5601 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf6032 : valid 6032 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf6463 : valid 6463 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf6894 : valid 6894 430 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf7324 : valid 7324 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf7755 : valid 7755 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf8186 : valid 8186 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf8617 : valid 8617 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf9048 : valid 9048 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf9479 : valid 9479 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf9910 : valid 9910 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf10341 : valid 10341 430 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf10771 : valid 10771 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf11202 : valid 11202 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf11633 : valid 11633 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf12064 : valid 12064 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf12495 : valid 12495 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf12926 : valid 12926 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf13357 : valid 13357 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf13788 : valid 13788 430 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf14218 : valid 14218 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf14649 : valid 14649 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf15080 : valid 15080 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf15511 : valid 15511 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf15942 : valid 15942 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf16373 : valid 16373 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf16804 : valid 16804 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf17235 : valid 17235 430 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf17665 : valid 17665 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf18096 : valid 18096 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf18527 : valid 18527 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf18958 : valid 18958 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf19389 : valid 19389 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf19820 : valid 19820 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf20251 : valid 20251 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf20682 : valid 20682 430 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf21112 : valid 21112 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf21543 : valid 21543 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf21974 : valid 21974 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf22405 : valid 22405 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf22836 : valid 22836 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf23267 : valid 23267 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf23698 : valid 23698 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf24129 : valid 24129 430 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf24559 : valid 24559 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf24990 : valid 24990 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf25421 : valid 25421 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf25852 : valid 25852 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf26283 : valid 26283 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf26714 : valid 26714 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf27145 : valid 27145 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf27576 : valid 27576 430 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf28006 : valid 28006 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf28437 : valid 28437 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf28868 : valid 28868 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf29299 : valid 29299 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf29730 : valid 29730 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf30161 : valid 30161 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf30592 : valid 30592 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf31023 : valid 31023 430 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf31453 : valid 31453 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf31884 : valid 31884 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf32315 : valid 32315 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf32746 : valid 32746 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf33177 : valid 33177 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf33608 : valid 33608 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf34039 : valid 34039 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf34470 : valid 34470 430 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf34900 : valid 34900 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf35331 : valid 35331 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf35762 : valid 35762 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf36193 : valid 36193 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf36624 : valid 36624 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf37055 : valid 37055 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf37486 : valid 37486 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf37917 : valid 37917 430 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf38347 : valid 38347 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf38778 : valid 38778 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf39209 : valid 39209 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf39640 : valid 39640 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf40071 : valid 40071 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf40502 : valid 40502 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf40933 : valid 40933 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf41364 : valid 41364 430 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf41794 : valid 41794 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf42225 : valid 42225 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf42656 : valid 42656 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf43087 : valid 43087 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf43518 : valid 43518 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf43949 : valid 43949 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf44380 : valid 44380 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf44811 : valid 44811 430 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf45241 : valid 45241 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf45672 : valid 45672 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf46103 : valid 46103 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf46534 : valid 46534 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf46965 : valid 46965 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf47396 : valid 47396 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf47827 : valid 47827 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf48258 : valid 48258 430 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf48688 : valid 48688 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf49119 : valid 49119 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf49550 : valid 49550 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf49981 : valid 49981 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf50412 : valid 50412 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf50843 : valid 50843 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf51274 : valid 51274 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf51705 : valid 51705 430 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf52135 : valid 52135 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf52566 : valid 52566 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf52997 : valid 52997 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf53428 : valid 53428 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf53859 : valid 53859 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf54290 : valid 54290 431 := by unfold valid; decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem leaf54721 : valid 54721 431 := by unfold valid; decide +kernel
 
 
-set_option maxRecDepth 20000 in
 private theorem allrows : valid 0 55152 := (glue (lo:=0) (a:=27576) (b:=27576) (glue (lo:=0) (a:=13788) (b:=13788) (glue (lo:=0) (a:=6894) (b:=6894) (glue (lo:=0) (a:=3447) (b:=3447) (glue (lo:=0) (a:=1723) (b:=1724) (glue (lo:=0) (a:=861) (b:=862) (glue (lo:=0) (a:=430) (b:=431) leaf0 leaf430) (glue (lo:=861) (a:=431) (b:=431) leaf861 leaf1292)) (glue (lo:=1723) (a:=862) (b:=862) (glue (lo:=1723) (a:=431) (b:=431) leaf1723 leaf2154) (glue (lo:=2585) (a:=431) (b:=431) leaf2585 leaf3016))) (glue (lo:=3447) (a:=1723) (b:=1724) (glue (lo:=3447) (a:=861) (b:=862) (glue (lo:=3447) (a:=430) (b:=431) leaf3447 leaf3877) (glue (lo:=4308) (a:=431) (b:=431) leaf4308 leaf4739)) (glue (lo:=5170) (a:=862) (b:=862) (glue (lo:=5170) (a:=431) (b:=431) leaf5170 leaf5601) (glue (lo:=6032) (a:=431) (b:=431) leaf6032 leaf6463)))) (glue (lo:=6894) (a:=3447) (b:=3447) (glue (lo:=6894) (a:=1723) (b:=1724) (glue (lo:=6894) (a:=861) (b:=862) (glue (lo:=6894) (a:=430) (b:=431) leaf6894 leaf7324) (glue (lo:=7755) (a:=431) (b:=431) leaf7755 leaf8186)) (glue (lo:=8617) (a:=862) (b:=862) (glue (lo:=8617) (a:=431) (b:=431) leaf8617 leaf9048) (glue (lo:=9479) (a:=431) (b:=431) leaf9479 leaf9910))) (glue (lo:=10341) (a:=1723) (b:=1724) (glue (lo:=10341) (a:=861) (b:=862) (glue (lo:=10341) (a:=430) (b:=431) leaf10341 leaf10771) (glue (lo:=11202) (a:=431) (b:=431) leaf11202 leaf11633)) (glue (lo:=12064) (a:=862) (b:=862) (glue (lo:=12064) (a:=431) (b:=431) leaf12064 leaf12495) (glue (lo:=12926) (a:=431) (b:=431) leaf12926 leaf13357))))) (glue (lo:=13788) (a:=6894) (b:=6894) (glue (lo:=13788) (a:=3447) (b:=3447) (glue (lo:=13788) (a:=1723) (b:=1724) (glue (lo:=13788) (a:=861) (b:=862) (glue (lo:=13788) (a:=430) (b:=431) leaf13788 leaf14218) (glue (lo:=14649) (a:=431) (b:=431) leaf14649 leaf15080)) (glue (lo:=15511) (a:=862) (b:=862) (glue (lo:=15511) (a:=431) (b:=431) leaf15511 leaf15942) (glue (lo:=16373) (a:=431) (b:=431) leaf16373 leaf16804))) (glue (lo:=17235) (a:=1723) (b:=1724) (glue (lo:=17235) (a:=861) (b:=862) (glue (lo:=17235) (a:=430) (b:=431) leaf17235 leaf17665) (glue (lo:=18096) (a:=431) (b:=431) leaf18096 leaf18527)) (glue (lo:=18958) (a:=862) (b:=862) (glue (lo:=18958) (a:=431) (b:=431) leaf18958 leaf19389) (glue (lo:=19820) (a:=431) (b:=431) leaf19820 leaf20251)))) (glue (lo:=20682) (a:=3447) (b:=3447) (glue (lo:=20682) (a:=1723) (b:=1724) (glue (lo:=20682) (a:=861) (b:=862) (glue (lo:=20682) (a:=430) (b:=431) leaf20682 leaf21112) (glue (lo:=21543) (a:=431) (b:=431) leaf21543 leaf21974)) (glue (lo:=22405) (a:=862) (b:=862) (glue (lo:=22405) (a:=431) (b:=431) leaf22405 leaf22836) (glue (lo:=23267) (a:=431) (b:=431) leaf23267 leaf23698))) (glue (lo:=24129) (a:=1723) (b:=1724) (glue (lo:=24129) (a:=861) (b:=862) (glue (lo:=24129) (a:=430) (b:=431) leaf24129 leaf24559) (glue (lo:=24990) (a:=431) (b:=431) leaf24990 leaf25421)) (glue (lo:=25852) (a:=862) (b:=862) (glue (lo:=25852) (a:=431) (b:=431) leaf25852 leaf26283) (glue (lo:=26714) (a:=431) (b:=431) leaf26714 leaf27145)))))) (glue (lo:=27576) (a:=13788) (b:=13788) (glue (lo:=27576) (a:=6894) (b:=6894) (glue (lo:=27576) (a:=3447) (b:=3447) (glue (lo:=27576) (a:=1723) (b:=1724) (glue (lo:=27576) (a:=861) (b:=862) (glue (lo:=27576) (a:=430) (b:=431) leaf27576 leaf28006) (glue (lo:=28437) (a:=431) (b:=431) leaf28437 leaf28868)) (glue (lo:=29299) (a:=862) (b:=862) (glue (lo:=29299) (a:=431) (b:=431) leaf29299 leaf29730) (glue (lo:=30161) (a:=431) (b:=431) leaf30161 leaf30592))) (glue (lo:=31023) (a:=1723) (b:=1724) (glue (lo:=31023) (a:=861) (b:=862) (glue (lo:=31023) (a:=430) (b:=431) leaf31023 leaf31453) (glue (lo:=31884) (a:=431) (b:=431) leaf31884 leaf32315)) (glue (lo:=32746) (a:=862) (b:=862) (glue (lo:=32746) (a:=431) (b:=431) leaf32746 leaf33177) (glue (lo:=33608) (a:=431) (b:=431) leaf33608 leaf34039)))) (glue (lo:=34470) (a:=3447) (b:=3447) (glue (lo:=34470) (a:=1723) (b:=1724) (glue (lo:=34470) (a:=861) (b:=862) (glue (lo:=34470) (a:=430) (b:=431) leaf34470 leaf34900) (glue (lo:=35331) (a:=431) (b:=431) leaf35331 leaf35762)) (glue (lo:=36193) (a:=862) (b:=862) (glue (lo:=36193) (a:=431) (b:=431) leaf36193 leaf36624) (glue (lo:=37055) (a:=431) (b:=431) leaf37055 leaf37486))) (glue (lo:=37917) (a:=1723) (b:=1724) (glue (lo:=37917) (a:=861) (b:=862) (glue (lo:=37917) (a:=430) (b:=431) leaf37917 leaf38347) (glue (lo:=38778) (a:=431) (b:=431) leaf38778 leaf39209)) (glue (lo:=39640) (a:=862) (b:=862) (glue (lo:=39640) (a:=431) (b:=431) leaf39640 leaf40071) (glue (lo:=40502) (a:=431) (b:=431) leaf40502 leaf40933))))) (glue (lo:=41364) (a:=6894) (b:=6894) (glue (lo:=41364) (a:=3447) (b:=3447) (glue (lo:=41364) (a:=1723) (b:=1724) (glue (lo:=41364) (a:=861) (b:=862) (glue (lo:=41364) (a:=430) (b:=431) leaf41364 leaf41794) (glue (lo:=42225) (a:=431) (b:=431) leaf42225 leaf42656)) (glue (lo:=43087) (a:=862) (b:=862) (glue (lo:=43087) (a:=431) (b:=431) leaf43087 leaf43518) (glue (lo:=43949) (a:=431) (b:=431) leaf43949 leaf44380))) (glue (lo:=44811) (a:=1723) (b:=1724) (glue (lo:=44811) (a:=861) (b:=862) (glue (lo:=44811) (a:=430) (b:=431) leaf44811 leaf45241) (glue (lo:=45672) (a:=431) (b:=431) leaf45672 leaf46103)) (glue (lo:=46534) (a:=862) (b:=862) (glue (lo:=46534) (a:=431) (b:=431) leaf46534 leaf46965) (glue (lo:=47396) (a:=431) (b:=431) leaf47396 leaf47827)))) (glue (lo:=48258) (a:=3447) (b:=3447) (glue (lo:=48258) (a:=1723) (b:=1724) (glue (lo:=48258) (a:=861) (b:=862) (glue (lo:=48258) (a:=430) (b:=431) leaf48258 leaf48688) (glue (lo:=49119) (a:=431) (b:=431) leaf49119 leaf49550)) (glue (lo:=49981) (a:=862) (b:=862) (glue (lo:=49981) (a:=431) (b:=431) leaf49981 leaf50412) (glue (lo:=50843) (a:=431) (b:=431) leaf50843 leaf51274))) (glue (lo:=51705) (a:=1723) (b:=1724) (glue (lo:=51705) (a:=861) (b:=862) (glue (lo:=51705) (a:=430) (b:=431) leaf51705 leaf52135) (glue (lo:=52566) (a:=431) (b:=431) leaf52566 leaf52997)) (glue (lo:=53428) (a:=862) (b:=862) (glue (lo:=53428) (a:=431) (b:=431) leaf53428 leaf53859) (glue (lo:=54290) (a:=431) (b:=431) leaf54290 leaf54721)))))))
 
 theorem fast_correct (n : ℕ) (bound : n ≤ 206781) : fast n = Nat.primeCounting n := by
@@ -882,8 +753,6 @@ private theorem row1 :
   decide +kernel
 private theorem agree1 : ∀ t, ps1.foldr advance id t = evalPhi WheelTableA94.fast ps1 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row1 agree0 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut1 : evalPhi WheelTableA94.fast ps0 47042865 = 47042865 := by decide +kernel
 private theorem value1 : evalPhi WheelTableA94.fast ps1 94085731 = 47042866 :=
   eval_delta WheelTableA94.fast ps0 2 94085731 47042865 94085731 47042865 47042866
@@ -896,8 +765,6 @@ private theorem row2 :
   decide +kernel
 private theorem agree2 : ∀ t, ps2.foldr advance id t = evalPhi WheelTableA94.fast ps2 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row2 agree1 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut2 : evalPhi WheelTableA94.fast ps1 31361910 = 15680955 := by decide +kernel
 private theorem value2 : evalPhi WheelTableA94.fast ps2 94085731 = 31361911 :=
   eval_delta WheelTableA94.fast ps1 3 94085731 31361910 47042866 15680955 31361911
@@ -910,8 +777,6 @@ private theorem row3 :
   decide +kernel
 private theorem agree3 : ∀ t, ps3.foldr advance id t = evalPhi WheelTableA94.fast ps3 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row3 agree2 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut3 : evalPhi WheelTableA94.fast ps2 18817146 = 6272382 := by decide +kernel
 private theorem value3 : evalPhi WheelTableA94.fast ps3 94085731 = 25089529 :=
   eval_delta WheelTableA94.fast ps2 5 94085731 18817146 31361911 6272382 25089529
@@ -924,8 +789,6 @@ private theorem row4 :
   decide +kernel
 private theorem agree4 : ∀ t, ps4.foldr advance id t = evalPhi WheelTableA94.fast ps4 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row4 agree3 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut4 : evalPhi WheelTableA94.fast ps3 13440818 = 3584218 := by decide +kernel
 private theorem value4 : evalPhi WheelTableA94.fast ps4 94085731 = 21505311 :=
   eval_delta WheelTableA94.fast ps3 7 94085731 13440818 25089529 3584218 21505311
@@ -938,8 +801,6 @@ private theorem row5 :
   decide +kernel
 private theorem agree5 : ∀ t, ps5.foldr advance id t = evalPhi WheelTableA94.fast ps5 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row5 agree4 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut5 : evalPhi WheelTableA94.fast ps4 8553248 = 1955028 := by decide +kernel
 private theorem value5 : evalPhi WheelTableA94.fast ps5 94085731 = 19550283 :=
   eval_delta WheelTableA94.fast ps4 11 94085731 8553248 21505311 1955028 19550283
@@ -952,8 +813,6 @@ private theorem row6 :
   decide +kernel
 private theorem agree6 : ∀ t, ps6.foldr advance id t = evalPhi WheelTableA94.fast ps6 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row6 agree5 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut6 : evalPhi WheelTableA94.fast ps5 7237363 = 1503868 := by decide +kernel
 private theorem value6 : evalPhi WheelTableA94.fast ps6 94085731 = 18046415 :=
   eval_delta WheelTableA94.fast ps5 13 94085731 7237363 19550283 1503868 18046415
@@ -966,8 +825,6 @@ private theorem row7 :
   decide +kernel
 private theorem agree7 : ∀ t, ps7.foldr advance id t = evalPhi WheelTableA94.fast ps7 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row7 agree6 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut7 : evalPhi WheelTableA94.fast ps6 5534454 = 1061555 := by decide +kernel
 private theorem value7 : evalPhi WheelTableA94.fast ps7 94085731 = 16984860 :=
   eval_delta WheelTableA94.fast ps6 17 94085731 5534454 18046415 1061555 16984860
@@ -980,8 +837,6 @@ private theorem row8 :
   decide +kernel
 private theorem agree8 : ∀ t, ps8.foldr advance id t = evalPhi WheelTableA94.fast ps8 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row8 agree7 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut8 : evalPhi WheelTableA94.fast ps7 4951880 = 893941 := by decide +kernel
 private theorem value8 : evalPhi WheelTableA94.fast ps8 94085731 = 16090919 :=
   eval_delta WheelTableA94.fast ps7 19 94085731 4951880 16984860 893941 16090919
@@ -994,8 +849,6 @@ private theorem row9 :
   decide +kernel
 private theorem agree9 : ∀ t, ps9.foldr advance id t = evalPhi WheelTableA94.fast ps9 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row9 agree8 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut9 : evalPhi WheelTableA94.fast ps8 4090683 = 699607 := by decide +kernel
 private theorem value9 : evalPhi WheelTableA94.fast ps9 94085731 = 15391312 :=
   eval_delta WheelTableA94.fast ps8 23 94085731 4090683 16090919 699607 15391312
@@ -1008,8 +861,6 @@ private theorem row10 :
   decide +kernel
 private theorem agree10 : ∀ t, ps10.foldr advance id t = evalPhi WheelTableA94.fast ps10 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row10 agree9 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut10 : evalPhi WheelTableA94.fast ps9 3244335 = 530737 := by decide +kernel
 private theorem value10 : evalPhi WheelTableA94.fast ps10 94085731 = 14860575 :=
   eval_delta WheelTableA94.fast ps9 29 94085731 3244335 15391312 530737 14860575
@@ -1022,8 +873,6 @@ private theorem row11 :
   decide +kernel
 private theorem agree11 : ∀ t, ps11.foldr advance id t = evalPhi WheelTableA94.fast ps11 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row11 agree10 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut11 : evalPhi WheelTableA94.fast ps10 3035023 = 479372 := by decide +kernel
 private theorem value11 : evalPhi WheelTableA94.fast ps11 94085731 = 14381203 :=
   eval_delta WheelTableA94.fast ps10 31 94085731 3035023 14860575 479372 14381203
@@ -1036,8 +885,6 @@ private theorem row12 :
   decide +kernel
 private theorem agree12 : ∀ t, ps12.foldr advance id t = evalPhi WheelTableA94.fast ps12 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row12 agree11 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut12 : evalPhi WheelTableA94.fast ps11 2542857 = 388669 := by decide +kernel
 private theorem value12 : evalPhi WheelTableA94.fast ps12 94085731 = 13992534 :=
   eval_delta WheelTableA94.fast ps11 37 94085731 2542857 14381203 388669 13992534
@@ -1050,8 +897,6 @@ private theorem row13 :
   decide +kernel
 private theorem agree13 : ∀ t, ps13.foldr advance id t = evalPhi WheelTableA94.fast ps13 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row13 agree12 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut13 : evalPhi WheelTableA94.fast ps12 2294773 = 341255 := by decide +kernel
 private theorem value13 : evalPhi WheelTableA94.fast ps13 94085731 = 13651279 :=
   eval_delta WheelTableA94.fast ps12 41 94085731 2294773 13992534 341255 13651279
@@ -1064,8 +909,6 @@ private theorem row14 :
   decide +kernel
 private theorem agree14 : ∀ t, ps14.foldr advance id t = evalPhi WheelTableA94.fast ps14 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row14 agree13 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut14 : evalPhi WheelTableA94.fast ps13 2188040 = 317423 := by decide +kernel
 private theorem value14 : evalPhi WheelTableA94.fast ps14 94085731 = 13333856 :=
   eval_delta WheelTableA94.fast ps13 43 94085731 2188040 13651279 317423 13333856
@@ -1078,8 +921,6 @@ private theorem row15 :
   decide +kernel
 private theorem agree15 : ∀ t, ps15.foldr advance id t = evalPhi WheelTableA94.fast ps15 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row15 agree14 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut15 : evalPhi WheelTableA94.fast ps14 2001824 = 283664 := by decide +kernel
 private theorem value15 : evalPhi WheelTableA94.fast ps15 94085731 = 13050192 :=
   eval_delta WheelTableA94.fast ps14 47 94085731 2001824 13333856 283664 13050192
@@ -1092,8 +933,6 @@ private theorem row16 :
   decide +kernel
 private theorem agree16 : ∀ t, ps16.foldr advance id t = evalPhi WheelTableA94.fast ps16 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row16 agree15 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut16 : evalPhi WheelTableA94.fast ps15 1775202 = 246216 := by decide +kernel
 private theorem value16 : evalPhi WheelTableA94.fast ps16 94085731 = 12803976 :=
   eval_delta WheelTableA94.fast ps15 53 94085731 1775202 13050192 246216 12803976
@@ -1106,8 +945,6 @@ private theorem row17 :
   decide +kernel
 private theorem agree17 : ∀ t, ps17.foldr advance id t = evalPhi WheelTableA94.fast ps17 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row17 agree16 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut17 : evalPhi WheelTableA94.fast ps16 1594673 = 217050 := by decide +kernel
 private theorem value17 : evalPhi WheelTableA94.fast ps17 94085731 = 12586926 :=
   eval_delta WheelTableA94.fast ps16 59 94085731 1594673 12803976 217050 12586926
@@ -1120,8 +957,6 @@ private theorem row18 :
   decide +kernel
 private theorem agree18 : ∀ t, ps18.foldr advance id t = evalPhi WheelTableA94.fast ps18 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row18 agree17 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut18 : evalPhi WheelTableA94.fast ps17 1542389 = 206430 := by decide +kernel
 private theorem value18 : evalPhi WheelTableA94.fast ps18 94085731 = 12380496 :=
   eval_delta WheelTableA94.fast ps17 61 94085731 1542389 12586926 206430 12380496
@@ -1134,8 +969,6 @@ private theorem row19 :
   decide +kernel
 private theorem agree19 : ∀ t, ps19.foldr advance id t = evalPhi WheelTableA94.fast ps19 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row19 agree18 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut19 : evalPhi WheelTableA94.fast ps18 1404264 = 184939 := by decide +kernel
 private theorem value19 : evalPhi WheelTableA94.fast ps19 94085731 = 12195557 :=
   eval_delta WheelTableA94.fast ps18 67 94085731 1404264 12380496 184939 12195557
@@ -1148,8 +981,6 @@ private theorem row20 :
   decide +kernel
 private theorem agree20 : ∀ t, ps20.foldr advance id t = evalPhi WheelTableA94.fast ps20 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row20 agree19 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut20 : evalPhi WheelTableA94.fast ps19 1325151 = 172001 := by decide +kernel
 private theorem value20 : evalPhi WheelTableA94.fast ps20 94085731 = 12023556 :=
   eval_delta WheelTableA94.fast ps19 71 94085731 1325151 12195557 172001 12023556
@@ -1162,8 +993,6 @@ private theorem row21 :
   decide +kernel
 private theorem agree21 : ∀ t, ps21.foldr advance id t = evalPhi WheelTableA94.fast ps21 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row21 agree20 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut21 : evalPhi WheelTableA94.fast ps20 1288845 = 165000 := by decide +kernel
 private theorem value21 : evalPhi WheelTableA94.fast ps21 94085731 = 11858556 :=
   eval_delta WheelTableA94.fast ps20 73 94085731 1288845 12023556 165000 11858556
@@ -1176,8 +1005,6 @@ private theorem row22 :
   decide +kernel
 private theorem agree22 : ∀ t, ps22.foldr advance id t = evalPhi WheelTableA94.fast ps22 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row22 agree21 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut22 : evalPhi WheelTableA94.fast ps21 1190958 = 150470 := by decide +kernel
 private theorem value22 : evalPhi WheelTableA94.fast ps22 94085731 = 11708086 :=
   eval_delta WheelTableA94.fast ps21 79 94085731 1190958 11858556 150470 11708086
@@ -1190,8 +1017,6 @@ private theorem row23 :
   decide +kernel
 private theorem agree23 : ∀ t, ps23.foldr advance id t = evalPhi WheelTableA94.fast ps23 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row23 agree22 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut23 : evalPhi WheelTableA94.fast ps22 1133563 = 141471 := by decide +kernel
 private theorem value23 : evalPhi WheelTableA94.fast ps23 94085731 = 11566615 :=
   eval_delta WheelTableA94.fast ps22 83 94085731 1133563 11708086 141471 11566615
@@ -1204,8 +1029,6 @@ private theorem row24 :
   decide +kernel
 private theorem agree24 : ∀ t, ps24.foldr advance id t = evalPhi WheelTableA94.fast ps24 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row24 agree23 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut24 : evalPhi WheelTableA94.fast ps23 1057143 = 130408 := by decide +kernel
 private theorem value24 : evalPhi WheelTableA94.fast ps24 94085731 = 11436207 :=
   eval_delta WheelTableA94.fast ps23 89 94085731 1057143 11566615 130408 11436207
@@ -1218,8 +1041,6 @@ private theorem row25 :
   decide +kernel
 private theorem agree25 : ∀ t, ps25.foldr advance id t = evalPhi WheelTableA94.fast ps25 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row25 agree24 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut25 : evalPhi WheelTableA94.fast ps24 969955 = 118343 := by decide +kernel
 private theorem value25 : evalPhi WheelTableA94.fast ps25 94085731 = 11317864 :=
   eval_delta WheelTableA94.fast ps24 97 94085731 969955 11436207 118343 11317864
@@ -1232,8 +1053,6 @@ private theorem row26 :
   decide +kernel
 private theorem agree26 : ∀ t, ps26.foldr advance id t = evalPhi WheelTableA94.fast ps26 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row26 agree25 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut26 : evalPhi WheelTableA94.fast ps25 931541 = 112492 := by decide +kernel
 private theorem value26 : evalPhi WheelTableA94.fast ps26 94085731 = 11205372 :=
   eval_delta WheelTableA94.fast ps25 101 94085731 931541 11317864 112492 11205372
@@ -1246,8 +1065,6 @@ private theorem row27 :
   decide +kernel
 private theorem agree27 : ∀ t, ps27.foldr advance id t = evalPhi WheelTableA94.fast ps27 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row27 agree26 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut27 : evalPhi WheelTableA94.fast ps26 913453 = 109207 := by decide +kernel
 private theorem value27 : evalPhi WheelTableA94.fast ps27 94085731 = 11096165 :=
   eval_delta WheelTableA94.fast ps26 103 94085731 913453 11205372 109207 11096165
@@ -1260,8 +1077,6 @@ private theorem row28 :
   decide +kernel
 private theorem agree28 : ∀ t, ps28.foldr advance id t = evalPhi WheelTableA94.fast ps28 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row28 agree27 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut28 : evalPhi WheelTableA94.fast ps27 879305 = 104081 := by decide +kernel
 private theorem value28 : evalPhi WheelTableA94.fast ps28 94085731 = 10992084 :=
   eval_delta WheelTableA94.fast ps27 107 94085731 879305 11096165 104081 10992084
@@ -1274,8 +1089,6 @@ private theorem row29 :
   decide +kernel
 private theorem agree29 : ∀ t, ps29.foldr advance id t = evalPhi WheelTableA94.fast ps29 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row29 agree28 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut29 : evalPhi WheelTableA94.fast ps28 863171 = 101171 := by decide +kernel
 private theorem value29 : evalPhi WheelTableA94.fast ps29 94085731 = 10890913 :=
   eval_delta WheelTableA94.fast ps28 109 94085731 863171 10992084 101171 10890913
@@ -1288,8 +1101,6 @@ private theorem row30 :
   decide +kernel
 private theorem agree30 : ∀ t, ps30.foldr advance id t = evalPhi WheelTableA94.fast ps30 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row30 agree29 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut30 : evalPhi WheelTableA94.fast ps29 832617 = 96640 := by decide +kernel
 private theorem value30 : evalPhi WheelTableA94.fast ps30 94085731 = 10794273 :=
   eval_delta WheelTableA94.fast ps29 113 94085731 832617 10890913 96640 10794273
@@ -1302,8 +1113,6 @@ private theorem row31 :
   decide +kernel
 private theorem agree31 : ∀ t, ps31.foldr advance id t = evalPhi WheelTableA94.fast ps31 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row31 agree30 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut31 : evalPhi WheelTableA94.fast ps30 740832 = 85101 := by decide +kernel
 private theorem value31 : evalPhi WheelTableA94.fast ps31 94085731 = 10709172 :=
   eval_delta WheelTableA94.fast ps30 127 94085731 740832 10794273 85101 10709172
@@ -1316,8 +1125,6 @@ private theorem row32 :
   decide +kernel
 private theorem agree32 : ∀ t, ps32.foldr advance id t = evalPhi WheelTableA94.fast ps32 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row32 agree31 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut32 : evalPhi WheelTableA94.fast ps31 718211 = 81770 := by decide +kernel
 private theorem value32 : evalPhi WheelTableA94.fast ps32 94085731 = 10627402 :=
   eval_delta WheelTableA94.fast ps31 131 94085731 718211 10709172 81770 10627402
@@ -1330,8 +1137,6 @@ private theorem row33 :
   decide +kernel
 private theorem agree33 : ∀ t, ps33.foldr advance id t = evalPhi WheelTableA94.fast ps33 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row33 agree32 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut33 : evalPhi WheelTableA94.fast ps32 686757 = 77487 := by decide +kernel
 private theorem value33 : evalPhi WheelTableA94.fast ps33 94085731 = 10549915 :=
   eval_delta WheelTableA94.fast ps32 137 94085731 686757 10627402 77487 10549915
@@ -1344,8 +1149,6 @@ private theorem row34 :
   decide +kernel
 private theorem agree34 : ∀ t, ps34.foldr advance id t = evalPhi WheelTableA94.fast ps34 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row34 agree33 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut34 : evalPhi WheelTableA94.fast ps33 676875 = 75731 := by decide +kernel
 private theorem value34 : evalPhi WheelTableA94.fast ps34 94085731 = 10474184 :=
   eval_delta WheelTableA94.fast ps33 139 94085731 676875 10549915 75731 10474184
@@ -1358,8 +1161,6 @@ private theorem row35 :
   decide +kernel
 private theorem agree35 : ∀ t, ps35.foldr advance id t = evalPhi WheelTableA94.fast ps35 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row35 agree34 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut35 : evalPhi WheelTableA94.fast ps34 631447 = 70001 := by decide +kernel
 private theorem value35 : evalPhi WheelTableA94.fast ps35 94085731 = 10404183 :=
   eval_delta WheelTableA94.fast ps34 149 94085731 631447 10474184 70001 10404183
@@ -1372,8 +1173,6 @@ private theorem row36 :
   decide +kernel
 private theorem agree36 : ∀ t, ps36.foldr advance id t = evalPhi WheelTableA94.fast ps36 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row36 agree35 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut36 : evalPhi WheelTableA94.fast ps35 623084 = 68547 := by decide +kernel
 private theorem value36 : evalPhi WheelTableA94.fast ps36 94085731 = 10335636 :=
   eval_delta WheelTableA94.fast ps35 151 94085731 623084 10404183 68547 10335636
@@ -1386,8 +1185,6 @@ private theorem row37 :
   decide +kernel
 private theorem agree37 : ∀ t, ps37.foldr advance id t = evalPhi WheelTableA94.fast ps37 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row37 agree36 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut37 : evalPhi WheelTableA94.fast ps36 599272 = 65371 := by decide +kernel
 private theorem value37 : evalPhi WheelTableA94.fast ps37 94085731 = 10270265 :=
   eval_delta WheelTableA94.fast ps36 157 94085731 599272 10335636 65371 10270265
@@ -1400,8 +1197,6 @@ private theorem row38 :
   decide +kernel
 private theorem agree38 : ∀ t, ps38.foldr advance id t = evalPhi WheelTableA94.fast ps38 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row38 agree37 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut38 : evalPhi WheelTableA94.fast ps37 577213 = 62458 := by decide +kernel
 private theorem value38 : evalPhi WheelTableA94.fast ps38 94085731 = 10207807 :=
   eval_delta WheelTableA94.fast ps37 163 94085731 577213 10270265 62458 10207807
@@ -1414,8 +1209,6 @@ private theorem row39 :
   decide +kernel
 private theorem agree39 : ∀ t, ps39.foldr advance id t = evalPhi WheelTableA94.fast ps39 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row39 agree38 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut39 : evalPhi WheelTableA94.fast ps38 563387 = 60485 := by decide +kernel
 private theorem value39 : evalPhi WheelTableA94.fast ps39 94085731 = 10147322 :=
   eval_delta WheelTableA94.fast ps38 167 94085731 563387 10207807 60485 10147322
@@ -1428,8 +1221,6 @@ private theorem row40 :
   decide +kernel
 private theorem agree40 : ∀ t, ps40.foldr advance id t = evalPhi WheelTableA94.fast ps40 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row40 agree39 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut40 : evalPhi WheelTableA94.fast ps39 543848 = 57944 := by decide +kernel
 private theorem value40 : evalPhi WheelTableA94.fast ps40 94085731 = 10089378 :=
   eval_delta WheelTableA94.fast ps39 173 94085731 543848 10147322 57944 10089378
@@ -1442,8 +1233,6 @@ private theorem row41 :
   decide +kernel
 private theorem agree41 : ∀ t, ps41.foldr advance id t = evalPhi WheelTableA94.fast ps41 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row41 agree40 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut41 : evalPhi WheelTableA94.fast ps40 525618 = 55577 := by decide +kernel
 private theorem value41 : evalPhi WheelTableA94.fast ps41 94085731 = 10033801 :=
   eval_delta WheelTableA94.fast ps40 179 94085731 525618 10089378 55577 10033801
@@ -1456,8 +1245,6 @@ private theorem row42 :
   decide +kernel
 private theorem agree42 : ∀ t, ps42.foldr advance id t = evalPhi WheelTableA94.fast ps42 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row42 agree41 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut42 : evalPhi WheelTableA94.fast ps41 519810 = 54570 := by decide +kernel
 private theorem value42 : evalPhi WheelTableA94.fast ps42 94085731 = 9979231 :=
   eval_delta WheelTableA94.fast ps41 181 94085731 519810 10033801 54570 9979231
@@ -1470,8 +1257,6 @@ private theorem row43 :
   decide +kernel
 private theorem agree43 : ∀ t, ps43.foldr advance id t = evalPhi WheelTableA94.fast ps43 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row43 agree42 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut43 : evalPhi WheelTableA94.fast ps42 492595 = 51297 := by decide +kernel
 private theorem value43 : evalPhi WheelTableA94.fast ps43 94085731 = 9927934 :=
   eval_delta WheelTableA94.fast ps42 191 94085731 492595 9979231 51297 9927934
@@ -1484,8 +1269,6 @@ private theorem row44 :
   decide +kernel
 private theorem agree44 : ∀ t, ps44.foldr advance id t = evalPhi WheelTableA94.fast ps44 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row44 agree43 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut44 : evalPhi WheelTableA94.fast ps43 487490 = 50422 := by decide +kernel
 private theorem value44 : evalPhi WheelTableA94.fast ps44 94085731 = 9877512 :=
   eval_delta WheelTableA94.fast ps43 193 94085731 487490 9927934 50422 9877512
@@ -1498,8 +1281,6 @@ private theorem row45 :
   decide +kernel
 private theorem agree45 : ∀ t, ps45.foldr advance id t = evalPhi WheelTableA94.fast ps45 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row45 agree44 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut45 : evalPhi WheelTableA94.fast ps44 477592 = 49069 := by decide +kernel
 private theorem value45 : evalPhi WheelTableA94.fast ps45 94085731 = 9828443 :=
   eval_delta WheelTableA94.fast ps44 197 94085731 477592 9877512 49069 9828443
@@ -1512,8 +1293,6 @@ private theorem row46 :
   decide +kernel
 private theorem agree46 : ∀ t, ps46.foldr advance id t = evalPhi WheelTableA94.fast ps46 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row46 agree45 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut46 : evalPhi WheelTableA94.fast ps45 472792 = 48240 := by decide +kernel
 private theorem value46 : evalPhi WheelTableA94.fast ps46 94085731 = 9780203 :=
   eval_delta WheelTableA94.fast ps45 199 94085731 472792 9828443 48240 9780203
@@ -1526,8 +1305,6 @@ private theorem row47 :
   decide +kernel
 private theorem agree47 : ∀ t, ps47.foldr advance id t = evalPhi WheelTableA94.fast ps47 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row47 agree46 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut47 : evalPhi WheelTableA94.fast ps46 445903 = 45174 := by decide +kernel
 private theorem value47 : evalPhi WheelTableA94.fast ps47 94085731 = 9735029 :=
   eval_delta WheelTableA94.fast ps46 211 94085731 445903 9780203 45174 9735029
@@ -1540,8 +1317,6 @@ private theorem row48 :
   decide +kernel
 private theorem agree48 : ∀ t, ps48.foldr advance id t = evalPhi WheelTableA94.fast ps48 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row48 agree47 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut48 : evalPhi WheelTableA94.fast ps47 421909 = 42418 := by decide +kernel
 private theorem value48 : evalPhi WheelTableA94.fast ps48 94085731 = 9692611 :=
   eval_delta WheelTableA94.fast ps47 223 94085731 421909 9735029 42418 9692611
@@ -1554,8 +1329,6 @@ private theorem row49 :
   decide +kernel
 private theorem agree49 : ∀ t, ps49.foldr advance id t = evalPhi WheelTableA94.fast ps49 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row49 agree48 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut49 : evalPhi WheelTableA94.fast ps48 414474 = 41420 := by decide +kernel
 private theorem value49 : evalPhi WheelTableA94.fast ps49 94085731 = 9651191 :=
   eval_delta WheelTableA94.fast ps48 227 94085731 414474 9692611 41420 9651191
@@ -1568,8 +1341,6 @@ private theorem row50 :
   decide +kernel
 private theorem agree50 : ∀ t, ps50.foldr advance id t = evalPhi WheelTableA94.fast ps50 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row50 agree49 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut50 : evalPhi WheelTableA94.fast ps49 410854 = 40825 := by decide +kernel
 private theorem value50 : evalPhi WheelTableA94.fast ps50 94085731 = 9610366 :=
   eval_delta WheelTableA94.fast ps49 229 94085731 410854 9651191 40825 9610366
@@ -1582,8 +1353,6 @@ private theorem row51 :
   decide +kernel
 private theorem agree51 : ∀ t, ps51.foldr advance id t = evalPhi WheelTableA94.fast ps51 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row51 agree50 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut51 : evalPhi WheelTableA94.fast ps50 403801 = 39876 := by decide +kernel
 private theorem value51 : evalPhi WheelTableA94.fast ps51 94085731 = 9570490 :=
   eval_delta WheelTableA94.fast ps50 233 94085731 403801 9610366 39876 9570490
@@ -1596,8 +1365,6 @@ private theorem row52 :
   decide +kernel
 private theorem agree52 : ∀ t, ps52.foldr advance id t = evalPhi WheelTableA94.fast ps52 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row52 agree51 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut52 : evalPhi WheelTableA94.fast ps51 393664 = 38658 := by decide +kernel
 private theorem value52 : evalPhi WheelTableA94.fast ps52 94085731 = 9531832 :=
   eval_delta WheelTableA94.fast ps51 239 94085731 393664 9570490 38658 9531832
@@ -1610,8 +1377,6 @@ private theorem row53 :
   decide +kernel
 private theorem agree53 : ∀ t, ps53.foldr advance id t = evalPhi WheelTableA94.fast ps53 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row53 agree52 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut53 : evalPhi WheelTableA94.fast ps52 390397 = 38111 := by decide +kernel
 private theorem value53 : evalPhi WheelTableA94.fast ps53 94085731 = 9493721 :=
   eval_delta WheelTableA94.fast ps52 241 94085731 390397 9531832 38111 9493721
@@ -1624,8 +1389,6 @@ private theorem row54 :
   decide +kernel
 private theorem agree54 : ∀ t, ps54.foldr advance id t = evalPhi WheelTableA94.fast ps54 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row54 agree53 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut54 : evalPhi WheelTableA94.fast ps53 374843 = 36367 := by decide +kernel
 private theorem value54 : evalPhi WheelTableA94.fast ps54 94085731 = 9457354 :=
   eval_delta WheelTableA94.fast ps53 251 94085731 374843 9493721 36367 9457354
@@ -1638,8 +1401,6 @@ private theorem row55 :
   decide +kernel
 private theorem agree55 : ∀ t, ps55.foldr advance id t = evalPhi WheelTableA94.fast ps55 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row55 agree54 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut55 : evalPhi WheelTableA94.fast ps54 366092 = 35334 := by decide +kernel
 private theorem value55 : evalPhi WheelTableA94.fast ps55 94085731 = 9422020 :=
   eval_delta WheelTableA94.fast ps54 257 94085731 366092 9457354 35334 9422020
@@ -1652,8 +1413,6 @@ private theorem row56 :
   decide +kernel
 private theorem agree56 : ∀ t, ps56.foldr advance id t = evalPhi WheelTableA94.fast ps56 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row56 agree55 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut56 : evalPhi WheelTableA94.fast ps55 357740 = 34359 := by decide +kernel
 private theorem value56 : evalPhi WheelTableA94.fast ps56 94085731 = 9387661 :=
   eval_delta WheelTableA94.fast ps55 263 94085731 357740 9422020 34359 9387661
@@ -1666,8 +1425,6 @@ private theorem row57 :
   decide +kernel
 private theorem agree57 : ∀ t, ps57.foldr advance id t = evalPhi WheelTableA94.fast ps57 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row57 agree56 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut57 : evalPhi WheelTableA94.fast ps56 349761 = 33414 := by decide +kernel
 private theorem value57 : evalPhi WheelTableA94.fast ps57 94085731 = 9354247 :=
   eval_delta WheelTableA94.fast ps56 269 94085731 349761 9387661 33414 9354247
@@ -1680,8 +1437,6 @@ private theorem row58 :
   decide +kernel
 private theorem agree58 : ∀ t, ps58.foldr advance id t = evalPhi WheelTableA94.fast ps58 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row58 agree57 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut58 : evalPhi WheelTableA94.fast ps57 347179 = 33012 := by decide +kernel
 private theorem value58 : evalPhi WheelTableA94.fast ps58 94085731 = 9321235 :=
   eval_delta WheelTableA94.fast ps57 271 94085731 347179 9354247 33012 9321235
@@ -1694,8 +1449,6 @@ private theorem row59 :
   decide +kernel
 private theorem agree59 : ∀ t, ps59.foldr advance id t = evalPhi WheelTableA94.fast ps59 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row59 agree58 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut59 : evalPhi WheelTableA94.fast ps58 339659 = 32131 := by decide +kernel
 private theorem value59 : evalPhi WheelTableA94.fast ps59 94085731 = 9289104 :=
   eval_delta WheelTableA94.fast ps58 277 94085731 339659 9321235 32131 9289104
@@ -1708,8 +1461,6 @@ private theorem row60 :
   decide +kernel
 private theorem agree60 : ∀ t, ps60.foldr advance id t = evalPhi WheelTableA94.fast ps60 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row60 agree59 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut60 : evalPhi WheelTableA94.fast ps59 334824 = 31529 := by decide +kernel
 private theorem value60 : evalPhi WheelTableA94.fast ps60 94085731 = 9257575 :=
   eval_delta WheelTableA94.fast ps59 281 94085731 334824 9289104 31529 9257575
@@ -1722,8 +1473,6 @@ private theorem row61 :
   decide +kernel
 private theorem agree61 : ∀ t, ps61.foldr advance id t = evalPhi WheelTableA94.fast ps61 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row61 agree60 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut61 : evalPhi WheelTableA94.fast ps60 332458 = 31171 := by decide +kernel
 private theorem value61 : evalPhi WheelTableA94.fast ps61 94085731 = 9226404 :=
   eval_delta WheelTableA94.fast ps60 283 94085731 332458 9257575 31171 9226404
@@ -1736,8 +1485,6 @@ private theorem row62 :
   decide +kernel
 private theorem agree62 : ∀ t, ps62.foldr advance id t = evalPhi WheelTableA94.fast ps62 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row62 agree61 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut62 : evalPhi WheelTableA94.fast ps61 321111 = 29952 := by decide +kernel
 private theorem value62 : evalPhi WheelTableA94.fast ps62 94085731 = 9196452 :=
   eval_delta WheelTableA94.fast ps61 293 94085731 321111 9226404 29952 9196452
@@ -1750,8 +1497,6 @@ private theorem row63 :
   decide +kernel
 private theorem agree63 : ∀ t, ps63.foldr advance id t = evalPhi WheelTableA94.fast ps63 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row63 agree62 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut63 : evalPhi WheelTableA94.fast ps62 306468 = 28447 := by decide +kernel
 private theorem value63 : evalPhi WheelTableA94.fast ps63 94085731 = 9168005 :=
   eval_delta WheelTableA94.fast ps62 307 94085731 306468 9196452 28447 9168005
@@ -1764,8 +1509,6 @@ private theorem row64 :
   decide +kernel
 private theorem agree64 : ∀ t, ps64.foldr advance id t = evalPhi WheelTableA94.fast ps64 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row64 agree63 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut64 : evalPhi WheelTableA94.fast ps63 302526 = 27961 := by decide +kernel
 private theorem value64 : evalPhi WheelTableA94.fast ps64 94085731 = 9140044 :=
   eval_delta WheelTableA94.fast ps63 311 94085731 302526 9168005 27961 9140044
@@ -1778,8 +1521,6 @@ private theorem row65 :
   decide +kernel
 private theorem agree65 : ∀ t, ps65.foldr advance id t = evalPhi WheelTableA94.fast ps65 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row65 agree64 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut65 : evalPhi WheelTableA94.fast ps64 300593 = 27676 := by decide +kernel
 private theorem value65 : evalPhi WheelTableA94.fast ps65 94085731 = 9112368 :=
   eval_delta WheelTableA94.fast ps64 313 94085731 300593 9140044 27676 9112368
@@ -1792,8 +1533,6 @@ private theorem row66 :
   decide +kernel
 private theorem agree66 : ∀ t, ps66.foldr advance id t = evalPhi WheelTableA94.fast ps66 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row66 agree65 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut66 : evalPhi WheelTableA94.fast ps65 296800 = 27239 := by decide +kernel
 private theorem value66 : evalPhi WheelTableA94.fast ps66 94085731 = 9085129 :=
   eval_delta WheelTableA94.fast ps65 317 94085731 296800 9112368 27239 9085129
@@ -1806,8 +1545,6 @@ private theorem row67 :
   decide +kernel
 private theorem agree67 : ∀ t, ps67.foldr advance id t = evalPhi WheelTableA94.fast ps67 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row67 agree66 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut67 : evalPhi WheelTableA94.fast ps66 284246 = 26012 := by decide +kernel
 private theorem value67 : evalPhi WheelTableA94.fast ps67 94085731 = 9059117 :=
   eval_delta WheelTableA94.fast ps66 331 94085731 284246 9085129 26012 9059117
@@ -1820,8 +1557,6 @@ private theorem row68 :
   decide +kernel
 private theorem agree68 : ∀ t, ps68.foldr advance id t = evalPhi WheelTableA94.fast ps68 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row68 agree67 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut68 : evalPhi WheelTableA94.fast ps67 279186 = 25466 := by decide +kernel
 private theorem value68 : evalPhi WheelTableA94.fast ps68 94085731 = 9033651 :=
   eval_delta WheelTableA94.fast ps67 337 94085731 279186 9059117 25466 9033651
@@ -1834,8 +1569,6 @@ private theorem row69 :
   decide +kernel
 private theorem agree69 : ∀ t, ps69.foldr advance id t = evalPhi WheelTableA94.fast ps69 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row69 agree68 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut69 : evalPhi WheelTableA94.fast ps68 271140 = 24664 := by decide +kernel
 private theorem value69 : evalPhi WheelTableA94.fast ps69 94085731 = 9008987 :=
   eval_delta WheelTableA94.fast ps68 347 94085731 271140 9033651 24664 9008987
@@ -1848,8 +1581,6 @@ private theorem row70 :
   decide +kernel
 private theorem agree70 : ∀ t, ps70.foldr advance id t = evalPhi WheelTableA94.fast ps70 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row70 agree69 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut70 : evalPhi WheelTableA94.fast ps69 269586 = 24457 := by decide +kernel
 private theorem value70 : evalPhi WheelTableA94.fast ps70 94085731 = 8984530 :=
   eval_delta WheelTableA94.fast ps69 349 94085731 269586 9008987 24457 8984530
@@ -1862,8 +1593,6 @@ private theorem row71 :
   decide +kernel
 private theorem agree71 : ∀ t, ps71.foldr advance id t = evalPhi WheelTableA94.fast ps71 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row71 agree70 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut71 : evalPhi WheelTableA94.fast ps70 266531 = 24102 := by decide +kernel
 private theorem value71 : evalPhi WheelTableA94.fast ps71 94085731 = 8960428 :=
   eval_delta WheelTableA94.fast ps70 353 94085731 266531 8984530 24102 8960428
@@ -1876,8 +1605,6 @@ private theorem row72 :
   decide +kernel
 private theorem agree72 : ∀ t, ps72.foldr advance id t = evalPhi WheelTableA94.fast ps72 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row72 agree71 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut72 : evalPhi WheelTableA94.fast ps71 262077 = 23634 := by decide +kernel
 private theorem value72 : evalPhi WheelTableA94.fast ps72 94085731 = 8936794 :=
   eval_delta WheelTableA94.fast ps71 359 94085731 262077 8960428 23634 8936794
@@ -1890,8 +1617,6 @@ private theorem row73 :
   decide +kernel
 private theorem agree73 : ∀ t, ps73.foldr advance id t = evalPhi WheelTableA94.fast ps73 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row73 agree72 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut73 : evalPhi WheelTableA94.fast ps72 256364 = 23084 := by decide +kernel
 private theorem value73 : evalPhi WheelTableA94.fast ps73 94085731 = 8913710 :=
   eval_delta WheelTableA94.fast ps72 367 94085731 256364 8936794 23084 8913710
@@ -1904,8 +1629,6 @@ private theorem row74 :
   decide +kernel
 private theorem agree74 : ∀ t, ps74.foldr advance id t = evalPhi WheelTableA94.fast ps74 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row74 agree73 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut74 : evalPhi WheelTableA94.fast ps73 252240 = 22666 := by decide +kernel
 private theorem value74 : evalPhi WheelTableA94.fast ps74 94085731 = 8891044 :=
   eval_delta WheelTableA94.fast ps73 373 94085731 252240 8913710 22666 8891044
@@ -1918,8 +1641,6 @@ private theorem row75 :
   decide +kernel
 private theorem agree75 : ∀ t, ps75.foldr advance id t = evalPhi WheelTableA94.fast ps75 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row75 agree74 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut75 : evalPhi WheelTableA94.fast ps74 248247 = 22263 := by decide +kernel
 private theorem value75 : evalPhi WheelTableA94.fast ps75 94085731 = 8868781 :=
   eval_delta WheelTableA94.fast ps74 379 94085731 248247 8891044 22263 8868781
@@ -1932,8 +1653,6 @@ private theorem row76 :
   decide +kernel
 private theorem agree76 : ∀ t, ps76.foldr advance id t = evalPhi WheelTableA94.fast ps76 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row76 agree75 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut76 : evalPhi WheelTableA94.fast ps75 245654 = 21986 := by decide +kernel
 private theorem value76 : evalPhi WheelTableA94.fast ps76 94085731 = 8846795 :=
   eval_delta WheelTableA94.fast ps75 383 94085731 245654 8868781 21986 8846795
@@ -1946,8 +1665,6 @@ private theorem row77 :
   decide +kernel
 private theorem agree77 : ∀ t, ps77.foldr advance id t = evalPhi WheelTableA94.fast ps77 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row77 agree76 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut77 : evalPhi WheelTableA94.fast ps76 241865 = 21614 := by decide +kernel
 private theorem value77 : evalPhi WheelTableA94.fast ps77 94085731 = 8825181 :=
   eval_delta WheelTableA94.fast ps76 389 94085731 241865 8846795 21614 8825181
@@ -1960,8 +1677,6 @@ private theorem row78 :
   decide +kernel
 private theorem agree78 : ∀ t, ps78.foldr advance id t = evalPhi WheelTableA94.fast ps78 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row78 agree77 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut78 : evalPhi WheelTableA94.fast ps77 236991 = 21151 := by decide +kernel
 private theorem value78 : evalPhi WheelTableA94.fast ps78 94085731 = 8804030 :=
   eval_delta WheelTableA94.fast ps77 397 94085731 236991 8825181 21151 8804030
@@ -1974,8 +1689,6 @@ private theorem row79 :
   decide +kernel
 private theorem agree79 : ∀ t, ps79.foldr advance id t = evalPhi WheelTableA94.fast ps79 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row79 agree78 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut79 : evalPhi WheelTableA94.fast ps78 234627 = 20927 := by decide +kernel
 private theorem value79 : evalPhi WheelTableA94.fast ps79 94085731 = 8783103 :=
   eval_delta WheelTableA94.fast ps78 401 94085731 234627 8804030 20927 8783103
@@ -1988,8 +1701,6 @@ private theorem row80 :
   decide +kernel
 private theorem agree80 : ∀ t, ps80.foldr advance id t = evalPhi WheelTableA94.fast ps80 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row80 agree79 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut80 : evalPhi WheelTableA94.fast ps79 230038 = 20520 := by decide +kernel
 private theorem value80 : evalPhi WheelTableA94.fast ps80 94085731 = 8762583 :=
   eval_delta WheelTableA94.fast ps79 409 94085731 230038 8783103 20520 8762583
@@ -2002,8 +1713,6 @@ private theorem row81 :
   decide +kernel
 private theorem agree81 : ∀ t, ps81.foldr advance id t = evalPhi WheelTableA94.fast ps81 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row81 agree80 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut81 : evalPhi WheelTableA94.fast ps80 224548 = 20020 := by decide +kernel
 private theorem value81 : evalPhi WheelTableA94.fast ps81 94085731 = 8742563 :=
   eval_delta WheelTableA94.fast ps80 419 94085731 224548 8762583 20020 8742563
@@ -2016,8 +1725,6 @@ private theorem row82 :
   decide +kernel
 private theorem agree82 : ∀ t, ps82.foldr advance id t = evalPhi WheelTableA94.fast ps82 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row82 agree81 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut82 : evalPhi WheelTableA94.fast ps81 223481 = 19915 := by decide +kernel
 private theorem value82 : evalPhi WheelTableA94.fast ps82 94085731 = 8722648 :=
   eval_delta WheelTableA94.fast ps81 421 94085731 223481 8742563 19915 8722648
@@ -2030,8 +1737,6 @@ private theorem row83 :
   decide +kernel
 private theorem agree83 : ∀ t, ps83.foldr advance id t = evalPhi WheelTableA94.fast ps83 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row83 agree82 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut83 : evalPhi WheelTableA94.fast ps82 218296 = 19447 := by decide +kernel
 private theorem value83 : evalPhi WheelTableA94.fast ps83 94085731 = 8703201 :=
   eval_delta WheelTableA94.fast ps82 431 94085731 218296 8722648 19447 8703201
@@ -2044,8 +1749,6 @@ private theorem row84 :
   decide +kernel
 private theorem agree84 : ∀ t, ps84.foldr advance id t = evalPhi WheelTableA94.fast ps84 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row84 agree83 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut84 : evalPhi WheelTableA94.fast ps83 217288 = 19348 := by decide +kernel
 private theorem value84 : evalPhi WheelTableA94.fast ps84 94085731 = 8683853 :=
   eval_delta WheelTableA94.fast ps83 433 94085731 217288 8703201 19348 8683853
@@ -2058,8 +1761,6 @@ private theorem row85 :
   decide +kernel
 private theorem agree85 : ∀ t, ps85.foldr advance id t = evalPhi WheelTableA94.fast ps85 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row85 agree84 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut85 : evalPhi WheelTableA94.fast ps84 214318 = 19099 := by decide +kernel
 private theorem value85 : evalPhi WheelTableA94.fast ps85 94085731 = 8664754 :=
   eval_delta WheelTableA94.fast ps84 439 94085731 214318 8683853 19099 8664754
@@ -2072,8 +1773,6 @@ private theorem row86 :
   decide +kernel
 private theorem agree86 : ∀ t, ps86.foldr advance id t = evalPhi WheelTableA94.fast ps86 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row86 agree85 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut86 : evalPhi WheelTableA94.fast ps85 212383 = 18932 := by decide +kernel
 private theorem value86 : evalPhi WheelTableA94.fast ps86 94085731 = 8645822 :=
   eval_delta WheelTableA94.fast ps85 443 94085731 212383 8664754 18932 8645822
@@ -2086,8 +1785,6 @@ private theorem row87 :
   decide +kernel
 private theorem agree87 : ∀ t, ps87.foldr advance id t = evalPhi WheelTableA94.fast ps87 t :=
   refine_row WheelTableA94.fast WheelTableA94.fast_correct _ row87 agree86 (by decide) (by decide)
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 4000000 in
 private theorem cut87 : evalPhi WheelTableA94.fast ps86 209545 = 18685 := by decide +kernel
 private theorem value87 : evalPhi WheelTableA94.fast ps87 94085731 = 8627137 :=
   eval_delta WheelTableA94.fast ps86 449 94085731 209545 8645822 18685 8627137
@@ -2107,765 +1804,511 @@ private theorem left_part :
 private def term (p : ℕ) : ℕ := if 454<p then WheelTableA94.fast (94085731/p) - WheelTableA94.fast (p-1) else 0
 
 private def rr0_151 : List ℕ := [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149]
-set_option maxRecDepth 3000 in
 private theorem okrr0_151 : (List.range' 0 151).filter (primeBit WheelTableA94.fast) = rr0_151 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr0_151 : (rr0_151.map term).sum = 0 := by decide +kernel
 
 private def rr151_303 : List ℕ := [151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293]
-set_option maxRecDepth 3000 in
 private theorem okrr151_303 : (List.range' 151 152).filter (primeBit WheelTableA94.fast) = rr151_303 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr151_303 : (rr151_303.map term).sum = 0 := by decide +kernel
 
 private def rr0_303 : List ℕ := rr0_151 ++ rr151_303
-set_option maxRecDepth 3000 in
 private theorem okrr0_303 : (List.range' 0 303).filter (primeBit WheelTableA94.fast) = rr0_303 := merge_filter (primeBit WheelTableA94.fast) 0 151 152 rr0_151 rr151_303 okrr0_151 okrr151_303
-set_option maxRecDepth 3000 in
 private theorem vrr0_303 : (rr0_303.map term).sum = 0 := by rw [rr0_303,List.map_append,List.sum_append,vrr0_151,vrr151_303]
 
 private def rr303_454 : List ℕ := [307,311,313,317,331,337,347,349,353,359,367,373,379,383,389,397,401,409,419,421,431,433,439,443,449]
-set_option maxRecDepth 3000 in
 private theorem okrr303_454 : (List.range' 303 151).filter (primeBit WheelTableA94.fast) = rr303_454 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr303_454 : (rr303_454.map term).sum = 0 := by decide +kernel
 
 private def rr454_606 : List ℕ := [457,461,463,467,479,487,491,499,503,509,521,523,541,547,557,563,569,571,577,587,593,599,601]
-set_option maxRecDepth 3000 in
 private theorem okrr454_606 : (List.range' 454 152).filter (primeBit WheelTableA94.fast) = rr454_606 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr454_606 : (rr454_606.map term).sum = 372094 := by decide +kernel
 
 private def rr303_606 : List ℕ := rr303_454 ++ rr454_606
-set_option maxRecDepth 3000 in
 private theorem okrr303_606 : (List.range' 303 303).filter (primeBit WheelTableA94.fast) = rr303_606 := merge_filter (primeBit WheelTableA94.fast) 303 151 152 rr303_454 rr454_606 okrr303_454 okrr454_606
-set_option maxRecDepth 3000 in
 private theorem vrr303_606 : (rr303_606.map term).sum = 372094 := by rw [rr303_606,List.map_append,List.sum_append,vrr303_454,vrr454_606]
 
 private def rr0_606 : List ℕ := rr0_303 ++ rr303_606
-set_option maxRecDepth 3000 in
 private theorem okrr0_606 : (List.range' 0 606).filter (primeBit WheelTableA94.fast) = rr0_606 := merge_filter (primeBit WheelTableA94.fast) 0 303 303 rr0_303 rr303_606 okrr0_303 okrr303_606
-set_option maxRecDepth 3000 in
 private theorem vrr0_606 : (rr0_606.map term).sum = 372094 := by rw [rr0_606,List.map_append,List.sum_append,vrr0_303,vrr303_606]
 
 private def rr606_757 : List ℕ := [607,613,617,619,631,641,643,647,653,659,661,673,677,683,691,701,709,719,727,733,739,743,751]
-set_option maxRecDepth 3000 in
 private theorem okrr606_757 : (List.range' 606 151).filter (primeBit WheelTableA94.fast) = rr606_757 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr606_757 : (rr606_757.map term).sum = 296099 := by decide +kernel
 
 private def rr757_909 : List ℕ := [757,761,769,773,787,797,809,811,821,823,827,829,839,853,857,859,863,877,881,883,887,907]
-set_option maxRecDepth 3000 in
 private theorem okrr757_909 : (List.range' 757 152).filter (primeBit WheelTableA94.fast) = rr757_909 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr757_909 : (rr757_909.map term).sum = 233510 := by decide +kernel
 
 private def rr606_909 : List ℕ := rr606_757 ++ rr757_909
-set_option maxRecDepth 3000 in
 private theorem okrr606_909 : (List.range' 606 303).filter (primeBit WheelTableA94.fast) = rr606_909 := merge_filter (primeBit WheelTableA94.fast) 606 151 152 rr606_757 rr757_909 okrr606_757 okrr757_909
-set_option maxRecDepth 3000 in
 private theorem vrr606_909 : (rr606_909.map term).sum = 529609 := by rw [rr606_909,List.map_append,List.sum_append,vrr606_757,vrr757_909]
 
 private def rr909_1060 : List ℕ := [911,919,929,937,941,947,953,967,971,977,983,991,997,1009,1013,1019,1021,1031,1033,1039,1049,1051]
-set_option maxRecDepth 3000 in
 private theorem okrr909_1060 : (List.range' 909 151).filter (primeBit WheelTableA94.fast) = rr909_1060 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr909_1060 : (rr909_1060.map term).sum = 198946 := by decide +kernel
 
 private def rr1060_1212 : List ℕ := [1061,1063,1069,1087,1091,1093,1097,1103,1109,1117,1123,1129,1151,1153,1163,1171,1181,1187,1193,1201]
-set_option maxRecDepth 3000 in
 private theorem okrr1060_1212 : (List.range' 1060 152).filter (primeBit WheelTableA94.fast) = rr1060_1212 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr1060_1212 : (rr1060_1212.map term).sum = 159338 := by decide +kernel
 
 private def rr909_1212 : List ℕ := rr909_1060 ++ rr1060_1212
-set_option maxRecDepth 3000 in
 private theorem okrr909_1212 : (List.range' 909 303).filter (primeBit WheelTableA94.fast) = rr909_1212 := merge_filter (primeBit WheelTableA94.fast) 909 151 152 rr909_1060 rr1060_1212 okrr909_1060 okrr1060_1212
-set_option maxRecDepth 3000 in
 private theorem vrr909_1212 : (rr909_1212.map term).sum = 358284 := by rw [rr909_1212,List.map_append,List.sum_append,vrr909_1060,vrr1060_1212]
 
 private def rr606_1212 : List ℕ := rr606_909 ++ rr909_1212
-set_option maxRecDepth 3000 in
 private theorem okrr606_1212 : (List.range' 606 606).filter (primeBit WheelTableA94.fast) = rr606_1212 := merge_filter (primeBit WheelTableA94.fast) 606 303 303 rr606_909 rr909_1212 okrr606_909 okrr909_1212
-set_option maxRecDepth 3000 in
 private theorem vrr606_1212 : (rr606_1212.map term).sum = 887893 := by rw [rr606_1212,List.map_append,List.sum_append,vrr606_909,vrr909_1212]
 
 private def rr0_1212 : List ℕ := rr0_606 ++ rr606_1212
-set_option maxRecDepth 3000 in
 private theorem okrr0_1212 : (List.range' 0 1212).filter (primeBit WheelTableA94.fast) = rr0_1212 := merge_filter (primeBit WheelTableA94.fast) 0 606 606 rr0_606 rr606_1212 okrr0_606 okrr606_1212
-set_option maxRecDepth 3000 in
 private theorem vrr0_1212 : (rr0_1212.map term).sum = 1259987 := by rw [rr0_1212,List.map_append,List.sum_append,vrr0_606,vrr606_1212]
 
 private def rr1212_1363 : List ℕ := [1213,1217,1223,1229,1231,1237,1249,1259,1277,1279,1283,1289,1291,1297,1301,1303,1307,1319,1321,1327,1361]
-set_option maxRecDepth 3000 in
 private theorem okrr1212_1363 : (List.range' 1212 151).filter (primeBit WheelTableA94.fast) = rr1212_1363 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr1212_1363 : (rr1212_1363.map term).sum = 148558 := by decide +kernel
 
 private def rr1363_1515 : List ℕ := [1367,1373,1381,1399,1409,1423,1427,1429,1433,1439,1447,1451,1453,1459,1471,1481,1483,1487,1489,1493,1499,1511]
-set_option maxRecDepth 3000 in
 private theorem okrr1363_1515 : (List.range' 1363 152).filter (primeBit WheelTableA94.fast) = rr1363_1515 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr1363_1515 : (rr1363_1515.map term).sum = 138199 := by decide +kernel
 
 private def rr1212_1515 : List ℕ := rr1212_1363 ++ rr1363_1515
-set_option maxRecDepth 3000 in
 private theorem okrr1212_1515 : (List.range' 1212 303).filter (primeBit WheelTableA94.fast) = rr1212_1515 := merge_filter (primeBit WheelTableA94.fast) 1212 151 152 rr1212_1363 rr1363_1515 okrr1212_1363 okrr1363_1515
-set_option maxRecDepth 3000 in
 private theorem vrr1212_1515 : (rr1212_1515.map term).sum = 286757 := by rw [rr1212_1515,List.map_append,List.sum_append,vrr1212_1363,vrr1363_1515]
 
 private def rr1515_1666 : List ℕ := [1523,1531,1543,1549,1553,1559,1567,1571,1579,1583,1597,1601,1607,1609,1613,1619,1621,1627,1637,1657,1663]
-set_option maxRecDepth 3000 in
 private theorem okrr1515_1666 : (List.range' 1515 151).filter (primeBit WheelTableA94.fast) = rr1515_1666 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr1515_1666 : (rr1515_1666.map term).sum = 120336 := by decide +kernel
 
 private def rr1666_1818 : List ℕ := [1667,1669,1693,1697,1699,1709,1721,1723,1733,1741,1747,1753,1759,1777,1783,1787,1789,1801,1811]
-set_option maxRecDepth 3000 in
 private theorem okrr1666_1818 : (List.range' 1666 152).filter (primeBit WheelTableA94.fast) = rr1666_1818 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr1666_1818 : (rr1666_1818.map term).sum = 99531 := by decide +kernel
 
 private def rr1515_1818 : List ℕ := rr1515_1666 ++ rr1666_1818
-set_option maxRecDepth 3000 in
 private theorem okrr1515_1818 : (List.range' 1515 303).filter (primeBit WheelTableA94.fast) = rr1515_1818 := merge_filter (primeBit WheelTableA94.fast) 1515 151 152 rr1515_1666 rr1666_1818 okrr1515_1666 okrr1666_1818
-set_option maxRecDepth 3000 in
 private theorem vrr1515_1818 : (rr1515_1818.map term).sum = 219867 := by rw [rr1515_1818,List.map_append,List.sum_append,vrr1515_1666,vrr1666_1818]
 
 private def rr1212_1818 : List ℕ := rr1212_1515 ++ rr1515_1818
-set_option maxRecDepth 3000 in
 private theorem okrr1212_1818 : (List.range' 1212 606).filter (primeBit WheelTableA94.fast) = rr1212_1818 := merge_filter (primeBit WheelTableA94.fast) 1212 303 303 rr1212_1515 rr1515_1818 okrr1212_1515 okrr1515_1818
-set_option maxRecDepth 3000 in
 private theorem vrr1212_1818 : (rr1212_1818.map term).sum = 506624 := by rw [rr1212_1818,List.map_append,List.sum_append,vrr1212_1515,vrr1515_1818]
 
 private def rr1818_1969 : List ℕ := [1823,1831,1847,1861,1867,1871,1873,1877,1879,1889,1901,1907,1913,1931,1933,1949,1951]
-set_option maxRecDepth 3000 in
 private theorem okrr1818_1969 : (List.range' 1818 151).filter (primeBit WheelTableA94.fast) = rr1818_1969 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr1818_1969 : (rr1818_1969.map term).sum = 82090 := by decide +kernel
 
 private def rr1969_2121 : List ℕ := [1973,1979,1987,1993,1997,1999,2003,2011,2017,2027,2029,2039,2053,2063,2069,2081,2083,2087,2089,2099,2111,2113]
-set_option maxRecDepth 3000 in
 private theorem okrr1969_2121 : (List.range' 1969 152).filter (primeBit WheelTableA94.fast) = rr1969_2121 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr1969_2121 : (rr1969_2121.map term).sum = 98226 := by decide +kernel
 
 private def rr1818_2121 : List ℕ := rr1818_1969 ++ rr1969_2121
-set_option maxRecDepth 3000 in
 private theorem okrr1818_2121 : (List.range' 1818 303).filter (primeBit WheelTableA94.fast) = rr1818_2121 := merge_filter (primeBit WheelTableA94.fast) 1818 151 152 rr1818_1969 rr1969_2121 okrr1818_1969 okrr1969_2121
-set_option maxRecDepth 3000 in
 private theorem vrr1818_2121 : (rr1818_2121.map term).sum = 180316 := by rw [rr1818_2121,List.map_append,List.sum_append,vrr1818_1969,vrr1969_2121]
 
 private def rr2121_2273 : List ℕ := [2129,2131,2137,2141,2143,2153,2161,2179,2203,2207,2213,2221,2237,2239,2243,2251,2267,2269]
-set_option maxRecDepth 3000 in
 private theorem okrr2121_2273 : (List.range' 2121 152).filter (primeBit WheelTableA94.fast) = rr2121_2273 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr2121_2273 : (rr2121_2273.map term).sum = 74632 := by decide +kernel
 
 private def rr2273_2425 : List ℕ := [2273,2281,2287,2293,2297,2309,2311,2333,2339,2341,2347,2351,2357,2371,2377,2381,2383,2389,2393,2399,2411,2417,2423]
-set_option maxRecDepth 3000 in
 private theorem okrr2273_2425 : (List.range' 2273 152).filter (primeBit WheelTableA94.fast) = rr2273_2425 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr2273_2425 : (rr2273_2425.map term).sum = 88710 := by decide +kernel
 
 private def rr2121_2425 : List ℕ := rr2121_2273 ++ rr2273_2425
-set_option maxRecDepth 3000 in
 private theorem okrr2121_2425 : (List.range' 2121 304).filter (primeBit WheelTableA94.fast) = rr2121_2425 := merge_filter (primeBit WheelTableA94.fast) 2121 152 152 rr2121_2273 rr2273_2425 okrr2121_2273 okrr2273_2425
-set_option maxRecDepth 3000 in
 private theorem vrr2121_2425 : (rr2121_2425.map term).sum = 163342 := by rw [rr2121_2425,List.map_append,List.sum_append,vrr2121_2273,vrr2273_2425]
 
 private def rr1818_2425 : List ℕ := rr1818_2121 ++ rr2121_2425
-set_option maxRecDepth 3000 in
 private theorem okrr1818_2425 : (List.range' 1818 607).filter (primeBit WheelTableA94.fast) = rr1818_2425 := merge_filter (primeBit WheelTableA94.fast) 1818 303 304 rr1818_2121 rr2121_2425 okrr1818_2121 okrr2121_2425
-set_option maxRecDepth 3000 in
 private theorem vrr1818_2425 : (rr1818_2425.map term).sum = 343658 := by rw [rr1818_2425,List.map_append,List.sum_append,vrr1818_2121,vrr2121_2425]
 
 private def rr1212_2425 : List ℕ := rr1212_1818 ++ rr1818_2425
-set_option maxRecDepth 3000 in
 private theorem okrr1212_2425 : (List.range' 1212 1213).filter (primeBit WheelTableA94.fast) = rr1212_2425 := merge_filter (primeBit WheelTableA94.fast) 1212 606 607 rr1212_1818 rr1818_2425 okrr1212_1818 okrr1818_2425
-set_option maxRecDepth 3000 in
 private theorem vrr1212_2425 : (rr1212_2425.map term).sum = 850282 := by rw [rr1212_2425,List.map_append,List.sum_append,vrr1212_1818,vrr1818_2425]
 
 private def rr0_2425 : List ℕ := rr0_1212 ++ rr1212_2425
-set_option maxRecDepth 3000 in
 private theorem okrr0_2425 : (List.range' 0 2425).filter (primeBit WheelTableA94.fast) = rr0_2425 := merge_filter (primeBit WheelTableA94.fast) 0 1212 1213 rr0_1212 rr1212_2425 okrr0_1212 okrr1212_2425
-set_option maxRecDepth 3000 in
 private theorem vrr0_2425 : (rr0_2425.map term).sum = 2110269 := by rw [rr0_2425,List.map_append,List.sum_append,vrr0_1212,vrr1212_2425]
 
 private def rr2425_2576 : List ℕ := [2437,2441,2447,2459,2467,2473,2477,2503,2521,2531,2539,2543,2549,2551,2557]
-set_option maxRecDepth 3000 in
 private theorem okrr2425_2576 : (List.range' 2425 151).filter (primeBit WheelTableA94.fast) = rr2425_2576 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr2425_2576 : (rr2425_2576.map term).sum = 54220 := by decide +kernel
 
 private def rr2576_2728 : List ℕ := [2579,2591,2593,2609,2617,2621,2633,2647,2657,2659,2663,2671,2677,2683,2687,2689,2693,2699,2707,2711,2713,2719]
-set_option maxRecDepth 3000 in
 private theorem okrr2576_2728 : (List.range' 2576 152).filter (primeBit WheelTableA94.fast) = rr2576_2728 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr2576_2728 : (rr2576_2728.map term).sum = 74403 := by decide +kernel
 
 private def rr2425_2728 : List ℕ := rr2425_2576 ++ rr2576_2728
-set_option maxRecDepth 3000 in
 private theorem okrr2425_2728 : (List.range' 2425 303).filter (primeBit WheelTableA94.fast) = rr2425_2728 := merge_filter (primeBit WheelTableA94.fast) 2425 151 152 rr2425_2576 rr2576_2728 okrr2425_2576 okrr2576_2728
-set_option maxRecDepth 3000 in
 private theorem vrr2425_2728 : (rr2425_2728.map term).sum = 128623 := by rw [rr2425_2728,List.map_append,List.sum_append,vrr2425_2576,vrr2576_2728]
 
 private def rr2728_2879 : List ℕ := [2729,2731,2741,2749,2753,2767,2777,2789,2791,2797,2801,2803,2819,2833,2837,2843,2851,2857,2861]
-set_option maxRecDepth 3000 in
 private theorem okrr2728_2879 : (List.range' 2728 151).filter (primeBit WheelTableA94.fast) = rr2728_2879 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr2728_2879 : (rr2728_2879.map term).sum = 60728 := by decide +kernel
 
 private def rr2879_3031 : List ℕ := [2879,2887,2897,2903,2909,2917,2927,2939,2953,2957,2963,2969,2971,2999,3001,3011,3019,3023]
-set_option maxRecDepth 3000 in
 private theorem okrr2879_3031 : (List.range' 2879 152).filter (primeBit WheelTableA94.fast) = rr2879_3031 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr2879_3031 : (rr2879_3031.map term).sum = 54042 := by decide +kernel
 
 private def rr2728_3031 : List ℕ := rr2728_2879 ++ rr2879_3031
-set_option maxRecDepth 3000 in
 private theorem okrr2728_3031 : (List.range' 2728 303).filter (primeBit WheelTableA94.fast) = rr2728_3031 := merge_filter (primeBit WheelTableA94.fast) 2728 151 152 rr2728_2879 rr2879_3031 okrr2728_2879 okrr2879_3031
-set_option maxRecDepth 3000 in
 private theorem vrr2728_3031 : (rr2728_3031.map term).sum = 114770 := by rw [rr2728_3031,List.map_append,List.sum_append,vrr2728_2879,vrr2879_3031]
 
 private def rr2425_3031 : List ℕ := rr2425_2728 ++ rr2728_3031
-set_option maxRecDepth 3000 in
 private theorem okrr2425_3031 : (List.range' 2425 606).filter (primeBit WheelTableA94.fast) = rr2425_3031 := merge_filter (primeBit WheelTableA94.fast) 2425 303 303 rr2425_2728 rr2728_3031 okrr2425_2728 okrr2728_3031
-set_option maxRecDepth 3000 in
 private theorem vrr2425_3031 : (rr2425_3031.map term).sum = 243393 := by rw [rr2425_3031,List.map_append,List.sum_append,vrr2425_2728,vrr2728_3031]
 
 private def rr3031_3182 : List ℕ := [3037,3041,3049,3061,3067,3079,3083,3089,3109,3119,3121,3137,3163,3167,3169,3181]
-set_option maxRecDepth 3000 in
 private theorem okrr3031_3182 : (List.range' 3031 151).filter (primeBit WheelTableA94.fast) = rr3031_3182 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr3031_3182 : (rr3031_3182.map term).sum = 45358 := by decide +kernel
 
 private def rr3182_3334 : List ℕ := [3187,3191,3203,3209,3217,3221,3229,3251,3253,3257,3259,3271,3299,3301,3307,3313,3319,3323,3329,3331]
-set_option maxRecDepth 3000 in
 private theorem okrr3182_3334 : (List.range' 3182 152).filter (primeBit WheelTableA94.fast) = rr3182_3334 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr3182_3334 : (rr3182_3334.map term).sum = 53543 := by decide +kernel
 
 private def rr3031_3334 : List ℕ := rr3031_3182 ++ rr3182_3334
-set_option maxRecDepth 3000 in
 private theorem okrr3031_3334 : (List.range' 3031 303).filter (primeBit WheelTableA94.fast) = rr3031_3334 := merge_filter (primeBit WheelTableA94.fast) 3031 151 152 rr3031_3182 rr3182_3334 okrr3031_3182 okrr3182_3334
-set_option maxRecDepth 3000 in
 private theorem vrr3031_3334 : (rr3031_3334.map term).sum = 98901 := by rw [rr3031_3334,List.map_append,List.sum_append,vrr3031_3182,vrr3182_3334]
 
 private def rr3334_3485 : List ℕ := [3343,3347,3359,3361,3371,3373,3389,3391,3407,3413,3433,3449,3457,3461,3463,3467,3469]
-set_option maxRecDepth 3000 in
 private theorem okrr3334_3485 : (List.range' 3334 151).filter (primeBit WheelTableA94.fast) = rr3334_3485 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr3334_3485 : (rr3334_3485.map term).sum = 43148 := by decide +kernel
 
 private def rr3485_3637 : List ℕ := [3491,3499,3511,3517,3527,3529,3533,3539,3541,3547,3557,3559,3571,3581,3583,3593,3607,3613,3617,3623,3631]
-set_option maxRecDepth 3000 in
 private theorem okrr3485_3637 : (List.range' 3485 152).filter (primeBit WheelTableA94.fast) = rr3485_3637 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr3485_3637 : (rr3485_3637.map term).sum = 50503 := by decide +kernel
 
 private def rr3334_3637 : List ℕ := rr3334_3485 ++ rr3485_3637
-set_option maxRecDepth 3000 in
 private theorem okrr3334_3637 : (List.range' 3334 303).filter (primeBit WheelTableA94.fast) = rr3334_3637 := merge_filter (primeBit WheelTableA94.fast) 3334 151 152 rr3334_3485 rr3485_3637 okrr3334_3485 okrr3485_3637
-set_option maxRecDepth 3000 in
 private theorem vrr3334_3637 : (rr3334_3637.map term).sum = 93651 := by rw [rr3334_3637,List.map_append,List.sum_append,vrr3334_3485,vrr3485_3637]
 
 private def rr3031_3637 : List ℕ := rr3031_3334 ++ rr3334_3637
-set_option maxRecDepth 3000 in
 private theorem okrr3031_3637 : (List.range' 3031 606).filter (primeBit WheelTableA94.fast) = rr3031_3637 := merge_filter (primeBit WheelTableA94.fast) 3031 303 303 rr3031_3334 rr3334_3637 okrr3031_3334 okrr3334_3637
-set_option maxRecDepth 3000 in
 private theorem vrr3031_3637 : (rr3031_3637.map term).sum = 192552 := by rw [rr3031_3637,List.map_append,List.sum_append,vrr3031_3334,vrr3334_3637]
 
 private def rr2425_3637 : List ℕ := rr2425_3031 ++ rr3031_3637
-set_option maxRecDepth 3000 in
 private theorem okrr2425_3637 : (List.range' 2425 1212).filter (primeBit WheelTableA94.fast) = rr2425_3637 := merge_filter (primeBit WheelTableA94.fast) 2425 606 606 rr2425_3031 rr3031_3637 okrr2425_3031 okrr3031_3637
-set_option maxRecDepth 3000 in
 private theorem vrr2425_3637 : (rr2425_3637.map term).sum = 435945 := by rw [rr2425_3637,List.map_append,List.sum_append,vrr2425_3031,vrr3031_3637]
 
 private def rr3637_3788 : List ℕ := [3637,3643,3659,3671,3673,3677,3691,3697,3701,3709,3719,3727,3733,3739,3761,3767,3769,3779]
-set_option maxRecDepth 3000 in
 private theorem okrr3637_3788 : (List.range' 3637 151).filter (primeBit WheelTableA94.fast) = rr3637_3788 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr3637_3788 : (rr3637_3788.map term).sum = 41057 := by decide +kernel
 
 private def rr3788_3940 : List ℕ := [3793,3797,3803,3821,3823,3833,3847,3851,3853,3863,3877,3881,3889,3907,3911,3917,3919,3923,3929,3931]
-set_option maxRecDepth 3000 in
 private theorem okrr3788_3940 : (List.range' 3788 152).filter (primeBit WheelTableA94.fast) = rr3788_3940 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr3788_3940 : (rr3788_3940.map term).sum = 43300 := by decide +kernel
 
 private def rr3637_3940 : List ℕ := rr3637_3788 ++ rr3788_3940
-set_option maxRecDepth 3000 in
 private theorem okrr3637_3940 : (List.range' 3637 303).filter (primeBit WheelTableA94.fast) = rr3637_3940 := merge_filter (primeBit WheelTableA94.fast) 3637 151 152 rr3637_3788 rr3788_3940 okrr3637_3788 okrr3788_3940
-set_option maxRecDepth 3000 in
 private theorem vrr3637_3940 : (rr3637_3940.map term).sum = 84357 := by rw [rr3637_3940,List.map_append,List.sum_append,vrr3637_3788,vrr3788_3940]
 
 private def rr3940_4091 : List ℕ := [3943,3947,3967,3989,4001,4003,4007,4013,4019,4021,4027,4049,4051,4057,4073,4079]
-set_option maxRecDepth 3000 in
 private theorem okrr3940_4091 : (List.range' 3940 151).filter (primeBit WheelTableA94.fast) = rr3940_4091 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr3940_4091 : (rr3940_4091.map term).sum = 32900 := by decide +kernel
 
 private def rr4091_4243 : List ℕ := [4091,4093,4099,4111,4127,4129,4133,4139,4153,4157,4159,4177,4201,4211,4217,4219,4229,4231,4241]
-set_option maxRecDepth 3000 in
 private theorem okrr4091_4243 : (List.range' 4091 152).filter (primeBit WheelTableA94.fast) = rr4091_4243 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr4091_4243 : (rr4091_4243.map term).sum = 37143 := by decide +kernel
 
 private def rr3940_4243 : List ℕ := rr3940_4091 ++ rr4091_4243
-set_option maxRecDepth 3000 in
 private theorem okrr3940_4243 : (List.range' 3940 303).filter (primeBit WheelTableA94.fast) = rr3940_4243 := merge_filter (primeBit WheelTableA94.fast) 3940 151 152 rr3940_4091 rr4091_4243 okrr3940_4091 okrr4091_4243
-set_option maxRecDepth 3000 in
 private theorem vrr3940_4243 : (rr3940_4243.map term).sum = 70043 := by rw [rr3940_4243,List.map_append,List.sum_append,vrr3940_4091,vrr4091_4243]
 
 private def rr3637_4243 : List ℕ := rr3637_3940 ++ rr3940_4243
-set_option maxRecDepth 3000 in
 private theorem okrr3637_4243 : (List.range' 3637 606).filter (primeBit WheelTableA94.fast) = rr3637_4243 := merge_filter (primeBit WheelTableA94.fast) 3637 303 303 rr3637_3940 rr3940_4243 okrr3637_3940 okrr3940_4243
-set_option maxRecDepth 3000 in
 private theorem vrr3637_4243 : (rr3637_4243.map term).sum = 154400 := by rw [rr3637_4243,List.map_append,List.sum_append,vrr3637_3940,vrr3940_4243]
 
 private def rr4243_4394 : List ℕ := [4243,4253,4259,4261,4271,4273,4283,4289,4297,4327,4337,4339,4349,4357,4363,4373,4391]
-set_option maxRecDepth 3000 in
 private theorem okrr4243_4394 : (List.range' 4243 151).filter (primeBit WheelTableA94.fast) = rr4243_4394 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr4243_4394 : (rr4243_4394.map term).sum = 31610 := by decide +kernel
 
 private def rr4394_4546 : List ℕ := [4397,4409,4421,4423,4441,4447,4451,4457,4463,4481,4483,4493,4507,4513,4517,4519,4523]
-set_option maxRecDepth 3000 in
 private theorem okrr4394_4546 : (List.range' 4394 152).filter (primeBit WheelTableA94.fast) = rr4394_4546 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr4394_4546 : (rr4394_4546.map term).sum = 29946 := by decide +kernel
 
 private def rr4243_4546 : List ℕ := rr4243_4394 ++ rr4394_4546
-set_option maxRecDepth 3000 in
 private theorem okrr4243_4546 : (List.range' 4243 303).filter (primeBit WheelTableA94.fast) = rr4243_4546 := merge_filter (primeBit WheelTableA94.fast) 4243 151 152 rr4243_4394 rr4394_4546 okrr4243_4394 okrr4394_4546
-set_option maxRecDepth 3000 in
 private theorem vrr4243_4546 : (rr4243_4546.map term).sum = 61556 := by rw [rr4243_4546,List.map_append,List.sum_append,vrr4243_4394,vrr4394_4546]
 
 private def rr4546_4698 : List ℕ := [4547,4549,4561,4567,4583,4591,4597,4603,4621,4637,4639,4643,4649,4651,4657,4663,4673,4679,4691]
-set_option maxRecDepth 3000 in
 private theorem okrr4546_4698 : (List.range' 4546 152).filter (primeBit WheelTableA94.fast) = rr4546_4698 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr4546_4698 : (rr4546_4698.map term).sum = 31831 := by decide +kernel
 
 private def rr4698_4850 : List ℕ := [4703,4721,4723,4729,4733,4751,4759,4783,4787,4789,4793,4799,4801,4813,4817,4831]
-set_option maxRecDepth 3000 in
 private theorem okrr4698_4850 : (List.range' 4698 152).filter (primeBit WheelTableA94.fast) = rr4698_4850 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr4698_4850 : (rr4698_4850.map term).sum = 25469 := by decide +kernel
 
 private def rr4546_4850 : List ℕ := rr4546_4698 ++ rr4698_4850
-set_option maxRecDepth 3000 in
 private theorem okrr4546_4850 : (List.range' 4546 304).filter (primeBit WheelTableA94.fast) = rr4546_4850 := merge_filter (primeBit WheelTableA94.fast) 4546 152 152 rr4546_4698 rr4698_4850 okrr4546_4698 okrr4698_4850
-set_option maxRecDepth 3000 in
 private theorem vrr4546_4850 : (rr4546_4850.map term).sum = 57300 := by rw [rr4546_4850,List.map_append,List.sum_append,vrr4546_4698,vrr4698_4850]
 
 private def rr4243_4850 : List ℕ := rr4243_4546 ++ rr4546_4850
-set_option maxRecDepth 3000 in
 private theorem okrr4243_4850 : (List.range' 4243 607).filter (primeBit WheelTableA94.fast) = rr4243_4850 := merge_filter (primeBit WheelTableA94.fast) 4243 303 304 rr4243_4546 rr4546_4850 okrr4243_4546 okrr4546_4850
-set_option maxRecDepth 3000 in
 private theorem vrr4243_4850 : (rr4243_4850.map term).sum = 118856 := by rw [rr4243_4850,List.map_append,List.sum_append,vrr4243_4546,vrr4546_4850]
 
 private def rr3637_4850 : List ℕ := rr3637_4243 ++ rr4243_4850
-set_option maxRecDepth 3000 in
 private theorem okrr3637_4850 : (List.range' 3637 1213).filter (primeBit WheelTableA94.fast) = rr3637_4850 := merge_filter (primeBit WheelTableA94.fast) 3637 606 607 rr3637_4243 rr4243_4850 okrr3637_4243 okrr4243_4850
-set_option maxRecDepth 3000 in
 private theorem vrr3637_4850 : (rr3637_4850.map term).sum = 273256 := by rw [rr3637_4850,List.map_append,List.sum_append,vrr3637_4243,vrr4243_4850]
 
 private def rr2425_4850 : List ℕ := rr2425_3637 ++ rr3637_4850
-set_option maxRecDepth 3000 in
 private theorem okrr2425_4850 : (List.range' 2425 2425).filter (primeBit WheelTableA94.fast) = rr2425_4850 := merge_filter (primeBit WheelTableA94.fast) 2425 1212 1213 rr2425_3637 rr3637_4850 okrr2425_3637 okrr3637_4850
-set_option maxRecDepth 3000 in
 private theorem vrr2425_4850 : (rr2425_4850.map term).sum = 709201 := by rw [rr2425_4850,List.map_append,List.sum_append,vrr2425_3637,vrr3637_4850]
 
 private def rr0_4850 : List ℕ := rr0_2425 ++ rr2425_4850
-set_option maxRecDepth 3000 in
 private theorem okrr0_4850 : (List.range' 0 4850).filter (primeBit WheelTableA94.fast) = rr0_4850 := merge_filter (primeBit WheelTableA94.fast) 0 2425 2425 rr0_2425 rr2425_4850 okrr0_2425 okrr2425_4850
-set_option maxRecDepth 3000 in
 private theorem vrr0_4850 : (rr0_4850.map term).sum = 2819470 := by rw [rr0_4850,List.map_append,List.sum_append,vrr0_2425,vrr2425_4850]
 
 private def rr4850_5001 : List ℕ := [4861,4871,4877,4889,4903,4909,4919,4931,4933,4937,4943,4951,4957,4967,4969,4973,4987,4993,4999]
-set_option maxRecDepth 3000 in
 private theorem okrr4850_5001 : (List.range' 4850 151).filter (primeBit WheelTableA94.fast) = rr4850_5001 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr4850_5001 : (rr4850_5001.map term).sum = 28626 := by decide +kernel
 
 private def rr5001_5153 : List ℕ := [5003,5009,5011,5021,5023,5039,5051,5059,5077,5081,5087,5099,5101,5107,5113,5119,5147]
-set_option maxRecDepth 3000 in
 private theorem okrr5001_5153 : (List.range' 5001 152).filter (primeBit WheelTableA94.fast) = rr5001_5153 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr5001_5153 : (rr5001_5153.map term).sum = 24589 := by decide +kernel
 
 private def rr4850_5153 : List ℕ := rr4850_5001 ++ rr5001_5153
-set_option maxRecDepth 3000 in
 private theorem okrr4850_5153 : (List.range' 4850 303).filter (primeBit WheelTableA94.fast) = rr4850_5153 := merge_filter (primeBit WheelTableA94.fast) 4850 151 152 rr4850_5001 rr5001_5153 okrr4850_5001 okrr5001_5153
-set_option maxRecDepth 3000 in
 private theorem vrr4850_5153 : (rr4850_5153.map term).sum = 53215 := by rw [rr4850_5153,List.map_append,List.sum_append,vrr4850_5001,vrr5001_5153]
 
 private def rr5153_5304 : List ℕ := [5153,5167,5171,5179,5189,5197,5209,5227,5231,5233,5237,5261,5273,5279,5281,5297,5303]
-set_option maxRecDepth 3000 in
 private theorem okrr5153_5304 : (List.range' 5153 151).filter (primeBit WheelTableA94.fast) = rr5153_5304 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr5153_5304 : (rr5153_5304.map term).sum = 23270 := by decide +kernel
 
 private def rr5304_5456 : List ℕ := [5309,5323,5333,5347,5351,5381,5387,5393,5399,5407,5413,5417,5419,5431,5437,5441,5443,5449]
-set_option maxRecDepth 3000 in
 private theorem okrr5304_5456 : (List.range' 5304 152).filter (primeBit WheelTableA94.fast) = rr5304_5456 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr5304_5456 : (rr5304_5456.map term).sum = 23285 := by decide +kernel
 
 private def rr5153_5456 : List ℕ := rr5153_5304 ++ rr5304_5456
-set_option maxRecDepth 3000 in
 private theorem okrr5153_5456 : (List.range' 5153 303).filter (primeBit WheelTableA94.fast) = rr5153_5456 := merge_filter (primeBit WheelTableA94.fast) 5153 151 152 rr5153_5304 rr5304_5456 okrr5153_5304 okrr5304_5456
-set_option maxRecDepth 3000 in
 private theorem vrr5153_5456 : (rr5153_5456.map term).sum = 46555 := by rw [rr5153_5456,List.map_append,List.sum_append,vrr5153_5304,vrr5304_5456]
 
 private def rr4850_5456 : List ℕ := rr4850_5153 ++ rr5153_5456
-set_option maxRecDepth 3000 in
 private theorem okrr4850_5456 : (List.range' 4850 606).filter (primeBit WheelTableA94.fast) = rr4850_5456 := merge_filter (primeBit WheelTableA94.fast) 4850 303 303 rr4850_5153 rr5153_5456 okrr4850_5153 okrr5153_5456
-set_option maxRecDepth 3000 in
 private theorem vrr4850_5456 : (rr4850_5456.map term).sum = 99770 := by rw [rr4850_5456,List.map_append,List.sum_append,vrr4850_5153,vrr5153_5456]
 
 private def rr5456_5607 : List ℕ := [5471,5477,5479,5483,5501,5503,5507,5519,5521,5527,5531,5557,5563,5569,5573,5581,5591]
-set_option maxRecDepth 3000 in
 private theorem okrr5456_5607 : (List.range' 5456 151).filter (primeBit WheelTableA94.fast) = rr5456_5607 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr5456_5607 : (rr5456_5607.map term).sum = 20964 := by decide +kernel
 
 private def rr5607_5759 : List ℕ := [5623,5639,5641,5647,5651,5653,5657,5659,5669,5683,5689,5693,5701,5711,5717,5737,5741,5743,5749]
-set_option maxRecDepth 3000 in
 private theorem okrr5607_5759 : (List.range' 5607 152).filter (primeBit WheelTableA94.fast) = rr5607_5759 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr5607_5759 : (rr5607_5759.map term).sum = 22209 := by decide +kernel
 
 private def rr5456_5759 : List ℕ := rr5456_5607 ++ rr5607_5759
-set_option maxRecDepth 3000 in
 private theorem okrr5456_5759 : (List.range' 5456 303).filter (primeBit WheelTableA94.fast) = rr5456_5759 := merge_filter (primeBit WheelTableA94.fast) 5456 151 152 rr5456_5607 rr5607_5759 okrr5456_5607 okrr5607_5759
-set_option maxRecDepth 3000 in
 private theorem vrr5456_5759 : (rr5456_5759.map term).sum = 43173 := by rw [rr5456_5759,List.map_append,List.sum_append,vrr5456_5607,vrr5607_5759]
 
 private def rr5759_5910 : List ℕ := [5779,5783,5791,5801,5807,5813,5821,5827,5839,5843,5849,5851,5857,5861,5867,5869,5879,5881,5897,5903]
-set_option maxRecDepth 3000 in
 private theorem okrr5759_5910 : (List.range' 5759 151).filter (primeBit WheelTableA94.fast) = rr5759_5910 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr5759_5910 : (rr5759_5910.map term).sum = 22138 := by decide +kernel
 
 private def rr5910_6062 : List ℕ := [5923,5927,5939,5953,5981,5987,6007,6011,6029,6037,6043,6047,6053]
-set_option maxRecDepth 3000 in
 private theorem okrr5910_6062 : (List.range' 5910 152).filter (primeBit WheelTableA94.fast) = rr5910_6062 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr5910_6062 : (rr5910_6062.map term).sum = 13607 := by decide +kernel
 
 private def rr5759_6062 : List ℕ := rr5759_5910 ++ rr5910_6062
-set_option maxRecDepth 3000 in
 private theorem okrr5759_6062 : (List.range' 5759 303).filter (primeBit WheelTableA94.fast) = rr5759_6062 := merge_filter (primeBit WheelTableA94.fast) 5759 151 152 rr5759_5910 rr5910_6062 okrr5759_5910 okrr5910_6062
-set_option maxRecDepth 3000 in
 private theorem vrr5759_6062 : (rr5759_6062.map term).sum = 35745 := by rw [rr5759_6062,List.map_append,List.sum_append,vrr5759_5910,vrr5910_6062]
 
 private def rr5456_6062 : List ℕ := rr5456_5759 ++ rr5759_6062
-set_option maxRecDepth 3000 in
 private theorem okrr5456_6062 : (List.range' 5456 606).filter (primeBit WheelTableA94.fast) = rr5456_6062 := merge_filter (primeBit WheelTableA94.fast) 5456 303 303 rr5456_5759 rr5759_6062 okrr5456_5759 okrr5759_6062
-set_option maxRecDepth 3000 in
 private theorem vrr5456_6062 : (rr5456_6062.map term).sum = 78918 := by rw [rr5456_6062,List.map_append,List.sum_append,vrr5456_5759,vrr5759_6062]
 
 private def rr4850_6062 : List ℕ := rr4850_5456 ++ rr5456_6062
-set_option maxRecDepth 3000 in
 private theorem okrr4850_6062 : (List.range' 4850 1212).filter (primeBit WheelTableA94.fast) = rr4850_6062 := merge_filter (primeBit WheelTableA94.fast) 4850 606 606 rr4850_5456 rr5456_6062 okrr4850_5456 okrr5456_6062
-set_option maxRecDepth 3000 in
 private theorem vrr4850_6062 : (rr4850_6062.map term).sum = 178688 := by rw [rr4850_6062,List.map_append,List.sum_append,vrr4850_5456,vrr5456_6062]
 
 private def rr6062_6213 : List ℕ := [6067,6073,6079,6089,6091,6101,6113,6121,6131,6133,6143,6151,6163,6173,6197,6199,6203,6211]
-set_option maxRecDepth 3000 in
 private theorem okrr6062_6213 : (List.range' 6062 151).filter (primeBit WheelTableA94.fast) = rr6062_6213 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr6062_6213 : (rr6062_6213.map term).sum = 17860 := by decide +kernel
 
 private def rr6213_6365 : List ℕ := [6217,6221,6229,6247,6257,6263,6269,6271,6277,6287,6299,6301,6311,6317,6323,6329,6337,6343,6353,6359,6361]
-set_option maxRecDepth 3000 in
 private theorem okrr6213_6365 : (List.range' 6213 152).filter (primeBit WheelTableA94.fast) = rr6213_6365 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr6213_6365 : (rr6213_6365.map term).sum = 19551 := by decide +kernel
 
 private def rr6062_6365 : List ℕ := rr6062_6213 ++ rr6213_6365
-set_option maxRecDepth 3000 in
 private theorem okrr6062_6365 : (List.range' 6062 303).filter (primeBit WheelTableA94.fast) = rr6062_6365 := merge_filter (primeBit WheelTableA94.fast) 6062 151 152 rr6062_6213 rr6213_6365 okrr6062_6213 okrr6213_6365
-set_option maxRecDepth 3000 in
 private theorem vrr6062_6365 : (rr6062_6365.map term).sum = 37411 := by rw [rr6062_6365,List.map_append,List.sum_append,vrr6062_6213,vrr6213_6365]
 
 private def rr6365_6516 : List ℕ := [6367,6373,6379,6389,6397,6421,6427,6449,6451,6469,6473,6481,6491]
-set_option maxRecDepth 3000 in
 private theorem okrr6365_6516 : (List.range' 6365 151).filter (primeBit WheelTableA94.fast) = rr6365_6516 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr6365_6516 : (rr6365_6516.map term).sum = 11422 := by decide +kernel
 
 private def rr6516_6668 : List ℕ := [6521,6529,6547,6551,6553,6563,6569,6571,6577,6581,6599,6607,6619,6637,6653,6659,6661]
-set_option maxRecDepth 3000 in
 private theorem okrr6516_6668 : (List.range' 6516 152).filter (primeBit WheelTableA94.fast) = rr6516_6668 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr6516_6668 : (rr6516_6668.map term).sum = 14047 := by decide +kernel
 
 private def rr6365_6668 : List ℕ := rr6365_6516 ++ rr6516_6668
-set_option maxRecDepth 3000 in
 private theorem okrr6365_6668 : (List.range' 6365 303).filter (primeBit WheelTableA94.fast) = rr6365_6668 := merge_filter (primeBit WheelTableA94.fast) 6365 151 152 rr6365_6516 rr6516_6668 okrr6365_6516 okrr6516_6668
-set_option maxRecDepth 3000 in
 private theorem vrr6365_6668 : (rr6365_6668.map term).sum = 25469 := by rw [rr6365_6668,List.map_append,List.sum_append,vrr6365_6516,vrr6516_6668]
 
 private def rr6062_6668 : List ℕ := rr6062_6365 ++ rr6365_6668
-set_option maxRecDepth 3000 in
 private theorem okrr6062_6668 : (List.range' 6062 606).filter (primeBit WheelTableA94.fast) = rr6062_6668 := merge_filter (primeBit WheelTableA94.fast) 6062 303 303 rr6062_6365 rr6365_6668 okrr6062_6365 okrr6365_6668
-set_option maxRecDepth 3000 in
 private theorem vrr6062_6668 : (rr6062_6668.map term).sum = 62880 := by rw [rr6062_6668,List.map_append,List.sum_append,vrr6062_6365,vrr6365_6668]
 
 private def rr6668_6819 : List ℕ := [6673,6679,6689,6691,6701,6703,6709,6719,6733,6737,6761,6763,6779,6781,6791,6793,6803]
-set_option maxRecDepth 3000 in
 private theorem okrr6668_6819 : (List.range' 6668 151).filter (primeBit WheelTableA94.fast) = rr6668_6819 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr6668_6819 : (rr6668_6819.map term).sum = 13289 := by decide +kernel
 
 private def rr6819_6971 : List ℕ := [6823,6827,6829,6833,6841,6857,6863,6869,6871,6883,6899,6907,6911,6917,6947,6949,6959,6961,6967]
-set_option maxRecDepth 3000 in
 private theorem okrr6819_6971 : (List.range' 6819 152).filter (primeBit WheelTableA94.fast) = rr6819_6971 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr6819_6971 : (rr6819_6971.map term).sum = 13874 := by decide +kernel
 
 private def rr6668_6971 : List ℕ := rr6668_6819 ++ rr6819_6971
-set_option maxRecDepth 3000 in
 private theorem okrr6668_6971 : (List.range' 6668 303).filter (primeBit WheelTableA94.fast) = rr6668_6971 := merge_filter (primeBit WheelTableA94.fast) 6668 151 152 rr6668_6819 rr6819_6971 okrr6668_6819 okrr6819_6971
-set_option maxRecDepth 3000 in
 private theorem vrr6668_6971 : (rr6668_6971.map term).sum = 27163 := by rw [rr6668_6971,List.map_append,List.sum_append,vrr6668_6819,vrr6819_6971]
 
 private def rr6971_7123 : List ℕ := [6971,6977,6983,6991,6997,7001,7013,7019,7027,7039,7043,7057,7069,7079,7103,7109,7121]
-set_option maxRecDepth 3000 in
 private theorem okrr6971_7123 : (List.range' 6971 152).filter (primeBit WheelTableA94.fast) = rr6971_7123 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr6971_7123 : (rr6971_7123.map term).sum = 11616 := by decide +kernel
 
 private def rr7123_7275 : List ℕ := [7127,7129,7151,7159,7177,7187,7193,7207,7211,7213,7219,7229,7237,7243,7247,7253]
-set_option maxRecDepth 3000 in
 private theorem okrr7123_7275 : (List.range' 7123 152).filter (primeBit WheelTableA94.fast) = rr7123_7275 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr7123_7275 : (rr7123_7275.map term).sum = 10176 := by decide +kernel
 
 private def rr6971_7275 : List ℕ := rr6971_7123 ++ rr7123_7275
-set_option maxRecDepth 3000 in
 private theorem okrr6971_7275 : (List.range' 6971 304).filter (primeBit WheelTableA94.fast) = rr6971_7275 := merge_filter (primeBit WheelTableA94.fast) 6971 152 152 rr6971_7123 rr7123_7275 okrr6971_7123 okrr7123_7275
-set_option maxRecDepth 3000 in
 private theorem vrr6971_7275 : (rr6971_7275.map term).sum = 21792 := by rw [rr6971_7275,List.map_append,List.sum_append,vrr6971_7123,vrr7123_7275]
 
 private def rr6668_7275 : List ℕ := rr6668_6971 ++ rr6971_7275
-set_option maxRecDepth 3000 in
 private theorem okrr6668_7275 : (List.range' 6668 607).filter (primeBit WheelTableA94.fast) = rr6668_7275 := merge_filter (primeBit WheelTableA94.fast) 6668 303 304 rr6668_6971 rr6971_7275 okrr6668_6971 okrr6971_7275
-set_option maxRecDepth 3000 in
 private theorem vrr6668_7275 : (rr6668_7275.map term).sum = 48955 := by rw [rr6668_7275,List.map_append,List.sum_append,vrr6668_6971,vrr6971_7275]
 
 private def rr6062_7275 : List ℕ := rr6062_6668 ++ rr6668_7275
-set_option maxRecDepth 3000 in
 private theorem okrr6062_7275 : (List.range' 6062 1213).filter (primeBit WheelTableA94.fast) = rr6062_7275 := merge_filter (primeBit WheelTableA94.fast) 6062 606 607 rr6062_6668 rr6668_7275 okrr6062_6668 okrr6668_7275
-set_option maxRecDepth 3000 in
 private theorem vrr6062_7275 : (rr6062_7275.map term).sum = 111835 := by rw [rr6062_7275,List.map_append,List.sum_append,vrr6062_6668,vrr6668_7275]
 
 private def rr4850_7275 : List ℕ := rr4850_6062 ++ rr6062_7275
-set_option maxRecDepth 3000 in
 private theorem okrr4850_7275 : (List.range' 4850 2425).filter (primeBit WheelTableA94.fast) = rr4850_7275 := merge_filter (primeBit WheelTableA94.fast) 4850 1212 1213 rr4850_6062 rr6062_7275 okrr4850_6062 okrr6062_7275
-set_option maxRecDepth 3000 in
 private theorem vrr4850_7275 : (rr4850_7275.map term).sum = 290523 := by rw [rr4850_7275,List.map_append,List.sum_append,vrr4850_6062,vrr6062_7275]
 
 private def rr7275_7426 : List ℕ := [7283,7297,7307,7309,7321,7331,7333,7349,7351,7369,7393,7411,7417]
-set_option maxRecDepth 3000 in
 private theorem okrr7275_7426 : (List.range' 7275 151).filter (primeBit WheelTableA94.fast) = rr7275_7426 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr7275_7426 : (rr7275_7426.map term).sum = 7708 := by decide +kernel
 
 private def rr7426_7578 : List ℕ := [7433,7451,7457,7459,7477,7481,7487,7489,7499,7507,7517,7523,7529,7537,7541,7547,7549,7559,7561,7573,7577]
-set_option maxRecDepth 3000 in
 private theorem okrr7426_7578 : (List.range' 7426 152).filter (primeBit WheelTableA94.fast) = rr7426_7578 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr7426_7578 : (rr7426_7578.map term).sum = 11425 := by decide +kernel
 
 private def rr7275_7578 : List ℕ := rr7275_7426 ++ rr7426_7578
-set_option maxRecDepth 3000 in
 private theorem okrr7275_7578 : (List.range' 7275 303).filter (primeBit WheelTableA94.fast) = rr7275_7578 := merge_filter (primeBit WheelTableA94.fast) 7275 151 152 rr7275_7426 rr7426_7578 okrr7275_7426 okrr7426_7578
-set_option maxRecDepth 3000 in
 private theorem vrr7275_7578 : (rr7275_7578.map term).sum = 19133 := by rw [rr7275_7578,List.map_append,List.sum_append,vrr7275_7426,vrr7426_7578]
 
 private def rr7578_7729 : List ℕ := [7583,7589,7591,7603,7607,7621,7639,7643,7649,7669,7673,7681,7687,7691,7699,7703,7717,7723,7727]
-set_option maxRecDepth 3000 in
 private theorem okrr7578_7729 : (List.range' 7578 151).filter (primeBit WheelTableA94.fast) = rr7578_7729 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr7578_7729 : (rr7578_7729.map term).sum = 9434 := by decide +kernel
 
 private def rr7729_7881 : List ℕ := [7741,7753,7757,7759,7789,7793,7817,7823,7829,7841,7853,7867,7873,7877,7879]
-set_option maxRecDepth 3000 in
 private theorem okrr7729_7881 : (List.range' 7729 152).filter (primeBit WheelTableA94.fast) = rr7729_7881 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr7729_7881 : (rr7729_7881.map term).sum = 6806 := by decide +kernel
 
 private def rr7578_7881 : List ℕ := rr7578_7729 ++ rr7729_7881
-set_option maxRecDepth 3000 in
 private theorem okrr7578_7881 : (List.range' 7578 303).filter (primeBit WheelTableA94.fast) = rr7578_7881 := merge_filter (primeBit WheelTableA94.fast) 7578 151 152 rr7578_7729 rr7729_7881 okrr7578_7729 okrr7729_7881
-set_option maxRecDepth 3000 in
 private theorem vrr7578_7881 : (rr7578_7881.map term).sum = 16240 := by rw [rr7578_7881,List.map_append,List.sum_append,vrr7578_7729,vrr7729_7881]
 
 private def rr7275_7881 : List ℕ := rr7275_7578 ++ rr7578_7881
-set_option maxRecDepth 3000 in
 private theorem okrr7275_7881 : (List.range' 7275 606).filter (primeBit WheelTableA94.fast) = rr7275_7881 := merge_filter (primeBit WheelTableA94.fast) 7275 303 303 rr7275_7578 rr7578_7881 okrr7275_7578 okrr7578_7881
-set_option maxRecDepth 3000 in
 private theorem vrr7275_7881 : (rr7275_7881.map term).sum = 35373 := by rw [rr7275_7881,List.map_append,List.sum_append,vrr7275_7578,vrr7578_7881]
 
 private def rr7881_8032 : List ℕ := [7883,7901,7907,7919,7927,7933,7937,7949,7951,7963,7993,8009,8011,8017]
-set_option maxRecDepth 3000 in
 private theorem okrr7881_8032 : (List.range' 7881 151).filter (primeBit WheelTableA94.fast) = rr7881_8032 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr7881_8032 : (rr7881_8032.map term).sum = 5825 := by decide +kernel
 
 private def rr8032_8184 : List ℕ := [8039,8053,8059,8069,8081,8087,8089,8093,8101,8111,8117,8123,8147,8161,8167,8171,8179]
-set_option maxRecDepth 3000 in
 private theorem okrr8032_8184 : (List.range' 8032 152).filter (primeBit WheelTableA94.fast) = rr8032_8184 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr8032_8184 : (rr8032_8184.map term).sum = 6419 := by decide +kernel
 
 private def rr7881_8184 : List ℕ := rr7881_8032 ++ rr8032_8184
-set_option maxRecDepth 3000 in
 private theorem okrr7881_8184 : (List.range' 7881 303).filter (primeBit WheelTableA94.fast) = rr7881_8184 := merge_filter (primeBit WheelTableA94.fast) 7881 151 152 rr7881_8032 rr8032_8184 okrr7881_8032 okrr8032_8184
-set_option maxRecDepth 3000 in
 private theorem vrr7881_8184 : (rr7881_8184.map term).sum = 12244 := by rw [rr7881_8184,List.map_append,List.sum_append,vrr7881_8032,vrr8032_8184]
 
 private def rr8184_8335 : List ℕ := [8191,8209,8219,8221,8231,8233,8237,8243,8263,8269,8273,8287,8291,8293,8297,8311,8317,8329]
-set_option maxRecDepth 3000 in
 private theorem okrr8184_8335 : (List.range' 8184 151).filter (primeBit WheelTableA94.fast) = rr8184_8335 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr8184_8335 : (rr8184_8335.map term).sum = 6099 := by decide +kernel
 
 private def rr8335_8487 : List ℕ := [8353,8363,8369,8377,8387,8389,8419,8423,8429,8431,8443,8447,8461,8467]
-set_option maxRecDepth 3000 in
 private theorem okrr8335_8487 : (List.range' 8335 152).filter (primeBit WheelTableA94.fast) = rr8335_8487 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr8335_8487 : (rr8335_8487.map term).sum = 4229 := by decide +kernel
 
 private def rr8184_8487 : List ℕ := rr8184_8335 ++ rr8335_8487
-set_option maxRecDepth 3000 in
 private theorem okrr8184_8487 : (List.range' 8184 303).filter (primeBit WheelTableA94.fast) = rr8184_8487 := merge_filter (primeBit WheelTableA94.fast) 8184 151 152 rr8184_8335 rr8335_8487 okrr8184_8335 okrr8335_8487
-set_option maxRecDepth 3000 in
 private theorem vrr8184_8487 : (rr8184_8487.map term).sum = 10328 := by rw [rr8184_8487,List.map_append,List.sum_append,vrr8184_8335,vrr8335_8487]
 
 private def rr7881_8487 : List ℕ := rr7881_8184 ++ rr8184_8487
-set_option maxRecDepth 3000 in
 private theorem okrr7881_8487 : (List.range' 7881 606).filter (primeBit WheelTableA94.fast) = rr7881_8487 := merge_filter (primeBit WheelTableA94.fast) 7881 303 303 rr7881_8184 rr8184_8487 okrr7881_8184 okrr8184_8487
-set_option maxRecDepth 3000 in
 private theorem vrr7881_8487 : (rr7881_8487.map term).sum = 22572 := by rw [rr7881_8487,List.map_append,List.sum_append,vrr7881_8184,vrr8184_8487]
 
 private def rr7275_8487 : List ℕ := rr7275_7881 ++ rr7881_8487
-set_option maxRecDepth 3000 in
 private theorem okrr7275_8487 : (List.range' 7275 1212).filter (primeBit WheelTableA94.fast) = rr7275_8487 := merge_filter (primeBit WheelTableA94.fast) 7275 606 606 rr7275_7881 rr7881_8487 okrr7275_7881 okrr7881_8487
-set_option maxRecDepth 3000 in
 private theorem vrr7275_8487 : (rr7275_8487.map term).sum = 57945 := by rw [rr7275_8487,List.map_append,List.sum_append,vrr7275_7881,vrr7881_8487]
 
 private def rr8487_8638 : List ℕ := [8501,8513,8521,8527,8537,8539,8543,8563,8573,8581,8597,8599,8609,8623,8627,8629]
-set_option maxRecDepth 3000 in
 private theorem okrr8487_8638 : (List.range' 8487 151).filter (primeBit WheelTableA94.fast) = rr8487_8638 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr8487_8638 : (rr8487_8638.map term).sum = 4257 := by decide +kernel
 
 private def rr8638_8790 : List ℕ := [8641,8647,8663,8669,8677,8681,8689,8693,8699,8707,8713,8719,8731,8737,8741,8747,8753,8761,8779,8783]
-set_option maxRecDepth 3000 in
 private theorem okrr8638_8790 : (List.range' 8638 152).filter (primeBit WheelTableA94.fast) = rr8638_8790 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr8638_8790 : (rr8638_8790.map term).sum = 4593 := by decide +kernel
 
 private def rr8487_8790 : List ℕ := rr8487_8638 ++ rr8638_8790
-set_option maxRecDepth 3000 in
 private theorem okrr8487_8790 : (List.range' 8487 303).filter (primeBit WheelTableA94.fast) = rr8487_8790 := merge_filter (primeBit WheelTableA94.fast) 8487 151 152 rr8487_8638 rr8638_8790 okrr8487_8638 okrr8638_8790
-set_option maxRecDepth 3000 in
 private theorem vrr8487_8790 : (rr8487_8790.map term).sum = 8850 := by rw [rr8487_8790,List.map_append,List.sum_append,vrr8487_8638,vrr8638_8790]
 
 private def rr8790_8941 : List ℕ := [8803,8807,8819,8821,8831,8837,8839,8849,8861,8863,8867,8887,8893,8923,8929,8933]
-set_option maxRecDepth 3000 in
 private theorem okrr8790_8941 : (List.range' 8790 151).filter (primeBit WheelTableA94.fast) = rr8790_8941 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr8790_8941 : (rr8790_8941.map term).sum = 3088 := by decide +kernel
 
 private def rr8941_9093 : List ℕ := [8941,8951,8963,8969,8971,8999,9001,9007,9011,9013,9029,9041,9043,9049,9059,9067,9091]
-set_option maxRecDepth 3000 in
 private theorem okrr8941_9093 : (List.range' 8941 152).filter (primeBit WheelTableA94.fast) = rr8941_9093 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr8941_9093 : (rr8941_9093.map term).sum = 2692 := by decide +kernel
 
 private def rr8790_9093 : List ℕ := rr8790_8941 ++ rr8941_9093
-set_option maxRecDepth 3000 in
 private theorem okrr8790_9093 : (List.range' 8790 303).filter (primeBit WheelTableA94.fast) = rr8790_9093 := merge_filter (primeBit WheelTableA94.fast) 8790 151 152 rr8790_8941 rr8941_9093 okrr8790_8941 okrr8941_9093
-set_option maxRecDepth 3000 in
 private theorem vrr8790_9093 : (rr8790_9093.map term).sum = 5780 := by rw [rr8790_9093,List.map_append,List.sum_append,vrr8790_8941,vrr8941_9093]
 
 private def rr8487_9093 : List ℕ := rr8487_8790 ++ rr8790_9093
-set_option maxRecDepth 3000 in
 private theorem okrr8487_9093 : (List.range' 8487 606).filter (primeBit WheelTableA94.fast) = rr8487_9093 := merge_filter (primeBit WheelTableA94.fast) 8487 303 303 rr8487_8790 rr8790_9093 okrr8487_8790 okrr8790_9093
-set_option maxRecDepth 3000 in
 private theorem vrr8487_9093 : (rr8487_9093.map term).sum = 14630 := by rw [rr8487_9093,List.map_append,List.sum_append,vrr8487_8790,vrr8790_9093]
 
 private def rr9093_9244 : List ℕ := [9103,9109,9127,9133,9137,9151,9157,9161,9173,9181,9187,9199,9203,9209,9221,9227,9239,9241]
-set_option maxRecDepth 3000 in
 private theorem okrr9093_9244 : (List.range' 9093 151).filter (primeBit WheelTableA94.fast) = rr9093_9244 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr9093_9244 : (rr9093_9244.map term).sum = 2181 := by decide +kernel
 
 private def rr9244_9396 : List ℕ := [9257,9277,9281,9283,9293,9311,9319,9323,9337,9341,9343,9349,9371,9377,9391]
-set_option maxRecDepth 3000 in
 private theorem okrr9244_9396 : (List.range' 9244 152).filter (primeBit WheelTableA94.fast) = rr9244_9396 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr9244_9396 : (rr9244_9396.map term).sum = 1281 := by decide +kernel
 
 private def rr9093_9396 : List ℕ := rr9093_9244 ++ rr9244_9396
-set_option maxRecDepth 3000 in
 private theorem okrr9093_9396 : (List.range' 9093 303).filter (primeBit WheelTableA94.fast) = rr9093_9396 := merge_filter (primeBit WheelTableA94.fast) 9093 151 152 rr9093_9244 rr9244_9396 okrr9093_9244 okrr9244_9396
-set_option maxRecDepth 3000 in
 private theorem vrr9093_9396 : (rr9093_9396.map term).sum = 3462 := by rw [rr9093_9396,List.map_append,List.sum_append,vrr9093_9244,vrr9244_9396]
 
 private def rr9396_9548 : List ℕ := [9397,9403,9413,9419,9421,9431,9433,9437,9439,9461,9463,9467,9473,9479,9491,9497,9511,9521,9533,9539,9547]
-set_option maxRecDepth 3000 in
 private theorem okrr9396_9548 : (List.range' 9396 152).filter (primeBit WheelTableA94.fast) = rr9396_9548 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr9396_9548 : (rr9396_9548.map term).sum = 1125 := by decide +kernel
 
 private def rr9548_9700 : List ℕ := [9551,9587,9601,9613,9619,9623,9629,9631,9643,9649,9661,9677,9679,9689,9697]
-set_option maxRecDepth 3000 in
 private theorem okrr9548_9700 : (List.range' 9548 152).filter (primeBit WheelTableA94.fast) = rr9548_9700 := by decide +kernel
-set_option maxRecDepth 3000 in
 private theorem vrr9548_9700 : (rr9548_9700.map term).sum = 222 := by decide +kernel
 
 private def rr9396_9700 : List ℕ := rr9396_9548 ++ rr9548_9700
-set_option maxRecDepth 3000 in
 private theorem okrr9396_9700 : (List.range' 9396 304).filter (primeBit WheelTableA94.fast) = rr9396_9700 := merge_filter (primeBit WheelTableA94.fast) 9396 152 152 rr9396_9548 rr9548_9700 okrr9396_9548 okrr9548_9700
-set_option maxRecDepth 3000 in
 private theorem vrr9396_9700 : (rr9396_9700.map term).sum = 1347 := by rw [rr9396_9700,List.map_append,List.sum_append,vrr9396_9548,vrr9548_9700]
 
 private def rr9093_9700 : List ℕ := rr9093_9396 ++ rr9396_9700
-set_option maxRecDepth 3000 in
 private theorem okrr9093_9700 : (List.range' 9093 607).filter (primeBit WheelTableA94.fast) = rr9093_9700 := merge_filter (primeBit WheelTableA94.fast) 9093 303 304 rr9093_9396 rr9396_9700 okrr9093_9396 okrr9396_9700
-set_option maxRecDepth 3000 in
 private theorem vrr9093_9700 : (rr9093_9700.map term).sum = 4809 := by rw [rr9093_9700,List.map_append,List.sum_append,vrr9093_9396,vrr9396_9700]
 
 private def rr8487_9700 : List ℕ := rr8487_9093 ++ rr9093_9700
-set_option maxRecDepth 3000 in
 private theorem okrr8487_9700 : (List.range' 8487 1213).filter (primeBit WheelTableA94.fast) = rr8487_9700 := merge_filter (primeBit WheelTableA94.fast) 8487 606 607 rr8487_9093 rr9093_9700 okrr8487_9093 okrr9093_9700
-set_option maxRecDepth 3000 in
 private theorem vrr8487_9700 : (rr8487_9700.map term).sum = 19439 := by rw [rr8487_9700,List.map_append,List.sum_append,vrr8487_9093,vrr9093_9700]
 
 private def rr7275_9700 : List ℕ := rr7275_8487 ++ rr8487_9700
-set_option maxRecDepth 3000 in
 private theorem okrr7275_9700 : (List.range' 7275 2425).filter (primeBit WheelTableA94.fast) = rr7275_9700 := merge_filter (primeBit WheelTableA94.fast) 7275 1212 1213 rr7275_8487 rr8487_9700 okrr7275_8487 okrr8487_9700
-set_option maxRecDepth 3000 in
 private theorem vrr7275_9700 : (rr7275_9700.map term).sum = 77384 := by rw [rr7275_9700,List.map_append,List.sum_append,vrr7275_8487,vrr8487_9700]
 
 private def rr4850_9700 : List ℕ := rr4850_7275 ++ rr7275_9700
-set_option maxRecDepth 3000 in
 private theorem okrr4850_9700 : (List.range' 4850 4850).filter (primeBit WheelTableA94.fast) = rr4850_9700 := merge_filter (primeBit WheelTableA94.fast) 4850 2425 2425 rr4850_7275 rr7275_9700 okrr4850_7275 okrr7275_9700
-set_option maxRecDepth 3000 in
 private theorem vrr4850_9700 : (rr4850_9700.map term).sum = 367907 := by rw [rr4850_9700,List.map_append,List.sum_append,vrr4850_7275,vrr7275_9700]
 
 private def rr0_9700 : List ℕ := rr0_4850 ++ rr4850_9700
-set_option maxRecDepth 3000 in
 private theorem okrr0_9700 : (List.range' 0 9700).filter (primeBit WheelTableA94.fast) = rr0_9700 := merge_filter (primeBit WheelTableA94.fast) 0 4850 4850 rr0_4850 rr4850_9700 okrr0_4850 okrr4850_9700
-set_option maxRecDepth 3000 in
 private theorem vrr0_9700 : (rr0_9700.map term).sum = 3187377 := by rw [rr0_9700,List.map_append,List.sum_append,vrr0_4850,vrr4850_9700]
 
 private theorem right_part :
@@ -2893,7 +2336,6 @@ private theorem right_part :
       exact List.sum_toFinset term nd
     _ = _ := vrr0_9700
 
-set_option maxRecDepth 12000 in
 theorem first_anchor : Nat.primeCounting 94085731 = 5439846 :=
   assemble (x:=94085731) (y:=454) (z:=9699) (a:=8627224) (b:=3187377) (r:=5439846)
     (by decide) (by decide) (by decide) (by decide) (by decide) left_part right_part (by decide)

@@ -101,9 +101,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a024220.main := by
       4 * OMA.S_oeis_a024220.a (n - 6) + OMA.S_oeis_a024220.a (n - 7) := by
     intro n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 7 := ⟨n - 7, by omega⟩
-    simp only [show m + 7 - 1 = m + 6 by omega, show m + 7 - 2 = m + 5 by omega,
-      show m + 7 - 3 = m + 4 by omega, show m + 7 - 4 = m + 3 by omega, show m + 7 - 5 = m + 2 by omega,
-      show m + 7 - 6 = m + 1 by omega, show m + 7 - 7 = m by omega]
+    simp only [Nat.reduceSubDiff]
     exact OMA.A024220.rec m
   refine ⟨hrec, ?_⟩
   have hco : ∀ (f : PowerSeries ℤ) (c : ℤ) (k n : ℕ),
@@ -126,11 +124,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a024220.main := by
   rcases n with _ | _ | _ | _ | _ | _ | _ | m
   all_goals try (simp [v, OMA.A024220.T, OMA.A024220.ind]; done)
   have h := OMA.A024220.rec m
-  simp only [show 7 ≤ m + 7 by omega, show 6 ≤ m + 7 by omega, show 5 ≤ m + 7 by omega,
-    show 4 ≤ m + 7 by omega, show 3 ≤ m + 7 by omega, show 2 ≤ m + 7 by omega, show 1 ≤ m + 7 by omega,
-    show 0 ≤ m + 7 by omega, if_true, show m + 7 - 7 = m by omega, show m + 7 - 6 = m + 1 by omega,
-    show m + 7 - 5 = m + 2 by omega, show m + 7 - 4 = m + 3 by omega, show m + 7 - 3 = m + 4 by omega,
-    show m + 7 - 2 = m + 5 by omega, show m + 7 - 1 = m + 6 by omega, Nat.sub_zero,
-    show m + 7 ≠ 1 by omega, show m + 7 ≠ 2 by omega, show m + 7 ≠ 3 by omega, show m + 7 ≠ 4 by omega,
-    show m + 7 ≠ 5 by omega, if_false]
+  simp only [show 7 ≤ m + 7 by omega, show 6 ≤ m + 7 by omega, show 5 ≤ m + 7 by omega, show 4 ≤ m + 7 by omega, show 3 ≤ m + 7 by omega, show 2 ≤ m + 7 by omega, show 1 ≤ m + 7 by omega, show 0 ≤ m + 7 by omega, if_true, Nat.sub_zero, show m + 7 ≠ 1 by omega, show m + 7 ≠ 2 by omega, show m + 7 ≠ 3 by omega, show m + 7 ≠ 4 by omega, show m + 7 ≠ 5 by omega, if_false, Nat.reduceSubDiff]
   linear_combination h

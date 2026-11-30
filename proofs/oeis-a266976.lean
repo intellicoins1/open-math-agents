@@ -11,8 +11,6 @@ the closed form (two-step induction) and the generating function (coefficient co
 
 Source: OEIS A266976, https://oeis.org/A266976.
 -/
-namespace OMA.P_oeis_a266976
-
 open OMA.S_oeis_a266976
 
 lemma ruleOut_eq (l c r : Bool) : ruleOut 78 l c r = ((!l && (c || r)) || (l && c && !r)) := by
@@ -116,11 +114,7 @@ theorem closed (n : ℕ) (hn : 0 < n) :
       ring
 
 open PowerSeries in
-theorem full :
-    (∀ n > 0, (a n : ℚ) = (2 : ℚ) ^ ((n : ℤ) - 2) * ((-2 : ℚ) ^ n + 21 * 2 ^ n - 4) / 3) ∧
-    (∀ n > 3, a n = 2 * a (n - 1) + 16 * a (n - 2) - 32 * a (n - 3)) ∧
-    (PowerSeries.mk (fun n => (a n : ℚ)) * ((1 - 2 * X) * (1 - 4 * X) * (1 + 4 * X)) =
-      1 + 4 * X - 16 * X ^ 3) := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a266976.main := by
   refine ⟨fun n hn => closed n hn, fun n hn => ?_, ?_⟩
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
     simpa [show m + 4 = (m + 1) + 3 by ring] using rec3 (m + 1) (by omega)
@@ -152,6 +146,3 @@ theorem full :
       simp [coeff_X, coeff_one, coeff_X_pow]
       ring
 
-end OMA.P_oeis_a266976
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a266976.main := OMA.P_oeis_a266976.full

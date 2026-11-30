@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a134635
 
+-- Shorter proof: @midnitefox.
 open OMA.S_oeis_a134635 Finset in
 theorem OMA.solution : type_of% @OMA.S_oeis_a134635.main := by
   intro n hn
@@ -26,5 +27,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a134635.main := by
   have d0 := d k
   have d1 := d (k+1)
   have d2 := d (k+2)
-  simp [add_assoc] at *
-  linear_combination (4*k+2)*d0 + (-5*k-12)*d1 + (k+4)*d2 + 2*r0 - 4*r1 + 2*r2
+  grind

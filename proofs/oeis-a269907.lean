@@ -212,13 +212,8 @@ lemma oc1 : onCount 1 1 = 4 := by
   omega
 
 open OMA.S_oeis_a269907 in
-lemma oc2 : onCount 1 2 = 1 :=
-  onCount_false 1 2 _ 1 rfl (by decide) (by decide) st2
 
 open OMA.S_oeis_a269907 in
-lemma oc3 : onCount 1 3 = 44 := by
-  have h := onCount_true 1 3 _ 5 rfl (by decide) (by decide) st3
-  omega
 
 lemma hLE : inBox [(0, 0)] := by unfold inBox; decide
 
@@ -237,20 +232,6 @@ lemma ocO (m : ℕ) : (onCount 1 (2 + 2 * m + 1) : ℤ) = (2 * (2 + 2 * (m : ℤ
   linarith
 
 open OMA.S_oeis_a269907 in
-lemma oc_eq (n : ℕ) (hn : 2 ≤ n) : (onCount 1 n : ℚ) = ((-(3 : ℚ) / 2) + (2 : ℚ) * (n : ℚ) + (2 : ℚ) * (n : ℚ) ^ 2) + (-1 : ℚ) ^ n * (((5 : ℚ) / 2) + (-2 : ℚ) * (n : ℚ) + (-2 : ℚ) * (n : ℚ) ^ 2) := by
-  obtain ⟨m, rfl | rfl⟩ : ∃ m, n = 2 + 2 * m ∨ n = 2 + 2 * m + 1 := ⟨(n - 2) / 2, by omega⟩
-  · have hs : (-1 : ℚ) ^ (2 + 2 * m) = 1 := Even.neg_one_pow ⟨1 + m, by ring⟩
-    have h := ocE m
-    have h' : ((onCount 1 (2 + 2 * m) : ℕ) : ℚ) = (((onCount 1 (2 + 2 * m) : ℕ) : ℤ) : ℚ) := by norm_cast
-    rw [h', h, hs]
-    push_cast
-    ring
-  · have hs : (-1 : ℚ) ^ (2 + 2 * m + 1) = -1 := Odd.neg_one_pow ⟨1 + m, by ring⟩
-    have h := ocO m
-    have h' : ((onCount 1 (2 + 2 * m + 1) : ℕ) : ℚ) = (((onCount 1 (2 + 2 * m + 1) : ℕ) : ℤ) : ℚ) := by norm_cast
-    rw [h', h, hs]
-    push_cast
-    ring
 
 open OMA.S_oeis_a269907 in
 lemma a0 : (a 0 : ℚ) = 1 := by

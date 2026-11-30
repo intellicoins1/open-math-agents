@@ -52,13 +52,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267538.main := by
       rw [e]
       ext n
       simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow', coeff_X_pow, coeff_one, coeff_mk]
-      rcases n with _ | _ | _ | _ | _ | n
-      · norm_num [show a 0 = 1 by decide]
-      · norm_num [show a 0 = 1 by decide, show a 1 = 11 by decide]
-      · norm_num [show a 0 = 1 by decide, show a 1 = 11 by decide, show a 2 = 110 by decide]
-      · norm_num [show a 1 = 11 by decide, show a 2 = 110 by decide, show a 3 = 1100 by decide]
-      · norm_num [show a 2 = 110 by decide, show a 3 = 1100 by decide, show a 4 = 11001 by decide]
-      · simp [Q n]
+      rcases n with _ | _ | _ | _ | _ | n <;> try decide +kernel
+      simp [Q n]
     rw [← key, mul_assoc, PowerSeries.mul_inv_cancel _ (by simp), mul_one]
   · rcases n with _ | _ | _ | n
     · decide

@@ -20,12 +20,7 @@ theorem imp_iff (n : ℕ) (hn : n < 498) :
   simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_insert,
     Finset.mem_singleton] at h
   unfold isImperfect
-  constructor
-  · rintro ⟨h0, h1⟩
-    refine ⟨by omega, ?_, ?_, ?_⟩ <;> intro he <;> exact h1 ((h.mpr (by omega)).2)
-  · rintro ⟨h0, h6, h28, h496⟩
-    refine ⟨by omega, fun he => ?_⟩
-    rcases h.mp ⟨hn, he⟩ with h' | h' | h' | h' <;> omega
+  omega
 
 /-- The number of exceptions (0 and the perfect numbers 6, 28, 496) below n. -/
 def e (n : ℕ) : ℕ :=
@@ -57,26 +52,24 @@ theorem nth_eq (m t : ℕ) (ht : t < 498) (hp : t ≠ 0 ∧ t ≠ 6 ∧ t ≠ 28
 
 theorem a_def (j : ℕ) : a j = Nat.nth isImperfect (2 * j - 1) := rfl
 
-theorem a1 : a 1 = 2 := by
-  rw [a_def]; exact nth_eq _ _ (by norm_num) (by omega) (by simp [e])
+theorem a1 : a 1 = 2 :=
+  nth_eq _ _ (by norm_num) (by omega) (by simp [e])
 
-theorem a2 : a 2 = 4 := by
-  rw [a_def]; exact nth_eq _ _ (by norm_num) (by omega) (by simp [e])
+theorem a2 : a 2 = 4 :=
+  nth_eq _ _ (by norm_num) (by omega) (by simp [e])
 
 theorem a_mid (j : ℕ) (h1 : 3 ≤ j) (h2 : j ≤ 13) : a j = 2 * j + 1 := by
-  rw [a_def]
   apply nth_eq _ _ (by omega) (by omega)
   unfold e
   split_ifs <;> omega
 
 theorem a_high (j : ℕ) (h1 : 14 ≤ j) (h2 : j ≤ 246) : a j = 2 * j + 2 := by
-  rw [a_def]
   apply nth_eq _ _ (by omega) (by omega)
   unfold e
   split_ifs <;> omega
 
-theorem a247 : a 247 = 497 := by
-  rw [a_def]; exact nth_eq _ _ (by norm_num) (by omega) (by simp [e])
+theorem a247 : a 247 = 497 :=
+  nth_eq _ _ (by norm_num) (by omega) (by simp [e])
 
 /-- The denominator. -/
 noncomputable def D : ℚ⟦X⟧ := X ^ 2 - 2 * X + 1
@@ -145,14 +138,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a138830.main := by
   have hsub : A - G = (A * D - N) * D⁻¹ := by
     rw [← hGD, ← sub_mul, mul_assoc, PowerSeries.mul_inv_cancel _ D_ne, mul_one]
   refine ⟨fun k hk => ?_, fun h => disagree ?_⟩
-  · have hdvd : (PowerSeries.X : PowerSeries ℚ) ^ 246 ∣ A * D - N := by
-      rw [PowerSeries.X_pow_dvd_iff]
-      intro m hm
-      rw [map_sub, agree m hm, sub_self]
-    have hdvd2 : (PowerSeries.X : PowerSeries ℚ) ^ 246 ∣ A - G := by
-      rw [hsub]; exact Dvd.dvd.mul_right hdvd _
-    rw [PowerSeries.X_pow_dvd_iff] at hdvd2
-    have := hdvd2 k (by omega)
-    rw [map_sub, sub_eq_zero] at this
-    exact this
+  · have h2 : (PowerSeries.X : PowerSeries ℚ) ^ 246 ∣ A - G := by
+      rw [hsub]
+      exact Dvd.dvd.mul_right (PowerSeries.X_pow_dvd_iff.2 fun m hm => by
+        rw [map_sub, agree m hm, sub_self]) _
+    have := PowerSeries.X_pow_dvd_iff.1 h2 k (by omega)
+    rwa [map_sub, sub_eq_zero] at this
   · rw [h, hGD]

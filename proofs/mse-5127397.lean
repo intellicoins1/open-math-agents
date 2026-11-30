@@ -16,18 +16,14 @@ theorem OMA_hyp : ∀ u : ℕ → OMA_E,
   intro u
   constructor
   · rintro ⟨s, hs⟩
-    have h1 := hs.comp (tendsto_add_atTop_nat 1)
-    have h2 := h1.sub hs
-    simp only [Function.comp_def, Finset.sum_range_succ, add_sub_cancel_left, sub_self] at h2
-    exact h2
+    simpa only [Function.comp_def, Finset.sum_range_succ, add_sub_cancel_left, sub_self] using
+      (hs.comp (tendsto_add_atTop_nat 1)).sub hs
   · intro hu
     let e := WithLp.prodContinuousLinearEquiv 1 ℚ_[2] ℚ_[2] ℚ_[2]
-    have hv : Tendsto (fun n => e (u n)) atTop (nhds 0) := by
-      have := e.continuous.tendsto 0
-      rw [map_zero] at this
-      exact this.comp hu
     have hs : Summable (fun n => e (u n)) :=
-      NonarchimedeanAddGroup.summable_of_tendsto_cofinite_zero (by simpa [Nat.cofinite_eq_atTop] using hv)
+      NonarchimedeanAddGroup.summable_of_tendsto_cofinite_zero
+        (by simpa only [Function.comp_def, Nat.cofinite_eq_atTop, map_zero] using
+          (e.continuous.tendsto 0).comp hu)
     exact ⟨∑' n, u n, (e.summable.mp hs).hasSum.tendsto_sum_nat⟩
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mse_5127397.main) := by
@@ -36,3 +32,4 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mse_5127397.main) := by
     (WithLp.toLp 1 ((1 : ℚ_[2]), 0)) (WithLp.toLp 1 ((0 : ℚ_[2]), 1))
   rw [WithLp.prod_norm_eq_of_L1, WithLp.norm_toLp_fst, WithLp.norm_toLp_snd] at htriangle
   norm_num [WithLp.add_fst, WithLp.add_snd] at htriangle
+

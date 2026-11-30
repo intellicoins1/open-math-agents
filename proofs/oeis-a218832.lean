@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a218832
 import Mathlib
 
+open Finset
+
 /-!
 # A218832: positive solutions of x + y + 2z = n^2
 
@@ -20,14 +22,14 @@ open OMA.S_oeis_a218832 PowerSeries
 
 /-- The positive solutions of x + y + 2z = m, as a Finset. -/
 def S (m : ℕ) : Finset (ℕ × ℕ × ℕ) :=
-  (Finset.Icc 1 m ×ˢ Finset.Icc 1 m ×ˢ Finset.Icc 1 m).filter
+  (Icc 1 m ×ˢ Icc 1 m ×ˢ Icc 1 m).filter
     (fun p => p.1 + p.2.1 + 2 * p.2.2 = m)
 
 lemma set_eq (m : ℕ) :
     {p : ℕ × ℕ × ℕ | 0 < p.1 ∧ 0 < p.2.1 ∧ 0 < p.2.2 ∧ p.1 + p.2.1 + 2 * p.2.2 = m} =
       ↑(S m) := by
   ext ⟨x, y, z⟩
-  simp only [S, Set.mem_ofPred_eq, Finset.coe_filter, Finset.mem_product, Finset.mem_Icc]
+  simp only [S, Set.mem_ofPred_eq, coe_filter, mem_product, mem_Icc]
   omega
 
 lemma a_eq (n : ℕ) : a n = (S (n ^ 2)).card := by
@@ -36,33 +38,33 @@ lemma a_eq (n : ℕ) : a n = (S (n ^ 2)).card := by
 
 /-- c(m + 2) = c(m) + (m - 1). -/
 lemma card_step (m : ℕ) (hm : 1 ≤ m) : (S (m + 2)).card = (S m).card + (m - 1) := by
-  rw [← Finset.card_filter_add_card_filter_not (fun p : ℕ × ℕ × ℕ => p.2.2 = 1), add_comm]
+  rw [← card_filter_add_card_filter_not (fun p : ℕ × ℕ × ℕ => p.2.2 = 1), add_comm]
   congr 1
-  · apply Finset.card_nbij' (fun p => (p.1, p.2.1, p.2.2 - 1)) (fun p => (p.1, p.2.1, p.2.2 + 1))
+  · apply card_nbij' (fun p => (p.1, p.2.1, p.2.2 - 1)) (fun p => (p.1, p.2.1, p.2.2 + 1))
     · intro p hp
-      simp only [Finset.mem_coe, S, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp ⊢
+      simp only [mem_coe, S, mem_filter, mem_product, mem_Icc] at hp ⊢
       omega
     · intro p hp
-      simp only [Finset.mem_coe, S, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp ⊢
+      simp only [mem_coe, S, mem_filter, mem_product, mem_Icc] at hp ⊢
       omega
     · intro p hp
-      simp only [Finset.mem_coe, S, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp
+      simp only [mem_coe, S, mem_filter, mem_product, mem_Icc] at hp
       ext <;> simp
       omega
     · intro p hp
       simp
-  · have hc : (Finset.Icc 1 (m - 1)).card = m - 1 := by simp
+  · have hc : (Icc 1 (m - 1)).card = m - 1 := by simp
     rw [← hc]
-    apply Finset.card_nbij' (fun p => p.1) (fun x => (x, m - x, 1))
+    apply card_nbij' (fun p => p.1) (fun x => (x, m - x, 1))
     · intro p hp
-      simp only [Finset.mem_coe, S, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp ⊢
+      simp only [mem_coe, S, mem_filter, mem_product, mem_Icc] at hp ⊢
       omega
     · intro x hx
-      simp only [Finset.mem_coe, S, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc,
+      simp only [mem_coe, S, mem_filter, mem_product, mem_Icc,
         and_true] at hx ⊢
       omega
     · intro p hp
-      simp only [Finset.mem_coe, S, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp
+      simp only [mem_coe, S, mem_filter, mem_product, mem_Icc] at hp
       ext <;> simp <;> omega
     · intro x hx
       simp
@@ -88,8 +90,8 @@ lemma key (m : ℕ) (hm : 1 ≤ m) :
 
 lemma neg_one_pow_sq (n : ℕ) : (-1 : ℤ) ^ (n ^ 2) = (-1) ^ n := by
   rcases Nat.even_or_odd n with h | h
-  · rw [h.neg_one_pow, (Nat.even_pow.mpr ⟨h, two_ne_zero⟩).neg_one_pow]
-  · rw [h.neg_one_pow, (Odd.pow h).neg_one_pow]
+  · rw [h.neg_one_pow, (Nat.even_pow.2 ⟨h, two_ne_zero⟩).neg_one_pow]
+  · rw [h.neg_one_pow, h.pow.neg_one_pow]
 
 /-- The closed form, multiplied by 8, in ℤ. -/
 lemma closed (n : ℕ) (hn : 1 ≤ n) :
@@ -131,20 +133,16 @@ lemma gf : ((X - 1) ^ 5 * (X + 1) : PowerSeries ℤ) * PowerSeries.mk (fun n => 
   have z := a_zero
   rcases Nat.lt_or_ge n 7 with hn | hn
   · interval_cases n <;> simp [z] <;> omega
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 7 := ⟨n - 7, by omega⟩
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 7 ≤ n)
     have d1 := closed (m + 1) (by omega)
     have d2 := closed (m + 2) (by omega)
     have d3 := closed (m + 3) (by omega)
     have d5 := closed (m + 5) (by omega)
     have d6 := closed (m + 6) (by omega)
     have d7 := closed (m + 7) (by omega)
-    simp only [show 6 ≤ m + 7 by omega, show 5 ≤ m + 7 by omega, show 4 ≤ m + 7 by omega,
-      show 2 ≤ m + 7 by omega, show 1 ≤ m + 7 by omega, if_true,
-      show m + 7 ≠ 5 by omega, show m + 7 ≠ 6 by omega, show m + 7 ≠ 4 by omega,
-      show m + 7 ≠ 3 by omega, show m + 7 ≠ 2 by omega, if_false,
-      show m + 7 - 6 = m + 1 by omega, show m + 7 - 5 = m + 2 by omega,
-      show m + 7 - 4 = m + 3 by omega, show m + 7 - 2 = m + 5 by omega,
-      show m + 7 - 1 = m + 6 by omega]
+    simp (disch := omega) only [if_pos, if_neg, show m + 7 - 6 = m + 1 by omega,
+      show m + 7 - 5 = m + 2 by omega, show m + 7 - 4 = m + 3 by omega,
+      show m + 7 - 2 = m + 5 by omega, show m + 7 - 1 = m + 6 by omega]
     push_cast at d1 d2 d3 d5 d6 d7
     have : 8 * ((a (m + 1) : ℤ) - 4 * a (m + 2) + 5 * a (m + 3) - 5 * a (m + 5) + 4 * a (m + 6)
         - a (m + 7)) = 0 := by
@@ -153,11 +151,9 @@ lemma gf : ((X - 1) ^ 5 * (X + 1) : PowerSeries ℤ) * PowerSeries.mk (fun n => 
 
 theorem sol : type_of% @OMA.S_oeis_a218832.main := by
   refine ⟨fun n hn => ?_, gf⟩
-  have h := closed n hn
+  have h := congrArg (Int.cast : ℤ → ℚ) (closed n hn)
   rw [eq_div_iff (by norm_num : (8 : ℚ) ≠ 0)]
-  have h' : ((8 * (a n : ℤ) : ℤ) : ℚ) =
-      ((7 + (-1) ^ n - 8 * (n : ℤ) ^ 2 + 2 * (n : ℤ) ^ 4 : ℤ) : ℚ) := by rw [h]
-  push_cast at h'
+  push_cast at h
   linarith
 
 end OMA.P218832

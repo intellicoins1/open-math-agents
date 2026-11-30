@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a090519
-import Mathlib
 
 /-!
 Bertrand's postulate at ⌊M/4⌋ produces a prime p between M/4 and M/2.
@@ -12,7 +11,7 @@ private theorem prime_quotient (M : ℕ) (hM : 4 ≤ M) :
   have hlo : 2 ≤ M / p := (Nat.le_div_iff_mul_le hp.pos).2 (by omega)
   have hhi : M / p < 4 := (Nat.div_lt_iff_lt_mul hp.pos).2 (by omega)
   refine ⟨p, hp, ?_⟩
-  rcases (show M / p = 2 ∨ M / p = 3 by omega) with h | h <;> rw [h] <;> decide
+  interval_cases h : M / p <;> decide
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a090519.main := by
   intro n hn

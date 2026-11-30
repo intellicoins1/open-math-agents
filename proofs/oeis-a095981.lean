@@ -56,10 +56,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a095981.main := by
     linear_combination (-1/4 : ℚ) * hc
   · simp at hc ⊢
     push_cast at hc ⊢
-    simp only [show k + 8 - 2 = k + 6 by omega, show k + 8 - 3 = k + 5 by omega,
-      show k + 8 - 4 = k + 4 by omega, show k + 8 - 5 = k + 3 by omega,
-      show k + 8 - 6 = k + 2 by omega, show 7 + (k + 1) = k + 8 by omega,
-      show 7 + k = k + 7 by omega, show k + 1 + 1 = k + 2 by omega, show k + 2 + 1 = k + 3 by omega,
-      show k + 3 + 1 = k + 4 by omega, show k + 4 + 1 = k + 5 by omega, show k + 5 + 1 = k + 6 by omega,
-      show k + 6 + 1 = k + 7 by omega, show k + 7 + 1 = k + 8 by omega] at hc ⊢
+    simp (disch := omega) only [show 7 + (k + 1) = k + 8 by omega, show 7 + k = k + 7 by omega, Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero] at hc ⊢
     linear_combination (-1/4 : ℚ) * hc

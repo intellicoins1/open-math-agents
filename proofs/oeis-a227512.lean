@@ -143,9 +143,7 @@ lemma cf (n : ℕ) (hn : 1 ≤ n) : a n = 12 * n ^ 3 - ⌊(9 * n / 5 : ℚ)⌋ -
 lemma rec (n : ℕ) (hn : 9 ≤ n) : a n = 3 * a (n - 1) - 3 * a (n - 2) + a (n - 3) + a (n - 5)
     - 3 * a (n - 6) + 3 * a (n - 7) - a (n - 8) := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 9 := ⟨n - 9, by omega⟩
-  simp only [show k + 9 - 1 = k + 8 by omega, show k + 9 - 2 = k + 7 by omega,
-    show k + 9 - 3 = k + 6 by omega, show k + 9 - 5 = k + 4 by omega, show k + 9 - 6 = k + 3 by omega,
-    show k + 9 - 7 = k + 2 by omega, show k + 9 - 8 = k + 1 by omega]
+  simp only [Nat.reduceSubDiff]
   rw [cf' (k + 9) (by omega), cf' (k + 8) (by omega), cf' (k + 7) (by omega), cf' (k + 6) (by omega),
     cf' (k + 4) (by omega), cf' (k + 3) (by omega), cf' (k + 2) (by omega), cf' (k + 1) (by omega)]
   have h1 : q (k + 9) = q (k + 4) + 9 := by simp only [q]; omega
@@ -177,7 +175,7 @@ lemma gf : PowerSeries.mk (fun k => a (k + 1)) * ((-1 + X) ^ 4 * (1 + X + X ^ 2 
   simp only [map_sub, map_add, map_neg, cm, coeff_mk, coeff_X_pow, coeff_C, coeff_C_mul_X_pow]
   by_cases hn : 8 ≤ n
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 8 := ⟨n - 8, by omega⟩
-    simp only [show 1 ≤ m + 8 by omega, show 2 ≤ m + 8 by omega, show 3 ≤ m + 8 by omega, show 5 ≤ m + 8 by omega, show 6 ≤ m + 8 by omega, show 7 ≤ m + 8 by omega, show 8 ≤ m + 8 by omega, if_true, show m + 8 ≠ 0 by omega, show m + 8 ≠ 1 by omega, show m + 8 ≠ 2 by omega, show m + 8 ≠ 3 by omega, show m + 8 ≠ 4 by omega, show m + 8 ≠ 5 by omega, show m + 8 ≠ 6 by omega, show m + 8 ≠ 7 by omega, if_false, show m + 8 - 1 = m + 7 by omega, show m + 8 - 2 = m + 6 by omega, show m + 8 - 3 = m + 5 by omega, show m + 8 - 5 = m + 3 by omega, show m + 8 - 6 = m + 2 by omega, show m + 8 - 7 = m + 1 by omega, show m + 8 - 8 = m + 0 by omega, Nat.sub_zero, hF]
+    simp only [if_true, show m + 8 ≠ 1 by omega, show m + 8 ≠ 2 by omega, show m + 8 ≠ 3 by omega, show m + 8 ≠ 4 by omega, show m + 8 ≠ 5 by omega, show m + 8 ≠ 6 by omega, show m + 8 ≠ 7 by omega, if_false, Nat.sub_zero, hF, Nat.reduceLeDiff, Nat.reduceEqDiff, Nat.reduceSubDiff]
     have h0 : q (m + 9) = q (m + 4) + 9 := by simp only [q]; omega
     have h1 : q (m + 8) = q (m + 3) + 9 := by simp only [q]; omega
     have h2 : q (m + 7) = q (m + 2) + 9 := by simp only [q]; omega

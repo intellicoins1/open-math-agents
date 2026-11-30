@@ -24,26 +24,18 @@ lemma pow_per : ∀ k : ℕ, 0 < k → ∀ a n d : ℕ, k ≤ n → k.totient �
     intro hk a n d hn hd
     rcases Nat.eq_or_lt_of_le (Nat.gcd_pos_of_pos_right a hk) with h | h
     · obtain ⟨t, rfl⟩ := hd
-      have h1 : a ^ k.totient ≡ 1 [MOD k] := Nat.ModEq.pow_totient h.symm
-      have h2 := (h1.pow t).mul_left (a ^ n)
-      rw [one_pow, mul_one, ← pow_mul, ← pow_add] at h2
-      exact h2
-    · obtain ⟨a', ha'⟩ := Nat.gcd_dvd_left a k
-      obtain ⟨k', hk'⟩ := Nat.gcd_dvd_right a k
-      generalize Nat.gcd a k = g at h ha' hk'
-      subst ha' hk'
-      have hk'pos : 0 < k' := by
-        rcases Nat.eq_zero_or_pos k' with h0 | h0
-        · simp [h0] at hk
-        · exact h0
-      have h2k : 2 * k' ≤ g * k' := Nat.mul_le_mul_right k' h
+      simpa only [one_pow, mul_one, ← pow_mul, ← pow_add] using
+        ((Nat.ModEq.pow_totient h.symm).pow t).mul_left (a ^ n)
+    · obtain ⟨a', ha⟩ := Nat.gcd_dvd_left a k
+      obtain ⟨q, hq⟩ := Nat.gcd_dvd_right a k
+      generalize a.gcd k = g at h ha hq
+      subst a k
+      have hq : 0 < q := Nat.pos_of_ne_zero (by rintro rfl; simp at hk)
+      have hle := Nat.mul_le_mul_right q h
       obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-      have hdvd : k'.totient ∣ d := (Nat.totient_dvd_of_dvd (Dvd.intro_left g rfl)).trans hd
-      have h3 := ((ih k' (by omega) hk'pos (g * a') m d (by omega) hdvd).mul_left' g).mul_left a'
-      have e1 : (g * a') ^ (m + 1 + d) = a' * (g * (g * a') ^ (m + d)) := by ring
-      have e2 : (g * a') ^ (m + 1) = a' * (g * (g * a') ^ m) := by ring
-      rw [e1, e2]
-      exact h3
+      have hd' := (Nat.totient_dvd_of_dvd (dvd_mul_left q g)).trans hd
+      have hmod := ((ih q (by omega) hq (g*a') m d (by omega) hd').mul_left' g).mul_left a'
+      convert hmod using 1 <;> ring
 
 lemma chooseK (j i : ℕ) : (i : ℤ) * ((j + 1).choose i : ℤ) =
     (j + 1) * (((j + 1).choose i : ℤ) - (j.choose i : ℤ)) := by
@@ -64,12 +56,8 @@ lemma surj (S : ℕ → ℕ → ℕ) (h00 : S 0 0 = 1) (hn0 : ∀ n, S (n + 1) 0
   induction n with
   | zero =>
     intro j
-    have e : ∀ i : ℕ, (-1 : ℤ) ^ (j + i) * (j.choose i : ℤ) * (i : ℤ) ^ 0 =
-        (-1) ^ j * ((-1) ^ i * (j.choose i : ℤ)) := fun i => by rw [pow_add]; ring
-    simp only [e, ← Finset.mul_sum, Int.alternating_sum_range_choose]
-    rcases j with _ | j
-    · simp [h00]
-    · simp [h0j]
+    simp_rw [pow_zero, mul_one, pow_add, mul_assoc, ← Finset.mul_sum, Int.alternating_sum_range_choose]
+    cases j <;> simp [h00, h0j]
   | succ n ih =>
     intro j
     rcases j with _ | j

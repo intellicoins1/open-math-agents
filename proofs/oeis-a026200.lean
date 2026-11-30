@@ -1,386 +1,299 @@
 import OMAStatements.S_oeis_a026200
-
-/-!
-Proof of Barker's conjectures for A026200.
-
-Step n of the A026166 process (n >= 2) targets position L = n - floor((n-1)/2) first and
-R = n + floor((n-1)/2) otherwise. For n = 2k, L = k + 1 and R = 3k - 1; for n = 2k + 1,
-L = k + 1 and R = 3k + 1. An invariant of the partial sequences (`A26Inv`) shows:
-* a position p with p = 0 mod 3 receives 2p - 2 (from step 2(p-1), always at L);
-* a position p = 3k + 1 receives 2k + 1 (from the odd step, which always goes to R);
-* a position p = 2 mod 3 receives either 2p - 2, or 2j with p = 3j - 1 and j not 2 mod 3.
-Hence A026166(p) = 1 mod 3 exactly when p = 0 mod 3 or p = 1 mod 9. The positions of these terms
-are 9m + 1, 9m + 3, 9m + 6, 9m + 9, so a(4m+1) = 2m + 1, a(4m+2) = 6m + 2, a(4m+3) = 6m + 4 and
-a(4m+4) = 6m + 6. The recurrence and the generating function follow (the denominator is
-(1 - x^4)^2).
--/
-
-namespace OMA.Helpers
+import Mathlib
 
 open OMA.S_oeis_a026200
 
-/-- The invariant of the placement process after the numbers `1, ..., n` are placed. -/
-def A26Inv (n : ℕ) (f : ℕ → ℕ) : Prop :=
-  f 0 = 0 ∧ f 1 = 1 ∧
-  (∀ p, 3 ≤ p → p % 3 = 0 → f p = if 2 * p - 2 ≤ n then 2 * p - 2 else 0) ∧
-  (∀ p, 4 ≤ p → p % 3 = 1 → f p = if (2 * p + 1) / 3 ≤ n then (2 * p + 1) / 3 else 0) ∧
-  (∀ p, p % 3 = 2 → f p ≠ 0 → (f p = 2 * p - 2 ∨ (3 * f p = 2 * p + 2 ∧ (p + 1) / 3 % 3 ≠ 2))) ∧
-  (∀ p, 1 ≤ p → 2 * p - 2 ≤ n → f p ≠ 0)
+namespace OMA.A026200Proof
 
-theorem a26_step_even (j : ℕ) (f : ℕ → ℕ) :
-    step (2 * j + 2) f = if f (j + 2) = 0 then Function.update f (j + 2) (2 * j + 2)
-      else Function.update f (3 * j + 2) (2 * j + 2) := by
+theorem state_succ (n : ℕ) (hn : 1 ≤ n) : state (n + 1) = step (n + 1) (state n) := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  rfl
+
+theorem step_apply (n : ℕ) (f : ℕ → ℕ) (p : ℕ) :
+    step n f p = if f (n - (n - 1) / 2) = 0 then (if p = n - (n - 1) / 2 then n else f p)
+      else (if p = n + (n - 1) / 2 then n else f p) := by
   unfold step
-  have h1 : 2 * j + 2 - (2 * j + 2 - 1) / 2 = j + 2 := by omega
-  have h2 : 2 * j + 2 + (2 * j + 2 - 1) / 2 = 3 * j + 2 := by omega
-  rw [h1, h2]
+  split_ifs <;> simp [Function.update_apply, *]
 
-theorem a26_step_odd (j : ℕ) (f : ℕ → ℕ) :
-    step (2 * j + 3) f = if f (j + 2) = 0 then Function.update f (j + 2) (2 * j + 3)
-      else Function.update f (3 * j + 4) (2 * j + 3) := by
-  unfold step
-  have h1 : 2 * j + 3 - (2 * j + 3 - 1) / 2 = j + 2 := by omega
-  have h2 : 2 * j + 3 + (2 * j + 3 - 1) / 2 = 3 * j + 4 := by omega
-  rw [h1, h2]
+theorem step_occ (n : ℕ) (f : ℕ → ℕ) (p : ℕ) (hf : f p ≠ 0) (hR : n + (n - 1) / 2 ≠ p) :
+    step n f p = f p := by
+  rw [step_apply]
+  by_cases h1 : f (n - (n - 1) / 2) = 0
+  · rw [if_pos h1]
+    by_cases h2 : p = n - (n - 1) / 2
+    · subst h2; exact absurd h1 hf
+    · rw [if_neg h2]
+  · rw [if_neg h1, if_neg (Ne.symm hR)]
 
-theorem a26_inv_init : A26Inv 1 init := by
-  refine ⟨rfl, rfl, ?_, ?_, ?_, ?_⟩
-  · intro p hp _
-    simp only [init, if_neg (show p ≠ 1 by omega)]
-    rw [if_neg (by omega)]
-  · intro p hp _
-    simp only [init, if_neg (show p ≠ 1 by omega)]
-    rw [if_neg (by omega)]
-  · intro p hp hne
-    simp only [init, if_neg (show p ≠ 1 by omega)] at hne
-    exact absurd rfl hne
-  · intro p hp hp2
-    have : p = 1 := by omega
-    subst this
-    simp [init]
+theorem step_free (n : ℕ) (f : ℕ → ℕ) (p : ℕ) (hL : n - (n - 1) / 2 ≠ p)
+    (hR : n + (n - 1) / 2 ≠ p) : step n f p = f p := by
+  rw [step_apply]
+  split_ifs <;> first | rfl | omega
 
-theorem a26_inv_even (j : ℕ) (f : ℕ → ℕ) (h : A26Inv (2 * j + 1) f) :
-    A26Inv (2 * j + 2) (step (2 * j + 2) f) := by
-  obtain ⟨h0, h1, hb, hc, hd, he⟩ := h
-  rw [a26_step_even]
-  by_cases hL : f (j + 2) = 0
-  · rw [if_pos hL]
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-    · rw [Function.update_apply, if_neg (by omega), h0]
-    · rw [Function.update_apply, if_neg (by omega), h1]
-    · intro p hp3 hp0
-      rw [Function.update_apply]
-      split_ifs with hpL
-      · omega
-      · omega
-      · rw [hb p hp3 hp0]
-        split_ifs <;> omega
-      · rw [hb p hp3 hp0]
-        split_ifs <;> omega
-    · intro p hp4 hp1
-      rw [Function.update_apply]
-      split_ifs with hpL
-      · subst hpL
-        have := hc (j + 2) hp4 hp1
-        rw [hL] at this
-        split_ifs at this <;> omega
-      · subst hpL
-        have := hc (j + 2) hp4 hp1
-        rw [hL] at this
-        split_ifs at this <;> omega
-      · rw [hc p hp4 hp1]
-        split_ifs <;> omega
-      · rw [hc p hp4 hp1]
-        split_ifs <;> omega
-    · intro p hp2 hne
-      rw [Function.update_apply] at hne ⊢
-      split_ifs with hpL
-      · left
-        omega
-      · rw [if_neg hpL] at hne
-        exact hd p hp2 hne
-    · intro p hp1 hp2
-      rw [Function.update_apply]
-      split_ifs with hpL
-      · omega
-      · exact he p hp1 (by omega)
-  · rw [if_neg hL]
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-    · rw [Function.update_apply, if_neg (by omega), h0]
-    · rw [Function.update_apply, if_neg (by omega), h1]
-    · intro p hp3 hp0
-      rw [Function.update_apply, if_neg (by omega)]
-      by_cases hpL : p = j + 2
-      · subst hpL
-        have := hb (j + 2) hp3 hp0
-        rw [if_neg (by omega)] at this
-        exact absurd this hL
-      · rw [hb p hp3 hp0]
-        split_ifs <;> omega
-    · intro p hp4 hp1
-      rw [Function.update_apply, if_neg (by omega), hc p hp4 hp1]
-      split_ifs <;> omega
-    · intro p hp2 hne
-      rw [Function.update_apply] at hne ⊢
-      split_ifs with hpR
-      · right
-        refine ⟨by omega, ?_⟩
-        intro hk
-        have := hb (j + 2) (by omega) (by omega)
-        rw [if_neg (by omega)] at this
-        exact hL this
-      · rw [if_neg hpR] at hne
-        exact hd p hp2 hne
-    · intro p hp1 hp2
-      rw [Function.update_apply]
-      split_ifs with hpR
-      · omega
-      · by_cases hpL : p = j + 2
-        · subst hpL
-          exact hL
-        · exact he p hp1 (by omega)
+theorem write_L (n : ℕ) (f : ℕ → ℕ) (p : ℕ) (hL : n - (n - 1) / 2 = p) (h0 : f p = 0) :
+    step n f p = n := by
+  rw [step_apply, hL, if_pos h0, if_pos rfl]
 
-theorem a26_inv_odd (j : ℕ) (f : ℕ → ℕ) (h : A26Inv (2 * j + 2) f) :
-    A26Inv (2 * j + 3) (step (2 * j + 3) f) := by
-  obtain ⟨h0, h1, hb, hc, hd, he⟩ := h
-  have hL : f (j + 2) ≠ 0 := he (j + 2) (by omega) (by omega)
-  rw [a26_step_odd, if_neg hL]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [Function.update_apply, if_neg (by omega), h0]
-  · rw [Function.update_apply, if_neg (by omega), h1]
-  · intro p hp3 hp0
-    rw [Function.update_apply, if_neg (by omega), hb p hp3 hp0]
-    split_ifs <;> omega
-  · intro p hp4 hp1
-    rw [Function.update_apply]
-    split_ifs with hpR
-    · omega
-    · omega
-    · rw [hc p hp4 hp1]
-      split_ifs <;> omega
-    · rw [hc p hp4 hp1]
-      split_ifs <;> omega
-  · intro p hp2 hne
-    rw [Function.update_apply, if_neg (by omega)] at hne ⊢
-    exact hd p hp2 hne
-  · intro p hp1 hp2
-    rw [Function.update_apply]
-    split_ifs with hpR
-    · omega
-    · exact he p hp1 (by omega)
+theorem write_R (n : ℕ) (f : ℕ → ℕ) (p : ℕ) (hR : n + (n - 1) / 2 = p)
+    (hocc : f (n - (n - 1) / 2) ≠ 0) : step n f p = n := by
+  rw [step_apply, if_neg hocc, if_pos hR.symm]
 
-theorem a26_inv_state : ∀ n, 1 ≤ n → A26Inv n (state n)
-  | 0, h => absurd h (by omega)
-  | 1, _ => a26_inv_init
-  | n + 2, _ => by
-    have ih := a26_inv_state (n + 1) (by omega)
-    show A26Inv (n + 2) (step (n + 2) (state (n + 1)))
-    have key : ∀ f, A26Inv (n + 1) f → A26Inv (n + 2) (step (n + 2) f) := by
-      intro f hf
-      rcases Nat.even_or_odd n with ⟨j, hj⟩ | ⟨j, hj⟩
-      · have e1 : n + 1 = 2 * j + 1 := by omega
-        have e2 : n + 2 = 2 * j + 2 := by omega
-        rw [e1] at hf
-        rw [e2]
-        exact a26_inv_even j f hf
-      · have e1 : n + 1 = 2 * j + 2 := by omega
-        have e2 : n + 2 = 2 * j + 3 := by omega
-        rw [e1] at hf
-        rw [e2]
-        exact a26_inv_odd j f hf
-    exact key _ ih
+/-- Positions divisible by 3 are still free before step 6q - 2. -/
+theorem free3 (q : ℕ) (hq : 1 ≤ q) (n : ℕ) (hn : n < 6 * q - 2) : state n (3 * q) = 0 := by
+  induction n with
+  | zero => show init (3 * q) = 0; simp only [init]; split_ifs <;> omega
+  | succ n ih =>
+    rcases Nat.eq_zero_or_pos n with h | h
+    · subst h; show init (3 * q) = 0; simp only [init]; split_ifs <;> omega
+    · rw [state_succ n h, step_free _ _ _ (by omega) (by omega)]
+      exact ih (by omega)
 
-theorem a26_val0 (p : ℕ) (hp : 3 ≤ p) (h0 : p % 3 = 0) : A026166 p = 2 * p - 2 := by
-  have := (a26_inv_state (2 * p) (by omega)).2.2.1 p hp h0
+/-- After step 2m, position m + 1 is occupied; hence step 2m + 1 always writes at R. -/
+theorem occ_half (m : ℕ) (hm : 1 ≤ m) : state (2 * m) (m + 1) ≠ 0 := by
+  have h := state_succ (2 * m - 1) (by omega)
+  rw [show 2 * m - 1 + 1 = 2 * m by omega] at h
+  rw [h, step_apply, show 2 * m - (2 * m - 1) / 2 = m + 1 by omega]
+  split_ifs <;> omega
+
+def Inv (f : ℕ → ℕ) : Prop :=
+  ∀ p, f p ≠ 0 → (p = 1 ∧ f p = 1) ∨ (2 ≤ f p ∧ f p % 2 = 0 ∧ f p - (f p - 1) / 2 = p) ∨
+    (2 ≤ f p ∧ f p + (f p - 1) / 2 = p ∧ (f p % 2 = 1 ∨ (f p - (f p - 1) / 2) % 3 ≠ 0))
+
+theorem inv_init : Inv init := by
+  intro p hp
+  left
+  simp only [init] at hp ⊢
+  split_ifs at hp ⊢ with h
+  · exact ⟨h, rfl⟩
+  · exact absurd rfl hp
+
+theorem inv_state (n : ℕ) : Inv (state n) := by
+  induction n with
+  | zero => exact inv_init
+  | succ n ih =>
+    rcases Nat.eq_zero_or_pos n with h | h
+    · subst h; exact inv_init
+    rw [state_succ n h]
+    intro p hp
+    by_cases h1 : state n (n + 1 - (n + 1 - 1) / 2) = 0
+    · by_cases hp' : p = n + 1 - (n + 1 - 1) / 2
+      · have hv : step (n + 1) (state n) p = n + 1 := by
+          rw [step_apply, if_pos h1, if_pos hp']
+        rw [hv]
+        right; left
+        refine ⟨by omega, ?_, by omega⟩
+        by_contra hodd
+        -- n + 1 = 2m + 1 with m ≥ 1: position m + 1 is occupied after step 2m
+        have hm := occ_half (n / 2) (by omega)
+        rw [show 2 * (n / 2) = n by omega, show n / 2 + 1 = n + 1 - (n + 1 - 1) / 2 by omega]
+          at hm
+        exact hm h1
+      · have hv : step (n + 1) (state n) p = state n p := by
+          rw [step_apply, if_pos h1, if_neg hp']
+        rw [hv] at hp ⊢
+        exact ih p hp
+    · by_cases hp' : p = n + 1 + (n + 1 - 1) / 2
+      · have hv : step (n + 1) (state n) p = n + 1 := by
+          rw [step_apply, if_neg h1, if_pos hp']
+        rw [hv]
+        right; right
+        refine ⟨by omega, by omega, ?_⟩
+        by_contra hc
+        push Not at hc
+        -- n + 1 even with L = 3q: then L is still free at step n = 6q - 3
+        have hfree := free3 ((n + 1 - (n + 1 - 1) / 2) / 3) (by omega) n (by omega)
+        rw [show 3 * ((n + 1 - (n + 1 - 1) / 2) / 3) = n + 1 - (n + 1 - 1) / 2 by omega]
+          at hfree
+        exact h1 hfree
+      · have hv : step (n + 1) (state n) p = state n p := by
+          rw [step_apply, if_neg h1, if_neg hp']
+        rw [hv] at hp ⊢
+        exact ih p hp
+
+theorem stable_occ (p M : ℕ) (hM : 1 ≤ M) (h0 : state M p ≠ 0) (N : ℕ) (hMN : M ≤ N)
+    (hR : ∀ n, M < n → n ≤ N → n + (n - 1) / 2 ≠ p) : state N p = state M p := by
+  induction N, hMN using Nat.le_induction with
+  | base => rfl
+  | succ N hMN ih =>
+    have ihv := ih (fun n h1 h2 => hR n h1 (by omega))
+    rw [state_succ N (by omega), step_occ _ _ _ (by rw [ihv]; exact h0)
+      (hR _ (by omega) le_rfl), ihv]
+
+theorem val3 (q : ℕ) (hq : 1 ≤ q) : A026166 (3 * q) = 6 * q - 2 := by
+  have h1 : state (6 * q - 3 + 1) (3 * q) = 6 * q - 3 + 1 := by
+    rw [state_succ _ (by omega)]
+    exact write_L _ _ _ (by omega) (free3 q hq _ (by omega))
+  rw [show 6 * q - 3 + 1 = 6 * q - 2 by omega] at h1
+  have h2 := stable_occ (3 * q) (6 * q - 2) (by omega) (by rw [h1]; omega) (6 * q) (by omega)
+    (fun n hn1 hn2 => by omega)
   unfold A026166
-  rw [this, if_pos (by omega)]
+  rw [show 2 * (3 * q) = 6 * q by ring, h2, h1]
 
-theorem a26_val1 (p : ℕ) (h1 : p % 3 = 1) : A026166 p = (2 * p + 1) / 3 := by
-  have hI := a26_inv_state (2 * p) (by omega)
+theorem val9 (k : ℕ) : A026166 (9 * k + 1) = 6 * k + 1 := by
+  rcases Nat.eq_zero_or_pos k with hk | hk
+  · subst hk; rfl
+  have h1 : state (6 * k + 1) (9 * k + 1) = 6 * k + 1 := by
+    rw [state_succ _ (by omega)]
+    refine write_R _ _ _ (by omega) ?_
+    have := occ_half (3 * k) (by omega)
+    rwa [show 2 * (3 * k) = 6 * k by ring, show 3 * k + 1 = 6 * k + 1 - (6 * k + 1 - 1) / 2 by
+      omega] at this
+  have h2 := stable_occ (9 * k + 1) (6 * k + 1) (by omega) (by rw [h1]; omega)
+    (2 * (9 * k + 1)) (by omega) (fun n hn1 hn2 => by omega)
   unfold A026166
-  by_cases hp : p = 1
-  · subst hp
-    rw [hI.2.1]
-  · rw [hI.2.2.2.1 p (by omega) h1, if_pos (by omega)]
+  rw [h2, h1]
 
-theorem a26_pred (p : ℕ) : (1 ≤ p ∧ A026166 p % 3 = 1) ↔ (1 ≤ p ∧ (p % 3 = 0 ∨ p % 9 = 1)) := by
+theorem charP (p : ℕ) :
+    (1 ≤ p ∧ A026166 p % 3 = 1) ↔ (1 ≤ p ∧ (p % 3 = 0 ∨ p % 9 = 1)) := by
   constructor
-  · rintro ⟨hp, hm⟩
+  · rintro ⟨hp, hv⟩
     refine ⟨hp, ?_⟩
-    have hI := a26_inv_state (2 * p) (by omega)
-    have hr : p % 3 = 0 ∨ p % 3 = 1 ∨ p % 3 = 2 := by omega
-    rcases hr with hr | hr | hr
-    · left
-      exact hr
-    · rw [a26_val1 p hr] at hm
-      right
+    have hI := inv_state (2 * p) p (by unfold A026166 at hv; omega)
+    unfold A026166 at hv
+    generalize state (2 * p) p = v at hI hv
+    obtain ⟨t, r, hr, rfl⟩ : ∃ t r, r < 6 ∧ v = 6 * t + r := ⟨v / 6, v % 6, by omega, by omega⟩
+    interval_cases r <;> omega
+  · rintro ⟨hp, h | h⟩
+    · obtain ⟨q, rfl⟩ : ∃ q, p = 3 * q := ⟨p / 3, by omega⟩
+      rw [val3 q (by omega)]
       omega
-    · exfalso
-      have hne := hI.2.2.2.2.2 p hp (by omega)
-      have hd := hI.2.2.2.2.1 p hr hne
-      unfold A026166 at hm
-      omega
-  · rintro ⟨hp, hm⟩
-    refine ⟨hp, ?_⟩
-    rcases hm with hm | hm
-    · rw [a26_val0 p (by omega) hm]
-      omega
-    · rw [a26_val1 p (by omega)]
+    · obtain ⟨k, rfl⟩ : ∃ k, p = 9 * k + 1 := ⟨p / 9, by omega⟩
+      rw [val9 k]
       omega
 
-/-- The positions of the terms that are `1 mod 3`. -/
-def A26Pos (p : ℕ) : Prop := 1 ≤ p ∧ (p % 3 = 0 ∨ p % 9 = 1)
+theorem hpred : (fun p => 1 ≤ p ∧ A026166 p % 3 = 1) =
+    (fun p => 1 ≤ p ∧ (p % 3 = 0 ∨ p % 9 = 1)) :=
+  funext fun p => propext (charP p)
 
-instance : DecidablePred A26Pos := fun p =>
-  inferInstanceAs (Decidable (1 ≤ p ∧ (p % 3 = 0 ∨ p % 9 = 1)))
+theorem shiftQ (k : ℕ) : (fun i => 1 ≤ 9 * k + 1 + i ∧ ((9 * k + 1 + i) % 3 = 0 ∨
+    (9 * k + 1 + i) % 9 = 1)) = (fun i => 1 ≤ 1 + i ∧ ((1 + i) % 3 = 0 ∨ (1 + i) % 9 = 1)) := by
+  funext i
+  apply propext
+  omega
 
-theorem a26_cnt (m : ℕ) : Nat.count A26Pos (9 * m + 1) = 4 * m := by
-  induction m with
+theorem countQ (k : ℕ) :
+    Nat.count (fun p => 1 ≤ p ∧ (p % 3 = 0 ∨ p % 9 = 1)) (9 * k + 1) = 4 * k := by
+  induction k with
   | zero => decide
-  | succ m ih =>
-    have e : 9 * (m + 1) + 1 = 9 * m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 := by ring
-    rw [e]
-    rw [Nat.count_succ, Nat.count_succ, Nat.count_succ, Nat.count_succ, Nat.count_succ,
-      Nat.count_succ, Nat.count_succ, Nat.count_succ, Nat.count_succ, ih]
-    rw [if_pos (show A26Pos (9 * m + 1) by unfold A26Pos; omega),
-      if_neg (show ¬ A26Pos (9 * m + 1 + 1) by unfold A26Pos; omega),
-      if_pos (show A26Pos (9 * m + 1 + 1 + 1) by unfold A26Pos; omega),
-      if_neg (show ¬ A26Pos (9 * m + 1 + 1 + 1 + 1) by unfold A26Pos; omega),
-      if_neg (show ¬ A26Pos (9 * m + 1 + 1 + 1 + 1 + 1) by unfold A26Pos; omega),
-      if_pos (show A26Pos (9 * m + 1 + 1 + 1 + 1 + 1 + 1) by unfold A26Pos; omega),
-      if_neg (show ¬ A26Pos (9 * m + 1 + 1 + 1 + 1 + 1 + 1 + 1) by unfold A26Pos; omega),
-      if_neg (show ¬ A26Pos (9 * m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) by unfold A26Pos; omega),
-      if_pos (show A26Pos (9 * m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) by unfold A26Pos; omega)]
-    omega
+  | succ k ih =>
+    rw [show 9 * (k + 1) + 1 = 9 * k + 1 + 9 by ring, Nat.count_add, ih]
+    simp only [shiftQ]
+    have : Nat.count (fun i => 1 ≤ 1 + i ∧ ((1 + i) % 3 = 0 ∨ (1 + i) % 9 = 1)) 9 = 4 := by
+      decide
+    rw [this]
+    ring
 
-theorem a26_nth (m : ℕ) :
-    Nat.nth A26Pos (4 * m) = 9 * m + 1 ∧ Nat.nth A26Pos (4 * m + 1) = 9 * m + 3 ∧
-    Nat.nth A26Pos (4 * m + 2) = 9 * m + 6 ∧ Nat.nth A26Pos (4 * m + 3) = 9 * m + 9 := by
-  have c0 := a26_cnt m
-  have p1 : A26Pos (9 * m + 1) := by unfold A26Pos; omega
-  have n2 : ¬ A26Pos (9 * m + 2) := by unfold A26Pos; omega
-  have p3 : A26Pos (9 * m + 3) := by unfold A26Pos; omega
-  have n4 : ¬ A26Pos (9 * m + 4) := by unfold A26Pos; omega
-  have n5 : ¬ A26Pos (9 * m + 5) := by unfold A26Pos; omega
-  have p6 : A26Pos (9 * m + 6) := by unfold A26Pos; omega
-  have n7 : ¬ A26Pos (9 * m + 7) := by unfold A26Pos; omega
-  have n8 : ¬ A26Pos (9 * m + 8) := by unfold A26Pos; omega
-  have p9 : A26Pos (9 * m + 9) := by unfold A26Pos; omega
-  have c3 : Nat.count A26Pos (9 * m + 3) = 4 * m + 1 := by
-    rw [show 9 * m + 3 = 9 * m + 2 + 1 by ring, Nat.count_succ, if_neg n2,
-      show 9 * m + 2 = 9 * m + 1 + 1 by ring, Nat.count_succ, if_pos p1, c0]
-  have c6 : Nat.count A26Pos (9 * m + 6) = 4 * m + 2 := by
-    rw [show 9 * m + 6 = 9 * m + 5 + 1 by ring, Nat.count_succ, if_neg n5,
-      show 9 * m + 5 = 9 * m + 4 + 1 by ring, Nat.count_succ, if_neg n4,
-      show 9 * m + 4 = 9 * m + 3 + 1 by ring, Nat.count_succ, if_pos p3, c3]
-  have c9 : Nat.count A26Pos (9 * m + 9) = 4 * m + 3 := by
-    rw [show 9 * m + 9 = 9 * m + 8 + 1 by ring, Nat.count_succ, if_neg n8,
-      show 9 * m + 8 = 9 * m + 7 + 1 by ring, Nat.count_succ, if_neg n7,
-      show 9 * m + 7 = 9 * m + 6 + 1 by ring, Nat.count_succ, if_pos p6, c6]
+theorem countQ' (k b : ℕ) : Nat.count (fun p => 1 ≤ p ∧ (p % 3 = 0 ∨ p % 9 = 1)) (9 * k + 1 + b)
+    = 4 * k + Nat.count (fun i => 1 ≤ 1 + i ∧ ((1 + i) % 3 = 0 ∨ (1 + i) % 9 = 1)) b := by
+  rw [Nat.count_add, countQ]
+  simp only [shiftQ]
+
+theorem nthQ (k : ℕ) :
+    Nat.nth (fun p => 1 ≤ p ∧ (p % 3 = 0 ∨ p % 9 = 1)) (4 * k) = 9 * k + 1 ∧
+    Nat.nth (fun p => 1 ≤ p ∧ (p % 3 = 0 ∨ p % 9 = 1)) (4 * k + 1) = 9 * k + 3 ∧
+    Nat.nth (fun p => 1 ≤ p ∧ (p % 3 = 0 ∨ p % 9 = 1)) (4 * k + 2) = 9 * k + 6 ∧
+    Nat.nth (fun p => 1 ≤ p ∧ (p % 3 = 0 ∨ p % 9 = 1)) (4 * k + 3) = 9 * k + 9 := by
+  have c0 := countQ' k 0
+  have c2 := countQ' k 2
+  have c5 := countQ' k 5
+  have c8 := countQ' k 8
+  have e2 : Nat.count (fun i => 1 ≤ 1 + i ∧ ((1 + i) % 3 = 0 ∨ (1 + i) % 9 = 1)) 2 = 1 := by
+    decide
+  have e5 : Nat.count (fun i => 1 ≤ 1 + i ∧ ((1 + i) % 3 = 0 ∨ (1 + i) % 9 = 1)) 5 = 2 := by
+    decide
+  have e8 : Nat.count (fun i => 1 ≤ 1 + i ∧ ((1 + i) % 3 = 0 ∨ (1 + i) % 9 = 1)) 8 = 3 := by
+    decide
+  rw [Nat.count_zero, add_zero, add_zero] at c0
+  rw [e2] at c2
+  rw [e5] at c5
+  rw [e8] at c8
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [← c0]; exact Nat.nth_count p1
-  · rw [← c3]; exact Nat.nth_count p3
-  · rw [← c6]; exact Nat.nth_count p6
-  · rw [← c9]; exact Nat.nth_count p9
+  · rw [← c0]; exact Nat.nth_count (by omega)
+  · rw [← c2]; rw [show 9 * k + 3 = 9 * k + 1 + 2 by ring]; exact Nat.nth_count (by omega)
+  · rw [← c5]; rw [show 9 * k + 6 = 9 * k + 1 + 5 by ring]; exact Nat.nth_count (by omega)
+  · rw [← c8]; rw [show 9 * k + 9 = 9 * k + 1 + 8 by ring]; exact Nat.nth_count (by omega)
 
-theorem a26_pred_eq : (fun p => 1 ≤ p ∧ A026166 p % 3 = 1) = A26Pos := by
-  funext p
-  exact propext (a26_pred p)
-
-theorem a26_formula (m : ℕ) :
-    a (4 * m + 1) = 2 * m + 1 ∧ a (4 * m + 2) = 6 * m + 2 ∧
-    a (4 * m + 3) = 6 * m + 4 ∧ a (4 * m + 4) = 6 * m + 6 := by
-  obtain ⟨h1, h2, h3, h4⟩ := a26_nth m
-  unfold a s
-  rw [a26_pred_eq]
+theorem a_formula (k : ℕ) : a (4 * k + 1) = 2 * k + 1 ∧ a (4 * k + 2) = 6 * k + 2 ∧
+    a (4 * k + 3) = 6 * k + 4 ∧ a (4 * k + 4) = 6 * k + 6 := by
+  obtain ⟨n0, n1, n2, n3⟩ := nthQ k
+  simp only [a, s, hpred]
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [show 4 * m + 1 - 1 = 4 * m by omega, h1, a26_val1 _ (by omega)]
-    omega
-  · rw [show 4 * m + 2 - 1 = 4 * m + 1 by omega, h2, a26_val0 _ (by omega) (by omega)]
-    omega
-  · rw [show 4 * m + 3 - 1 = 4 * m + 2 by omega, h3, a26_val0 _ (by omega) (by omega)]
-    omega
-  · rw [show 4 * m + 4 - 1 = 4 * m + 3 by omega, h4, a26_val0 _ (by omega) (by omega)]
-    omega
+  · rw [show 4 * k + 1 - 1 = 4 * k by omega, n0, val9]; omega
+  · rw [show 4 * k + 2 - 1 = 4 * k + 1 by omega, n1, show 9 * k + 3 = 3 * (3 * k + 1) by ring,
+      val3 _ (by omega)]; omega
+  · rw [show 4 * k + 3 - 1 = 4 * k + 2 by omega, n2, show 9 * k + 6 = 3 * (3 * k + 2) by ring,
+      val3 _ (by omega)]; omega
+  · rw [show 4 * k + 4 - 1 = 4 * k + 3 by omega, n3, show 9 * k + 9 = 3 * (3 * k + 3) by ring,
+      val3 _ (by omega)]; omega
 
-theorem a26_rec (n : ℕ) (hn : 8 < n) : (a n : ℤ) = 2 * a (n - 4) - a (n - 8) := by
-  obtain ⟨m, r, hr, rfl⟩ : ∃ m r, r < 4 ∧ n = 4 * (m + 2) + r + 1 :=
-    ⟨(n - 1) / 4 - 2, (n - 1) % 4, by omega, by omega⟩
-  have e1 : 4 * (m + 2) + r + 1 - 4 = 4 * (m + 1) + r + 1 := by omega
-  have e2 : 4 * (m + 2) + r + 1 - 8 = 4 * m + r + 1 := by omega
-  rw [e1, e2]
-  obtain ⟨a1, a2, a3, a4⟩ := a26_formula (m + 2)
-  obtain ⟨b1, b2, b3, b4⟩ := a26_formula (m + 1)
-  obtain ⟨c1, c2, c3, c4⟩ := a26_formula m
-  interval_cases r
-  · rw [show 4 * (m + 2) + 0 + 1 = 4 * (m + 2) + 1 by ring, a1,
-      show 4 * (m + 1) + 0 + 1 = 4 * (m + 1) + 1 by ring, b1,
-      show 4 * m + 0 + 1 = 4 * m + 1 by ring, c1]
-    push_cast
-    ring
-  · rw [show 4 * (m + 2) + 1 + 1 = 4 * (m + 2) + 2 by ring, a2,
-      show 4 * (m + 1) + 1 + 1 = 4 * (m + 1) + 2 by ring, b2,
-      show 4 * m + 1 + 1 = 4 * m + 2 by ring, c2]
-    push_cast
-    ring
-  · rw [show 4 * (m + 2) + 2 + 1 = 4 * (m + 2) + 3 by ring, a3,
-      show 4 * (m + 1) + 2 + 1 = 4 * (m + 1) + 3 by ring, b3,
-      show 4 * m + 2 + 1 = 4 * m + 3 by ring, c3]
-    push_cast
-    ring
-  · rw [show 4 * (m + 2) + 3 + 1 = 4 * (m + 2) + 4 by ring, a4,
-      show 4 * (m + 1) + 3 + 1 = 4 * (m + 1) + 4 by ring, b4,
-      show 4 * m + 3 + 1 = 4 * m + 4 by ring, c4]
-    push_cast
-    ring
+/-- Closed form of a(n) for n ≥ 1, by residue of n - 1 mod 4. -/
+def cf (n : ℕ) : ℕ :=
+  if n = 0 then 0 else if (n - 1) % 4 = 0 then 2 * ((n - 1) / 4) + 1
+  else 6 * ((n - 1) / 4) + 2 * ((n - 1) % 4)
 
-theorem a26_recQ (n : ℕ) (hn : 8 < n) : (a n : ℚ) - 2 * a (n - 4) + a (n - 8) = 0 := by
-  have h := a26_rec n hn
-  have h' : ((a n : ℤ) : ℚ) = ((2 * (a (n - 4) : ℤ) - a (n - 8) : ℤ) : ℚ) := by rw [h]
-  push_cast at h'
-  rw [h']
-  ring
+theorem a_cf (n : ℕ) (hn : 1 ≤ n) : a n = cf n := by
+  obtain ⟨k, h | h | h | h⟩ : ∃ k, n = 4 * k + 1 ∨ n = 4 * k + 2 ∨ n = 4 * k + 3 ∨
+      n = 4 * k + 4 := ⟨(n - 1) / 4, by omega⟩ <;> subst h
+  · rw [(a_formula k).1]; unfold cf; split_ifs <;> omega
+  · rw [(a_formula k).2.1]; unfold cf; split_ifs <;> omega
+  · rw [(a_formula k).2.2.1]; unfold cf; split_ifs <;> omega
+  · rw [(a_formula k).2.2.2]; unfold cf; split_ifs <;> omega
 
-open PowerSeries in
-theorem a26_gf :
-    PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *
-        ((1 - PowerSeries.X) ^ 2 * (1 + PowerSeries.X) ^ 2 * (1 + PowerSeries.X ^ 2) ^ 2) =
-      PowerSeries.X * (1 + 2 * PowerSeries.X + 4 * PowerSeries.X ^ 2 + 6 * PowerSeries.X ^ 3 +
-        PowerSeries.X ^ 4 + 4 * PowerSeries.X ^ 5 + 2 * PowerSeries.X ^ 6) := by
-  set A : ℚ⟦X⟧ := PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) with hA
-  have hden : ((1 : ℚ⟦X⟧) - X) ^ 2 * (1 + X) ^ 2 * (1 + X ^ 2) ^ 2 = 1 - X ^ 4 - X ^ 4 + X ^ 8 := by
-    ring
-  have hrhs : (X : ℚ⟦X⟧) * (1 + 2 * X + 4 * X ^ 2 + 6 * X ^ 3 + X ^ 4 + 4 * X ^ 5 + 2 * X ^ 6) =
-      C (1 : ℚ) * X ^ 1 + C (2 : ℚ) * X ^ 2 + C (4 : ℚ) * X ^ 3 + C (6 : ℚ) * X ^ 4 +
-        C (1 : ℚ) * X ^ 5 + C (4 : ℚ) * X ^ 6 + C (2 : ℚ) * X ^ 7 := by
-    simp only [map_ofNat, map_one]
-    ring
-  rw [hden, hrhs]
-  ext k
-  simp only [map_sub, map_add, coeff_C_mul_X_pow]
-  simp only [mul_sub, mul_add, mul_one, map_sub, map_add, coeff_mul_X_pow', hA, coeff_mk]
-  obtain ⟨a1, a2, a3, a4⟩ := a26_formula 0
-  obtain ⟨b1, b2, b3, b4⟩ := a26_formula 1
-  norm_num at a1 a2 a3 a4 b1 b2 b3 b4
-  rcases k with _ | _ | _ | _ | _ | _ | _ | _ | _ | j
-  · simp
-  · norm_num [a1]
-  · norm_num [a2]
-  · norm_num [a3]
-  · norm_num [a4]
-  · norm_num [a1, b1]
-  · norm_num [a2, b2]
-  · norm_num [a3, b3]
-  · norm_num [a4, b4]
-  · simp only [show ¬ (j + 9 = 0) by omega, show 4 ≤ j + 9 by omega, show 8 ≤ j + 9 by omega,
-      show ¬ (j + 9 - 4 = 0) by omega, show ¬ (j + 9 - 8 = 0) by omega,
-      show ¬ (j + 9 = 1) by omega, show ¬ (j + 9 = 2) by omega, show ¬ (j + 9 = 3) by omega,
-      show ¬ (j + 9 = 4) by omega, show ¬ (j + 9 = 5) by omega, show ¬ (j + 9 = 6) by omega,
-      show ¬ (j + 9 = 7) by omega, if_true, if_false]
-    have := a26_recQ (j + 9) (by omega)
-    linarith
+theorem b_cf (n : ℕ) : (if n = 0 then (0 : ℚ) else (a n : ℚ)) = (cf n : ℚ) := by
+  rcases Nat.eq_zero_or_pos n with h | h
+  · subst h; simp [cf]
+  · rw [if_neg (by omega), a_cf n h]
 
-end OMA.Helpers
+end OMA.A026200Proof
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a026200.main :=
-  ⟨OMA.Helpers.a26_gf, OMA.Helpers.a26_rec⟩
+open OMA.A026200Proof PowerSeries
+
+theorem OMA.solution : type_of% @OMA.S_oeis_a026200.main := by
+  refine ⟨?_, ?_⟩
+  · rw [show (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) = fun n => (cf n : ℚ) from
+      funext b_cf]
+    ext d
+    have e1 : ∀ A : PowerSeries ℚ,
+        A * ((1 - X) ^ 2 * (1 + X) ^ 2 * (1 + X ^ 2) ^ 2) =
+          A - C (2 : ℚ) * (A * X ^ 4) + A * X ^ 8 := by
+      intro A
+      rw [show (C (2 : ℚ) : PowerSeries ℚ) = 2 from map_ofNat C 2]
+      ring
+    have e2 : (X * (1 + 2 * X + 4 * X ^ 2 + 6 * X ^ 3 + X ^ 4 + 4 * X ^ 5 + 2 * X ^ 6) :
+        PowerSeries ℚ) = X ^ 1 + C (2 : ℚ) * X ^ 2 + C (4 : ℚ) * X ^ 3 + C (6 : ℚ) * X ^ 4 +
+          X ^ 5 + C (4 : ℚ) * X ^ 6 + C (2 : ℚ) * X ^ 7 := by
+      rw [show (C (2 : ℚ) : PowerSeries ℚ) = 2 from map_ofNat C 2,
+        show (C (4 : ℚ) : PowerSeries ℚ) = 4 from map_ofNat C 4,
+        show (C (6 : ℚ) : PowerSeries ℚ) = 6 from map_ofNat C 6]
+      ring
+    rw [e1, e2]
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_C_mul, coeff_mk, coeff_X_pow, coeff_C]
+    rcases (show d ≤ 8 ∨ 9 ≤ d by omega) with hd | hd
+    · interval_cases d <;> simp [cf] <;> norm_num
+    · have key : cf d + cf (d - 8) = 2 * cf (d - 4) := by
+        unfold cf
+        split_ifs <;> omega
+      have keyQ : (cf d : ℚ) + (cf (d - 8) : ℚ) = 2 * (cf (d - 4) : ℚ) := by
+        exact_mod_cast key
+      have g2 : 2 ≤ d := by omega
+      have g3 : 3 ≤ d := by omega
+      have g4 : 4 ≤ d := by omega
+      have g5 : 5 ≤ d := by omega
+      have g6 : 6 ≤ d := by omega
+      have g7 : 7 ≤ d := by omega
+      have g8 : 8 ≤ d := by omega
+      have n1 : d - 1 ≠ 0 := by omega
+      have n2 : d - 2 ≠ 0 := by omega
+      have n3 : d - 3 ≠ 0 := by omega
+      have n4 : d - 4 ≠ 0 := by omega
+      have n5 : d - 5 ≠ 0 := by omega
+      have n6 : d - 6 ≠ 0 := by omega
+      have n7 : d - 7 ≠ 0 := by omega
+      have m1 : d ≠ 1 := by omega
+      have m5 : d ≠ 5 := by omega
+      simp [g2, g3, g4, g5, g6, g7, g8, n1, n2, n3, n4, n5, n6, n7, m1, m5]
+      linarith
+  · intro n hn
+    rw [a_cf n (by omega), a_cf (n - 4) (by omega), a_cf (n - 8) (by omega)]
+    unfold cf
+    split_ifs <;> omega

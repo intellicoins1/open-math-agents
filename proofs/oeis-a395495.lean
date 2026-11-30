@@ -387,36 +387,28 @@ private theorem splitChecked (s : Branch) (a : project (choose s)=true)
 private def start : Branch :=
   ⟨10,initial,remember initial (remember [origin] 0),possibilities origin⟩
 
-set_option maxRecDepth 16000 in
 private theorem testYYYYYY : project (choose (choose (choose (choose (choose (choose start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testYYYYYN : project (discardFront (choose (choose (choose (choose (choose start))))))=true := by decide +kernel
 
 private theorem testYYYYY : project (choose (choose (choose (choose (choose start)))))=true := splitChecked _ testYYYYYY testYYYYYN
 
-set_option maxRecDepth 16000 in
 private theorem testYYYYNY : project (choose (discardFront (choose (choose (choose (choose start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testYYYYNN : project (discardFront (discardFront (choose (choose (choose (choose start))))))=true := by decide +kernel
 
 private theorem testYYYYN : project (discardFront (choose (choose (choose (choose start)))))=true := splitChecked _ testYYYYNY testYYYYNN
 
 private theorem testYYYY : project (choose (choose (choose (choose start))))=true := splitChecked _ testYYYYY testYYYYN
 
-set_option maxRecDepth 16000 in
 private theorem testYYYNYY : project (choose (choose (discardFront (choose (choose (choose start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testYYYNYN : project (discardFront (choose (discardFront (choose (choose (choose start))))))=true := by decide +kernel
 
 private theorem testYYYNY : project (choose (discardFront (choose (choose (choose start)))))=true := splitChecked _ testYYYNYY testYYYNYN
 
-set_option maxRecDepth 16000 in
 private theorem testYYYNNY : project (choose (discardFront (discardFront (choose (choose (choose start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testYYYNNN : project (discardFront (discardFront (discardFront (choose (choose (choose start))))))=true := by decide +kernel
 
 private theorem testYYYNN : project (discardFront (discardFront (choose (choose (choose start)))))=true := splitChecked _ testYYYNNY testYYYNNN
@@ -425,36 +417,28 @@ private theorem testYYYN : project (discardFront (choose (choose (choose start))
 
 private theorem testYYY : project (choose (choose (choose start)))=true := splitChecked _ testYYYY testYYYN
 
-set_option maxRecDepth 16000 in
 private theorem testYYNYYY : project (choose (choose (choose (discardFront (choose (choose start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testYYNYYN : project (discardFront (choose (choose (discardFront (choose (choose start))))))=true := by decide +kernel
 
 private theorem testYYNYY : project (choose (choose (discardFront (choose (choose start)))))=true := splitChecked _ testYYNYYY testYYNYYN
 
-set_option maxRecDepth 16000 in
 private theorem testYYNYNY : project (choose (discardFront (choose (discardFront (choose (choose start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testYYNYNN : project (discardFront (discardFront (choose (discardFront (choose (choose start))))))=true := by decide +kernel
 
 private theorem testYYNYN : project (discardFront (choose (discardFront (choose (choose start)))))=true := splitChecked _ testYYNYNY testYYNYNN
 
 private theorem testYYNY : project (choose (discardFront (choose (choose start))))=true := splitChecked _ testYYNYY testYYNYN
 
-set_option maxRecDepth 16000 in
 private theorem testYYNNYY : project (choose (choose (discardFront (discardFront (choose (choose start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testYYNNYN : project (discardFront (choose (discardFront (discardFront (choose (choose start))))))=true := by decide +kernel
 
 private theorem testYYNNY : project (choose (discardFront (discardFront (choose (choose start)))))=true := splitChecked _ testYYNNYY testYYNNYN
 
-set_option maxRecDepth 16000 in
 private theorem testYYNNNY : project (choose (discardFront (discardFront (discardFront (choose (choose start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testYYNNNN : project (discardFront (discardFront (discardFront (discardFront (choose (choose start))))))=true := by decide +kernel
 
 private theorem testYYNNN : project (discardFront (discardFront (discardFront (choose (choose start)))))=true := splitChecked _ testYYNNNY testYYNNNN
@@ -465,36 +449,28 @@ private theorem testYYN : project (discardFront (choose (choose start)))=true :=
 
 private theorem testYY : project (choose (choose start))=true := splitChecked _ testYYY testYYN
 
-set_option maxRecDepth 16000 in
 private theorem testYNYYYY : project (choose (choose (choose (choose (discardFront (choose start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testYNYYYN : project (discardFront (choose (choose (choose (discardFront (choose start))))))=true := by decide +kernel
 
 private theorem testYNYYY : project (choose (choose (choose (discardFront (choose start)))))=true := splitChecked _ testYNYYYY testYNYYYN
 
-set_option maxRecDepth 16000 in
 private theorem testYNYYNY : project (choose (discardFront (choose (choose (discardFront (choose start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testYNYYNN : project (discardFront (discardFront (choose (choose (discardFront (choose start))))))=true := by decide +kernel
 
 private theorem testYNYYN : project (discardFront (choose (choose (discardFront (choose start)))))=true := splitChecked _ testYNYYNY testYNYYNN
 
 private theorem testYNYY : project (choose (choose (discardFront (choose start))))=true := splitChecked _ testYNYYY testYNYYN
 
-set_option maxRecDepth 16000 in
 private theorem testYNYNYY : project (choose (choose (discardFront (choose (discardFront (choose start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testYNYNYN : project (discardFront (choose (discardFront (choose (discardFront (choose start))))))=true := by decide +kernel
 
 private theorem testYNYNY : project (choose (discardFront (choose (discardFront (choose start)))))=true := splitChecked _ testYNYNYY testYNYNYN
 
-set_option maxRecDepth 16000 in
 private theorem testYNYNNY : project (choose (discardFront (discardFront (choose (discardFront (choose start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testYNYNNN : project (discardFront (discardFront (discardFront (choose (discardFront (choose start))))))=true := by decide +kernel
 
 private theorem testYNYNN : project (discardFront (discardFront (choose (discardFront (choose start)))))=true := splitChecked _ testYNYNNY testYNYNNN
@@ -503,36 +479,28 @@ private theorem testYNYN : project (discardFront (choose (discardFront (choose s
 
 private theorem testYNY : project (choose (discardFront (choose start)))=true := splitChecked _ testYNYY testYNYN
 
-set_option maxRecDepth 16000 in
 private theorem testYNNYYY : project (choose (choose (choose (discardFront (discardFront (choose start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testYNNYYN : project (discardFront (choose (choose (discardFront (discardFront (choose start))))))=true := by decide +kernel
 
 private theorem testYNNYY : project (choose (choose (discardFront (discardFront (choose start)))))=true := splitChecked _ testYNNYYY testYNNYYN
 
-set_option maxRecDepth 16000 in
 private theorem testYNNYNY : project (choose (discardFront (choose (discardFront (discardFront (choose start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testYNNYNN : project (discardFront (discardFront (choose (discardFront (discardFront (choose start))))))=true := by decide +kernel
 
 private theorem testYNNYN : project (discardFront (choose (discardFront (discardFront (choose start)))))=true := splitChecked _ testYNNYNY testYNNYNN
 
 private theorem testYNNY : project (choose (discardFront (discardFront (choose start))))=true := splitChecked _ testYNNYY testYNNYN
 
-set_option maxRecDepth 16000 in
 private theorem testYNNNYY : project (choose (choose (discardFront (discardFront (discardFront (choose start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testYNNNYN : project (discardFront (choose (discardFront (discardFront (discardFront (choose start))))))=true := by decide +kernel
 
 private theorem testYNNNY : project (choose (discardFront (discardFront (discardFront (choose start)))))=true := splitChecked _ testYNNNYY testYNNNYN
 
-set_option maxRecDepth 16000 in
 private theorem testYNNNNY : project (choose (discardFront (discardFront (discardFront (discardFront (choose start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testYNNNNN : project (discardFront (discardFront (discardFront (discardFront (discardFront (choose start))))))=true := by decide +kernel
 
 private theorem testYNNNN : project (discardFront (discardFront (discardFront (discardFront (choose start)))))=true := splitChecked _ testYNNNNY testYNNNNN
@@ -545,36 +513,28 @@ private theorem testYN : project (discardFront (choose start))=true := splitChec
 
 private theorem testY : project (choose start)=true := splitChecked _ testYY testYN
 
-set_option maxRecDepth 16000 in
 private theorem testNYYYYY : project (choose (choose (choose (choose (choose (discardFront start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testNYYYYN : project (discardFront (choose (choose (choose (choose (discardFront start))))))=true := by decide +kernel
 
 private theorem testNYYYY : project (choose (choose (choose (choose (discardFront start)))))=true := splitChecked _ testNYYYYY testNYYYYN
 
-set_option maxRecDepth 16000 in
 private theorem testNYYYNY : project (choose (discardFront (choose (choose (choose (discardFront start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testNYYYNN : project (discardFront (discardFront (choose (choose (choose (discardFront start))))))=true := by decide +kernel
 
 private theorem testNYYYN : project (discardFront (choose (choose (choose (discardFront start)))))=true := splitChecked _ testNYYYNY testNYYYNN
 
 private theorem testNYYY : project (choose (choose (choose (discardFront start))))=true := splitChecked _ testNYYYY testNYYYN
 
-set_option maxRecDepth 16000 in
 private theorem testNYYNYY : project (choose (choose (discardFront (choose (choose (discardFront start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testNYYNYN : project (discardFront (choose (discardFront (choose (choose (discardFront start))))))=true := by decide +kernel
 
 private theorem testNYYNY : project (choose (discardFront (choose (choose (discardFront start)))))=true := splitChecked _ testNYYNYY testNYYNYN
 
-set_option maxRecDepth 16000 in
 private theorem testNYYNNY : project (choose (discardFront (discardFront (choose (choose (discardFront start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testNYYNNN : project (discardFront (discardFront (discardFront (choose (choose (discardFront start))))))=true := by decide +kernel
 
 private theorem testNYYNN : project (discardFront (discardFront (choose (choose (discardFront start)))))=true := splitChecked _ testNYYNNY testNYYNNN
@@ -583,36 +543,28 @@ private theorem testNYYN : project (discardFront (choose (choose (discardFront s
 
 private theorem testNYY : project (choose (choose (discardFront start)))=true := splitChecked _ testNYYY testNYYN
 
-set_option maxRecDepth 16000 in
 private theorem testNYNYYY : project (choose (choose (choose (discardFront (choose (discardFront start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testNYNYYN : project (discardFront (choose (choose (discardFront (choose (discardFront start))))))=true := by decide +kernel
 
 private theorem testNYNYY : project (choose (choose (discardFront (choose (discardFront start)))))=true := splitChecked _ testNYNYYY testNYNYYN
 
-set_option maxRecDepth 16000 in
 private theorem testNYNYNY : project (choose (discardFront (choose (discardFront (choose (discardFront start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testNYNYNN : project (discardFront (discardFront (choose (discardFront (choose (discardFront start))))))=true := by decide +kernel
 
 private theorem testNYNYN : project (discardFront (choose (discardFront (choose (discardFront start)))))=true := splitChecked _ testNYNYNY testNYNYNN
 
 private theorem testNYNY : project (choose (discardFront (choose (discardFront start))))=true := splitChecked _ testNYNYY testNYNYN
 
-set_option maxRecDepth 16000 in
 private theorem testNYNNYY : project (choose (choose (discardFront (discardFront (choose (discardFront start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testNYNNYN : project (discardFront (choose (discardFront (discardFront (choose (discardFront start))))))=true := by decide +kernel
 
 private theorem testNYNNY : project (choose (discardFront (discardFront (choose (discardFront start)))))=true := splitChecked _ testNYNNYY testNYNNYN
 
-set_option maxRecDepth 16000 in
 private theorem testNYNNNY : project (choose (discardFront (discardFront (discardFront (choose (discardFront start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testNYNNNN : project (discardFront (discardFront (discardFront (discardFront (choose (discardFront start))))))=true := by decide +kernel
 
 private theorem testNYNNN : project (discardFront (discardFront (discardFront (choose (discardFront start)))))=true := splitChecked _ testNYNNNY testNYNNNN
@@ -623,36 +575,28 @@ private theorem testNYN : project (discardFront (choose (discardFront start)))=t
 
 private theorem testNY : project (choose (discardFront start))=true := splitChecked _ testNYY testNYN
 
-set_option maxRecDepth 16000 in
 private theorem testNNYYYY : project (choose (choose (choose (choose (discardFront (discardFront start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testNNYYYN : project (discardFront (choose (choose (choose (discardFront (discardFront start))))))=true := by decide +kernel
 
 private theorem testNNYYY : project (choose (choose (choose (discardFront (discardFront start)))))=true := splitChecked _ testNNYYYY testNNYYYN
 
-set_option maxRecDepth 16000 in
 private theorem testNNYYNY : project (choose (discardFront (choose (choose (discardFront (discardFront start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testNNYYNN : project (discardFront (discardFront (choose (choose (discardFront (discardFront start))))))=true := by decide +kernel
 
 private theorem testNNYYN : project (discardFront (choose (choose (discardFront (discardFront start)))))=true := splitChecked _ testNNYYNY testNNYYNN
 
 private theorem testNNYY : project (choose (choose (discardFront (discardFront start))))=true := splitChecked _ testNNYYY testNNYYN
 
-set_option maxRecDepth 16000 in
 private theorem testNNYNYY : project (choose (choose (discardFront (choose (discardFront (discardFront start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testNNYNYN : project (discardFront (choose (discardFront (choose (discardFront (discardFront start))))))=true := by decide +kernel
 
 private theorem testNNYNY : project (choose (discardFront (choose (discardFront (discardFront start)))))=true := splitChecked _ testNNYNYY testNNYNYN
 
-set_option maxRecDepth 16000 in
 private theorem testNNYNNY : project (choose (discardFront (discardFront (choose (discardFront (discardFront start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testNNYNNN : project (discardFront (discardFront (discardFront (choose (discardFront (discardFront start))))))=true := by decide +kernel
 
 private theorem testNNYNN : project (discardFront (discardFront (choose (discardFront (discardFront start)))))=true := splitChecked _ testNNYNNY testNNYNNN
@@ -661,36 +605,28 @@ private theorem testNNYN : project (discardFront (choose (discardFront (discardF
 
 private theorem testNNY : project (choose (discardFront (discardFront start)))=true := splitChecked _ testNNYY testNNYN
 
-set_option maxRecDepth 16000 in
 private theorem testNNNYYY : project (choose (choose (choose (discardFront (discardFront (discardFront start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testNNNYYN : project (discardFront (choose (choose (discardFront (discardFront (discardFront start))))))=true := by decide +kernel
 
 private theorem testNNNYY : project (choose (choose (discardFront (discardFront (discardFront start)))))=true := splitChecked _ testNNNYYY testNNNYYN
 
-set_option maxRecDepth 16000 in
 private theorem testNNNYNY : project (choose (discardFront (choose (discardFront (discardFront (discardFront start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testNNNYNN : project (discardFront (discardFront (choose (discardFront (discardFront (discardFront start))))))=true := by decide +kernel
 
 private theorem testNNNYN : project (discardFront (choose (discardFront (discardFront (discardFront start)))))=true := splitChecked _ testNNNYNY testNNNYNN
 
 private theorem testNNNY : project (choose (discardFront (discardFront (discardFront start))))=true := splitChecked _ testNNNYY testNNNYN
 
-set_option maxRecDepth 16000 in
 private theorem testNNNNYY : project (choose (choose (discardFront (discardFront (discardFront (discardFront start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testNNNNYN : project (discardFront (choose (discardFront (discardFront (discardFront (discardFront start))))))=true := by decide +kernel
 
 private theorem testNNNNY : project (choose (discardFront (discardFront (discardFront (discardFront start)))))=true := splitChecked _ testNNNNYY testNNNNYN
 
-set_option maxRecDepth 16000 in
 private theorem testNNNNNY : project (choose (discardFront (discardFront (discardFront (discardFront (discardFront start))))))=true := by decide +kernel
 
-set_option maxRecDepth 16000 in
 private theorem testNNNNNN : project (discardFront (discardFront (discardFront (discardFront (discardFront (discardFront start))))))=true := by decide +kernel
 
 private theorem testNNNNN : project (discardFront (discardFront (discardFront (discardFront (discardFront start)))))=true := splitChecked _ testNNNNNY testNNNNNN

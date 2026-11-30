@@ -53,15 +53,8 @@ lemma firstDigit_lt (m : ℕ) : firstDigit m < 10 := by
 /-- A number between d * 10^e and (d+1) * 10^e (d a nonzero digit) has first digit d. -/
 lemma firstDigit_of_bounds {d e x : ℕ} (hd1 : 1 ≤ d) (hd9 : d ≤ 9)
     (hlo : d * 10 ^ e ≤ x) (hhi : x < (d + 1) * 10 ^ e) : firstDigit x = d := by
-  have hlog : Nat.log 10 x = e := by
-    apply Nat.log_eq_of_pow_le_of_lt_pow
-    · calc 10 ^ e = 1 * 10 ^ e := (one_mul _).symm
-        _ ≤ d * 10 ^ e := Nat.mul_le_mul_right _ hd1
-        _ ≤ x := hlo
-    · calc x < (d + 1) * 10 ^ e := hhi
-        _ ≤ 10 * 10 ^ e := Nat.mul_le_mul_right _ (by omega)
-        _ = 10 ^ (e + 1) := (pow_succ' 10 e).symm
-  rw [firstDigit_eq, hlog]
+  rw [firstDigit_eq, Nat.log_eq_of_pow_le_of_lt_pow ((Nat.le_mul_of_pos_left _ hd1).trans hlo)
+    (hhi.trans_le (by rw [pow_succ']; exact Nat.mul_le_mul_right _ (by omega)))]
   exact Nat.div_eq_of_lt_le hlo hhi
 
 /-- Every digit d ≤ 9 is the first digit of j * n for some j ≤ 81. -/
@@ -84,10 +77,7 @@ lemma exists_mult {n d : ℕ} (hn : 1 ≤ n) (hd : d ≤ 9) :
     · set T := 10 * 10 ^ e with hTdef
       have hD : d * T ≤ 81 * n := by
         rcases Nat.lt_or_ge d 9 with hlt | hge
-        · calc d * T ≤ 8 * T := Nat.mul_le_mul_right _ (by omega)
-            _ = 80 * 10 ^ e := by rw [hTdef]; ring
-            _ ≤ 80 * n := Nat.mul_le_mul_left _ hP
-            _ ≤ 81 * n := Nat.mul_le_mul_right _ (by norm_num)
+        · nlinarith
         · have hd9' : d = 9 := by omega
           subst hd9'
           have : T ≤ 9 * n := by
@@ -120,12 +110,10 @@ lemma covers_81 {n : ℕ} (hn : 1 ≤ n) : covers n 81 := by
     obtain ⟨j, hj, hjd⟩ := exists_mult hn hd
     exact ⟨j, ⟨Nat.zero_le _, hj⟩, hjd⟩
 
-theorem sol : type_of% @OMA.S_oeis_a249067.main := by
-  have key : ∀ n : ℕ, 1 ≤ n → (∃ k, covers n k) ∧ a n ≤ 81 := fun n hn =>
-    ⟨⟨81, covers_81 hn⟩, Nat.sInf_le (covers_81 hn)⟩
-  exact ⟨⟨81, key⟩, key⟩
-
 end OMA.P249067
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a249067.main := OMA.P249067.sol
+open OMA.P249067 OMA.S_oeis_a249067 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a249067.main := by
+  have key (n : ℕ) (hn : 1 ≤ n) : (∃ k, covers n k) ∧ a n ≤ 81 := ⟨⟨81, covers_81 hn⟩, Nat.sInf_le (covers_81 hn)⟩
+  exact ⟨⟨81, key⟩, key⟩
 

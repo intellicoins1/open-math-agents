@@ -16,7 +16,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a235643.main := by
     intro m
     have e2 := hrec (m + 2) (by omega)
     have e3 := hrec (m + 2 + 1) (by omega)
-    rw [show m + 2 - 1 = m + 1 by omega, show m + 2 - 2 = m by omega] at e2
+    simp (disch := omega) only [Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero] at e2
     rw [show m + 2 + 1 - 1 = m + 2 by omega, show m + 2 + 1 - 2 = m + 1 by omega,
       Finset.sum_Icc_succ_top (show 3 ≤ m + 2 + 1 by omega)] at e3
     have hs : ∑ i ∈ Finset.Icc 3 (m + 2), 2 * 3 ^ (m + 2 + 1 - i + 1) * a (i - 3) =
@@ -78,10 +78,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a235643.main := by
       show (a (k + 3) : ℝ) = F (k + 3)
       rw [hR' k, ih.1, ih.2, e]
   refine ⟨fun n hn => ?_, fun n hn => ?_, ?_⟩
-  · obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 1 ≤ n)
     exact (hcl k).1.trans (hF_def (k + 1))
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
-    rw [show m + 3 - 1 = m + 2 by omega, show m + 3 - 2 = m + 1 by omega]
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 3 ≤ n)
+    simp (disch := omega) only [Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
     have h := congrArg (fun x : ℕ => (x : ℤ)) (hR m)
     push_cast at h
     linarith
@@ -97,14 +97,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a235643.main := by
           - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 6 *
             (PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * PowerSeries.X ^ 1)
           + PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) := by
-      rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 7,
-        map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 6]
+      simp only [map_ofNat]
       ring
     have e2 : (4 * PowerSeries.X * (-7 * PowerSeries.X + 4) : PowerSeries ℚ) =
         PowerSeries.X ^ 1 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 16
           - PowerSeries.X ^ 2 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 28 := by
-      rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 16,
-        map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 28]
+      simp only [map_ofNat]
       ring
     rw [e, e2]
     ext n
@@ -115,10 +113,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a235643.main := by
       · norm_num
       · norm_num [h1]
       · norm_num [h1, ha2]
-    · obtain ⟨k, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by omega⟩
-      rw [if_pos (show 2 ≤ k + 3 by omega), if_pos (show 1 ≤ k + 3 by omega),
-        show k + 3 - 2 = k + 1 by omega, show k + 3 - 1 = k + 2 by omega,
-        if_neg (show ¬ (k + 1 = 0) by omega), if_neg (show ¬ (k + 2 = 0) by omega),
-        if_neg (show ¬ (k + 3 = 0) by omega), if_neg (show ¬ (k + 3 = 1) by omega),
-        if_neg (show ¬ (k + 3 = 2) by omega)]
+    · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 3 ≤ n)
+      simp (disch := omega) only [if_pos, if_neg, Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
       linear_combination hq k

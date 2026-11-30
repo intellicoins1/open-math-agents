@@ -108,11 +108,8 @@ end R06A133710
 open OMA.S_oeis_a133710 R06A133710 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a133710.main := by
   refine ⟨fun n hn => ?_, ?_⟩
-  · obtain ⟨k, rfl⟩ : ∃ k, n = k + 8 := ⟨n - 8, by omega⟩
-    rw [show k + 8 - 1 = k + 7 by omega, show k + 8 - 2 = k + 6 by omega,
-      show k + 8 - 3 = k + 5 by omega, show k + 8 - 4 = k + 4 by omega,
-      show k + 8 - 5 = k + 3 by omega, show k + 8 - 6 = k + 2 by omega,
-      show k + 8 - 7 = k + 1 by omega]
+  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 8 ≤ n)
+    simp (disch := omega) only [Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
     have h0 := hcf (k + 1)
     have h1 := hcf (k + 2)
     have h2 := hcf (k + 3)
@@ -198,21 +195,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a133710.main := by
       PowerSeries.coeff_X_pow]
     rcases Nat.lt_or_ge m 8 with hm | hm
     · interval_cases m <;> norm_num [cA, v1, v2, v3, v4, v5, v6, v7]
-    · obtain ⟨j, rfl⟩ : ∃ j, m = j + 8 := ⟨m - 8, by omega⟩
-      rw [if_pos (show 1 ≤ j + 8 by omega), if_pos (show 2 ≤ j + 8 by omega),
-        if_pos (show 3 ≤ j + 8 by omega), if_pos (show 4 ≤ j + 8 by omega),
-        if_pos (show 5 ≤ j + 8 by omega), if_pos (show 6 ≤ j + 8 by omega),
-        if_pos (show 7 ≤ j + 8 by omega),
-        if_neg (show ¬ (j + 8 = 2) by omega), if_neg (show ¬ (j + 8 = 3) by omega),
-        if_neg (show ¬ (j + 8 = 4) by omega), if_neg (show ¬ (j + 8 = 5) by omega),
-        if_neg (show ¬ (j + 8 = 6) by omega), if_neg (show ¬ (j + 8 = 7) by omega),
-        show j + 8 - 1 = j + 7 by omega, show j + 8 - 2 = j + 6 by omega,
-        show j + 8 - 3 = j + 5 by omega, show j + 8 - 4 = j + 4 by omega,
-        show j + 8 - 5 = j + 3 by omega, show j + 8 - 6 = j + 2 by omega,
-        show j + 8 - 7 = j + 1 by omega,
-        hf (j + 8) (by omega), hf (j + 7) (by omega), hf (j + 6) (by omega),
-        hf (j + 5) (by omega), hf (j + 4) (by omega), hf (j + 3) (by omega),
-        hf (j + 2) (by omega), hf (j + 1) (by omega)]
+    · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 8 ≤ m)
+      simp (disch := omega) only [if_pos, if_neg, hf (j + 8) (by omega), hf (j + 7) (by omega), hf (j + 6) (by omega), hf (j + 5) (by omega), hf (j + 4) (by omega), hf (j + 3) (by omega), hf (j + 2) (by omega), hf (j + 1) (by omega), Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
       have h0 := hcf (j + 1)
       have h1 := hcf (j + 2)
       have h2 := hcf (j + 3)

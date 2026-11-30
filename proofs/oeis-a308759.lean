@@ -33,7 +33,7 @@ private theorem geom (d : ℕ) (hd : 0 < d) (f : ℕ → ℤ) :
   simp only [sub_mul, one_mul, map_sub, coeff_mk, coeff_X_pow_mul']
   by_cases hn : d ≤ n
   · obtain ⟨k, rfl⟩ : ∃ k : ℕ, n=k+d := ⟨n-d, by omega⟩
-    simp only [if_pos (show d ≤ k+d by omega), Nat.add_sub_cancel]
+    simp (disch := omega) only [if_pos, Nat.add_sub_cancel]
     exact accum_step d hd f k
   · simp only [if_neg hn, sub_zero]
     have h : n/d=0 := Nat.div_eq_of_lt (by omega)
@@ -45,7 +45,7 @@ private theorem weighted_geom (d : ℕ) (hd : 0 < d) (f : ℕ → ℤ) :
   simp only [sub_mul, one_mul, map_sub, coeff_mk, coeff_X_pow_mul']
   by_cases hn : d ≤ n
   · obtain ⟨k, rfl⟩ : ∃ k : ℕ, n=k+d := ⟨n-d, by omega⟩
-    simp only [if_pos (show d ≤ k+d by omega), Nat.add_sub_cancel]
+    simp (disch := omega) only [if_pos, Nat.add_sub_cancel]
     exact weight_step d hd f k
   · simp only [if_neg hn, sub_zero]
     have h : n/d=0 := Nat.div_eq_of_lt (by omega)
@@ -120,15 +120,7 @@ private theorem recurrence (n : ℕ) (hn : 15 < n) :
   have h := gf
   rw [hd,hp] at h
   have h := congrArg (coeff n) h
-  simp only [sub_mul, add_mul, one_mul, mul_assoc, map_sub, map_add,
-    coeff_C_mul, coeff_X_pow_mul', coeff_mk, coeff_X_pow,
-    if_pos (show 2 ≤ n by omega), if_pos (show 3 ≤ n by omega), if_pos (show 4 ≤ n by omega),
-    if_pos (show 5 ≤ n by omega), if_pos (show 6 ≤ n by omega), if_pos (show 7 ≤ n by omega),
-    if_pos (show 9 ≤ n by omega), if_pos (show 10 ≤ n by omega), if_pos (show 11 ≤ n by omega),
-    if_pos (show 12 ≤ n by omega), if_pos (show 13 ≤ n by omega), if_pos (show 14 ≤ n by omega),
-    if_pos (show 16 ≤ n by omega), if_neg (show n ≠ 4 by omega), if_neg (show n ≠ 5 by omega),
-    if_neg (show n ≠ 6 by omega), if_neg (show n ≠ 7 by omega), if_neg (show n ≠ 8 by omega),
-    if_neg (show n ≠ 9 by omega), if_neg (show n ≠ 10 by omega)] at h
+  simp (disch := omega) only [if_pos, if_neg, sub_mul, add_mul, one_mul, mul_assoc, map_sub, map_add, coeff_C_mul, coeff_X_pow_mul', coeff_mk, coeff_X_pow] at h
   omega
 
 end A308759Proof

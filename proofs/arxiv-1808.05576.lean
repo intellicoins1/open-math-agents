@@ -690,13 +690,9 @@ section
 namespace KeoughShane
 open Finset
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksTypes {m : ℕ} (r : Fin m → Finset (Fin m)) : Multiset (Finset (Fin m)) :=
   (univ : Finset (Finset (Fin m))).val.map (fun T => univ.filter (fun i => T ⊆ r i))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksExpand {m : ℕ} (r : Fin m → Finset (Fin m)) (a : Fin m → ℕ) :
     traceScore r a = ((ksTypes r).map (fun t => t.sup (fun i => 2^(5 + a i - (r i).card)))).sum := by
   rw [traceScore, Finset.sum_eq_multiset_sum, ksTypes, Multiset.map_map]
@@ -706,17 +702,11 @@ private theorem ksExpand {m : ℕ} (r : Fin m → Finset (Fin m)) (a : Fin m →
   rw [Finset.sup_ite]
   simp
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_r0 : ksTypes (extensionRow 5 0 0) =
     (([{0,1,2,3,4},{1},{1},{0,2},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{1,3},{2},{2}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_r0 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (2 * w1) + (max w0 w2) + (max w1 w3) + (2 * w2)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_r0 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 0 0) a =
     ksForm_r0 (2 ^ (5 + a 0 - 1)) (2 ^ (5 + a 1 - 2)) (2 ^ (5 + a 2 - 2)) (2 ^ (5 + a 3 - 1)) (2 ^ (5 + a 4 - 0)) := by
   rw [ksExpand, ksTypes_r0]
@@ -725,17 +715,11 @@ private theorem ksFormEq_r0 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 0 0
   simp only [ksForm_r0, show ((extensionRow 5 0 0) 0).card = 1 by decide +kernel, show ((extensionRow 5 0 0) 1).card = 2 by decide +kernel, show ((extensionRow 5 0 0) 2).card = 2 by decide +kernel, show ((extensionRow 5 0 0) 3).card = 1 by decide +kernel, show ((extensionRow 5 0 0) 4).card = 0 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_b0 : ksTypes (otherRows (extensionRow 5 0 0)) =
     (([{0,1,2,3,4},{2,3,4},{3,4},{3,4},{0,4},{0,4},{4},{4},{4},{4},{4},{4},{4},{4},{4},{0,1,4},{0,1,2,3},{2,3},{3},{3},{0},{0},∅,∅,∅,∅,∅,∅,∅,∅,∅,{0,1}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_b0 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (max w2 (max w3 w4)) + (2 * (max w3 w4)) + (2 * (max w0 w4)) + (9 * w4) + (max w0 (max w1 w4)) + (max w0 (max w1 (max w2 w3))) + (max w2 w3) + (2 * w3) + (2 * w0) + (max w0 w1)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_b0 (a : Fin 5 → ℕ) : traceScore (otherRows (extensionRow 5 0 0)) a =
     ksForm_b0 (2 ^ (5 + a 0 - 3)) (2 ^ (5 + a 1 - 2)) (2 ^ (5 + a 2 - 2)) (2 ^ (5 + a 3 - 3)) (2 ^ (5 + a 4 - 4)) := by
   rw [ksExpand, ksTypes_b0]
@@ -744,18 +728,12 @@ private theorem ksFormEq_b0 (a : Fin 5 → ℕ) : traceScore (otherRows (extensi
   simp only [ksForm_b0, show ((otherRows (extensionRow 5 0 0)) 0).card = 3 by decide +kernel, show ((otherRows (extensionRow 5 0 0)) 1).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 0 0)) 2).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 0 0)) 3).card = 3 by decide +kernel, show ((otherRows (extensionRow 5 0 0)) 4).card = 4 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_0_0 : ∀ d0 d1 d2 d3 d4 : Fin 4,
   512 ≤ ksForm_r0 (2 ^ (5 + d0.val - 1)) (2 ^ (5 + d1.val - 2)) (2 ^ (5 + d2.val - 2)) (2 ^ (5 + d3.val - 1)) (2 ^ (5 + d4.val - 0)) + ksForm_b0 (2 ^ (5 + (3 - d0.val) - 3)) (2 ^ (5 + (3 - d1.val) - 2)) (2 ^ (5 + (3 - d2.val) - 2)) (2 ^ (5 + (3 - d3.val) - 3)) (2 ^ (5 + (3 - d4.val) - 4)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_0_1 : ∀ d0 d1 d2 d3 d4 : Fin 5,
   (d0.val = 2 ∧ d1.val = 2 ∧ d2.val = 2 ∧ d3.val = 2 ∧ d4.val = 2) ∨ 768 ≤ ksForm_r0 (2 ^ (5 + d0.val - 1)) (2 ^ (5 + d1.val - 2)) (2 ^ (5 + d2.val - 2)) (2 ^ (5 + d3.val - 1)) (2 ^ (5 + d4.val - 0)) + ksForm_b0 (2 ^ (5 + (4 - d0.val) - 3)) (2 ^ (5 + (4 - d1.val) - 2)) (2 ^ (5 + (4 - d2.val) - 2)) (2 ^ (5 + (4 - d3.val) - 3)) (2 ^ (5 + (4 - d4.val) - 4)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFive_0 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
     (hd : ∀ i, a i ≤ 3 + e) (hn : e = 0 ∨ ∃ i, a i ≠ 2) :
     128 * (4 + 2 * e) ≤ traceScore (extensionRow 5 0 0) a +
@@ -774,17 +752,11 @@ private theorem ksFive_0 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
       fin_cases i <;> simp_all
     exact (ksCheck_0_1 ⟨a 0,by omega⟩ ⟨a 1,by omega⟩ ⟨a 2,by omega⟩ ⟨a 3,by omega⟩ ⟨a 4,by omega⟩).resolve_left hm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_r1 : ksTypes (extensionRow 5 1 0) =
     (([{0,1,2,3,4},{1,4},{0,2},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{1,3},{1},{2},{2},{0},{0}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_r1 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (max w1 w4) + (max w0 w2) + (max w1 w3) + w1 + (2 * w2) + (2 * w0)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_r1 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 1 0) a =
     ksForm_r1 (2 ^ (5 + a 0 - 2)) (2 ^ (5 + a 1 - 2)) (2 ^ (5 + a 2 - 2)) (2 ^ (5 + a 3 - 1)) (2 ^ (5 + a 4 - 1)) := by
   rw [ksExpand, ksTypes_r1]
@@ -793,17 +765,11 @@ private theorem ksFormEq_r1 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 1 0
   simp only [ksForm_r1, show ((extensionRow 5 1 0) 0).card = 2 by decide +kernel, show ((extensionRow 5 1 0) 1).card = 2 by decide +kernel, show ((extensionRow 5 1 0) 2).card = 2 by decide +kernel, show ((extensionRow 5 1 0) 3).card = 1 by decide +kernel, show ((extensionRow 5 1 0) 4).card = 1 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_b1 : ksTypes (otherRows (extensionRow 5 1 0)) =
     (([{0,1,2,3,4},{2,3},{2,3},{3,4},{3},{3},{3},{0,4},{0,4},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{4},{4},{4},{0,1,4},{1,2,3},{1}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_b1 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (2 * (max w2 w3)) + (max w3 w4) + (3 * w3) + (2 * (max w0 w4)) + (3 * w4) + (max w0 (max w1 w4)) + (max w1 (max w2 w3)) + w1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_b1 (a : Fin 5 → ℕ) : traceScore (otherRows (extensionRow 5 1 0)) a =
     ksForm_b1 (2 ^ (5 + a 0 - 2)) (2 ^ (5 + a 1 - 2)) (2 ^ (5 + a 2 - 2)) (2 ^ (5 + a 3 - 3)) (2 ^ (5 + a 4 - 3)) := by
   rw [ksExpand, ksTypes_b1]
@@ -812,18 +778,12 @@ private theorem ksFormEq_b1 (a : Fin 5 → ℕ) : traceScore (otherRows (extensi
   simp only [ksForm_b1, show ((otherRows (extensionRow 5 1 0)) 0).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 1 0)) 1).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 1 0)) 2).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 1 0)) 3).card = 3 by decide +kernel, show ((otherRows (extensionRow 5 1 0)) 4).card = 3 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_1_0 : ∀ d0 d1 d2 d3 d4 : Fin 4,
   512 ≤ ksForm_r1 (2 ^ (5 + d0.val - 2)) (2 ^ (5 + d1.val - 2)) (2 ^ (5 + d2.val - 2)) (2 ^ (5 + d3.val - 1)) (2 ^ (5 + d4.val - 1)) + ksForm_b1 (2 ^ (5 + (3 - d0.val) - 2)) (2 ^ (5 + (3 - d1.val) - 2)) (2 ^ (5 + (3 - d2.val) - 2)) (2 ^ (5 + (3 - d3.val) - 3)) (2 ^ (5 + (3 - d4.val) - 3)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_1_1 : ∀ d0 d1 d2 d3 d4 : Fin 5,
   (d0.val = 2 ∧ d1.val = 2 ∧ d2.val = 2 ∧ d3.val = 2 ∧ d4.val = 2) ∨ 768 ≤ ksForm_r1 (2 ^ (5 + d0.val - 2)) (2 ^ (5 + d1.val - 2)) (2 ^ (5 + d2.val - 2)) (2 ^ (5 + d3.val - 1)) (2 ^ (5 + d4.val - 1)) + ksForm_b1 (2 ^ (5 + (4 - d0.val) - 2)) (2 ^ (5 + (4 - d1.val) - 2)) (2 ^ (5 + (4 - d2.val) - 2)) (2 ^ (5 + (4 - d3.val) - 3)) (2 ^ (5 + (4 - d4.val) - 3)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFive_1 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
     (hd : ∀ i, a i ≤ 3 + e) (hn : e = 0 ∨ ∃ i, a i ≠ 2) :
     128 * (4 + 2 * e) ≤ traceScore (extensionRow 5 1 0) a +
@@ -842,17 +802,11 @@ private theorem ksFive_1 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
       fin_cases i <;> simp_all
     exact (ksCheck_1_1 ⟨a 0,by omega⟩ ⟨a 1,by omega⟩ ⟨a 2,by omega⟩ ⟨a 3,by omega⟩ ⟨a 4,by omega⟩).resolve_left hm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_r2 : ksTypes (extensionRow 5 2 0) =
     (([{0,1,2,3,4},{1},{1},{1},{1},{1},{1},{0,2,4},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{1,3},{2},{2}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_r2 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (6 * w1) + (max w0 (max w2 w4)) + (max w1 w3) + (2 * w2)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_r2 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 2 0) a =
     ksForm_r2 (2 ^ (5 + a 0 - 1)) (2 ^ (5 + a 1 - 3)) (2 ^ (5 + a 2 - 2)) (2 ^ (5 + a 3 - 1)) (2 ^ (5 + a 4 - 1)) := by
   rw [ksExpand, ksTypes_r2]
@@ -861,17 +815,11 @@ private theorem ksFormEq_r2 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 2 0
   simp only [ksForm_r2, show ((extensionRow 5 2 0) 0).card = 1 by decide +kernel, show ((extensionRow 5 2 0) 1).card = 3 by decide +kernel, show ((extensionRow 5 2 0) 2).card = 2 by decide +kernel, show ((extensionRow 5 2 0) 3).card = 1 by decide +kernel, show ((extensionRow 5 2 0) 4).card = 1 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_b2 : ksTypes (otherRows (extensionRow 5 2 0)) =
     (([{0,1,2,3,4},{2,3,4},{3},{3},{3},{3},{0,4},{0,4},{4},{4},{4},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{0,1,4},{0,2,3},{2,3},{0},{0},{0}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_b2 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (max w2 (max w3 w4)) + (4 * w3) + (2 * (max w0 w4)) + (3 * w4) + (max w0 (max w1 w4)) + (max w0 (max w2 w3)) + (max w2 w3) + (3 * w0)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_b2 (a : Fin 5 → ℕ) : traceScore (otherRows (extensionRow 5 2 0)) a =
     ksForm_b2 (2 ^ (5 + a 0 - 3)) (2 ^ (5 + a 1 - 1)) (2 ^ (5 + a 2 - 2)) (2 ^ (5 + a 3 - 3)) (2 ^ (5 + a 4 - 3)) := by
   rw [ksExpand, ksTypes_b2]
@@ -880,18 +828,12 @@ private theorem ksFormEq_b2 (a : Fin 5 → ℕ) : traceScore (otherRows (extensi
   simp only [ksForm_b2, show ((otherRows (extensionRow 5 2 0)) 0).card = 3 by decide +kernel, show ((otherRows (extensionRow 5 2 0)) 1).card = 1 by decide +kernel, show ((otherRows (extensionRow 5 2 0)) 2).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 2 0)) 3).card = 3 by decide +kernel, show ((otherRows (extensionRow 5 2 0)) 4).card = 3 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_2_0 : ∀ d0 d1 d2 d3 d4 : Fin 4,
   512 ≤ ksForm_r2 (2 ^ (5 + d0.val - 1)) (2 ^ (5 + d1.val - 3)) (2 ^ (5 + d2.val - 2)) (2 ^ (5 + d3.val - 1)) (2 ^ (5 + d4.val - 1)) + ksForm_b2 (2 ^ (5 + (3 - d0.val) - 3)) (2 ^ (5 + (3 - d1.val) - 1)) (2 ^ (5 + (3 - d2.val) - 2)) (2 ^ (5 + (3 - d3.val) - 3)) (2 ^ (5 + (3 - d4.val) - 3)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_2_1 : ∀ d0 d1 d2 d3 d4 : Fin 5,
   (d0.val = 2 ∧ d1.val = 2 ∧ d2.val = 2 ∧ d3.val = 2 ∧ d4.val = 2) ∨ 768 ≤ ksForm_r2 (2 ^ (5 + d0.val - 1)) (2 ^ (5 + d1.val - 3)) (2 ^ (5 + d2.val - 2)) (2 ^ (5 + d3.val - 1)) (2 ^ (5 + d4.val - 1)) + ksForm_b2 (2 ^ (5 + (4 - d0.val) - 3)) (2 ^ (5 + (4 - d1.val) - 1)) (2 ^ (5 + (4 - d2.val) - 2)) (2 ^ (5 + (4 - d3.val) - 3)) (2 ^ (5 + (4 - d4.val) - 3)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFive_2 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
     (hd : ∀ i, a i ≤ 3 + e) (hn : e = 0 ∨ ∃ i, a i ≠ 2) :
     128 * (4 + 2 * e) ≤ traceScore (extensionRow 5 2 0) a +
@@ -910,17 +852,11 @@ private theorem ksFive_2 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
       fin_cases i <;> simp_all
     exact (ksCheck_2_1 ⟨a 0,by omega⟩ ⟨a 1,by omega⟩ ⟨a 2,by omega⟩ ⟨a 3,by omega⟩ ⟨a 4,by omega⟩).resolve_left hm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_r3 : ksTypes (extensionRow 5 3 0) =
     (([{0,1,2,3,4},{1,4},{0,2,4},{4},{1,3},{1},{1},{1},{1},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{2},{2},{0,1},{0}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_r3 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (max w1 w4) + (max w0 (max w2 w4)) + w4 + (max w1 w3) + (4 * w1) + (2 * w2) + (max w0 w1) + w0
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_r3 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 3 0) a =
     ksForm_r3 (2 ^ (5 + a 0 - 2)) (2 ^ (5 + a 1 - 3)) (2 ^ (5 + a 2 - 2)) (2 ^ (5 + a 3 - 1)) (2 ^ (5 + a 4 - 2)) := by
   rw [ksExpand, ksTypes_r3]
@@ -929,17 +865,11 @@ private theorem ksFormEq_r3 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 3 0
   simp only [ksForm_r3, show ((extensionRow 5 3 0) 0).card = 2 by decide +kernel, show ((extensionRow 5 3 0) 1).card = 3 by decide +kernel, show ((extensionRow 5 3 0) 2).card = 2 by decide +kernel, show ((extensionRow 5 3 0) 3).card = 1 by decide +kernel, show ((extensionRow 5 3 0) 4).card = 2 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_b3 : ksTypes (otherRows (extensionRow 5 3 0)) =
     (([{0,1,2,3,4},{2,3},{2,3},{2,3},{3},{3},{3},{3},{0,4},{0,4},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{0,1,4}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_b3 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (3 * (max w2 w3)) + (4 * w3) + (2 * (max w0 w4)) + (max w0 (max w1 w4))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_b3 (a : Fin 5 → ℕ) : traceScore (otherRows (extensionRow 5 3 0)) a =
     ksForm_b3 (2 ^ (5 + a 0 - 2)) (2 ^ (5 + a 1 - 1)) (2 ^ (5 + a 2 - 2)) (2 ^ (5 + a 3 - 3)) (2 ^ (5 + a 4 - 2)) := by
   rw [ksExpand, ksTypes_b3]
@@ -948,18 +878,12 @@ private theorem ksFormEq_b3 (a : Fin 5 → ℕ) : traceScore (otherRows (extensi
   simp only [ksForm_b3, show ((otherRows (extensionRow 5 3 0)) 0).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 3 0)) 1).card = 1 by decide +kernel, show ((otherRows (extensionRow 5 3 0)) 2).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 3 0)) 3).card = 3 by decide +kernel, show ((otherRows (extensionRow 5 3 0)) 4).card = 2 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_3_0 : ∀ d0 d1 d2 d3 d4 : Fin 4,
   512 ≤ ksForm_r3 (2 ^ (5 + d0.val - 2)) (2 ^ (5 + d1.val - 3)) (2 ^ (5 + d2.val - 2)) (2 ^ (5 + d3.val - 1)) (2 ^ (5 + d4.val - 2)) + ksForm_b3 (2 ^ (5 + (3 - d0.val) - 2)) (2 ^ (5 + (3 - d1.val) - 1)) (2 ^ (5 + (3 - d2.val) - 2)) (2 ^ (5 + (3 - d3.val) - 3)) (2 ^ (5 + (3 - d4.val) - 2)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_3_1 : ∀ d0 d1 d2 d3 d4 : Fin 5,
   (d0.val = 2 ∧ d1.val = 2 ∧ d2.val = 2 ∧ d3.val = 2 ∧ d4.val = 2) ∨ 768 ≤ ksForm_r3 (2 ^ (5 + d0.val - 2)) (2 ^ (5 + d1.val - 3)) (2 ^ (5 + d2.val - 2)) (2 ^ (5 + d3.val - 1)) (2 ^ (5 + d4.val - 2)) + ksForm_b3 (2 ^ (5 + (4 - d0.val) - 2)) (2 ^ (5 + (4 - d1.val) - 1)) (2 ^ (5 + (4 - d2.val) - 2)) (2 ^ (5 + (4 - d3.val) - 3)) (2 ^ (5 + (4 - d4.val) - 2)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFive_3 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
     (hd : ∀ i, a i ≤ 3 + e) (hn : e = 0 ∨ ∃ i, a i ≠ 2) :
     128 * (4 + 2 * e) ≤ traceScore (extensionRow 5 3 0) a +
@@ -978,17 +902,11 @@ private theorem ksFive_3 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
       fin_cases i <;> simp_all
     exact (ksCheck_3_1 ⟨a 0,by omega⟩ ⟨a 1,by omega⟩ ⟨a 2,by omega⟩ ⟨a 3,by omega⟩ ⟨a 4,by omega⟩).resolve_left hm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_r4 : ksTypes (extensionRow 5 4 0) =
     (([{0,1,2,3,4},{1},{1},{0,2},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{1,3,4},{2},{2},{2},{2},{2},{2}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_r4 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (2 * w1) + (max w0 w2) + (max w1 (max w3 w4)) + (6 * w2)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_r4 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 4 0) a =
     ksForm_r4 (2 ^ (5 + a 0 - 1)) (2 ^ (5 + a 1 - 2)) (2 ^ (5 + a 2 - 3)) (2 ^ (5 + a 3 - 1)) (2 ^ (5 + a 4 - 1)) := by
   rw [ksExpand, ksTypes_r4]
@@ -997,17 +915,11 @@ private theorem ksFormEq_r4 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 4 0
   simp only [ksForm_r4, show ((extensionRow 5 4 0) 0).card = 1 by decide +kernel, show ((extensionRow 5 4 0) 1).card = 2 by decide +kernel, show ((extensionRow 5 4 0) 2).card = 3 by decide +kernel, show ((extensionRow 5 4 0) 3).card = 1 by decide +kernel, show ((extensionRow 5 4 0) 4).card = 1 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_b4 : ksTypes (otherRows (extensionRow 5 4 0)) =
     (([{0,1,2,3,4},{2,3,4},{3,4},{3,4},{0},{0},{0},{0},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{0,1,4},{4},{4},{4},{0,1,3},{3},{3},{3},{0,1}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_b4 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (max w2 (max w3 w4)) + (2 * (max w3 w4)) + (4 * w0) + (max w0 (max w1 w4)) + (3 * w4) + (max w0 (max w1 w3)) + (3 * w3) + (max w0 w1)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_b4 (a : Fin 5 → ℕ) : traceScore (otherRows (extensionRow 5 4 0)) a =
     ksForm_b4 (2 ^ (5 + a 0 - 3)) (2 ^ (5 + a 1 - 2)) (2 ^ (5 + a 2 - 1)) (2 ^ (5 + a 3 - 3)) (2 ^ (5 + a 4 - 3)) := by
   rw [ksExpand, ksTypes_b4]
@@ -1016,18 +928,12 @@ private theorem ksFormEq_b4 (a : Fin 5 → ℕ) : traceScore (otherRows (extensi
   simp only [ksForm_b4, show ((otherRows (extensionRow 5 4 0)) 0).card = 3 by decide +kernel, show ((otherRows (extensionRow 5 4 0)) 1).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 4 0)) 2).card = 1 by decide +kernel, show ((otherRows (extensionRow 5 4 0)) 3).card = 3 by decide +kernel, show ((otherRows (extensionRow 5 4 0)) 4).card = 3 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_4_0 : ∀ d0 d1 d2 d3 d4 : Fin 4,
   512 ≤ ksForm_r4 (2 ^ (5 + d0.val - 1)) (2 ^ (5 + d1.val - 2)) (2 ^ (5 + d2.val - 3)) (2 ^ (5 + d3.val - 1)) (2 ^ (5 + d4.val - 1)) + ksForm_b4 (2 ^ (5 + (3 - d0.val) - 3)) (2 ^ (5 + (3 - d1.val) - 2)) (2 ^ (5 + (3 - d2.val) - 1)) (2 ^ (5 + (3 - d3.val) - 3)) (2 ^ (5 + (3 - d4.val) - 3)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_4_1 : ∀ d0 d1 d2 d3 d4 : Fin 5,
   (d0.val = 2 ∧ d1.val = 2 ∧ d2.val = 2 ∧ d3.val = 2 ∧ d4.val = 2) ∨ 768 ≤ ksForm_r4 (2 ^ (5 + d0.val - 1)) (2 ^ (5 + d1.val - 2)) (2 ^ (5 + d2.val - 3)) (2 ^ (5 + d3.val - 1)) (2 ^ (5 + d4.val - 1)) + ksForm_b4 (2 ^ (5 + (4 - d0.val) - 3)) (2 ^ (5 + (4 - d1.val) - 2)) (2 ^ (5 + (4 - d2.val) - 1)) (2 ^ (5 + (4 - d3.val) - 3)) (2 ^ (5 + (4 - d4.val) - 3)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFive_4 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
     (hd : ∀ i, a i ≤ 3 + e) (hn : e = 0 ∨ ∃ i, a i ≠ 2) :
     128 * (4 + 2 * e) ≤ traceScore (extensionRow 5 4 0) a +
@@ -1046,17 +952,11 @@ private theorem ksFive_4 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
       fin_cases i <;> simp_all
     exact (ksCheck_4_1 ⟨a 0,by omega⟩ ⟨a 1,by omega⟩ ⟨a 2,by omega⟩ ⟨a 3,by omega⟩ ⟨a 4,by omega⟩).resolve_left hm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_r5 : ksTypes (extensionRow 5 5 0) =
     (([{0,1,2,3,4},{1,4},{1,4},{0,2},{0,2},{0,2},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{1,3,4},{2},{2},{2},{2}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_r5 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (2 * (max w1 w4)) + (3 * (max w0 w2)) + (max w1 (max w3 w4)) + (4 * w2)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_r5 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 5 0) a =
     ksForm_r5 (2 ^ (5 + a 0 - 2)) (2 ^ (5 + a 1 - 2)) (2 ^ (5 + a 2 - 3)) (2 ^ (5 + a 3 - 1)) (2 ^ (5 + a 4 - 2)) := by
   rw [ksExpand, ksTypes_r5]
@@ -1065,17 +965,11 @@ private theorem ksFormEq_r5 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 5 0
   simp only [ksForm_r5, show ((extensionRow 5 5 0) 0).card = 2 by decide +kernel, show ((extensionRow 5 5 0) 1).card = 2 by decide +kernel, show ((extensionRow 5 5 0) 2).card = 3 by decide +kernel, show ((extensionRow 5 5 0) 3).card = 1 by decide +kernel, show ((extensionRow 5 5 0) 4).card = 2 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_b5 : ksTypes (otherRows (extensionRow 5 5 0)) =
     (([{0,1,2,3,4},{2,3},{3,4},{3},{3},{3},{3},{0},{0},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{0,1,4},{4},{1,3},{1}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_b5 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (max w2 w3) + (max w3 w4) + (4 * w3) + (2 * w0) + (max w0 (max w1 w4)) + w4 + (max w1 w3) + w1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_b5 (a : Fin 5 → ℕ) : traceScore (otherRows (extensionRow 5 5 0)) a =
     ksForm_b5 (2 ^ (5 + a 0 - 2)) (2 ^ (5 + a 1 - 2)) (2 ^ (5 + a 2 - 1)) (2 ^ (5 + a 3 - 3)) (2 ^ (5 + a 4 - 2)) := by
   rw [ksExpand, ksTypes_b5]
@@ -1084,18 +978,12 @@ private theorem ksFormEq_b5 (a : Fin 5 → ℕ) : traceScore (otherRows (extensi
   simp only [ksForm_b5, show ((otherRows (extensionRow 5 5 0)) 0).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 5 0)) 1).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 5 0)) 2).card = 1 by decide +kernel, show ((otherRows (extensionRow 5 5 0)) 3).card = 3 by decide +kernel, show ((otherRows (extensionRow 5 5 0)) 4).card = 2 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_5_0 : ∀ d0 d1 d2 d3 d4 : Fin 4,
   512 ≤ ksForm_r5 (2 ^ (5 + d0.val - 2)) (2 ^ (5 + d1.val - 2)) (2 ^ (5 + d2.val - 3)) (2 ^ (5 + d3.val - 1)) (2 ^ (5 + d4.val - 2)) + ksForm_b5 (2 ^ (5 + (3 - d0.val) - 2)) (2 ^ (5 + (3 - d1.val) - 2)) (2 ^ (5 + (3 - d2.val) - 1)) (2 ^ (5 + (3 - d3.val) - 3)) (2 ^ (5 + (3 - d4.val) - 2)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_5_1 : ∀ d0 d1 d2 d3 d4 : Fin 5,
   (d0.val = 2 ∧ d1.val = 2 ∧ d2.val = 2 ∧ d3.val = 2 ∧ d4.val = 2) ∨ 768 ≤ ksForm_r5 (2 ^ (5 + d0.val - 2)) (2 ^ (5 + d1.val - 2)) (2 ^ (5 + d2.val - 3)) (2 ^ (5 + d3.val - 1)) (2 ^ (5 + d4.val - 2)) + ksForm_b5 (2 ^ (5 + (4 - d0.val) - 2)) (2 ^ (5 + (4 - d1.val) - 2)) (2 ^ (5 + (4 - d2.val) - 1)) (2 ^ (5 + (4 - d3.val) - 3)) (2 ^ (5 + (4 - d4.val) - 2)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFive_5 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
     (hd : ∀ i, a i ≤ 3 + e) (hn : e = 0 ∨ ∃ i, a i ≠ 2) :
     128 * (4 + 2 * e) ≤ traceScore (extensionRow 5 5 0) a +
@@ -1114,17 +1002,11 @@ private theorem ksFive_5 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
       fin_cases i <;> simp_all
     exact (ksCheck_5_1 ⟨a 0,by omega⟩ ⟨a 1,by omega⟩ ⟨a 2,by omega⟩ ⟨a 3,by omega⟩ ⟨a 4,by omega⟩).resolve_left hm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_r6 : ksTypes (extensionRow 5 6 0) =
     (([{0,1,2,3,4},{1},{1},{1},{1},{1},{0,2,4},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{1,3,4},{4},{2},{2},{2},{2},{2},{1,2}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_r6 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (5 * w1) + (max w0 (max w2 w4)) + (max w1 (max w3 w4)) + w4 + (5 * w2) + (max w1 w2)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_r6 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 6 0) a =
     ksForm_r6 (2 ^ (5 + a 0 - 1)) (2 ^ (5 + a 1 - 3)) (2 ^ (5 + a 2 - 3)) (2 ^ (5 + a 3 - 1)) (2 ^ (5 + a 4 - 2)) := by
   rw [ksExpand, ksTypes_r6]
@@ -1133,17 +1015,11 @@ private theorem ksFormEq_r6 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 6 0
   simp only [ksForm_r6, show ((extensionRow 5 6 0) 0).card = 1 by decide +kernel, show ((extensionRow 5 6 0) 1).card = 3 by decide +kernel, show ((extensionRow 5 6 0) 2).card = 3 by decide +kernel, show ((extensionRow 5 6 0) 3).card = 1 by decide +kernel, show ((extensionRow 5 6 0) 4).card = 2 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_b6 : ksTypes (otherRows (extensionRow 5 6 0)) =
     (([{0,1,2,3,4},{2,3,4},{3},{3},{3},{3},{3},{0},{0},{0},{0},{0},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{0,1,4},{4},{0,3}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_b6 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (max w2 (max w3 w4)) + (5 * w3) + (5 * w0) + (max w0 (max w1 w4)) + w4 + (max w0 w3)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_b6 (a : Fin 5 → ℕ) : traceScore (otherRows (extensionRow 5 6 0)) a =
     ksForm_b6 (2 ^ (5 + a 0 - 3)) (2 ^ (5 + a 1 - 1)) (2 ^ (5 + a 2 - 1)) (2 ^ (5 + a 3 - 3)) (2 ^ (5 + a 4 - 2)) := by
   rw [ksExpand, ksTypes_b6]
@@ -1152,18 +1028,12 @@ private theorem ksFormEq_b6 (a : Fin 5 → ℕ) : traceScore (otherRows (extensi
   simp only [ksForm_b6, show ((otherRows (extensionRow 5 6 0)) 0).card = 3 by decide +kernel, show ((otherRows (extensionRow 5 6 0)) 1).card = 1 by decide +kernel, show ((otherRows (extensionRow 5 6 0)) 2).card = 1 by decide +kernel, show ((otherRows (extensionRow 5 6 0)) 3).card = 3 by decide +kernel, show ((otherRows (extensionRow 5 6 0)) 4).card = 2 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_6_0 : ∀ d0 d1 d2 d3 d4 : Fin 4,
   512 ≤ ksForm_r6 (2 ^ (5 + d0.val - 1)) (2 ^ (5 + d1.val - 3)) (2 ^ (5 + d2.val - 3)) (2 ^ (5 + d3.val - 1)) (2 ^ (5 + d4.val - 2)) + ksForm_b6 (2 ^ (5 + (3 - d0.val) - 3)) (2 ^ (5 + (3 - d1.val) - 1)) (2 ^ (5 + (3 - d2.val) - 1)) (2 ^ (5 + (3 - d3.val) - 3)) (2 ^ (5 + (3 - d4.val) - 2)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_6_1 : ∀ d0 d1 d2 d3 d4 : Fin 5,
   (d0.val = 2 ∧ d1.val = 2 ∧ d2.val = 2 ∧ d3.val = 2 ∧ d4.val = 2) ∨ 768 ≤ ksForm_r6 (2 ^ (5 + d0.val - 1)) (2 ^ (5 + d1.val - 3)) (2 ^ (5 + d2.val - 3)) (2 ^ (5 + d3.val - 1)) (2 ^ (5 + d4.val - 2)) + ksForm_b6 (2 ^ (5 + (4 - d0.val) - 3)) (2 ^ (5 + (4 - d1.val) - 1)) (2 ^ (5 + (4 - d2.val) - 1)) (2 ^ (5 + (4 - d3.val) - 3)) (2 ^ (5 + (4 - d4.val) - 2)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFive_6 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
     (hd : ∀ i, a i ≤ 3 + e) (hn : e = 0 ∨ ∃ i, a i ≠ 2) :
     128 * (4 + 2 * e) ≤ traceScore (extensionRow 5 6 0) a +
@@ -1182,17 +1052,11 @@ private theorem ksFive_6 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
       fin_cases i <;> simp_all
     exact (ksCheck_6_1 ⟨a 0,by omega⟩ ⟨a 1,by omega⟩ ⟨a 2,by omega⟩ ⟨a 3,by omega⟩ ⟨a 4,by omega⟩).resolve_left hm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_r7 : ksTypes (extensionRow 5 7 0) =
     (([{0,1,2,3,4},{1,4},{1,4},{0,2,4},{4},{4},{4},{1,3,4},{2},{2},{2},{2},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{0,1,2},{1},{1},{1},{0,2}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_r7 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (2 * (max w1 w4)) + (max w0 (max w2 w4)) + (3 * w4) + (max w1 (max w3 w4)) + (4 * w2) + (max w0 (max w1 w2)) + (3 * w1) + (max w0 w2)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_r7 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 7 0) a =
     ksForm_r7 (2 ^ (5 + a 0 - 2)) (2 ^ (5 + a 1 - 3)) (2 ^ (5 + a 2 - 3)) (2 ^ (5 + a 3 - 1)) (2 ^ (5 + a 4 - 3)) := by
   rw [ksExpand, ksTypes_r7]
@@ -1201,17 +1065,11 @@ private theorem ksFormEq_r7 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 7 0
   simp only [ksForm_r7, show ((extensionRow 5 7 0) 0).card = 2 by decide +kernel, show ((extensionRow 5 7 0) 1).card = 3 by decide +kernel, show ((extensionRow 5 7 0) 2).card = 3 by decide +kernel, show ((extensionRow 5 7 0) 3).card = 1 by decide +kernel, show ((extensionRow 5 7 0) 4).card = 3 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_b7 : ksTypes (otherRows (extensionRow 5 7 0)) =
     (([{0,1,2,3,4},{2,3},{3},{3},{3},{3},{3},{3},{0},{0},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{0,1,4}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_b7 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (max w2 w3) + (6 * w3) + (2 * w0) + (max w0 (max w1 w4))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_b7 (a : Fin 5 → ℕ) : traceScore (otherRows (extensionRow 5 7 0)) a =
     ksForm_b7 (2 ^ (5 + a 0 - 2)) (2 ^ (5 + a 1 - 1)) (2 ^ (5 + a 2 - 1)) (2 ^ (5 + a 3 - 3)) (2 ^ (5 + a 4 - 1)) := by
   rw [ksExpand, ksTypes_b7]
@@ -1220,18 +1078,12 @@ private theorem ksFormEq_b7 (a : Fin 5 → ℕ) : traceScore (otherRows (extensi
   simp only [ksForm_b7, show ((otherRows (extensionRow 5 7 0)) 0).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 7 0)) 1).card = 1 by decide +kernel, show ((otherRows (extensionRow 5 7 0)) 2).card = 1 by decide +kernel, show ((otherRows (extensionRow 5 7 0)) 3).card = 3 by decide +kernel, show ((otherRows (extensionRow 5 7 0)) 4).card = 1 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_7_0 : ∀ d0 d1 d2 d3 d4 : Fin 4,
   512 ≤ ksForm_r7 (2 ^ (5 + d0.val - 2)) (2 ^ (5 + d1.val - 3)) (2 ^ (5 + d2.val - 3)) (2 ^ (5 + d3.val - 1)) (2 ^ (5 + d4.val - 3)) + ksForm_b7 (2 ^ (5 + (3 - d0.val) - 2)) (2 ^ (5 + (3 - d1.val) - 1)) (2 ^ (5 + (3 - d2.val) - 1)) (2 ^ (5 + (3 - d3.val) - 3)) (2 ^ (5 + (3 - d4.val) - 1)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_7_1 : ∀ d0 d1 d2 d3 d4 : Fin 5,
   (d0.val = 2 ∧ d1.val = 2 ∧ d2.val = 2 ∧ d3.val = 2 ∧ d4.val = 2) ∨ 768 ≤ ksForm_r7 (2 ^ (5 + d0.val - 2)) (2 ^ (5 + d1.val - 3)) (2 ^ (5 + d2.val - 3)) (2 ^ (5 + d3.val - 1)) (2 ^ (5 + d4.val - 3)) + ksForm_b7 (2 ^ (5 + (4 - d0.val) - 2)) (2 ^ (5 + (4 - d1.val) - 1)) (2 ^ (5 + (4 - d2.val) - 1)) (2 ^ (5 + (4 - d3.val) - 3)) (2 ^ (5 + (4 - d4.val) - 1)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFive_7 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
     (hd : ∀ i, a i ≤ 3 + e) (hn : e = 0 ∨ ∃ i, a i ≠ 2) :
     128 * (4 + 2 * e) ≤ traceScore (extensionRow 5 7 0) a +
@@ -1250,17 +1102,11 @@ private theorem ksFive_7 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
       fin_cases i <;> simp_all
     exact (ksCheck_7_1 ⟨a 0,by omega⟩ ⟨a 1,by omega⟩ ⟨a 2,by omega⟩ ⟨a 3,by omega⟩ ⟨a 4,by omega⟩).resolve_left hm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_r8 : ksTypes (extensionRow 5 8 0) =
     (([{0,1,2,3,4},{1},{1},{0,2},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{1,3},{2,4},{2},{3},{3}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_r8 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (2 * w1) + (max w0 w2) + (max w1 w3) + (max w2 w4) + w2 + (2 * w3)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_r8 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 8 0) a =
     ksForm_r8 (2 ^ (5 + a 0 - 1)) (2 ^ (5 + a 1 - 2)) (2 ^ (5 + a 2 - 2)) (2 ^ (5 + a 3 - 2)) (2 ^ (5 + a 4 - 1)) := by
   rw [ksExpand, ksTypes_r8]
@@ -1269,17 +1115,11 @@ private theorem ksFormEq_r8 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 8 0
   simp only [ksForm_r8, show ((extensionRow 5 8 0) 0).card = 1 by decide +kernel, show ((extensionRow 5 8 0) 1).card = 2 by decide +kernel, show ((extensionRow 5 8 0) 2).card = 2 by decide +kernel, show ((extensionRow 5 8 0) 3).card = 2 by decide +kernel, show ((extensionRow 5 8 0) 4).card = 1 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_b8 : ksTypes (otherRows (extensionRow 5 8 0)) =
     (([{0,1,2,3,4},{2,3,4},{3,4},{3,4},{0,4},{4},{4},{4},{0,1},{0,1},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{0},{0},{0},{0,1,2},{2}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_b8 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (max w2 (max w3 w4)) + (2 * (max w3 w4)) + (max w0 w4) + (3 * w4) + (2 * (max w0 w1)) + (3 * w0) + (max w0 (max w1 w2)) + w2
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_b8 (a : Fin 5 → ℕ) : traceScore (otherRows (extensionRow 5 8 0)) a =
     ksForm_b8 (2 ^ (5 + a 0 - 3)) (2 ^ (5 + a 1 - 2)) (2 ^ (5 + a 2 - 2)) (2 ^ (5 + a 3 - 2)) (2 ^ (5 + a 4 - 3)) := by
   rw [ksExpand, ksTypes_b8]
@@ -1288,18 +1128,12 @@ private theorem ksFormEq_b8 (a : Fin 5 → ℕ) : traceScore (otherRows (extensi
   simp only [ksForm_b8, show ((otherRows (extensionRow 5 8 0)) 0).card = 3 by decide +kernel, show ((otherRows (extensionRow 5 8 0)) 1).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 8 0)) 2).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 8 0)) 3).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 8 0)) 4).card = 3 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_8_0 : ∀ d0 d1 d2 d3 d4 : Fin 4,
   512 ≤ ksForm_r8 (2 ^ (5 + d0.val - 1)) (2 ^ (5 + d1.val - 2)) (2 ^ (5 + d2.val - 2)) (2 ^ (5 + d3.val - 2)) (2 ^ (5 + d4.val - 1)) + ksForm_b8 (2 ^ (5 + (3 - d0.val) - 3)) (2 ^ (5 + (3 - d1.val) - 2)) (2 ^ (5 + (3 - d2.val) - 2)) (2 ^ (5 + (3 - d3.val) - 2)) (2 ^ (5 + (3 - d4.val) - 3)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_8_1 : ∀ d0 d1 d2 d3 d4 : Fin 5,
   (d0.val = 2 ∧ d1.val = 2 ∧ d2.val = 2 ∧ d3.val = 2 ∧ d4.val = 2) ∨ 768 ≤ ksForm_r8 (2 ^ (5 + d0.val - 1)) (2 ^ (5 + d1.val - 2)) (2 ^ (5 + d2.val - 2)) (2 ^ (5 + d3.val - 2)) (2 ^ (5 + d4.val - 1)) + ksForm_b8 (2 ^ (5 + (4 - d0.val) - 3)) (2 ^ (5 + (4 - d1.val) - 2)) (2 ^ (5 + (4 - d2.val) - 2)) (2 ^ (5 + (4 - d3.val) - 2)) (2 ^ (5 + (4 - d4.val) - 3)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFive_8 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
     (hd : ∀ i, a i ≤ 3 + e) (hn : e = 0 ∨ ∃ i, a i ≠ 2) :
     128 * (4 + 2 * e) ≤ traceScore (extensionRow 5 8 0) a +
@@ -1318,17 +1152,11 @@ private theorem ksFive_8 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
       fin_cases i <;> simp_all
     exact (ksCheck_8_1 ⟨a 0,by omega⟩ ⟨a 1,by omega⟩ ⟨a 2,by omega⟩ ⟨a 3,by omega⟩ ⟨a 4,by omega⟩).resolve_left hm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_r9 : ksTypes (extensionRow 5 9 0) =
     (([{0,1,2,3,4},{1,4},{0,2},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{1,3},{1},{2,4},{4},{2},{0,3},{0},{3}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_r9 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (max w1 w4) + (max w0 w2) + (max w1 w3) + w1 + (max w2 w4) + w4 + w2 + (max w0 w3) + w0 + w3
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_r9 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 9 0) a =
     ksForm_r9 (2 ^ (5 + a 0 - 2)) (2 ^ (5 + a 1 - 2)) (2 ^ (5 + a 2 - 2)) (2 ^ (5 + a 3 - 2)) (2 ^ (5 + a 4 - 2)) := by
   rw [ksExpand, ksTypes_r9]
@@ -1337,17 +1165,11 @@ private theorem ksFormEq_r9 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 9 0
   simp only [ksForm_r9, show ((extensionRow 5 9 0) 0).card = 2 by decide +kernel, show ((extensionRow 5 9 0) 1).card = 2 by decide +kernel, show ((extensionRow 5 9 0) 2).card = 2 by decide +kernel, show ((extensionRow 5 9 0) 3).card = 2 by decide +kernel, show ((extensionRow 5 9 0) 4).card = 2 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_b9 : ksTypes (otherRows (extensionRow 5 9 0)) =
     (([{0,1,2,3,4},{2,3},{3,4},{3},{0,4},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{4},{0,1},{0},{1,2},{2},{1}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_b9 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (max w2 w3) + (max w3 w4) + w3 + (max w0 w4) + w4 + (max w0 w1) + w0 + (max w1 w2) + w2 + w1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_b9 (a : Fin 5 → ℕ) : traceScore (otherRows (extensionRow 5 9 0)) a =
     ksForm_b9 (2 ^ (5 + a 0 - 2)) (2 ^ (5 + a 1 - 2)) (2 ^ (5 + a 2 - 2)) (2 ^ (5 + a 3 - 2)) (2 ^ (5 + a 4 - 2)) := by
   rw [ksExpand, ksTypes_b9]
@@ -1356,18 +1178,12 @@ private theorem ksFormEq_b9 (a : Fin 5 → ℕ) : traceScore (otherRows (extensi
   simp only [ksForm_b9, show ((otherRows (extensionRow 5 9 0)) 0).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 9 0)) 1).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 9 0)) 2).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 9 0)) 3).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 9 0)) 4).card = 2 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_9_0 : ∀ d0 d1 d2 d3 d4 : Fin 4,
   512 ≤ ksForm_r9 (2 ^ (5 + d0.val - 2)) (2 ^ (5 + d1.val - 2)) (2 ^ (5 + d2.val - 2)) (2 ^ (5 + d3.val - 2)) (2 ^ (5 + d4.val - 2)) + ksForm_b9 (2 ^ (5 + (3 - d0.val) - 2)) (2 ^ (5 + (3 - d1.val) - 2)) (2 ^ (5 + (3 - d2.val) - 2)) (2 ^ (5 + (3 - d3.val) - 2)) (2 ^ (5 + (3 - d4.val) - 2)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_9_1 : ∀ d0 d1 d2 d3 d4 : Fin 5,
   (d0.val = 2 ∧ d1.val = 2 ∧ d2.val = 2 ∧ d3.val = 2 ∧ d4.val = 2) ∨ 768 ≤ ksForm_r9 (2 ^ (5 + d0.val - 2)) (2 ^ (5 + d1.val - 2)) (2 ^ (5 + d2.val - 2)) (2 ^ (5 + d3.val - 2)) (2 ^ (5 + d4.val - 2)) + ksForm_b9 (2 ^ (5 + (4 - d0.val) - 2)) (2 ^ (5 + (4 - d1.val) - 2)) (2 ^ (5 + (4 - d2.val) - 2)) (2 ^ (5 + (4 - d3.val) - 2)) (2 ^ (5 + (4 - d4.val) - 2)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFive_9 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
     (hd : ∀ i, a i ≤ 3 + e) (hn : e = 0 ∨ ∃ i, a i ≠ 2) :
     128 * (4 + 2 * e) ≤ traceScore (extensionRow 5 9 0) a +
@@ -1386,17 +1202,11 @@ private theorem ksFive_9 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
       fin_cases i <;> simp_all
     exact (ksCheck_9_1 ⟨a 0,by omega⟩ ⟨a 1,by omega⟩ ⟨a 2,by omega⟩ ⟨a 3,by omega⟩ ⟨a 4,by omega⟩).resolve_left hm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_r10 : ksTypes (extensionRow 5 10 0) =
     (([{0,1,2,3,4},{1},{1},{1},{1},{0,2,4},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{1,3},{1,3},{1,3},{2,4},{2,4}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_r10 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (4 * w1) + (max w0 (max w2 w4)) + (3 * (max w1 w3)) + (2 * (max w2 w4))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_r10 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 10 0) a =
     ksForm_r10 (2 ^ (5 + a 0 - 1)) (2 ^ (5 + a 1 - 3)) (2 ^ (5 + a 2 - 2)) (2 ^ (5 + a 3 - 2)) (2 ^ (5 + a 4 - 2)) := by
   rw [ksExpand, ksTypes_r10]
@@ -1405,17 +1215,11 @@ private theorem ksFormEq_r10 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 10
   simp only [ksForm_r10, show ((extensionRow 5 10 0) 0).card = 1 by decide +kernel, show ((extensionRow 5 10 0) 1).card = 3 by decide +kernel, show ((extensionRow 5 10 0) 2).card = 2 by decide +kernel, show ((extensionRow 5 10 0) 3).card = 2 by decide +kernel, show ((extensionRow 5 10 0) 4).card = 2 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_b10 : ksTypes (otherRows (extensionRow 5 10 0)) =
     (([{0,1,2,3,4},{2,3,4},{3},{3},{0,4},{4},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{0,1},{0},{0},{0},{0},{0,2},{2}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_b10 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (max w2 (max w3 w4)) + (2 * w3) + (max w0 w4) + w4 + (max w0 w1) + (4 * w0) + (max w0 w2) + w2
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_b10 (a : Fin 5 → ℕ) : traceScore (otherRows (extensionRow 5 10 0)) a =
     ksForm_b10 (2 ^ (5 + a 0 - 3)) (2 ^ (5 + a 1 - 1)) (2 ^ (5 + a 2 - 2)) (2 ^ (5 + a 3 - 2)) (2 ^ (5 + a 4 - 2)) := by
   rw [ksExpand, ksTypes_b10]
@@ -1424,18 +1228,12 @@ private theorem ksFormEq_b10 (a : Fin 5 → ℕ) : traceScore (otherRows (extens
   simp only [ksForm_b10, show ((otherRows (extensionRow 5 10 0)) 0).card = 3 by decide +kernel, show ((otherRows (extensionRow 5 10 0)) 1).card = 1 by decide +kernel, show ((otherRows (extensionRow 5 10 0)) 2).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 10 0)) 3).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 10 0)) 4).card = 2 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_10_0 : ∀ d0 d1 d2 d3 d4 : Fin 4,
   512 ≤ ksForm_r10 (2 ^ (5 + d0.val - 1)) (2 ^ (5 + d1.val - 3)) (2 ^ (5 + d2.val - 2)) (2 ^ (5 + d3.val - 2)) (2 ^ (5 + d4.val - 2)) + ksForm_b10 (2 ^ (5 + (3 - d0.val) - 3)) (2 ^ (5 + (3 - d1.val) - 1)) (2 ^ (5 + (3 - d2.val) - 2)) (2 ^ (5 + (3 - d3.val) - 2)) (2 ^ (5 + (3 - d4.val) - 2)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_10_1 : ∀ d0 d1 d2 d3 d4 : Fin 5,
   (d0.val = 2 ∧ d1.val = 2 ∧ d2.val = 2 ∧ d3.val = 2 ∧ d4.val = 2) ∨ 768 ≤ ksForm_r10 (2 ^ (5 + d0.val - 1)) (2 ^ (5 + d1.val - 3)) (2 ^ (5 + d2.val - 2)) (2 ^ (5 + d3.val - 2)) (2 ^ (5 + d4.val - 2)) + ksForm_b10 (2 ^ (5 + (4 - d0.val) - 3)) (2 ^ (5 + (4 - d1.val) - 1)) (2 ^ (5 + (4 - d2.val) - 2)) (2 ^ (5 + (4 - d3.val) - 2)) (2 ^ (5 + (4 - d4.val) - 2)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFive_10 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
     (hd : ∀ i, a i ≤ 3 + e) (hn : e = 0 ∨ ∃ i, a i ≠ 2) :
     128 * (4 + 2 * e) ≤ traceScore (extensionRow 5 10 0) a +
@@ -1454,17 +1252,11 @@ private theorem ksFive_10 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
       fin_cases i <;> simp_all
     exact (ksCheck_10_1 ⟨a 0,by omega⟩ ⟨a 1,by omega⟩ ⟨a 2,by omega⟩ ⟨a 3,by omega⟩ ⟨a 4,by omega⟩).resolve_left hm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_r11 : ksTypes (extensionRow 5 11 0) =
     (([{0,1,2,3,4},{1,4},{0,2,4},{4},{4},{4},{1,3},{1,3},{1},{1},{1},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{2,4},{2,4},{0,1,3},{0}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_r11 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (max w1 w4) + (max w0 (max w2 w4)) + (3 * w4) + (2 * (max w1 w3)) + (3 * w1) + (2 * (max w2 w4)) + (max w0 (max w1 w3)) + w0
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_r11 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 11 0) a =
     ksForm_r11 (2 ^ (5 + a 0 - 2)) (2 ^ (5 + a 1 - 3)) (2 ^ (5 + a 2 - 2)) (2 ^ (5 + a 3 - 2)) (2 ^ (5 + a 4 - 3)) := by
   rw [ksExpand, ksTypes_r11]
@@ -1473,17 +1265,11 @@ private theorem ksFormEq_r11 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 11
   simp only [ksForm_r11, show ((extensionRow 5 11 0) 0).card = 2 by decide +kernel, show ((extensionRow 5 11 0) 1).card = 3 by decide +kernel, show ((extensionRow 5 11 0) 2).card = 2 by decide +kernel, show ((extensionRow 5 11 0) 3).card = 2 by decide +kernel, show ((extensionRow 5 11 0) 4).card = 3 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_b11 : ksTypes (otherRows (extensionRow 5 11 0)) =
     (([{0,1,2,3,4},{2,3},{3},{3},{0,4},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{0,1},{0},{2},{2}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_b11 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (max w2 w3) + (2 * w3) + (max w0 w4) + (max w0 w1) + w0 + (2 * w2)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_b11 (a : Fin 5 → ℕ) : traceScore (otherRows (extensionRow 5 11 0)) a =
     ksForm_b11 (2 ^ (5 + a 0 - 2)) (2 ^ (5 + a 1 - 1)) (2 ^ (5 + a 2 - 2)) (2 ^ (5 + a 3 - 2)) (2 ^ (5 + a 4 - 1)) := by
   rw [ksExpand, ksTypes_b11]
@@ -1492,18 +1278,12 @@ private theorem ksFormEq_b11 (a : Fin 5 → ℕ) : traceScore (otherRows (extens
   simp only [ksForm_b11, show ((otherRows (extensionRow 5 11 0)) 0).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 11 0)) 1).card = 1 by decide +kernel, show ((otherRows (extensionRow 5 11 0)) 2).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 11 0)) 3).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 11 0)) 4).card = 1 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_11_0 : ∀ d0 d1 d2 d3 d4 : Fin 4,
   512 ≤ ksForm_r11 (2 ^ (5 + d0.val - 2)) (2 ^ (5 + d1.val - 3)) (2 ^ (5 + d2.val - 2)) (2 ^ (5 + d3.val - 2)) (2 ^ (5 + d4.val - 3)) + ksForm_b11 (2 ^ (5 + (3 - d0.val) - 2)) (2 ^ (5 + (3 - d1.val) - 1)) (2 ^ (5 + (3 - d2.val) - 2)) (2 ^ (5 + (3 - d3.val) - 2)) (2 ^ (5 + (3 - d4.val) - 1)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_11_1 : ∀ d0 d1 d2 d3 d4 : Fin 5,
   (d0.val = 2 ∧ d1.val = 2 ∧ d2.val = 2 ∧ d3.val = 2 ∧ d4.val = 2) ∨ 768 ≤ ksForm_r11 (2 ^ (5 + d0.val - 2)) (2 ^ (5 + d1.val - 3)) (2 ^ (5 + d2.val - 2)) (2 ^ (5 + d3.val - 2)) (2 ^ (5 + d4.val - 3)) + ksForm_b11 (2 ^ (5 + (4 - d0.val) - 2)) (2 ^ (5 + (4 - d1.val) - 1)) (2 ^ (5 + (4 - d2.val) - 2)) (2 ^ (5 + (4 - d3.val) - 2)) (2 ^ (5 + (4 - d4.val) - 1)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFive_11 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
     (hd : ∀ i, a i ≤ 3 + e) (hn : e = 0 ∨ ∃ i, a i ≠ 2) :
     128 * (4 + 2 * e) ≤ traceScore (extensionRow 5 11 0) a +
@@ -1522,17 +1302,11 @@ private theorem ksFive_11 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
       fin_cases i <;> simp_all
     exact (ksCheck_11_1 ⟨a 0,by omega⟩ ⟨a 1,by omega⟩ ⟨a 2,by omega⟩ ⟨a 3,by omega⟩ ⟨a 4,by omega⟩).resolve_left hm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_r12 : ksTypes (extensionRow 5 12 0) =
     (([{0,1,2,3,4},{1},{1},{0,2},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{1,3,4},{2,4},{2},{2},{2},{2},{4},{2,3},{3}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_r12 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (2 * w1) + (max w0 w2) + (max w1 (max w3 w4)) + (max w2 w4) + (4 * w2) + w4 + (max w2 w3) + w3
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_r12 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 12 0) a =
     ksForm_r12 (2 ^ (5 + a 0 - 1)) (2 ^ (5 + a 1 - 2)) (2 ^ (5 + a 2 - 3)) (2 ^ (5 + a 3 - 2)) (2 ^ (5 + a 4 - 2)) := by
   rw [ksExpand, ksTypes_r12]
@@ -1541,17 +1315,11 @@ private theorem ksFormEq_r12 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 12
   simp only [ksForm_r12, show ((extensionRow 5 12 0) 0).card = 1 by decide +kernel, show ((extensionRow 5 12 0) 1).card = 2 by decide +kernel, show ((extensionRow 5 12 0) 2).card = 3 by decide +kernel, show ((extensionRow 5 12 0) 3).card = 2 by decide +kernel, show ((extensionRow 5 12 0) 4).card = 2 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_b12 : ksTypes (otherRows (extensionRow 5 12 0)) =
     (([{0,1,2,3,4},{2,3,4},{3,4},{3,4},{0},{0},{0},{0},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{0,1},{0,1},{0,1}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_b12 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (max w2 (max w3 w4)) + (2 * (max w3 w4)) + (4 * w0) + (3 * (max w0 w1))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_b12 (a : Fin 5 → ℕ) : traceScore (otherRows (extensionRow 5 12 0)) a =
     ksForm_b12 (2 ^ (5 + a 0 - 3)) (2 ^ (5 + a 1 - 2)) (2 ^ (5 + a 2 - 1)) (2 ^ (5 + a 3 - 2)) (2 ^ (5 + a 4 - 2)) := by
   rw [ksExpand, ksTypes_b12]
@@ -1560,18 +1328,12 @@ private theorem ksFormEq_b12 (a : Fin 5 → ℕ) : traceScore (otherRows (extens
   simp only [ksForm_b12, show ((otherRows (extensionRow 5 12 0)) 0).card = 3 by decide +kernel, show ((otherRows (extensionRow 5 12 0)) 1).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 12 0)) 2).card = 1 by decide +kernel, show ((otherRows (extensionRow 5 12 0)) 3).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 12 0)) 4).card = 2 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_12_0 : ∀ d0 d1 d2 d3 d4 : Fin 4,
   512 ≤ ksForm_r12 (2 ^ (5 + d0.val - 1)) (2 ^ (5 + d1.val - 2)) (2 ^ (5 + d2.val - 3)) (2 ^ (5 + d3.val - 2)) (2 ^ (5 + d4.val - 2)) + ksForm_b12 (2 ^ (5 + (3 - d0.val) - 3)) (2 ^ (5 + (3 - d1.val) - 2)) (2 ^ (5 + (3 - d2.val) - 1)) (2 ^ (5 + (3 - d3.val) - 2)) (2 ^ (5 + (3 - d4.val) - 2)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_12_1 : ∀ d0 d1 d2 d3 d4 : Fin 5,
   (d0.val = 2 ∧ d1.val = 2 ∧ d2.val = 2 ∧ d3.val = 2 ∧ d4.val = 2) ∨ 768 ≤ ksForm_r12 (2 ^ (5 + d0.val - 1)) (2 ^ (5 + d1.val - 2)) (2 ^ (5 + d2.val - 3)) (2 ^ (5 + d3.val - 2)) (2 ^ (5 + d4.val - 2)) + ksForm_b12 (2 ^ (5 + (4 - d0.val) - 3)) (2 ^ (5 + (4 - d1.val) - 2)) (2 ^ (5 + (4 - d2.val) - 1)) (2 ^ (5 + (4 - d3.val) - 2)) (2 ^ (5 + (4 - d4.val) - 2)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFive_12 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
     (hd : ∀ i, a i ≤ 3 + e) (hn : e = 0 ∨ ∃ i, a i ≠ 2) :
     128 * (4 + 2 * e) ≤ traceScore (extensionRow 5 12 0) a +
@@ -1590,17 +1352,11 @@ private theorem ksFive_12 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
       fin_cases i <;> simp_all
     exact (ksCheck_12_1 ⟨a 0,by omega⟩ ⟨a 1,by omega⟩ ⟨a 2,by omega⟩ ⟨a 3,by omega⟩ ⟨a 4,by omega⟩).resolve_left hm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_r13 : ksTypes (extensionRow 5 13 0) =
     (([{0,1,2,3,4},{1,4},{1,4},{0,2},{0,2},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{1,3,4},{2,4},{4},{4},{4},{2},{2},{2},{0,2,3},{3}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_r13 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (2 * (max w1 w4)) + (2 * (max w0 w2)) + (max w1 (max w3 w4)) + (max w2 w4) + (3 * w4) + (3 * w2) + (max w0 (max w2 w3)) + w3
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_r13 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 13 0) a =
     ksForm_r13 (2 ^ (5 + a 0 - 2)) (2 ^ (5 + a 1 - 2)) (2 ^ (5 + a 2 - 3)) (2 ^ (5 + a 3 - 2)) (2 ^ (5 + a 4 - 3)) := by
   rw [ksExpand, ksTypes_r13]
@@ -1609,17 +1365,11 @@ private theorem ksFormEq_r13 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 13
   simp only [ksForm_r13, show ((extensionRow 5 13 0) 0).card = 2 by decide +kernel, show ((extensionRow 5 13 0) 1).card = 2 by decide +kernel, show ((extensionRow 5 13 0) 2).card = 3 by decide +kernel, show ((extensionRow 5 13 0) 3).card = 2 by decide +kernel, show ((extensionRow 5 13 0) 4).card = 3 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_b13 : ksTypes (otherRows (extensionRow 5 13 0)) =
     (([{0,1,2,3,4},{2,3},{3,4},{3},{0},{0},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{0,1},{1},{1}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_b13 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (max w2 w3) + (max w3 w4) + w3 + (2 * w0) + (max w0 w1) + (2 * w1)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_b13 (a : Fin 5 → ℕ) : traceScore (otherRows (extensionRow 5 13 0)) a =
     ksForm_b13 (2 ^ (5 + a 0 - 2)) (2 ^ (5 + a 1 - 2)) (2 ^ (5 + a 2 - 1)) (2 ^ (5 + a 3 - 2)) (2 ^ (5 + a 4 - 1)) := by
   rw [ksExpand, ksTypes_b13]
@@ -1628,18 +1378,12 @@ private theorem ksFormEq_b13 (a : Fin 5 → ℕ) : traceScore (otherRows (extens
   simp only [ksForm_b13, show ((otherRows (extensionRow 5 13 0)) 0).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 13 0)) 1).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 13 0)) 2).card = 1 by decide +kernel, show ((otherRows (extensionRow 5 13 0)) 3).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 13 0)) 4).card = 1 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_13_0 : ∀ d0 d1 d2 d3 d4 : Fin 4,
   512 ≤ ksForm_r13 (2 ^ (5 + d0.val - 2)) (2 ^ (5 + d1.val - 2)) (2 ^ (5 + d2.val - 3)) (2 ^ (5 + d3.val - 2)) (2 ^ (5 + d4.val - 3)) + ksForm_b13 (2 ^ (5 + (3 - d0.val) - 2)) (2 ^ (5 + (3 - d1.val) - 2)) (2 ^ (5 + (3 - d2.val) - 1)) (2 ^ (5 + (3 - d3.val) - 2)) (2 ^ (5 + (3 - d4.val) - 1)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_13_1 : ∀ d0 d1 d2 d3 d4 : Fin 5,
   (d0.val = 2 ∧ d1.val = 2 ∧ d2.val = 2 ∧ d3.val = 2 ∧ d4.val = 2) ∨ 768 ≤ ksForm_r13 (2 ^ (5 + d0.val - 2)) (2 ^ (5 + d1.val - 2)) (2 ^ (5 + d2.val - 3)) (2 ^ (5 + d3.val - 2)) (2 ^ (5 + d4.val - 3)) + ksForm_b13 (2 ^ (5 + (4 - d0.val) - 2)) (2 ^ (5 + (4 - d1.val) - 2)) (2 ^ (5 + (4 - d2.val) - 1)) (2 ^ (5 + (4 - d3.val) - 2)) (2 ^ (5 + (4 - d4.val) - 1)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFive_13 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
     (hd : ∀ i, a i ≤ 3 + e) (hn : e = 0 ∨ ∃ i, a i ≠ 2) :
     128 * (4 + 2 * e) ≤ traceScore (extensionRow 5 13 0) a +
@@ -1658,17 +1402,11 @@ private theorem ksFive_13 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
       fin_cases i <;> simp_all
     exact (ksCheck_13_1 ⟨a 0,by omega⟩ ⟨a 1,by omega⟩ ⟨a 2,by omega⟩ ⟨a 3,by omega⟩ ⟨a 4,by omega⟩).resolve_left hm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_r14 : ksTypes (extensionRow 5 14 0) =
     (([{0,1,2,3,4},{1},{1},{1},{1},{0,2,4},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{1,3,4},{4},{4},{4},{2,4},{2,4},{1,2,3},{2},{2},{2},{1,3}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_r14 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (4 * w1) + (max w0 (max w2 w4)) + (max w1 (max w3 w4)) + (3 * w4) + (2 * (max w2 w4)) + (max w1 (max w2 w3)) + (3 * w2) + (max w1 w3)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_r14 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 14 0) a =
     ksForm_r14 (2 ^ (5 + a 0 - 1)) (2 ^ (5 + a 1 - 3)) (2 ^ (5 + a 2 - 3)) (2 ^ (5 + a 3 - 2)) (2 ^ (5 + a 4 - 3)) := by
   rw [ksExpand, ksTypes_r14]
@@ -1677,17 +1415,11 @@ private theorem ksFormEq_r14 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 14
   simp only [ksForm_r14, show ((extensionRow 5 14 0) 0).card = 1 by decide +kernel, show ((extensionRow 5 14 0) 1).card = 3 by decide +kernel, show ((extensionRow 5 14 0) 2).card = 3 by decide +kernel, show ((extensionRow 5 14 0) 3).card = 2 by decide +kernel, show ((extensionRow 5 14 0) 4).card = 3 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_b14 : ksTypes (otherRows (extensionRow 5 14 0)) =
     (([{0,1,2,3,4},{2,3,4},{3},{3},{0},{0},{0},{0},{0},{0},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{0,1}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_b14 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (max w2 (max w3 w4)) + (2 * w3) + (6 * w0) + (max w0 w1)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_b14 (a : Fin 5 → ℕ) : traceScore (otherRows (extensionRow 5 14 0)) a =
     ksForm_b14 (2 ^ (5 + a 0 - 3)) (2 ^ (5 + a 1 - 1)) (2 ^ (5 + a 2 - 1)) (2 ^ (5 + a 3 - 2)) (2 ^ (5 + a 4 - 1)) := by
   rw [ksExpand, ksTypes_b14]
@@ -1696,18 +1428,12 @@ private theorem ksFormEq_b14 (a : Fin 5 → ℕ) : traceScore (otherRows (extens
   simp only [ksForm_b14, show ((otherRows (extensionRow 5 14 0)) 0).card = 3 by decide +kernel, show ((otherRows (extensionRow 5 14 0)) 1).card = 1 by decide +kernel, show ((otherRows (extensionRow 5 14 0)) 2).card = 1 by decide +kernel, show ((otherRows (extensionRow 5 14 0)) 3).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 14 0)) 4).card = 1 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_14_0 : ∀ d0 d1 d2 d3 d4 : Fin 4,
   512 ≤ ksForm_r14 (2 ^ (5 + d0.val - 1)) (2 ^ (5 + d1.val - 3)) (2 ^ (5 + d2.val - 3)) (2 ^ (5 + d3.val - 2)) (2 ^ (5 + d4.val - 3)) + ksForm_b14 (2 ^ (5 + (3 - d0.val) - 3)) (2 ^ (5 + (3 - d1.val) - 1)) (2 ^ (5 + (3 - d2.val) - 1)) (2 ^ (5 + (3 - d3.val) - 2)) (2 ^ (5 + (3 - d4.val) - 1)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_14_1 : ∀ d0 d1 d2 d3 d4 : Fin 5,
   (d0.val = 2 ∧ d1.val = 2 ∧ d2.val = 2 ∧ d3.val = 2 ∧ d4.val = 2) ∨ 768 ≤ ksForm_r14 (2 ^ (5 + d0.val - 1)) (2 ^ (5 + d1.val - 3)) (2 ^ (5 + d2.val - 3)) (2 ^ (5 + d3.val - 2)) (2 ^ (5 + d4.val - 3)) + ksForm_b14 (2 ^ (5 + (4 - d0.val) - 3)) (2 ^ (5 + (4 - d1.val) - 1)) (2 ^ (5 + (4 - d2.val) - 1)) (2 ^ (5 + (4 - d3.val) - 2)) (2 ^ (5 + (4 - d4.val) - 1)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFive_14 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
     (hd : ∀ i, a i ≤ 3 + e) (hn : e = 0 ∨ ∃ i, a i ≠ 2) :
     128 * (4 + 2 * e) ≤ traceScore (extensionRow 5 14 0) a +
@@ -1726,17 +1452,11 @@ private theorem ksFive_14 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
       fin_cases i <;> simp_all
     exact (ksCheck_14_1 ⟨a 0,by omega⟩ ⟨a 1,by omega⟩ ⟨a 2,by omega⟩ ⟨a 3,by omega⟩ ⟨a 4,by omega⟩).resolve_left hm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_r15 : ksTypes (extensionRow 5 15 0) =
     (([{0,1,2,3,4},{1,4},{1,4},{0,2,4},{4},{4},{4},{4},{4},{4},{4},{4},{4},{1,3,4},{2,4},{2,4},{0,1,2,3},{1},{1},{0,2},∅,∅,∅,∅,∅,∅,∅,∅,∅,{1,3},{2},{2}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_r15 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (2 * (max w1 w4)) + (max w0 (max w2 w4)) + (9 * w4) + (max w1 (max w3 w4)) + (2 * (max w2 w4)) + (max w0 (max w1 (max w2 w3))) + (2 * w1) + (max w0 w2) + (max w1 w3) + (2 * w2)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_r15 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 15 0) a =
     ksForm_r15 (2 ^ (5 + a 0 - 2)) (2 ^ (5 + a 1 - 3)) (2 ^ (5 + a 2 - 3)) (2 ^ (5 + a 3 - 2)) (2 ^ (5 + a 4 - 4)) := by
   rw [ksExpand, ksTypes_r15]
@@ -1745,17 +1465,11 @@ private theorem ksFormEq_r15 (a : Fin 5 → ℕ) : traceScore (extensionRow 5 15
   simp only [ksForm_r15, show ((extensionRow 5 15 0) 0).card = 2 by decide +kernel, show ((extensionRow 5 15 0) 1).card = 3 by decide +kernel, show ((extensionRow 5 15 0) 2).card = 3 by decide +kernel, show ((extensionRow 5 15 0) 3).card = 2 by decide +kernel, show ((extensionRow 5 15 0) 4).card = 4 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksTypes_b15 : ksTypes (otherRows (extensionRow 5 15 0)) =
     (([{0,1,2,3,4},{2,3},{3},{3},{0},{0},∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,∅,{0,1}] : List (Finset (Fin 5))) : Multiset (Finset (Fin 5))) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def ksForm_b15 (w0 w1 w2 w3 w4 : ℕ) : ℕ :=
   (max w0 (max w1 (max w2 (max w3 w4)))) + (max w2 w3) + (2 * w3) + (2 * w0) + (max w0 w1)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFormEq_b15 (a : Fin 5 → ℕ) : traceScore (otherRows (extensionRow 5 15 0)) a =
     ksForm_b15 (2 ^ (5 + a 0 - 2)) (2 ^ (5 + a 1 - 1)) (2 ^ (5 + a 2 - 1)) (2 ^ (5 + a 3 - 2)) (2 ^ (5 + a 4 - 0)) := by
   rw [ksExpand, ksTypes_b15]
@@ -1764,18 +1478,12 @@ private theorem ksFormEq_b15 (a : Fin 5 → ℕ) : traceScore (otherRows (extens
   simp only [ksForm_b15, show ((otherRows (extensionRow 5 15 0)) 0).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 15 0)) 1).card = 1 by decide +kernel, show ((otherRows (extensionRow 5 15 0)) 2).card = 1 by decide +kernel, show ((otherRows (extensionRow 5 15 0)) 3).card = 2 by decide +kernel, show ((otherRows (extensionRow 5 15 0)) 4).card = 0 by decide +kernel]
   ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_15_0 : ∀ d0 d1 d2 d3 d4 : Fin 4,
   512 ≤ ksForm_r15 (2 ^ (5 + d0.val - 2)) (2 ^ (5 + d1.val - 3)) (2 ^ (5 + d2.val - 3)) (2 ^ (5 + d3.val - 2)) (2 ^ (5 + d4.val - 4)) + ksForm_b15 (2 ^ (5 + (3 - d0.val) - 2)) (2 ^ (5 + (3 - d1.val) - 1)) (2 ^ (5 + (3 - d2.val) - 1)) (2 ^ (5 + (3 - d3.val) - 2)) (2 ^ (5 + (3 - d4.val) - 0)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksCheck_15_1 : ∀ d0 d1 d2 d3 d4 : Fin 5,
   (d0.val = 2 ∧ d1.val = 2 ∧ d2.val = 2 ∧ d3.val = 2 ∧ d4.val = 2) ∨ 768 ≤ ksForm_r15 (2 ^ (5 + d0.val - 2)) (2 ^ (5 + d1.val - 3)) (2 ^ (5 + d2.val - 3)) (2 ^ (5 + d3.val - 2)) (2 ^ (5 + d4.val - 4)) + ksForm_b15 (2 ^ (5 + (4 - d0.val) - 2)) (2 ^ (5 + (4 - d1.val) - 1)) (2 ^ (5 + (4 - d2.val) - 1)) (2 ^ (5 + (4 - d3.val) - 2)) (2 ^ (5 + (4 - d4.val) - 0)) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksFive_15 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
     (hd : ∀ i, a i ≤ 3 + e) (hn : e = 0 ∨ ∃ i, a i ≠ 2) :
     128 * (4 + 2 * e) ≤ traceScore (extensionRow 5 15 0) a +
@@ -1794,8 +1502,6 @@ private theorem ksFive_15 (a : Fin 5 → ℕ) (e : ℕ) (he : e ≤ 1)
       fin_cases i <;> simp_all
     exact (ksCheck_15_1 ⟨a 0,by omega⟩ ⟨a 1,by omega⟩ ⟨a 2,by omega⟩ ⟨a 3,by omega⟩ ⟨a 4,by omega⟩).resolve_left hm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem traceFive (r : Fin 5 → Finset (Fin 5)) (a : Fin 5 → ℕ) (e : ℕ)
     (he : e ≤ 1) (hd : ∀ i, a i ≤ 3+e) (hn : e = 0 ∨ ∃ i, a i ≠ 2)
     (hdiag : ∀ i, i ∉ r i) (hsym : ∀ i j, j ∈ r i ↔ i ∈ r j)
@@ -1829,61 +1535,37 @@ section
 namespace KeoughShane
 open Finset
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def maskSet6 (t : Fin 64) : Finset (Fin 6) :=
   univ.filter fun i => t.val.testBit i.val = true
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem maskSet6_inj : ∀ s t, maskSet6 s = maskSet6 t → s = t := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem maskSet6_onto : ∀ s : Finset (Fin 6), ∃ t, maskSet6 t = s := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem maskSet6_subset : ∀ s t, maskSet6 s ⊆ maskSet6 t ↔ s.val &&& t.val = s.val := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def weight6 (t : Fin 64) : ℕ := (105570068798314395538251903218480757014590774532022492153390641249815059870575305637624477384559100637675102450772684398750976904354333826321509867602048 >>> (8*t.val)) &&& 255
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem weight6_spec : ∀ t, 2^(5 + 2 - (maskSet6 t).card) = weight6 t := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def rawRed6 (a b i : ℕ) : ℕ :=
   if i = 5 then b else (if b.testBit i then 32 else 0) +
   (if i = 4 then a else (if a.testBit i then 16 else 0) +
     (if i = 0 then 2 else if i = 1 then 5 else if i = 2 then 10 else 4))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def packed6 (a : Fin 16) (b : Fin 32) (blue : Bool) (i : Fin 6) : Fin 64 :=
   let red := rawRed6 a.val b.val i.val
   let v := if blue then (63 ^^^ (1 <<< i.val)) ^^^ red else red
   ⟨v % 64, Nat.mod_lt _ (by decide)⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem packed6_red : ∀ (a : Fin 16) (b : Fin 32) (i : Fin 6),
     extensionRow 6 a.val b.val i = maskSet6 (packed6 a b false i) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem packed6_blue : ∀ (a : Fin 16) (b : Fin 32) (i : Fin 6),
     otherRows (extensionRow 6 a.val b.val) i = maskSet6 (packed6 a b true i) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def packedScore6 (p : Fin 6 → Fin 64) : ℕ :=
   ∑ t : Fin 64, univ.sup fun i : Fin 6 => if t.val &&& (p i).val = t.val then weight6 (p i) else 0
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem packedScore6_spec (r : Fin 6 → Finset (Fin 6)) (p : Fin 6 → Fin 64)
     (rp : ∀ i, r i = maskSet6 (p i)) : traceScore r (fun _ => 2) = packedScore6 p := by
   let E := Equiv.ofBijective maskSet6 ⟨fun _ _ => maskSet6_inj _ _,maskSet6_onto⟩
@@ -1893,60 +1575,24 @@ private theorem packedScore6_spec (r : Fin 6 → Finset (Fin 6)) (p : Fin 6 → 
   change (if maskSet6 t ⊆ r i then 2^(5+2-(r i).card) else 0) = _
   simp only [rp i, maskSet6_subset, weight6_spec]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def packedSixCheck (a : Fin 16) : Prop := ∀ b : Fin 32,
     768 ≤ packedScore6 (packed6 a b false) + packedScore6 (packed6 a b true)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksPacked_0 : packedSixCheck 0 := by unfold packedSixCheck; decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksPacked_1 : packedSixCheck 1 := by unfold packedSixCheck; decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksPacked_2 : packedSixCheck 2 := by unfold packedSixCheck; decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksPacked_3 : packedSixCheck 3 := by unfold packedSixCheck; decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksPacked_4 : packedSixCheck 4 := by unfold packedSixCheck; decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksPacked_5 : packedSixCheck 5 := by unfold packedSixCheck; decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksPacked_6 : packedSixCheck 6 := by unfold packedSixCheck; decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksPacked_7 : packedSixCheck 7 := by unfold packedSixCheck; decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksPacked_8 : packedSixCheck 8 := by unfold packedSixCheck; decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksPacked_9 : packedSixCheck 9 := by unfold packedSixCheck; decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksPacked_10 : packedSixCheck 10 := by unfold packedSixCheck; decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksPacked_11 : packedSixCheck 11 := by unfold packedSixCheck; decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksPacked_12 : packedSixCheck 12 := by unfold packedSixCheck; decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksPacked_13 : packedSixCheck 13 := by unfold packedSixCheck; decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksPacked_14 : packedSixCheck 14 := by unfold packedSixCheck; decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem ksPacked_15 : packedSixCheck 15 := by unfold packedSixCheck; decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem packedSixChecks (a : Fin 16) : packedSixCheck a := by
   fin_cases a
   · exact ksPacked_0
@@ -1966,8 +1612,6 @@ private theorem packedSixChecks (a : Fin 16) : packedSixCheck a := by
   · exact ksPacked_14
   · exact ksPacked_15
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem traceSix (r : Fin 6 → Finset (Fin 6)) (hdiag : ∀ i, i ∉ r i)
     (hsym : ∀ i j, j ∈ r i ↔ i ∈ r j)
     (hp : ∀ i j : Fin 6, i.val < 4 → j.val < 4 →
@@ -1985,8 +1629,6 @@ section
 
 open OMA.S_arxiv_1808_05576
 namespace KeoughShane
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def smallIdx : ℕ → ℕ → Fin 10
   | 0, 1 => 0
   | 0, 2 => 1
@@ -2000,20 +1642,14 @@ private def smallIdx : ℕ → ℕ → Fin 10
   | 3, 4 => 9
   | _, _ => 0
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def smallEdgePair : Fin 10 → ℕ × ℕ :=
   ![(0,1),(0,2),(0,3),(0,4),(1,2),(1,3),(1,4),(2,3),(2,4),(3,4)]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma smallPairIdx {i j : ℕ} (hj : j < 5) (hij : i < j) :
     smallEdgePair (smallIdx i j) = (i,j) := by
   have hi : i < 5 := by omega
   interval_cases i <;> interval_cases j <;> first | omega | decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def smallGraph (n : ℕ) (bits : Fin 10 → Bool) : SimpleGraph (Fin n) where
   Adj i j := i ≠ j ∧ bits (smallIdx (min i.val j.val) (max i.val j.val))
   symm := ⟨fun i j h => by
@@ -2023,14 +1659,10 @@ private def smallGraph (n : ℕ) (bits : Fin 10 → Bool) : SimpleGraph (Fin n) 
 private instance (n : ℕ) (bits : Fin 10 → Bool) : DecidableRel (smallGraph n bits).Adj :=
   fun i j => inferInstanceAs (Decidable (i ≠ j ∧ bits (smallIdx (min i.val j.val) (max i.val j.val))))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def getSmallBit {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (pair : ℕ × ℕ) : Bool :=
   if h : pair.1 < n ∧ pair.2 < n then decide (G.Adj ⟨_,h.1⟩ ⟨_,h.2⟩) else false
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma smallGraph_encodes {n : ℕ} (hn : n ≤ 5) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     smallGraph n (fun k => getSmallBit G (smallEdgePair k)) = G := by
   ext i j
@@ -2045,8 +1677,6 @@ private lemma smallGraph_encodes {n : ℕ} (hn : n ≤ 5) (G : SimpleGraph (Fin 
     rw [min_eq_right hji.le, max_eq_left hji.le, smallPairIdx (lt_of_lt_of_le i.isLt hn) hji]
     simp [getSmallBit,i.isLt,j.isLt,ne_of_gt h,G.adj_comm j i]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def checkSmall (n : ℕ) (bits : Fin 10 → Bool) : Prop :=
     numDom (smallGraph n bits) + numDom (smallGraph n bits)ᶜ ≤
       2*(2^(n/2)-1)*(2^(n-n/2)-1)+2
@@ -2055,8 +1685,6 @@ private instance (n : ℕ) (bits : Fin 10 → Bool) : Decidable (checkSmall n bi
   inferInstanceAs (Decidable (_ ≤ _ : Prop))
 
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma numDom_equiv {n : ℕ} (H G : SimpleGraph (Fin n))
     [DecidableRel H.Adj] [DecidableRel G.Adj] (e : Fin n ≃ Fin n)
     (he : ∀ i j, H.Adj i j ↔ G.Adj (e i) (e j)) : numDom H=numDom G := by
@@ -2076,13 +1704,9 @@ private lemma numDom_equiv {n : ℕ} (H G : SimpleGraph (Fin n))
     · obtain ⟨j,rfl⟩ := e.surjective y
       exact Or.inr ⟨j,by simpa using hy,(he i j).mpr hadj⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma smallPattern : ∀ (a b c d : Bool) (n : Fin 6),
     checkSmall n ![true,false,false,a,true,false,b,true,c,d] := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma smallLabelled {n : ℕ} (lo : 4 ≤ n) (hn : n ≤ 5)
     (H : SimpleGraph (Fin n)) [DecidableRel H.Adj]
     (hp : ∀ i j : Fin n, i.val<4 → j.val<4 →
@@ -2103,8 +1727,6 @@ private lemma smallLabelled {n : ℕ} (lo : 4 ≤ n) (hn : n ≤ 5)
   change numDom (smallGraph n bits) + numDom (smallGraph n bits)ᶜ ≤ _ at hh
   convert hh using 1 <;> simp [bits,smallGraph_encodes hn H]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma smallWithPerm {n : ℕ} (lo : 4 ≤ n) (hn : n ≤ 5)
     (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (f : Fin n ↪ Fin n)
     (hp : ∀ i j : Fin n, i.val<4 → j.val<4 →
@@ -2120,8 +1742,6 @@ private lemma smallWithPerm {n : ℕ} (lo : 4 ≤ n) (hn : n ≤ 5)
   rw [←numDom_equiv H G e he, ←numDom_equiv Hᶜ Gᶜ e hb]
   exact smallLabelled lo hn H hp
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem small_bound {n : ℕ} (hn : n ≤ 5) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     numDom G + numDom Gᶜ ≤ 2*(2^(n/2)-1)*(2^(n-n/2)-1)+2 := by
   classical

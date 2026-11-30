@@ -58,17 +58,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a184120.main := by
   intro T G hT _ hG n hn
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 4 := ⟨n - 4, by omega⟩
   have hc := congrArg (coeff (k + 4)) (generating_function_ode T G hT hG)
-  have h1 : ∀ f : ℚ⟦X⟧, coeff (k + 4) (X ^ 1 * f) = coeff (k + 3) f :=
-    fun f => coeff_X_pow_mul f 1 (k + 3)
-  have h2 : ∀ f : ℚ⟦X⟧, coeff (k + 4) (X ^ 2 * f) = coeff (k + 2) f :=
-    fun f => coeff_X_pow_mul f 2 (k + 2)
-  have h3 : ∀ f : ℚ⟦X⟧, coeff (k + 4) (X ^ 3 * f) = coeff (k + 1) f :=
-    fun f => coeff_X_pow_mul f 3 (k + 1)
-  have h4 : ∀ f : ℚ⟦X⟧, coeff (k + 4) (X ^ 4 * f) = coeff (k + 0) f :=
-    fun f => coeff_X_pow_mul f 4 (k + 0)
-  simp only [map_add, map_sub, coeff_C_mul, h1, h2, h3, h4, coeff_X_derivative] at hc
-  simp [coeff_X_pow, coeff_X, coeff_one] at hc
-  simp only [show k + 4 - 1 = k + 3 by omega, show k + 4 - 2 = k + 2 by omega,
-    show k + 4 - 3 = k + 1 by omega, show k + 4 - 4 = k by omega]
-  push_cast at hc ⊢
+  simp only [map_add, map_sub, coeff_C_mul, coeff_X_pow_mul', coeff_X_derivative] at hc
+  simp [coeff_X_pow, coeff_one] at hc ⊢
   linear_combination hc

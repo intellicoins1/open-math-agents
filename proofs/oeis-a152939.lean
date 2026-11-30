@@ -94,7 +94,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a152939.main := by
     · subst h
       rw [show g (0 + 2) = g (1 + 1) from rfl, g_succ 1, g_succ 0, g_zero]
       norm_num
-    · obtain ⟨k, rfl⟩ : ∃ k, i = k + 1 := ⟨i - 1, by omega⟩
+    · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 1 ≤ i)
       rw [show g (k + 1 + 2) = g (k + 2 + 1) from rfl, g_succ (k + 2), g_succ (k + 1),
         g_succ k, Nat.fib_add_two]
       push_cast
@@ -105,7 +105,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a152939.main := by
     · subst h
       rw [g_zero]
       norm_num
-    · obtain ⟨k, rfl⟩ : ∃ k, i = k + 1 := ⟨i - 1, by omega⟩
+    · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 1 ≤ i)
       rw [g_succ]
       exact Nat.cast_nonneg _
   have g_pos2 : ∀ i : ℕ, 1 ≤ g (i + 2) := by
@@ -173,7 +173,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a152939.main := by
   have a_rec : ∀ n : ℕ, 5 ≤ n →
       a n = 3 * a (n - 1) + 6 * a (n - 2) - 3 * a (n - 3) - a (n - 4) := by
     intro n hn
-    obtain ⟨j, rfl⟩ : ∃ j, n = j + 5 := ⟨n - 5, by omega⟩
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 5 ≤ n)
     rw [show j + 5 - 1 = j + 3 + 1 by omega, show j + 5 - 2 = j + 2 + 1 by omega,
       show j + 5 - 3 = j + 1 + 1 by omega, show j + 5 - 4 = j + 1 by omega,
       show j + 5 = j + 4 + 1 by omega, a_succ (j + 4), a_succ (j + 3), a_succ (j + 2),
@@ -229,8 +229,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a152939.main := by
         - (PowerSeries.C : ℝ →+* PowerSeries ℝ) 6 * (PowerSeries.mk a * PowerSeries.X ^ 2)
         + (PowerSeries.C : ℝ →+* PowerSeries ℝ) 3 * (PowerSeries.mk a * PowerSeries.X ^ 3)
         + PowerSeries.mk a * PowerSeries.X ^ 4 := by
-    rw [map_ofNat (PowerSeries.C : ℝ →+* PowerSeries ℝ) 3,
-      map_ofNat (PowerSeries.C : ℝ →+* PowerSeries ℝ) 6]
+    simp only [map_ofNat]
     ring
   have e2 : (PowerSeries.X * (29153 + 22190 * PowerSeries.X - 17480 * PowerSeries.X ^ 2 -
       4977 * PowerSeries.X ^ 3) : PowerSeries ℝ) =
@@ -238,10 +237,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a152939.main := by
         + PowerSeries.X ^ 2 * (PowerSeries.C : ℝ →+* PowerSeries ℝ) 22190
         - PowerSeries.X ^ 3 * (PowerSeries.C : ℝ →+* PowerSeries ℝ) 17480
         - PowerSeries.X ^ 4 * (PowerSeries.C : ℝ →+* PowerSeries ℝ) 4977 := by
-    rw [map_ofNat (PowerSeries.C : ℝ →+* PowerSeries ℝ) 29153,
-      map_ofNat (PowerSeries.C : ℝ →+* PowerSeries ℝ) 22190,
-      map_ofNat (PowerSeries.C : ℝ →+* PowerSeries ℝ) 17480,
-      map_ofNat (PowerSeries.C : ℝ →+* PowerSeries ℝ) 4977]
+    simp only [map_ofNat]
     ring
   rw [e, e2]
   ext m
@@ -249,10 +245,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a152939.main := by
     PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk, PowerSeries.coeff_X_pow]
   rcases Nat.lt_or_ge m 5 with hm | hm
   · interval_cases m <;> norm_num [a0, a1, a2, a3, a4]
-  · obtain ⟨k, rfl⟩ : ∃ k, m = k + 5 := ⟨m - 5, by omega⟩
-    rw [if_pos (show 1 ≤ k + 5 by omega), if_pos (show 2 ≤ k + 5 by omega),
-      if_pos (show 3 ≤ k + 5 by omega), if_pos (show 4 ≤ k + 5 by omega),
-      if_neg (show ¬ (k + 5 = 1) by omega), if_neg (show ¬ (k + 5 = 2) by omega),
-      if_neg (show ¬ (k + 5 = 3) by omega), if_neg (show ¬ (k + 5 = 4) by omega),
-      a_rec (k + 5) (by omega)]
+  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 5 ≤ m)
+    simp (disch := omega) only [if_pos, if_neg, a_rec (k + 5) (by omega)]
     ring

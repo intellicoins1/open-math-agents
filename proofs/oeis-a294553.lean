@@ -41,14 +41,10 @@ lemma tendsto_zero_of_contract (d e : ℕ → ℝ) (q : ℝ) (hq0 : 0 ≤ q) (hq
       have h1 := hstep (N1 + k)
       have h2 := hN1 (N1 + k) (Nat.le_add_right _ _)
       have h3 : q * d (N1 + k) ≤ q * (q ^ k * d N1 + ε / 2) := mul_le_mul_of_nonneg_left ih hq0
-      have h4 : q * (q ^ k * d N1 + ε / 2) = q ^ (k + 1) * d N1 + q * ε / 2 := by ring
-      have h5 : ε * (1 - q) / 2 = ε / 2 - q * ε / 2 := by ring
-      have e1 : N1 + (k + 1) = N1 + k + 1 := rfl
-      rw [e1]
-      linarith
+      rw [← add_assoc, pow_succ]
+      nlinarith
   have hpow : Tendsto (fun k => q ^ k * d N1) atTop (𝓝 0) := by
-    have := (tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1).mul_const (d N1)
-    simpa using this
+    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1).mul_const (d N1)
   obtain ⟨N2, hN2⟩ := Filter.eventually_atTop.mp (hpow.eventually (gt_mem_nhds (half_pos hε)))
   refine ⟨N1 + N2, fun n hn => ?_⟩
   obtain ⟨k, rfl⟩ : ∃ k, n = N1 + k := ⟨n - N1, by omega⟩
@@ -71,19 +67,12 @@ theorem golden (a b : ℕ → ℕ) (ha : StrictMono a) (hb : StrictMono b)
       a n ≤ a (n - 1) + a (n - 2) + 4 * b (n - 1) + 3 * n + 3) :
     Tendsto (fun n : ℕ => (a (n + 1) : ℝ) / (a n : ℝ)) atTop (𝓝 ((1 + Real.sqrt 5) / 2)) := by
   -- the recurrence, shifted
-  have hlo : ∀ n, a (n + 1) + a n ≤ a (n + 2) := by
-    intro n
-    have h := (hrec (n + 2) (by omega)).1
-    have e1 : n + 2 - 1 = n + 1 := by omega
-    have e2 : n + 2 - 2 = n := by omega
-    rw [e1, e2] at h
-    exact h
+  have hlo : ∀ n, a (n + 1) + a n ≤ a (n + 2) := fun n => by
+    simpa using (hrec (n + 2) (by omega)).1
   have hhi : ∀ n, a (n + 2) ≤ a (n + 1) + a n + 4 * b (n + 1) + 3 * n + 9 := by
     intro n
     have h := (hrec (n + 2) (by omega)).2
-    have e1 : n + 2 - 1 = n + 1 := by omega
-    have e2 : n + 2 - 2 = n := by omega
-    rw [e1, e2] at h
+    simp at h
     omega
   -- `a n ≥ n + 1`
   have a_ge : ∀ n, n + 1 ≤ a n := by
@@ -139,14 +128,10 @@ theorem golden (a b : ℕ → ℕ) (ha : StrictMono a) (hb : StrictMono b)
       have h2 := a_ge j
       show (j + 2) * (j + 2) + 2 ≤ 2 * a (j + 2) + (j + 2)
       nlinarith
-  have apos : ∀ n, (0 : ℝ) < (a n : ℝ) := fun n => by
-    have := a_ge n
-    exact Nat.cast_pos.mpr (by omega)
+  have apos : ∀ n, (0 : ℝ) < (a n : ℝ) := fun n => Nat.cast_pos.mpr (by linarith [a_ge n])
   -- the golden ratio
   have h5 : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
-  have hs1 : (1 : ℝ) < Real.sqrt 5 := by
-    have : Real.sqrt 1 < Real.sqrt 5 := Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
-    rwa [Real.sqrt_one] at this
+  have hs1 : (1 : ℝ) < Real.sqrt 5 := by nlinarith [Real.sqrt_nonneg 5]
   obtain ⟨φ, hφ⟩ : ∃ φ : ℝ, φ = (1 + Real.sqrt 5) / 2 := ⟨_, rfl⟩
   rw [← hφ]
   have hφ1 : 1 < φ := by rw [hφ]; linarith
@@ -212,10 +197,7 @@ theorem golden (a b : ℕ → ℕ) (ha : StrictMono a) (hb : StrictMono b)
     have hA : ((n : ℝ) + 1) * ((n : ℝ) + 1) ≤ 3 * (a (n + 1) : ℝ) := by
       have h1 := a_quad n
       have h2 := a_ge (n + 1)
-      have h3 : (n + 1) * (n + 1) ≤ 3 * a (n + 1) := by nlinarith
-      have h4 : (((n + 1) * (n + 1) : ℕ) : ℝ) ≤ ((3 * a (n + 1) : ℕ) : ℝ) := Nat.cast_le.mpr h3
-      push_cast at h4
-      exact h4
+      exact_mod_cast (show (n + 1) * (n + 1) ≤ 3 * a (n + 1) by nlinarith)
     have hmul : ((a (n + 2) : ℝ) - (a (n + 1) : ℝ) - (a n : ℝ)) * ((n : ℝ) + 1) ≤
         3 * C * (a (n + 1) : ℝ) := by
       calc ((a (n + 2) : ℝ) - (a (n + 1) : ℝ) - (a n : ℝ)) * ((n : ℝ) + 1)
@@ -234,10 +216,9 @@ theorem golden (a b : ℕ → ℕ) (ha : StrictMono a) (hb : StrictMono b)
   -- conclusion
   have hd := tendsto_zero_of_contract (fun n => |ratio a n - φ|) (err a) (1 / φ) (by positivity)
     (by rw [div_lt_one hφpos]; exact hφ1) (fun n => abs_nonneg _) hstep he_tend
-  have hfinal : Tendsto (ratio a) atTop (𝓝 φ) := by
-    rw [tendsto_iff_dist_tendsto_zero]
-    simpa [Real.dist_eq] using hd
-  exact hfinal
+  show Tendsto (ratio a) atTop (𝓝 φ)
+  rw [tendsto_iff_dist_tendsto_zero]
+  simpa [Real.dist_eq] using hd
 
 end OMA.S_oeis_a294553
 

@@ -50,9 +50,7 @@ lemma key (p : ℝ[X]) (hm : p.Monic) (hd : p.natDegree = 3) (hc : p.roots.card 
   unfold Φ
   rw [hr]
   by_cases hnd : ({x, y, z} : Multiset ℝ).Nodup
-  · have hxy : x ≠ y := by simp at hnd; tauto
-    have hxz : x ≠ z := by simp at hnd; tauto
-    have hyz : y ≠ z := by simp at hnd; tauto
+  · have ⟨hxy, hxz, hyz⟩ : x ≠ y ∧ x ≠ z ∧ y ≠ z := by simpa [and_assoc] using hnd
     rw [if_pos hnd]
     have hts : ({x, y, z} : Multiset ℝ).toFinset = {x, y, z} := by
       ext t; simp
@@ -67,6 +65,7 @@ lemma key (p : ℝ[X]) (hm : p.Monic) (hd : p.natDegree = 3) (hc : p.roots.card 
     have hxy' : x - y ≠ 0 := sub_ne_zero.mpr hxy
     have hxz' : x - z ≠ 0 := sub_ne_zero.mpr hxz
     have hyz' : y - z ≠ 0 := sub_ne_zero.mpr hyz
+    have hzx' : z - x ≠ 0 := sub_ne_zero.mpr (Ne.symm hxz)
     have hS : (∑ i ∈ ({x, y, z} : Finset ℝ), (∑ j ∈ ({x, y, z} : Finset ℝ), 1 / (i - j)) ^ 2)
         = 18 * (Aco p) ^ 2 / ((x - y) * (y - z) * (z - x)) ^ 2 := by
       have nx : x ∉ ({y, z} : Finset ℝ) := by simp [hxy, hxz]
@@ -74,7 +73,6 @@ lemma key (p : ℝ[X]) (hm : p.Monic) (hd : p.natDegree = 3) (hc : p.roots.card 
       simp only [Finset.sum_insert nx, Finset.sum_insert ny, Finset.sum_singleton, sub_self,
         div_zero, add_zero, zero_add]
       rw [hA]
-      have hzx' : z - x ≠ 0 := sub_ne_zero.mpr (Ne.symm hxz)
       have hyx' : y - x ≠ 0 := sub_ne_zero.mpr (Ne.symm hxy)
       have hzy' : z - y ≠ 0 := sub_ne_zero.mpr (Ne.symm hyz)
       field_simp
@@ -86,23 +84,17 @@ lemma key (p : ℝ[X]) (hm : p.Monic) (hd : p.natDegree = 3) (hc : p.roots.card 
       have : 0 ≤ (y - z) ^ 2 + (z - x) ^ 2 := by positivity
       intro h; linarith
     have hpos : 0 < 18 * (Aco p) ^ 2 / ((x - y) * (y - z) * (z - x)) ^ 2 := by
-      have : (z - x) ≠ 0 := sub_ne_zero.mpr (Ne.symm hxz)
       positivity
     change 1 / ENNReal.ofReal _ = _
     rw [one_div, ← ENNReal.ofReal_inv_of_pos hpos]
     congr 1
     rw [Vf, if_neg hA0, hD]
-    have : (z - x) ≠ 0 := sub_ne_zero.mpr (Ne.symm hxz)
     field_simp
   · rw [if_neg hnd]
     simp only [ENNReal.div_top]
     have hD0 : ((x - y) * (y - z) * (z - x)) ^ 2 = 0 := by
-      by_contra hne
-      apply hnd
-      have h1 : x ≠ y := by intro h; apply hne; rw [h]; ring
-      have h2 : y ≠ z := by intro h; apply hne; rw [h]; ring
-      have h3 : x ≠ z := by intro h; apply hne; rw [h]; ring
-      simp [h1, h2, h3]
+      simp [mul_eq_zero, sub_eq_zero, eq_comm] at hnd ⊢
+      tauto
     rw [Vf]
     split_ifs
     · simp
@@ -183,12 +175,7 @@ theorem main3 : ∀ (p q : ℝ[X]), FourProp p q 3 := by
   have hE := conv3_eq p q
   rw [hp3, hq3] at hE
   set r := finiteAdditiveConvolution 3 p q with hrdef
-  have hc : ∀ k, r.coeff k = (C (1 * 1) * X ^ 3
-    + C (p.coeff 2 * 1 + 1 * q.coeff 2) * X ^ 2
-    + C (p.coeff 1 * 1 + 2/3 * p.coeff 2 * q.coeff 2 + 1 * q.coeff 1) * X
-    + C (p.coeff 0 * 1 + 1/3 * p.coeff 1 * q.coeff 2 + 1/3 * p.coeff 2 * q.coeff 1
-        + 1 * q.coeff 0) : ℝ[X]).coeff k := by
-    intro k; rw [hE]
+  have hc (k : ℕ) := congrArg (fun f : ℝ[X] => f.coeff k) hE
   have c0 := hc 0
   have c1 := hc 1
   have c2 := hc 2

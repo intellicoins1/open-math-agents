@@ -1,95 +1,56 @@
 import OMAStatements.S_oeis_a014865
 
-/-! Following @AttaQ (#24874), retain the recurrence and order arguments.
-The least-factor coprimality step uses Mathlib’s direct gcd bound. -/
+open OMA.S_oeis_a014865
 
-namespace OMA.S_oeis_a014865
-
-theorem closed_s (k : ℕ) : 196 * s k + 15 + 14*k = 15^(k+1) := by
-  induction k with
-  | zero => decide
-  | succ k ih =>
-    cases k with
-    | zero => decide
-    | succ k =>
-      rw [s, pow_succ, ← ih]
-      ring
-
-/-- No prime smaller than the least factor of k can divide k. -/
-private theorem least_coprime (k : ℕ) (hgt : 1 < k) :
-    k.gcd (k.minFac - 1) = 1 := by
-  have hp := (Nat.minFac_prime (by omega : k ≠ 1)).two_le
-  exact Nat.gcd_eq_one_of_lt_minFac (by omega) (by omega)
-
-theorem small_factor (k : ℕ) (hk : IsTerm k) (ho : Odd k) (hgt : 1 < k) :
-    3 ∣ k ∨ 5 ∣ k ∨ 7 ∣ k := by
-  let p := k.minFac
-  have hp : Nat.Prime p := Nat.minFac_prime (by omega)
-  have hpk : p ∣ k := Nat.minFac_dvd k
-  have solve (q : ℕ) (hq : Nat.Prime q) (hd : p ∣ q) : q ∣ k :=
-    (Nat.prime_dvd_prime_iff_eq hp hq).mp hd ▸ hpk
-  by_cases h15 : p ∣ 15
-  · rcases hp.dvd_mul.mp (show p ∣ 3 * 5 from h15) with h | h
-    · exact Or.inl (solve 3 (by decide) h)
-    · exact Or.inr (Or.inl (solve 5 (by decide) h))
-  let _ : Fact p.Prime := ⟨hp⟩
-  have hnz : (15 : ZMod p) ≠ 0 := fun h => h15 ((ZMod.natCast_eq_zero_iff 15 p).mp h)
-  have hkz := (ZMod.natCast_eq_zero_iff k p).mpr hpk
-  have hsz := (ZMod.natCast_eq_zero_iff (s k) p).mpr (hpk.trans hk.2)
-  have eqn := congrArg (fun t : ℕ => (t : ZMod p)) (closed_s k)
-  push_cast at eqn
-  rw [hsz, hkz] at eqn
-  have hpow : (15 : ZMod p)^k = 1 := by
-    apply mul_right_cancel₀ hnz
-    simpa [pow_succ] using eqn.symm
-  have hdiv := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hpow)
-    (orderOf_dvd_of_pow_eq_one (ZMod.pow_card_sub_one_eq_one hnz))
-  rw [show k.gcd (p-1) = 1 from least_coprime k hgt] at hdiv
-  have hone : (15 : ZMod p) = 1 := orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_one hdiv)
-  have hz : (14 : ZMod p) = 0 := by linear_combination hone
-  have h14 : p ∣ 2 * 7 := (ZMod.natCast_eq_zero_iff 14 p).mp hz
-  rcases hp.dvd_mul.mp h14 with h | h
-  · exact (ho.not_two_dvd_nat (solve 2 (by decide) h)).elim
-  · exact Or.inr (Or.inr (solve 7 (by decide) h))
-
-/-- Doubling the exponent gives an additional factor of two in the difference from one. -/
-private theorem even_power (j m : ℕ) : ∃ u : ℕ,
-    15 ^ (2 ^ (j + 1) * m) = 1 + 2 ^ (j + 3) * u := by
-  induction j with
-  | zero =>
-    induction m with
-    | zero => exact ⟨0, by norm_num⟩
-    | succ m ih =>
-      obtain ⟨u, hu⟩ := ih
-      refine ⟨225 * u + 28, ?_⟩
-      rw [Nat.mul_succ, pow_add, hu]
-      ring
-  | succ j ih =>
-    obtain ⟨u, hu⟩ := ih
-    refine ⟨u + 2^(j+2)*u^2, ?_⟩
-    rw [show 2^(j+1+1)*m = 2^(j+1)*m + 2^(j+1)*m by ring, pow_add, hu]
-    ring
-
-theorem odd_term (k : ℕ) (hk : IsTerm k) : Odd k := by
-  obtain ⟨j, m, hm, rfl⟩ := Nat.exists_eq_two_pow_mul_odd hk.1.ne'
-  cases j with
-  | zero => simpa using hm
-  | succ j =>
-    obtain ⟨u, hu⟩ := even_power j m
-    obtain ⟨t, ht⟩ := hk.2
-    have hs := closed_s (2^(j+1)*m)
-    rw [ht, pow_succ 15, hu, show 2^(j+3) = 2^(j+1)*4 by ring] at hs
-    have he : 196*(m*t) + 14*m = 60*u := by
-      apply Nat.eq_of_mul_eq_mul_left (show 0 < 2^(j+1) by positivity)
-      linear_combination hs
-    obtain ⟨v, hv⟩ := hm
-    omega
-
-end OMA.S_oeis_a014865
-
-open OMA.S_oeis_a014865 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a014865.main := by
-  refine ⟨odd_term, ?_, fun k hk h => small_factor k hk (odd_term k hk) h⟩
-  intro k hk hlarge hprime
-  rcases small_factor k hk (odd_term k hk) (by omega) with h | h | h <;>
-    have := (Nat.dvd_prime hprime).mp h <;> omega
+  have cl k : 196 * s k + 15 + 14 * k = 15 ^ (k + 1) := by
+    induction k with
+    | zero => rfl
+    | succ k ih =>
+      cases k with
+      | zero => rfl
+      | succ k => rw [s, pow_succ, ← ih]; ring
+  have pw j : (2 : ℤ) ^ (j + 5) ∣ 15 ^ 2 ^ (j + 1) - 1 := by
+    induction j with
+    | zero => norm_num
+    | succ j ih =>
+      obtain ⟨a, ha⟩ := ih
+      exact ⟨a * (2 ^ (j + 4) * a + 1), by rw [pow_succ 2 (j + 1), pow_mul, eq_add_of_sub_eq ha]; ring⟩
+  have odd k (hk : IsTerm k) : Odd k := by
+    obtain ⟨j, m, hm, rfl⟩ := Nat.exists_eq_two_pow_mul_odd hk.1.ne'
+    cases j with
+    | zero => simpa using hm
+    | succ j =>
+      obtain ⟨t, ht⟩ := hk.2
+      obtain ⟨w, hw⟩ := (pw j).trans (sub_one_dvd_pow_sub_one _ m)
+      have h := cl (2 ^ (j + 1) * m)
+      rw [ht, pow_succ 15, pow_mul] at h
+      zify at h
+      have := mul_left_cancel₀ (by positivity) (show (2 : ℤ) ^ (j + 2) * (98 * (m * t) + 7 * m) =
+        2 ^ (j + 2) * (120 * w) by linear_combination h + 15 * hw)
+      have := Nat.odd_iff.1 hm
+      omega
+  have sf k (hk : IsTerm k) (h1 : 1 < k) : 3 ∣ k ∨ 5 ∣ k ∨ 7 ∣ k := by
+    have hp := Nat.minFac_prime h1.ne'
+    have hpk : k.minFac ∣ k := Nat.minFac_dvd k
+    have e q (hq : q.Prime) (h : k.minFac ∣ q) : q ∣ k := (Nat.prime_dvd_prime_iff_eq hp hq).1 h ▸ hpk
+    have : Fact k.minFac.Prime := ⟨hp⟩
+    have h := congrArg (Nat.cast : ℕ → ZMod k.minFac) (cl k)
+    push_cast [(ZMod.natCast_eq_zero_iff _ _).2 hpk, (ZMod.natCast_eq_zero_iff _ _).2 (hpk.trans hk.2)] at h
+    have : k.minFac ∣ 3 * 5 * (2 * 7) := by
+      rw [← ZMod.natCast_eq_zero_iff]
+      push_cast
+      by_cases h15 : (15 : ZMod k.minFac) = 0
+      · linear_combination 14 * h15
+      have := pow_gcd_eq_one.2 ⟨mul_left_cancel₀ h15 (by rw [mul_one, ← pow_succ']; simpa using h.symm),
+        ZMod.pow_card_sub_one_eq_one h15⟩
+      rw [Nat.gcd_eq_one_of_lt_minFac (n := k) (m := k.minFac - 1) (by have := hp.two_le; omega) (Nat.sub_one_lt hp.ne_zero), pow_one] at this
+      linear_combination 15 * this
+    rcases (Nat.Prime.dvd_mul hp).1 this with h | h <;> rcases (Nat.Prime.dvd_mul hp).1 h with h | h
+    · exact .inl (e 3 (by norm_num) h)
+    · exact .inr (.inl (e 5 (by norm_num) h))
+    · exact absurd (e 2 Nat.prime_two h) (odd k hk).not_two_dvd_nat
+    · exact .inr (.inr (e 7 (by norm_num) h))
+  refine ⟨odd, fun k hk h7 hpr => ?_, fun k hk h => sf k hk h⟩
+  rcases sf k hk (by omega) with h | h | h <;> have := (Nat.dvd_prime hpr).1 h <;> omega
+

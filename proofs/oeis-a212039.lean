@@ -509,54 +509,19 @@ lemma a_poly (n : ℕ) (hn : 2 ≤ n) :
   push_cast [Nat.cast_sub (show 1 ≤ n by omega), Nat.cast_sub (show 2 ≤ n by omega)] at q4
   linear_combination q1 + q2 + q3 / 2 - q4
 
-lemma a_two : a 2 = 1 := by
-  have h := a_poly 2 (by norm_num)
-  norm_num at h
-  exact_mod_cast h
-
-lemma a_three : a 3 = 4 := by
-  have h := a_poly 3 (by norm_num)
-  norm_num at h
-  exact_mod_cast h
-
-lemma a_four : a 4 = 19 := by
-  have h := a_poly 4 (by norm_num)
-  norm_num at h
-  exact_mod_cast h
-
-lemma a_five : a 5 = 58 := by
-  have h := a_poly 5 (by norm_num)
-  norm_num at h
-  exact_mod_cast h
-
-lemma a_six : a 6 = 136 := by
-  have h := a_poly 6 (by norm_num)
-  norm_num at h
-  exact_mod_cast h
-
-lemma a_rec (n : ℕ) :
-    a (n + 7) + 10 * a (n + 5) + 5 * a (n + 3) = 5 * a (n + 6) + 10 * a (n + 4) + a (n + 2) := by
-  have h : ((a (n + 7) + 10 * a (n + 5) + 5 * a (n + 3) : ℕ) : ℚ) =
-      ((5 * a (n + 6) + 10 * a (n + 4) + a (n + 2) : ℕ) : ℚ) := by
-    push_cast
-    rw [a_poly (n + 7) (by omega), a_poly (n + 6) (by omega), a_poly (n + 5) (by omega),
-      a_poly (n + 4) (by omega), a_poly (n + 3) (by omega), a_poly (n + 2) (by omega)]
-    push_cast
-    ring
-  exact_mod_cast h
+private lemma fifth_difference (n : ℕ) (hn : 6 < n) :
+    (a n : ℚ) - a (n - 1) * 5 + a (n - 2) * 10 - a (n - 3) * 10 +
+      a (n - 4) * 5 - a (n - 5) = 0 := by
+  simp (disch := omega) only [a_poly, Nat.cast_sub]
+  ring
 
 /-- Barker's recurrence. -/
 theorem rec_int : ∀ n : ℕ, 6 < n → (a n : ℤ) =
       5 * a (n - 1) - 10 * a (n - 2) + 10 * a (n - 3) - 5 * a (n - 4) + a (n - 5) := by
   intro n hn
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 7 := ⟨n - 7, by omega⟩
-  have h := a_rec m
-  rw [show m + 7 - 1 = m + 6 by omega, show m + 7 - 2 = m + 5 by omega, show m + 7 - 3 = m + 4 by omega,
-    show m + 7 - 4 = m + 3 by omega, show m + 7 - 5 = m + 2 by omega]
-  have hz : ((a (m + 7) + 10 * a (m + 5) + 5 * a (m + 3) : ℕ) : ℤ) =
-      ((5 * a (m + 6) + 10 * a (m + 4) + a (m + 2) : ℕ) : ℤ) := by rw [h]
-  push_cast at hz
-  linarith
+  apply Rat.intCast_injective
+  push_cast
+  linear_combination fifth_difference n hn
 
 /-- Barker's g.f.: Sum_{n >= 1} a(n) x^n = x^2(1 - x + 9x^2 - 7x^3 + x^4) / (1 - x)^5. -/
 theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * (1 - X) ^ 5 =
@@ -572,13 +537,9 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) 
   ext n
   simp only [map_sub, map_add, coeff_mul_C, coeff_mul_X_pow', coeff_X_pow, hA, coeff_mk]
   by_cases hn : n < 7
-  · interval_cases n <;> norm_num [a_one, a_two, a_three, a_four, a_five, a_six]
-  · obtain ⟨n, rfl⟩ : ∃ j, n = j + 7 := ⟨n - 7, by omega⟩
-    have h := a_rec n
-    have hq : (a (n + 7) : ℚ) + 10 * (a (n + 5) : ℚ) + 5 * (a (n + 3) : ℚ) =
-        5 * (a (n + 6) : ℚ) + 10 * (a (n + 4) : ℚ) + (a (n + 2) : ℚ) := by exact_mod_cast h
-    simp (disch := omega) [Nat.add_sub_assoc]
-    linear_combination hq
+  · interval_cases n <;> norm_num [a_one, a_poly]
+  · simpa (disch := omega) only [if_pos, if_neg, mul_zero, zero_mul, add_zero, sub_zero,
+      mul_one] using fifth_difference n (by omega)
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :
@@ -590,10 +551,8 @@ theorem conjecture :
 
 /-- Controls: the entry's terms a(1..10). -/
 theorem controls : a 1 = 0 ∧ a 2 = 1 ∧ a 3 = 4 ∧ a 4 = 19 ∧ a 5 = 58 ∧ a 6 = 136 ∧ a 7 = 271 ∧ a 8 = 484 ∧ a 9 = 799 ∧ a 10 = 1243 := by
-  have r0 := a_rec 0; have r1 := a_rec 1; have r2 := a_rec 2; have r3 := a_rec 3
-  have h1 := a_one; have h2 := a_two; have h3 := a_three; have h4 := a_four; have h5 := a_five; have h6 := a_six
-  norm_num at r0 r1 r2 r3
-  omega
+  refine ⟨a_one, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    apply Nat.cast_injective (R := ℚ) <;> norm_num [a_poly]
 
 end OMA.S_oeis_a212039
 

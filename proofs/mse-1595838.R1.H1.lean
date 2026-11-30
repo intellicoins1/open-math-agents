@@ -1,48 +1,16 @@
 import OMAReductions.R_mse_1595838_R1
 
--- Step mse-1595838.R1.H1 of reduction mse-1595838.R1
--- Credit: @grp06
--- Source for the problem and divisibility argument:
--- https://math.stackexchange.com/questions/1595838
+/-!
+Original Fibonacci/totient argument: @grp06. The equality classification for totients
+follows @marcusbuffett's pending proof (#28664); related work: @lettucrisp (#26074).
+The index gap is obtained directly because n divides the positive difference m-n.
+-/
 
 theorem OMA.solution : OMA.R_mse_1595838_R1.H1 := by
-  intro n m hn hnm hdiv
-  obtain ⟨k, hfib⟩ := Nat.fib_dvd n m hdiv
-  obtain ⟨q, hmul⟩ := hdiv
-  have hq : 2 ≤ q := by
-    by_contra! h
-    have hbound : n * q ≤ n * 1 :=
-      Nat.mul_le_mul_left n (by omega)
-    rw [Nat.mul_one, ← hmul] at hbound
-    omega
-  have hindex : n + 2 ≤ m := by
-    have hbound := Nat.mul_le_mul_left n hq
-    rw [← hmul, Nat.mul_two] at hbound
-    omega
-  have hprev : 0 < Nat.fib (n - 1) := Nat.fib_pos.mpr (by omega)
-  have hgrowth : Nat.fib n * 2 < Nat.fib m := by
-    apply lt_of_lt_of_le _ (Nat.fib_mono hindex)
-    rw [Nat.fib_add_two, Nat.fib_add_one (n := n) (by omega), Nat.mul_two]
-    omega
-  have hk : 2 < k := by
-    by_contra! h
-    have hbound := Nat.mul_le_mul_left (Nat.fib n) h
-    rw [← hfib] at hbound
-    omega
-  have hktot : 2 ≤ k.totient := by
-    have hpos : 0 < k.totient := Nat.totient_pos.mpr (by omega)
-    by_contra! h
-    have heq : k.totient = 1 := by omega
-    rcases Nat.totient_eq_one_iff.mp heq with h | h <;> omega
-  have hpos : 0 < (Nat.fib n).totient :=
-    Nat.totient_pos.mpr (Nat.fib_pos.mpr (by omega))
-  apply ne_of_lt
-  calc
-    (Nat.fib n).totient < (Nat.fib n).totient * 2 := by
-      rw [Nat.mul_two]
-      omega
-    _ ≤ (Nat.fib n).totient * k.totient :=
-      Nat.mul_le_mul_left _ hktot
-    _ ≤ (Nat.fib m).totient := by
-      rw [hfib]
-      exact Nat.totient_super_multiplicative (Nat.fib n) k
+  intro n m hn hnm hd he
+  have hg := Nat.fib_mono (show n + 2 ≤ m by
+    have := Nat.le_of_dvd (Nat.sub_pos_of_lt hnm) (Nat.dvd_sub hd (dvd_refl n))
+    omega)
+  rw [Nat.fib_add_two] at hg
+  have hs := Nat.fib_lt_fib_succ (n := n) (by omega)
+  rcases Nat.eq_or_eq_of_totient_eq_totient (Nat.fib_dvd n m hd) he with h | h <;> omega

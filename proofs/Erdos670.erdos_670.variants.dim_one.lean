@@ -25,12 +25,8 @@ lemma sep_sum (T : Finset ℝ) (h0 : ∀ t ∈ T, 0 ≤ t)
     obtain ⟨ih1, ih2⟩ := ih h0s hseps
     have ha : (s.card : ℝ) ≤ a := by
       rcases ih2 with rfl | ⟨m, hm, hmc⟩
-      · simpa using h0 a (Finset.mem_insert_self a _)
-      · have h1 := hsep a (Finset.mem_insert_self a _) m (Finset.mem_insert_of_mem hm)
-          (fun h => has (h ▸ hm))
-        have h2 := hlt m hm
-        rw [abs_of_pos (by linarith)] at h1
-        linarith
+      · aesop
+      · grind
     rw [Finset.card_insert_of_notMem has, Finset.sum_insert has]
     push_cast
     refine ⟨by nlinarith, Or.inr ⟨a, Finset.mem_insert_self a _, by linarith⟩⟩
@@ -54,8 +50,7 @@ lemma window (n k : ℕ) (hk : k < n) (x : ℕ → ℝ)
   have hsum : ∑ i ∈ Finset.range (n - k), (x (i + k) - x i) =
       ∑ i ∈ Finset.range k, x (n - k + i) - ∑ i ∈ Finset.range k, x i := by
     rw [Finset.sum_sub_distrib]
-    have : ∑ i ∈ Finset.range (n - k), x (i + k) = ∑ i ∈ Finset.range (n - k), x (k + i) := by
-      refine Finset.sum_congr rfl fun i _ => by rw [add_comm]
+    have : ∑ i ∈ Finset.range (n - k), x (i + k) = ∑ i ∈ Finset.range (n - k), x (k + i) := by grind
     linarith
   rw [hsum]
   have hup : ∑ i ∈ Finset.range k, x (n - k + i) ≤ ∑ i ∈ Finset.range k, x (n - 1) :=
@@ -76,23 +71,14 @@ lemma core (n K : ℕ) (x : ℕ → ℝ) (hK : 1 ≤ K) (hKn : K < n)
     · exact le_rfl
   set P := (Finset.Icc 1 K).sigma (fun k => Finset.range (n - k)) with hP
   let g : (Σ _ : ℕ, ℕ) → ℝ := fun p => x (p.2 + p.1) - x p.2
-  have memP : ∀ p ∈ P, 1 ≤ p.1 ∧ p.1 ≤ K ∧ p.2 + p.1 < n := by
-    rintro ⟨k, i⟩ hp
-    simp only [hP, Finset.mem_sigma, Finset.mem_Icc, Finset.mem_range] at hp
-    show 1 ≤ k ∧ k ≤ K ∧ i + k < n
-    exact ⟨hp.1.1, hp.1.2, by omega⟩
+  have memP : ∀ p ∈ P, 1 ≤ p.1 ∧ p.1 ≤ K ∧ p.2 + p.1 < n := by grind
   have hinj : Set.InjOn g P := by
     rintro ⟨k, i⟩ hp ⟨k', i'⟩ hq hpq
     obtain ⟨h1, h2, h3⟩ := memP _ hp
     obtain ⟨h1', h2', h3'⟩ := memP _ hq
     dsimp only at h1 h2 h3 h1' h2' h3'
     by_contra hne
-    have hor : i ≠ i' ∨ i + k ≠ i' + k' := by
-      by_contra hc
-      push Not at hc
-      apply hne
-      have : k = k' := by omega
-      rw [hc.1, this]
+    have hor : i ≠ i' ∨ i + k ≠ i' + k' := by grind
     have := hsep i (i + k) i' (i' + k') (by omega) h3 (by omega) h3' hor
     simp only [g] at hpq
     rw [hpq, sub_self, abs_zero] at this
@@ -115,19 +101,7 @@ lemma core (n K : ℕ) (x : ℕ → ℝ) (hK : 1 ≤ K) (hKn : K < n)
     obtain ⟨h1, -, h3⟩ := memP p hp
     have := hmono p.2 (p.2 + p.1) (by omega) h3
     simp only [g]; linarith
-  have hsepT : ∀ s ∈ T, ∀ t ∈ T, s ≠ t → 1 ≤ |s - t| := by
-    intro s hs t ht hst
-    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hs
-    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp ht
-    obtain ⟨h1, -, h3⟩ := memP p hp
-    obtain ⟨h1', -, h3'⟩ := memP q hq
-    have hor : p.2 ≠ q.2 ∨ p.2 + p.1 ≠ q.2 + q.1 := by
-      by_contra hc
-      push Not at hc
-      apply hst
-      simp only [g]
-      rw [hc.2, hc.1]
-    exact hsep _ _ _ _ (by omega) h3 (by omega) h3' hor
+  have hsepT : ∀ s ∈ T, ∀ t ∈ T, s ≠ t → 1 ≤ |s - t| := by grind
   obtain ⟨hs, -⟩ := sep_sum T h0 hsepT
   have hsumT : ∑ t ∈ T, t ≤ (x (n - 1) - x 0) * (K * (K + 1) / 2) := by
     rw [hT, Finset.sum_image hinj, hP, Finset.sum_sigma]
@@ -155,18 +129,11 @@ lemma final_arith (ε : ℝ) (hε : 0 < ε) (hε1 : ε < 1) (K n D : ℝ) (hK : 
     (hcore : (K * n - K ^ 2) * (K * n - K ^ 2 - 1) ≤ K * (K + 1) * D) :
     (1 - ε) * n ^ 2 ≤ D := by
   have hL : K * n * (1 - ε / 4) ≤ K * n - K ^ 2 - 1 := by nlinarith
-  have hL0 : 0 ≤ K * n * (1 - ε / 4) := by
-    apply mul_nonneg (mul_nonneg (by linarith) hn0); linarith
-  have h1 : (K * n * (1 - ε / 4)) ^ 2 ≤ (K * n - K ^ 2) * (K * n - K ^ 2 - 1) := by
-    have := mul_le_mul hL hL hL0 (by linarith)
-    nlinarith
-  have h2 : K ^ 2 * n ^ 2 * (1 - ε / 2) ≤ (K * n * (1 - ε / 4)) ^ 2 := by
-    have : 0 ≤ K ^ 2 * n ^ 2 * (ε ^ 2 / 16) := by positivity
-    nlinarith
+  have hL0 : 0 ≤ K * n * (1 - ε / 4) := by nlinarith
+  have h1 : (K * n * (1 - ε / 4)) ^ 2 ≤ (K * n - K ^ 2) * (K * n - K ^ 2 - 1) := by nlinarith
+  have h2 : K ^ 2 * n ^ 2 * (1 - ε / 2) ≤ (K * n * (1 - ε / 4)) ^ 2 := by nlinarith
   have h3 : K * (K + 1) * (1 - ε) ≤ K ^ 2 * (1 - ε / 2) := by nlinarith
-  have h4 : (1 - ε) * n ^ 2 * (K * (K + 1)) ≤ K * (K + 1) * D := by
-    have : 0 ≤ n ^ 2 := sq_nonneg n
-    nlinarith
+  have h4 : (1 - ε) * n ^ 2 * (K * (K + 1)) ≤ K * (K + 1) * D := by nlinarith
   have hKK : 0 < K * (K + 1) := by positivity
   nlinarith
 
@@ -180,9 +147,7 @@ theorem OMA.solution : type_of% @Erdos670.erdos_670.variants.dim_one := by
     have : (1 - ε) * (n : ℝ) ^ 2 ≤ 0 := mul_nonpos_of_nonpos_of_nonneg (by linarith) (sq_nonneg _)
     exact this.trans Metric.diam_nonneg
   set K : ℕ := Nat.ceil (2 / ε) + 1 with hKdef
-  have hK1 : (1 : ℝ) ≤ K := by
-    have : 1 ≤ K := by omega
-    exact_mod_cast this
+  have hK1 : (1 : ℝ) ≤ K := by grind
   have hKε : 2 ≤ ε * K := by
     have h1 : 2 / ε ≤ (Nat.ceil (2 / ε) : ℝ) := Nat.le_ceil _
     have h2 : ((Nat.ceil (2 / ε) : ℕ) : ℝ) ≤ K := by rw [hKdef]; push_cast; linarith
@@ -217,12 +182,7 @@ theorem OMA.solution : type_of% @Erdos670.erdos_670.variants.dim_one := by
     intro i j hij hj
     rw [hx i (by omega), hx j hj]
     exact emb.strictMono (Fin.mk_lt_mk.mpr hij)
-  have xinj : ∀ i j, i < n → j < n → x i = x j → i = j := by
-    intro i j hi hj h
-    rcases lt_trichotomy i j with h' | h' | h'
-    · exact absurd h (hmono i j h' hj).ne
-    · exact h'
-    · exact absurd h (hmono j i h' hi).ne'
+  have xinj : ∀ i j, i < n → j < n → x i = x j → i = j := by grind
   have hPex : ∀ i, i < n → ∃ p ∈ A, f p = x i := by
     intro i hi
     have : emb ⟨i, hi⟩ ∈ B := Finset.orderEmbOfFin_mem B hBcard _
@@ -242,31 +202,13 @@ theorem OMA.solution : type_of% @Erdos670.erdos_670.variants.dim_one := by
     intro i j k l hij hj hkl hl hor
     have hi : i < n := by omega
     have hk : k < n := by omega
-    have hab : P j hj ≠ P i hi := by
-      intro h
-      have := congrArg f h
-      rw [hPf, hPf] at this
-      exact absurd (xinj _ _ hj hi this) (by omega)
-    have hce : P l hl ≠ P k hk := by
-      intro h
-      have := congrArg f h
-      rw [hPf, hPf] at this
-      exact absurd (xinj _ _ hl hk this) (by omega)
+    have hab : P j hj ≠ P i hi := by grind
+    have hce : P l hl ≠ P k hk := by grind
     have hs : s(P j hj, P i hi) ≠ s(P l hl, P k hk) := by
       intro h
       rcases Sym2.eq_iff.mp h with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · have e1 := congrArg f h1
-        have e2 := congrArg f h2
-        rw [hPf, hPf] at e1 e2
-        have := xinj _ _ hj hl e1
-        have := xinj _ _ hi hk e2
-        omega
-      · have e1 := congrArg f h1
-        have e2 := congrArg f h2
-        rw [hPf, hPf] at e1 e2
-        have := xinj _ _ hj hk e1
-        have := xinj _ _ hi hl e2
-        omega
+      · grind
+      · grind
     have := hsepA _ (hPA j hj) _ (hPA i hi) _ (hPA l hl) _ (hPA k hk) hab hce hs
     rw [hdist, hdist, abs_of_pos (sub_pos.mpr (hmono i j hij hj)),
       abs_of_pos (sub_pos.mpr (hmono k l hkl hl))] at this

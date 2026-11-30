@@ -35,41 +35,15 @@ private lemma c_zero_right (d : ℕ) : c d 0 = 1 := by
 private lemma invPow4_mul_one_sub (j : ℕ) :
     (1 - PowerSeries.X ^ (4 ^ j)) * invPow4 j = 1 := by
   ext r
-  rw [sub_mul, one_mul, map_sub, PowerSeries.coeff_X_pow_mul']
-  have h1 : PowerSeries.coeff r (1 : PowerSeries ℤ) = if r = 0 then 1 else 0 := by
-    cases r with
-    | zero => simp
-    | succ r => simp
-  rw [h1]
+  rw [sub_mul, one_mul, map_sub, PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_one]
   simp only [invPow4, PowerSeries.coeff_mk]
-  by_cases hr0 : r = 0
-  · subst hr0
-    have h4 : 0 < 4 ^ j := by positivity
-    simp [show ¬(4 ^ j ≤ 0) by omega]
-  · simp only [hr0, ↓reduceIte]
-    by_cases hle : 4 ^ j ≤ r
-    · simp only [hle, ↓reduceIte]
-      have hiff : 4 ^ j ∣ r ↔ 4 ^ j ∣ r - 4 ^ j := by
-        constructor
-        · rintro ⟨q, hq⟩
-          exact ⟨q - 1, by
-            have hq1 : 1 ≤ q := by
-              by_contra h0; push Not at h0
-              have : q = 0 := by omega
-              subst this; simp at hq; omega
-            rw [Nat.mul_sub_left_distrib, mul_one, ← hq]⟩
-        · rintro ⟨q, hq⟩
-          exact ⟨q + 1, by rw [Nat.mul_add, mul_one, ← hq, Nat.sub_add_cancel hle]⟩
-      by_cases hd : 4 ^ j ∣ r
-      · rw [if_pos hd, if_pos (hiff.mp hd), sub_self]
-      · rw [if_neg hd, if_neg (mt hiff.mpr hd), sub_self]
-    · simp only [hle, ↓reduceIte, sub_zero]
-      have hnd : ¬(4 ^ j ∣ r) := fun ⟨q, hq⟩ => by
-        rcases q with _ | q
-        · simp at hq; omega
-        · have : 4 ^ j ≤ 4 ^ j * (q + 1) := Nat.le_mul_of_pos_right _ (Nat.succ_pos q)
-          omega
-      rw [if_neg hnd]
+  by_cases h : 4 ^ j ≤ r
+  · have := Nat.dvd_sub_iff_left h (dvd_refl (4 ^ j))
+    split_ifs <;> simp_all
+  · by_cases hr : r = 0
+    · simp [hr]
+    · have : ¬4 ^ j ∣ r := fun d => h (Nat.le_of_dvd (Nat.pos_of_ne_zero hr) d)
+      simp_all
 
 private lemma b_sub_step (d N : ℕ) (hN : 4 ^ (d + 1) ≤ N) :
     b (d + 1) N - b (d + 1) (N - 4 ^ (d + 1)) = b d N := by

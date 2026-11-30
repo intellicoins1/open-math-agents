@@ -1,7 +1,6 @@
 import OMAStatements.S_oeis_a275151
 
-namespace OMA.S_oeis_a275151
-
+open OMA.S_oeis_a275151
 open PowerSeries
 
 
@@ -177,15 +176,6 @@ theorem closed_form : ∀ n : ℕ, 1 ≤ n → a n = (14 + (11 - 6 * Real.sqrt 2
   exact key k
 
 /-- All three of Barker's conjectures. -/
-theorem conjecture :
-    (∀ n : ℕ, 1 ≤ n → a n = (14 + (11 - 6 * Real.sqrt 2) * (3 + 2 * Real.sqrt 2) ^ n +
-      (3 - 2 * Real.sqrt 2) ^ n * (11 + 6 * Real.sqrt 2)) / 4) ∧
-    (∀ n : ℕ, 3 < n → a n = 7 * a (n - 1) - 7 * a (n - 2) + a (n - 3)) ∧
-    PowerSeries.mk (fun n => if n = 0 then (0 : ℝ) else a n) * ((1 - X) * (1 - 6 * X + X ^ 2)) =
-      X * (8 - 31 * X + 9 * X ^ 2) :=
+theorem OMA.solution : type_of% @OMA.S_oeis_a275151.main :=
   ⟨closed_form, recurrence, gf⟩
 
-end OMA.S_oeis_a275151
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a275151.main :=
-  OMA.S_oeis_a275151.conjecture

@@ -13,25 +13,17 @@ lemma digits_two_three (b : ℕ) (hb : 4 ≤ b) : Nat.digits b (2 * b + 3) = [3,
 
 /-- In a base `b ≥ 4`, the number `2 * b + 3` is the concatenation of the primes `2` and `3`. -/
 lemma concat_two_three (b : ℕ) (hb : 4 ≤ b) : IsConcatOfSmallerPrimes b (2 * b + 3) := by
-  refine ⟨[[3], [2]], ?_, ?_⟩
-  · rw [digits_two_three b hb]
-    rfl
-  · intro B hB
-    simp at hB
-    rcases hB with rfl | rfl
-    · simp only [Nat.ofDigits_singleton]
-      exact ⟨by simp, Nat.prime_three, by omega⟩
-    · simp only [Nat.ofDigits_singleton]
-      exact ⟨by simp, Nat.prime_two, by omega⟩
+  refine ⟨[[3], [2]], (digits_two_three b hb).symm, ?_⟩
+  intro B hB
+  simp at hB
+  rcases hB with rfl | rfl <;>
+    simp [Nat.ofDigits_singleton, Nat.prime_two, Nat.prime_three] <;> omega
 
 end OMA.A348358Proof
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a348358.main := by
   intro p hp h7
-  have hodd : p % 2 = 1 := by
-    rcases hp.eq_two_or_odd with h | h
-    · omega
-    · exact h
+  have hodd := hp.eq_two_or_odd.resolve_left (by omega)
   have h9 : p ≠ 9 := by
     rintro rfl
     norm_num at hp

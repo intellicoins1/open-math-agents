@@ -1850,8 +1850,6 @@ instance (w : List (Fin 4)) : Decidable (Obstructed w) := by
   unfold Obstructed
   infer_instance
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_012 : ∀ d e f g h : Fin 4, Obstructed [0,1,2,d,e,f,g,h] := by
   decide +kernel
 
@@ -1860,323 +1858,195 @@ end Crown.CrownFourFinite
 /- Source module Crown.CrownFourFiniteData -/
 namespace Crown.CrownFourFinite
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_000 : ∀ d e f g h : Fin 4, Obstructed [0,0,0,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_001 : ∀ d e f g h : Fin 4, Obstructed [0,0,1,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_002 : ∀ d e f g h : Fin 4, Obstructed [0,0,2,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_003 : ∀ d e f g h : Fin 4, Obstructed [0,0,3,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_010 : ∀ d e f g h : Fin 4, Obstructed [0,1,0,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_011 : ∀ d e f g h : Fin 4, Obstructed [0,1,1,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_013 : ∀ d e f g h : Fin 4, Obstructed [0,1,3,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_020 : ∀ d e f g h : Fin 4, Obstructed [0,2,0,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_021 : ∀ d e f g h : Fin 4, Obstructed [0,2,1,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_022 : ∀ d e f g h : Fin 4, Obstructed [0,2,2,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_023 : ∀ d e f g h : Fin 4, Obstructed [0,2,3,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_030 : ∀ d e f g h : Fin 4, Obstructed [0,3,0,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_031 : ∀ d e f g h : Fin 4, Obstructed [0,3,1,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_032 : ∀ d e f g h : Fin 4, Obstructed [0,3,2,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_033 : ∀ d e f g h : Fin 4, Obstructed [0,3,3,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_100 : ∀ d e f g h : Fin 4, Obstructed [1,0,0,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_101 : ∀ d e f g h : Fin 4, Obstructed [1,0,1,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_102 : ∀ d e f g h : Fin 4, Obstructed [1,0,2,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_103 : ∀ d e f g h : Fin 4, Obstructed [1,0,3,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_110 : ∀ d e f g h : Fin 4, Obstructed [1,1,0,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_111 : ∀ d e f g h : Fin 4, Obstructed [1,1,1,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_112 : ∀ d e f g h : Fin 4, Obstructed [1,1,2,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_113 : ∀ d e f g h : Fin 4, Obstructed [1,1,3,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_120 : ∀ d e f g h : Fin 4, Obstructed [1,2,0,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_121 : ∀ d e f g h : Fin 4, Obstructed [1,2,1,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_122 : ∀ d e f g h : Fin 4, Obstructed [1,2,2,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_123 : ∀ d e f g h : Fin 4, Obstructed [1,2,3,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_130 : ∀ d e f g h : Fin 4, Obstructed [1,3,0,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_131 : ∀ d e f g h : Fin 4, Obstructed [1,3,1,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_132 : ∀ d e f g h : Fin 4, Obstructed [1,3,2,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_133 : ∀ d e f g h : Fin 4, Obstructed [1,3,3,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_200 : ∀ d e f g h : Fin 4, Obstructed [2,0,0,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_201 : ∀ d e f g h : Fin 4, Obstructed [2,0,1,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_202 : ∀ d e f g h : Fin 4, Obstructed [2,0,2,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_203 : ∀ d e f g h : Fin 4, Obstructed [2,0,3,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_210 : ∀ d e f g h : Fin 4, Obstructed [2,1,0,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_211 : ∀ d e f g h : Fin 4, Obstructed [2,1,1,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_212 : ∀ d e f g h : Fin 4, Obstructed [2,1,2,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_213 : ∀ d e f g h : Fin 4, Obstructed [2,1,3,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_220 : ∀ d e f g h : Fin 4, Obstructed [2,2,0,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_221 : ∀ d e f g h : Fin 4, Obstructed [2,2,1,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_222 : ∀ d e f g h : Fin 4, Obstructed [2,2,2,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_223 : ∀ d e f g h : Fin 4, Obstructed [2,2,3,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_230 : ∀ d e f g h : Fin 4, Obstructed [2,3,0,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_231 : ∀ d e f g h : Fin 4, Obstructed [2,3,1,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_232 : ∀ d e f g h : Fin 4, Obstructed [2,3,2,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_233 : ∀ d e f g h : Fin 4, Obstructed [2,3,3,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_300 : ∀ d e f g h : Fin 4, Obstructed [3,0,0,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_301 : ∀ d e f g h : Fin 4, Obstructed [3,0,1,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_302 : ∀ d e f g h : Fin 4, Obstructed [3,0,2,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_303 : ∀ d e f g h : Fin 4, Obstructed [3,0,3,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_310 : ∀ d e f g h : Fin 4, Obstructed [3,1,0,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_311 : ∀ d e f g h : Fin 4, Obstructed [3,1,1,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_312 : ∀ d e f g h : Fin 4, Obstructed [3,1,2,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_313 : ∀ d e f g h : Fin 4, Obstructed [3,1,3,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_320 : ∀ d e f g h : Fin 4, Obstructed [3,2,0,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_321 : ∀ d e f g h : Fin 4, Obstructed [3,2,1,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_322 : ∀ d e f g h : Fin 4, Obstructed [3,2,2,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_323 : ∀ d e f g h : Fin 4, Obstructed [3,2,3,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_330 : ∀ d e f g h : Fin 4, Obstructed [3,3,0,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_331 : ∀ d e f g h : Fin 4, Obstructed [3,3,1,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_332 : ∀ d e f g h : Fin 4, Obstructed [3,3,2,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem check_333 : ∀ d e f g h : Fin 4, Obstructed [3,3,3,d,e,f,g,h] := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem all_words : ∀ a b c d e f g h : Fin 4, Obstructed [a,b,c,d,e,f,g,h] := by
   intro a b c
   fin_cases a

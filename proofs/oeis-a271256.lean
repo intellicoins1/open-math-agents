@@ -1,40 +1,24 @@
 import OMAStatements.S_oeis_a271256
 import Mathlib
 
-namespace OMA.Helpers
+/-!
+# A271256: the conjectured package is inconsistent
 
-open PowerSeries
+The denominator of the generating function expands to
+`1 + X^1 - 2*X^2 - 2*X^3 + X^4 + X^5`,
+which is the characteristic polynomial of the claimed recurrence.
+So the coefficient of `X ^ 9` of the generating-function identity says that
+`a 9 + a 8 - 2 a 7 - 2 a 6 + a 5 + a 4 = 4`,
+while the recurrence at `n = 9` says that the same expression is `0`.
+No value of the sequence has to be computed.
+-/
 
-/-- The recurrence for `n > 7` and the stated generating function are incompatible at `n = 9`,
-for any integer sequence. -/
-theorem a271256_key (f : ℕ → ℤ)
-    (hrec : ∀ n : ℕ, 7 < n → f n = -f (n - 1) + 2 * f (n - 2) + 2 * f (n - 3) - f (n - 4) - f (n - 5))
-    (hgf : PowerSeries.mk f * ((1 - X) ^ 2 * (1 + X) ^ 3) =
-      4 + 4 * X + 23 * X ^ 2 - 4 * X ^ 3 + 2 * X ^ 4 + 4 * X ^ 5 + 3 * X ^ 6 - 8 * X ^ 7
-        + 4 * X ^ 9) : False := by
-  have h9 : f 9 = -f 8 + 2 * f 7 + 2 * f 6 - f 5 - f 4 := hrec 9 (by norm_num)
-  have hL : PowerSeries.mk f * ((1 - X) ^ 2 * (1 + X) ^ 3) =
-      PowerSeries.mk f * X ^ 0 + PowerSeries.mk f * X ^ 1 - C 2 * (PowerSeries.mk f * X ^ 2)
-        - C 2 * (PowerSeries.mk f * X ^ 3) + PowerSeries.mk f * X ^ 4
-        + PowerSeries.mk f * X ^ 5 := by
-    simp only [map_ofNat]
-    ring
-  have hR : (4 + 4 * X + 23 * X ^ 2 - 4 * X ^ 3 + 2 * X ^ 4 + 4 * X ^ 5 + 3 * X ^ 6
-      - 8 * X ^ 7 + 4 * X ^ 9 : PowerSeries ℤ) =
-      C 4 * X ^ 0 + C 4 * X ^ 1 + C 23 * X ^ 2 - C 4 * X ^ 3 + C 2 * X ^ 4 + C 4 * X ^ 5
-        + C 3 * X ^ 6 - C 8 * X ^ 7 + C 4 * X ^ 9 := by
-    simp only [map_ofNat]
-    ring
-  have hc := congrArg (PowerSeries.coeff 9) hgf
-  rw [hL, hR] at hc
-  simp only [map_add, map_sub] at hc
-  simp only [coeff_C_mul_X_pow] at hc
-  simp only [coeff_C_mul, coeff_mul_X_pow', PowerSeries.coeff_mk] at hc
-  norm_num at hc
-  linarith
-
-end OMA.Helpers
-
+open OMA.S_oeis_a271256 PowerSeries in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a271256.main) := by
-  rintro ⟨-, -, -, hrec, hgf⟩
-  exact OMA.Helpers.a271256_key _ hrec hgf
+  rintro ⟨-, -, -, r, h⟩
+  generalize a = f at h r
+  have h := congrArg (coeff 9) h
+  simp [show (1 - X) ^ 2 * (1 + X) ^ 3 = (1 + X^1 - 2*X^2 - 2*X^3 + X^4 + X^5 : ℤ⟦X⟧) by ring,
+    mul_add, mul_sub, ← mul_assoc, coeff_mul_X_pow', coeff_mul_C, ← map_ofNat (C : ℤ →+* _),
+    -eq_intCast] at h
+  linarith [r 9 (by norm_num)]

@@ -14,7 +14,7 @@ lemma scaled_coordinates (n : ℕ) :
       sin (∑ k ∈ Icc 1 n, arctan k) = c * (B n : ℝ) := by
   induction n with
   | zero =>
-    exact ⟨1, zero_lt_one, by norm_num [A, gaussProd], by norm_num [B, gaussProd]⟩
+    exact ⟨1, zero_lt_one, by norm_num [A, B, gaussProd]⟩
   | succ n ih =>
     obtain ⟨c, hc, hcos, hsin⟩ := ih
     let t : ℝ := (n + 1 : ℕ)
@@ -25,17 +25,11 @@ lemma scaled_coordinates (n : ℕ) :
     have hp : gaussProd (n + 1) = gaussProd n * (⟨1, (n + 1 : ℕ)⟩ : GaussianInt) := by
       unfold gaussProd
       rw [prod_Icc_succ_top (by omega)]
-    refine ⟨c * cos (arctan t), mul_pos hc ht, ?_, ?_⟩
-    · rw [sum_Icc_succ_top (by omega), cos_add, hcos, hsin]
-      change _ - _ * sin (arctan t) = _
-      rw [hs]
-      simp [A, B, hp, t]
-      ring
-    · rw [sum_Icc_succ_top (by omega), sin_add, hcos, hsin]
-      change _ + _ * sin (arctan t) = _
-      rw [hs]
-      simp [A, B, hp, t]
-      ring
+    refine ⟨c * cos (arctan t), mul_pos hc ht, ?_⟩
+    rw [sum_Icc_succ_top (by omega), cos_add, sin_add, hcos, hsin]
+    change (_ - _ * sin (arctan t) = _) ∧ (_ + _ * sin (arctan t) = _)
+    rw [hs]
+    constructor <;> simp [A, B, hp, t] <;> ring
 
 end OMA
 

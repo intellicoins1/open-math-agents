@@ -158,35 +158,7 @@ theorem count_step (a : ℕ) : Nat.count (fun k => isP k = true) (a + 5000) =
   Nat.count_add _ a 5000
 
 theorem count_isP : Nat.count (fun k => isP k = true) 65000 = 6493 := by
-  have e0 : Nat.count (fun k => isP k = true) 0 = 0 := Nat.count_zero _
-  have s1 := count_step 0
-  have s2 := count_step 5000
-  have s3 := count_step 10000
-  have s4 := count_step 15000
-  have s5 := count_step 20000
-  have s6 := count_step 25000
-  have s7 := count_step 30000
-  have s8 := count_step 35000
-  have s9 := count_step 40000
-  have s10 := count_step 45000
-  have s11 := count_step 50000
-  have s12 := count_step 55000
-  have s13 := count_step 60000
-  norm_num only at s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 s12 s13
-  rw [c0] at s1
-  rw [c1] at s2
-  rw [c2] at s3
-  rw [c3] at s4
-  rw [c4] at s5
-  rw [c5] at s6
-  rw [c6] at s7
-  rw [c7] at s8
-  rw [c8] at s9
-  rw [c9] at s10
-  rw [c10] at s11
-  rw [c11] at s12
-  rw [c12] at s13
-  omega
+  rw [count_step 60000, count_step 55000, count_step 50000, count_step 45000, count_step 40000, count_step 35000, count_step 30000, count_step 25000, count_step 20000, count_step 15000, count_step 10000, count_step 5000, count_step 0, c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, Nat.count_zero]
 
 theorem nth_prime_lt : Nat.nth Nat.Prime 6297 < 65000 := by
   apply Nat.nth_lt_of_lt_count
@@ -199,11 +171,10 @@ end OMA.Helpers
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a072872.main) := by
   intro h
-  obtain ⟨k, hk, hlt⟩ := h 6298 (by norm_num)
+  obtain ⟨k, hk, hlt⟩ := h 6298 (by decide)
   have hgood : OMA.S_oeis_a072872.Good 6298 k := hk.1
   have hlt' : k < 65000 := by
     have := OMA.Helpers.nth_prime_lt
-    have e : (6298 - 1 : ℕ) = 6297 := rfl
-    rw [e] at hlt
+    change k < Nat.nth Nat.Prime 6297 at hlt
     omega
   exact OMA.Helpers.no_good k hgood.1 hlt'.le OMA.Helpers.kc_true hgood.2

@@ -10,48 +10,20 @@ open Finset
 
 theorem sym (f : ℕ → ZMod 2) (m : ℕ) :
     ∑ p ∈ antidiagonal m, f p.1 * f p.2 = if Even m then f (m / 2) * f (m / 2) else 0 := by
-  have key : ∀ s : Finset (ℕ × ℕ), (∀ p ∈ s, p.1 ≠ p.2) → (∀ p ∈ s, p.swap ∈ s) →
-      ∑ p ∈ s, f p.1 * f p.2 = 0 := by
-    intro s hne hsw
-    refine Finset.sum_involution (fun p _ => p.swap) ?_ ?_ (fun p hp => hsw p hp) ?_
-    · intro p _
-      simp only [Prod.fst_swap, Prod.snd_swap]
-      rw [mul_comm (f p.2)]
-      exact CharTwo.add_self_eq_zero _
-    · intro p hp _ h
-      apply hne p hp
-      have := congrArg Prod.fst h
-      simpa using this.symm
-    · intro p _; simp
-  split_ifs with he
-  · obtain ⟨k, rfl⟩ := he
-    have hk : (k + k) / 2 = k := by omega
-    rw [hk]
-    have hmem : (k, k) ∈ antidiagonal (k + k) := by simp
-    rw [← Finset.add_sum_erase _ _ hmem]
-    rw [key, add_zero]
-    · intro p hp
-      rw [Finset.mem_erase, Finset.HasAntidiagonal.mem_antidiagonal] at hp
-      intro h
-      apply hp.1
-      ext <;> simp <;> omega
-    · intro p hp
-      rw [Finset.mem_erase, Finset.HasAntidiagonal.mem_antidiagonal] at hp ⊢
-      refine ⟨?_, by simp; omega⟩
-      intro h
-      apply hp.1
-      have h1 := congrArg Prod.fst h
-      have h2 := congrArg Prod.snd h
-      simp at h1 h2
-      ext <;> simp <;> omega
-  · apply key
-    · intro p hp h
-      rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp
-      apply he
-      exact ⟨p.1, by omega⟩
-    · intro p hp
-      rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp ⊢
-      simp; omega
+  induction m using Nat.twoStepInduction generalizing f with
+  | zero => simp
+  | one =>
+    rw [Finset.Nat.sum_antidiagonal_succ (f := fun p => f p.1 * f p.2)]
+    simpa [mul_comm (f 1)] using CharTwo.add_self_eq_zero (f 0 * f 1)
+  | more n ih _ =>
+    rw [Finset.Nat.sum_antidiagonal_succ (f := fun p => f p.1 * f p.2),
+        Finset.Nat.sum_antidiagonal_succ' (f := fun p => f (p.1 + 1) * f p.2)]
+    simp only [mul_comm (f (n + 1 + 1)) (f 0), ← add_assoc,
+      CharTwo.add_self_eq_zero, zero_add]
+    rw [ih (fun j => f (j+1))]
+    have hdiv : (n + 2) / 2 = n / 2 + 1 := by omega
+    have he : Even (n + 2) ↔ Even n := by simp [Nat.even_iff]
+    simp [hdiv, he]
 
 theorem coeff_S (A : PowerSeries ℤ) (n : ℕ) :
     coeff n (A.subst ((X : PowerSeries ℤ) ^ 2)) = if 2 ∣ n then coeff (n / 2) A else 0 := by

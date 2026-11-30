@@ -224,415 +224,137 @@ def W : ℕ → Fin 27 → ℤ
   | 0 => fun _ => 1
   | n + 1 => fun c => ∑ d, Mat c d * W n d
 
-theorem hmem_0 : ∀ c : Fin 27, 0 ≤ c.val → c.val < 1 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
+theorem hmem : ∀ c : Fin 27, mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
 
-theorem hmem_1 : ∀ c : Fin 27, 1 ≤ c.val → c.val < 2 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_2 : ∀ c : Fin 27, 2 ≤ c.val → c.val < 3 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_3 : ∀ c : Fin 27, 3 ≤ c.val → c.val < 4 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_4 : ∀ c : Fin 27, 4 ≤ c.val → c.val < 5 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_5 : ∀ c : Fin 27, 5 ≤ c.val → c.val < 6 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_6 : ∀ c : Fin 27, 6 ≤ c.val → c.val < 7 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_7 : ∀ c : Fin 27, 7 ≤ c.val → c.val < 8 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_8 : ∀ c : Fin 27, 8 ≤ c.val → c.val < 9 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_9 : ∀ c : Fin 27, 9 ≤ c.val → c.val < 10 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_10 : ∀ c : Fin 27, 10 ≤ c.val → c.val < 11 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_11 : ∀ c : Fin 27, 11 ≤ c.val → c.val < 12 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_12 : ∀ c : Fin 27, 12 ≤ c.val → c.val < 13 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_13 : ∀ c : Fin 27, 13 ≤ c.val → c.val < 14 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_14 : ∀ c : Fin 27, 14 ≤ c.val → c.val < 15 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_15 : ∀ c : Fin 27, 15 ≤ c.val → c.val < 16 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_16 : ∀ c : Fin 27, 16 ≤ c.val → c.val < 17 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_17 : ∀ c : Fin 27, 17 ≤ c.val → c.val < 18 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_18 : ∀ c : Fin 27, 18 ≤ c.val → c.val < 19 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_19 : ∀ c : Fin 27, 19 ≤ c.val → c.val < 20 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_20 : ∀ c : Fin 27, 20 ≤ c.val → c.val < 21 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_21 : ∀ c : Fin 27, 21 ≤ c.val → c.val < 22 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_22 : ∀ c : Fin 27, 22 ≤ c.val → c.val < 23 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_23 : ∀ c : Fin 27, 23 ≤ c.val → c.val < 24 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_24 : ∀ c : Fin 27, 24 ≤ c.val → c.val < 25 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_25 : ∀ c : Fin 27, 25 ≤ c.val → c.val < 26 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem_26 : ∀ c : Fin 27, 26 ≤ c.val → c.val < 27 →
-    mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := by decide +kernel
-
-theorem hmem : ∀ c : Fin 27, mem c = (List.range (3 ^ 6)).filter (fun a => clsF a = c) := fun c =>
-  if h13 : c.val < 13 then
-    if h6 : c.val < 6 then
-      if h3 : c.val < 3 then
-        if h1 : c.val < 1 then
-          hmem_0 c (Nat.zero_le _) h1
-        else
-          if h2 : c.val < 2 then
-            hmem_1 c (Nat.le_of_not_lt h1) h2
-          else
-            hmem_2 c (Nat.le_of_not_lt h2) h3
-      else
-        if h4 : c.val < 4 then
-          hmem_3 c (Nat.le_of_not_lt h3) h4
-        else
-          if h5 : c.val < 5 then
-            hmem_4 c (Nat.le_of_not_lt h4) h5
-          else
-            hmem_5 c (Nat.le_of_not_lt h5) h6
-    else
-      if h9 : c.val < 9 then
-        if h7 : c.val < 7 then
-          hmem_6 c (Nat.le_of_not_lt h6) h7
-        else
-          if h8 : c.val < 8 then
-            hmem_7 c (Nat.le_of_not_lt h7) h8
-          else
-            hmem_8 c (Nat.le_of_not_lt h8) h9
-      else
-        if h11 : c.val < 11 then
-          if h10 : c.val < 10 then
-            hmem_9 c (Nat.le_of_not_lt h9) h10
-          else
-            hmem_10 c (Nat.le_of_not_lt h10) h11
-        else
-          if h12 : c.val < 12 then
-            hmem_11 c (Nat.le_of_not_lt h11) h12
-          else
-            hmem_12 c (Nat.le_of_not_lt h12) h13
-  else
-    if h20 : c.val < 20 then
-      if h16 : c.val < 16 then
-        if h14 : c.val < 14 then
-          hmem_13 c (Nat.le_of_not_lt h13) h14
-        else
-          if h15 : c.val < 15 then
-            hmem_14 c (Nat.le_of_not_lt h14) h15
-          else
-            hmem_15 c (Nat.le_of_not_lt h15) h16
-      else
-        if h18 : c.val < 18 then
-          if h17 : c.val < 17 then
-            hmem_16 c (Nat.le_of_not_lt h16) h17
-          else
-            hmem_17 c (Nat.le_of_not_lt h17) h18
-        else
-          if h19 : c.val < 19 then
-            hmem_18 c (Nat.le_of_not_lt h18) h19
-          else
-            hmem_19 c (Nat.le_of_not_lt h19) h20
-    else
-      if h23 : c.val < 23 then
-        if h21 : c.val < 21 then
-          hmem_20 c (Nat.le_of_not_lt h20) h21
-        else
-          if h22 : c.val < 22 then
-            hmem_21 c (Nat.le_of_not_lt h21) h22
-          else
-            hmem_22 c (Nat.le_of_not_lt h22) h23
-      else
-        if h25 : c.val < 25 then
-          if h24 : c.val < 24 then
-            hmem_23 c (Nat.le_of_not_lt h23) h24
-          else
-            hmem_24 c (Nat.le_of_not_lt h24) h25
-        else
-          if h26 : c.val < 26 then
-            hmem_25 c (Nat.le_of_not_lt h25) h26
-          else
-            hmem_26 c (Nat.le_of_not_lt h26) c.isLt
+abbrev T (off len : ℕ) : Prop :=
+  ∀ a ∈ List.range' off len, ∀ c : Fin 27,
+    (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c
 
 set_option maxHeartbeats 0 in
 theorem cntN : ∀ s : R, ∀ c : Fin 27,
     (((mem c).filter (fun a => compatB s.val a)).length : ℤ) = Mat (cls s) c := by
-  have h_0 : ∀ a ∈ List.range' 0 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_1 : ∀ a ∈ List.range' 6 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_2 : ∀ a ∈ List.range' 12 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_3 : ∀ a ∈ List.range' 18 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_4 : ∀ a ∈ List.range' 24 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_5 : ∀ a ∈ List.range' 30 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_6 : ∀ a ∈ List.range' 36 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_7 : ∀ a ∈ List.range' 42 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_8 : ∀ a ∈ List.range' 48 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_9 : ∀ a ∈ List.range' 54 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_10 : ∀ a ∈ List.range' 60 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_11 : ∀ a ∈ List.range' 66 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_12 : ∀ a ∈ List.range' 72 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_13 : ∀ a ∈ List.range' 78 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_14 : ∀ a ∈ List.range' 84 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_15 : ∀ a ∈ List.range' 90 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_16 : ∀ a ∈ List.range' 96 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_17 : ∀ a ∈ List.range' 102 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_18 : ∀ a ∈ List.range' 108 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_19 : ∀ a ∈ List.range' 114 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_20 : ∀ a ∈ List.range' 120 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_21 : ∀ a ∈ List.range' 126 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_22 : ∀ a ∈ List.range' 132 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_23 : ∀ a ∈ List.range' 138 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_24 : ∀ a ∈ List.range' 144 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_25 : ∀ a ∈ List.range' 150 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_26 : ∀ a ∈ List.range' 156 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_27 : ∀ a ∈ List.range' 162 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_28 : ∀ a ∈ List.range' 168 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_29 : ∀ a ∈ List.range' 174 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_30 : ∀ a ∈ List.range' 180 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_31 : ∀ a ∈ List.range' 186 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_32 : ∀ a ∈ List.range' 192 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_33 : ∀ a ∈ List.range' 198 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_34 : ∀ a ∈ List.range' 204 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_35 : ∀ a ∈ List.range' 210 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_36 : ∀ a ∈ List.range' 216 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_37 : ∀ a ∈ List.range' 222 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_38 : ∀ a ∈ List.range' 228 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_39 : ∀ a ∈ List.range' 234 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_40 : ∀ a ∈ List.range' 240 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_41 : ∀ a ∈ List.range' 246 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_42 : ∀ a ∈ List.range' 252 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_43 : ∀ a ∈ List.range' 258 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_44 : ∀ a ∈ List.range' 264 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_45 : ∀ a ∈ List.range' 270 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_46 : ∀ a ∈ List.range' 276 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_47 : ∀ a ∈ List.range' 282 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_48 : ∀ a ∈ List.range' 288 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_49 : ∀ a ∈ List.range' 294 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_50 : ∀ a ∈ List.range' 300 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_51 : ∀ a ∈ List.range' 306 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_52 : ∀ a ∈ List.range' 312 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_53 : ∀ a ∈ List.range' 318 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_54 : ∀ a ∈ List.range' 324 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_55 : ∀ a ∈ List.range' 330 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_56 : ∀ a ∈ List.range' 336 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_57 : ∀ a ∈ List.range' 342 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_58 : ∀ a ∈ List.range' 348 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_59 : ∀ a ∈ List.range' 354 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_60 : ∀ a ∈ List.range' 360 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_61 : ∀ a ∈ List.range' 366 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_62 : ∀ a ∈ List.range' 372 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_63 : ∀ a ∈ List.range' 378 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_64 : ∀ a ∈ List.range' 384 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_65 : ∀ a ∈ List.range' 390 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_66 : ∀ a ∈ List.range' 396 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_67 : ∀ a ∈ List.range' 402 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_68 : ∀ a ∈ List.range' 408 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_69 : ∀ a ∈ List.range' 414 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_70 : ∀ a ∈ List.range' 420 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_71 : ∀ a ∈ List.range' 426 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_72 : ∀ a ∈ List.range' 432 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_73 : ∀ a ∈ List.range' 438 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_74 : ∀ a ∈ List.range' 444 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_75 : ∀ a ∈ List.range' 450 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_76 : ∀ a ∈ List.range' 456 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_77 : ∀ a ∈ List.range' 462 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_78 : ∀ a ∈ List.range' 468 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_79 : ∀ a ∈ List.range' 474 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_80 : ∀ a ∈ List.range' 480 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_81 : ∀ a ∈ List.range' 486 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_82 : ∀ a ∈ List.range' 492 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_83 : ∀ a ∈ List.range' 498 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_84 : ∀ a ∈ List.range' 504 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_85 : ∀ a ∈ List.range' 510 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_86 : ∀ a ∈ List.range' 516 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_87 : ∀ a ∈ List.range' 522 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_88 : ∀ a ∈ List.range' 528 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_89 : ∀ a ∈ List.range' 534 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_90 : ∀ a ∈ List.range' 540 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_91 : ∀ a ∈ List.range' 546 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_92 : ∀ a ∈ List.range' 552 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_93 : ∀ a ∈ List.range' 558 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_94 : ∀ a ∈ List.range' 564 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_95 : ∀ a ∈ List.range' 570 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_96 : ∀ a ∈ List.range' 576 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_97 : ∀ a ∈ List.range' 582 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_98 : ∀ a ∈ List.range' 588 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_99 : ∀ a ∈ List.range' 594 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_100 : ∀ a ∈ List.range' 600 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_101 : ∀ a ∈ List.range' 606 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_102 : ∀ a ∈ List.range' 612 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_103 : ∀ a ∈ List.range' 618 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_104 : ∀ a ∈ List.range' 624 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_105 : ∀ a ∈ List.range' 630 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_106 : ∀ a ∈ List.range' 636 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_107 : ∀ a ∈ List.range' 642 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_108 : ∀ a ∈ List.range' 648 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_109 : ∀ a ∈ List.range' 654 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_110 : ∀ a ∈ List.range' 660 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_111 : ∀ a ∈ List.range' 666 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_112 : ∀ a ∈ List.range' 672 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_113 : ∀ a ∈ List.range' 678 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_114 : ∀ a ∈ List.range' 684 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_115 : ∀ a ∈ List.range' 690 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_116 : ∀ a ∈ List.range' 696 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_117 : ∀ a ∈ List.range' 702 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_118 : ∀ a ∈ List.range' 708 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_119 : ∀ a ∈ List.range' 714 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_120 : ∀ a ∈ List.range' 720 6, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
-  have h_121 : ∀ a ∈ List.range' 726 3, ∀ c : Fin 27,
-      (((mem c).filter (fun b => compatB a b)).length : ℤ) = Mat (clsF a) c := by decide +kernel
+  have h_0 : T 0 6 := by decide +kernel
+  have h_1 : T 6 6 := by decide +kernel
+  have h_2 : T 12 6 := by decide +kernel
+  have h_3 : T 18 6 := by decide +kernel
+  have h_4 : T 24 6 := by decide +kernel
+  have h_5 : T 30 6 := by decide +kernel
+  have h_6 : T 36 6 := by decide +kernel
+  have h_7 : T 42 6 := by decide +kernel
+  have h_8 : T 48 6 := by decide +kernel
+  have h_9 : T 54 6 := by decide +kernel
+  have h_10 : T 60 6 := by decide +kernel
+  have h_11 : T 66 6 := by decide +kernel
+  have h_12 : T 72 6 := by decide +kernel
+  have h_13 : T 78 6 := by decide +kernel
+  have h_14 : T 84 6 := by decide +kernel
+  have h_15 : T 90 6 := by decide +kernel
+  have h_16 : T 96 6 := by decide +kernel
+  have h_17 : T 102 6 := by decide +kernel
+  have h_18 : T 108 6 := by decide +kernel
+  have h_19 : T 114 6 := by decide +kernel
+  have h_20 : T 120 6 := by decide +kernel
+  have h_21 : T 126 6 := by decide +kernel
+  have h_22 : T 132 6 := by decide +kernel
+  have h_23 : T 138 6 := by decide +kernel
+  have h_24 : T 144 6 := by decide +kernel
+  have h_25 : T 150 6 := by decide +kernel
+  have h_26 : T 156 6 := by decide +kernel
+  have h_27 : T 162 6 := by decide +kernel
+  have h_28 : T 168 6 := by decide +kernel
+  have h_29 : T 174 6 := by decide +kernel
+  have h_30 : T 180 6 := by decide +kernel
+  have h_31 : T 186 6 := by decide +kernel
+  have h_32 : T 192 6 := by decide +kernel
+  have h_33 : T 198 6 := by decide +kernel
+  have h_34 : T 204 6 := by decide +kernel
+  have h_35 : T 210 6 := by decide +kernel
+  have h_36 : T 216 6 := by decide +kernel
+  have h_37 : T 222 6 := by decide +kernel
+  have h_38 : T 228 6 := by decide +kernel
+  have h_39 : T 234 6 := by decide +kernel
+  have h_40 : T 240 6 := by decide +kernel
+  have h_41 : T 246 6 := by decide +kernel
+  have h_42 : T 252 6 := by decide +kernel
+  have h_43 : T 258 6 := by decide +kernel
+  have h_44 : T 264 6 := by decide +kernel
+  have h_45 : T 270 6 := by decide +kernel
+  have h_46 : T 276 6 := by decide +kernel
+  have h_47 : T 282 6 := by decide +kernel
+  have h_48 : T 288 6 := by decide +kernel
+  have h_49 : T 294 6 := by decide +kernel
+  have h_50 : T 300 6 := by decide +kernel
+  have h_51 : T 306 6 := by decide +kernel
+  have h_52 : T 312 6 := by decide +kernel
+  have h_53 : T 318 6 := by decide +kernel
+  have h_54 : T 324 6 := by decide +kernel
+  have h_55 : T 330 6 := by decide +kernel
+  have h_56 : T 336 6 := by decide +kernel
+  have h_57 : T 342 6 := by decide +kernel
+  have h_58 : T 348 6 := by decide +kernel
+  have h_59 : T 354 6 := by decide +kernel
+  have h_60 : T 360 6 := by decide +kernel
+  have h_61 : T 366 6 := by decide +kernel
+  have h_62 : T 372 6 := by decide +kernel
+  have h_63 : T 378 6 := by decide +kernel
+  have h_64 : T 384 6 := by decide +kernel
+  have h_65 : T 390 6 := by decide +kernel
+  have h_66 : T 396 6 := by decide +kernel
+  have h_67 : T 402 6 := by decide +kernel
+  have h_68 : T 408 6 := by decide +kernel
+  have h_69 : T 414 6 := by decide +kernel
+  have h_70 : T 420 6 := by decide +kernel
+  have h_71 : T 426 6 := by decide +kernel
+  have h_72 : T 432 6 := by decide +kernel
+  have h_73 : T 438 6 := by decide +kernel
+  have h_74 : T 444 6 := by decide +kernel
+  have h_75 : T 450 6 := by decide +kernel
+  have h_76 : T 456 6 := by decide +kernel
+  have h_77 : T 462 6 := by decide +kernel
+  have h_78 : T 468 6 := by decide +kernel
+  have h_79 : T 474 6 := by decide +kernel
+  have h_80 : T 480 6 := by decide +kernel
+  have h_81 : T 486 6 := by decide +kernel
+  have h_82 : T 492 6 := by decide +kernel
+  have h_83 : T 498 6 := by decide +kernel
+  have h_84 : T 504 6 := by decide +kernel
+  have h_85 : T 510 6 := by decide +kernel
+  have h_86 : T 516 6 := by decide +kernel
+  have h_87 : T 522 6 := by decide +kernel
+  have h_88 : T 528 6 := by decide +kernel
+  have h_89 : T 534 6 := by decide +kernel
+  have h_90 : T 540 6 := by decide +kernel
+  have h_91 : T 546 6 := by decide +kernel
+  have h_92 : T 552 6 := by decide +kernel
+  have h_93 : T 558 6 := by decide +kernel
+  have h_94 : T 564 6 := by decide +kernel
+  have h_95 : T 570 6 := by decide +kernel
+  have h_96 : T 576 6 := by decide +kernel
+  have h_97 : T 582 6 := by decide +kernel
+  have h_98 : T 588 6 := by decide +kernel
+  have h_99 : T 594 6 := by decide +kernel
+  have h_100 : T 600 6 := by decide +kernel
+  have h_101 : T 606 6 := by decide +kernel
+  have h_102 : T 612 6 := by decide +kernel
+  have h_103 : T 618 6 := by decide +kernel
+  have h_104 : T 624 6 := by decide +kernel
+  have h_105 : T 630 6 := by decide +kernel
+  have h_106 : T 636 6 := by decide +kernel
+  have h_107 : T 642 6 := by decide +kernel
+  have h_108 : T 648 6 := by decide +kernel
+  have h_109 : T 654 6 := by decide +kernel
+  have h_110 : T 660 6 := by decide +kernel
+  have h_111 : T 666 6 := by decide +kernel
+  have h_112 : T 672 6 := by decide +kernel
+  have h_113 : T 678 6 := by decide +kernel
+  have h_114 : T 684 6 := by decide +kernel
+  have h_115 : T 690 6 := by decide +kernel
+  have h_116 : T 696 6 := by decide +kernel
+  have h_117 : T 702 6 := by decide +kernel
+  have h_118 : T 708 6 := by decide +kernel
+  have h_119 : T 714 6 := by decide +kernel
+  have h_120 : T 720 6 := by decide +kernel
+  have h_121 : T 726 3 := by decide +kernel
   exact fun s c =>
     if h61 : s.val < 366 then
       if h30 : s.val < 180 then

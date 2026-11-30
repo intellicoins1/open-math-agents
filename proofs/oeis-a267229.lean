@@ -166,7 +166,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267229.main := by
       exact (hb n).symm
     have hbq : ∀ j, 1 ≤ j → b j = (-5 * (15 + 5 * 2 ^ (j + 2) + 10 * 3 ^ (j + 1) + 15 * 4 ^ (j + 1) - 97 * 5 ^ (j + 1)) + 12 * 5 ^ (j + 1) * ((j : ℚ) + 1)) / 300 := by
       intro j hj
-      obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
+      obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 1 ≤ j)
       rw [hb, hq i]
       push_cast
       ring
@@ -193,16 +193,16 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267229.main := by
       norm_num
     have hr : ∀ m, 7 ≤ m → b m - 20 * b (m - 1) + 160 * b (m - 2) - 650 * b (m - 3) + 1399 * b (m - 4) - 1490 * b (m - 5) + 600 * b (m - 6) = 0 := by
       intro m hm
-      obtain ⟨k, rfl⟩ : ∃ k, m = k + 7 := ⟨m - 7, by omega⟩
-      rw [show k + 7 - 1 = k + 6 by omega, show k + 7 - 2 = k + 5 by omega, show k + 7 - 3 = k + 4 by omega, show k + 7 - 4 = k + 3 by omega, show k + 7 - 5 = k + 2 by omega, show k + 7 - 6 = k + 1 by omega, hbq (k + 7) (by omega), hbq (k + 6) (by omega), hbq (k + 5) (by omega), hbq (k + 4) (by omega), hbq (k + 3) (by omega), hbq (k + 2) (by omega), hbq (k + 1) (by omega)]
+      obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 7 ≤ m)
+      simp (disch := omega) only [hbq (k + 7) (by omega), hbq (k + 6) (by omega), hbq (k + 5) (by omega), hbq (k + 4) (by omega), hbq (k + 3) (by omega), hbq (k + 2) (by omega), hbq (k + 1) (by omega), Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
       push_cast
       ring
     have gfb : PowerSeries.mk b * ((1 - PowerSeries.X) * (1 - 2 * PowerSeries.X) * (1 - 3 * PowerSeries.X) * (1 - 4 * PowerSeries.X) * (1 - 5 * PowerSeries.X) ^ 2) = (6 : PowerSeries ℚ) - 84 * PowerSeries.X + 435 * PowerSeries.X ^ 2 - 1010 * PowerSeries.X ^ 3 + 969 * PowerSeries.X ^ 4 - 172 * PowerSeries.X ^ 5 - 120 * PowerSeries.X ^ 6 := by
       have e : PowerSeries.mk b * ((1 - PowerSeries.X) * (1 - 2 * PowerSeries.X) * (1 - 3 * PowerSeries.X) * (1 - 4 * PowerSeries.X) * (1 - 5 * PowerSeries.X) ^ 2) = PowerSeries.mk b - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 20 * (PowerSeries.mk b * PowerSeries.X ^ 1) + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 160 * (PowerSeries.mk b * PowerSeries.X ^ 2) - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 650 * (PowerSeries.mk b * PowerSeries.X ^ 3) + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 1399 * (PowerSeries.mk b * PowerSeries.X ^ 4) - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 1490 * (PowerSeries.mk b * PowerSeries.X ^ 5) + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 600 * (PowerSeries.mk b * PowerSeries.X ^ 6) := by
-        rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 20, map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 160, map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 650, map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 1399, map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 1490, map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 600]
+        simp only [map_ofNat]
         ring
       have e2 : (6 : PowerSeries ℚ) - 84 * PowerSeries.X + 435 * PowerSeries.X ^ 2 - 1010 * PowerSeries.X ^ 3 + 969 * PowerSeries.X ^ 4 - 172 * PowerSeries.X ^ 5 - 120 * PowerSeries.X ^ 6 = (PowerSeries.C : ℚ →+* PowerSeries ℚ) 6 * PowerSeries.X ^ 0 - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 84 * PowerSeries.X ^ 1 + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 435 * PowerSeries.X ^ 2 - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 1010 * PowerSeries.X ^ 3 + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 969 * PowerSeries.X ^ 4 - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 172 * PowerSeries.X ^ 5 - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 120 * PowerSeries.X ^ 6 := by
-        rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 6, map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 84, map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 435, map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 1010, map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 969, map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 172, map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 120]
+        simp only [map_ofNat]
         ring
       rw [e, e2]
       ext m

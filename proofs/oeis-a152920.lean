@@ -12,9 +12,8 @@ import OMAStatements.S_oeis_a152920
 
 open Finset Polynomial OMA.S_oeis_a152920
 
-private lemma rect_eq_a152920 (p : ℕ) : ∀ n : ℕ,
+lemma r (p n : ℕ) :
     rectangular n p = ∑ i ∈ range (n + 1), ((p + i).choose p : ℚ) * 2 ^ i := by
-  intro n
   induction n with
   | zero =>
     unfold rectangular
@@ -37,10 +36,9 @@ private lemma rect_eq_a152920 (p : ℕ) : ∀ n : ℕ,
     rw [show n + p + 1 - p = n + 1 by omega, show n + p + 1 = p + (n + 1) by ring]
     ring
 
-private lemma main_sum_a152920 (p : ℕ) : ∀ n : ℕ,
+lemma s (p n : ℕ) :
     ∑ k ∈ range (n + 1 + 1), ((p + k).choose p : ℚ) * (2 ^ k * (((n : ℚ) + 1) - (k : ℚ) / 2))
       = ((n : ℚ) + p + 2) * ∑ i ∈ range (n + 1), ((p + i).choose p : ℚ) * 2 ^ i := by
-  intro n
   induction n with
   | zero =>
     have h1 : (p + 1).choose p = p + 1 := Nat.choose_succ_self_right p
@@ -48,7 +46,7 @@ private lemma main_sum_a152920 (p : ℕ) : ∀ n : ℕ,
     push_cast
     ring
   | succ n ih =>
-    have hq : ((p + (n + 1)).choose p : ℚ) * ((p : ℚ) + ((n : ℚ) + 2))
+    have h : ((p + (n + 1)).choose p : ℚ) * ((p : ℚ) + ((n : ℚ) + 2))
         = ((p + (n + 2)).choose p : ℚ) * ((n : ℚ) + 2) := by
       have h := Nat.choose_mul_succ_eq (p + (n + 1)) p
       rw [show p + (n + 1) + 1 - p = n + 2 by omega, show p + (n + 1) + 1 = p + (n + 2) by ring] at h
@@ -63,7 +61,7 @@ private lemma main_sum_a152920 (p : ℕ) : ∀ n : ℕ,
           + ((p + (n + 1 + 1)).choose p : ℚ)
             * (2 ^ (n + 1 + 1) * ((((n + 1 : ℕ) : ℚ) + 1) - ((n + 1 + 1 : ℕ) : ℚ) / 2)) :=
       sum_range_succ _ _
-    have hsplit : ∑ k ∈ range (n + 1 + 1),
+    have hs : ∑ k ∈ range (n + 1 + 1),
           ((p + k).choose p : ℚ) * (2 ^ k * ((((n + 1 : ℕ) : ℚ) + 1) - (k : ℚ) / 2))
         = ∑ k ∈ range (n + 1 + 1), ((p + k).choose p : ℚ) * (2 ^ k * (((n : ℚ) + 1) - (k : ℚ) / 2))
           + ∑ k ∈ range (n + 1 + 1), ((p + k).choose p : ℚ) * 2 ^ k := by
@@ -72,18 +70,18 @@ private lemma main_sum_a152920 (p : ℕ) : ∀ n : ℕ,
       intro k _
       push_cast
       ring
-    rw [eS, hsplit, ih, eT]
+    rw [eS, hs, ih, eT]
     push_cast
-    linear_combination (-(2 : ℚ) ^ (n + 1)) * hq
+    linear_combination (-(2 : ℚ) ^ (n + 1)) * h
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a152920.main := by
   intro n p
-  rw [rect_eq_a152920]
+  rw [r]
   unfold weighted
   simp only [triangle]
-  have h := main_sum_a152920 p n
-  have hne : (((n + 1 : ℕ) : ℚ) + (p : ℚ) + 1) ≠ 0 := by positivity
-  rw [div_eq_iff hne]
+  have h := s p n
+  have hn : (((n + 1 : ℕ) : ℚ) + (p : ℚ) + 1) ≠ 0 := by positivity
+  rw [div_eq_iff hn]
   push_cast at h ⊢
   rw [h]
   ring

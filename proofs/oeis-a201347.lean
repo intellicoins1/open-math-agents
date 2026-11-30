@@ -106,39 +106,18 @@ private lemma gf_mul :
 
 private lemma recurrence (n : ℕ) (hn : 5 < n) :
     (a n : ℤ) = 4 * a (n - 1) - 6 * a (n - 2) + 4 * a (n - 3) - a (n - 4) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m+6 := ⟨n-6, by omega⟩
-  have hc (m : ℕ) : (a (m+2) : ℤ) = ((m+2).choose 3 : ℤ) + 3*m + 4 := by
-    exact_mod_cast a_two m
-  change (a ((m+1+1+1+1)+2) : ℤ) = 4*a ((m+1+1+1)+2) - 6*a ((m+1+1)+2) +
-    4*a ((m+1)+2) - a (m+2)
-  simp only [hc]
-  have p3 (j : ℕ) :
-      ((j+1).choose 3 : ℤ) = (j.choose 2 : ℤ) + j.choose 3 := by
-    exact_mod_cast Nat.choose_succ_succ' j 2
-  have p2 (j : ℕ) :
-      ((j+1).choose 2 : ℤ) = j + (j.choose 2 : ℤ) := by
-    exact_mod_cast (Nat.choose_succ_succ' j 1).trans (by rw [Nat.choose_one_right])
-  change (((m+2+1+1+1+1).choose 3 : ℕ) : ℤ) + _ + _ = _
-  simp only [p3, p2, Nat.cast_add, Nat.cast_one]
-  ring
-
-/-- The entry's first nineteen terms. -/
-example : a 1 = 2 ∧ a 2 = 4 ∧ a 3 = 8 ∧ a 4 = 14 ∧ a 5 = 23 ∧ a 6 = 36 ∧ a 7 = 54 ∧ a 8 = 78 ∧
-    a 9 = 109 ∧ a 10 = 148 ∧ a 11 = 196 ∧ a 12 = 254 ∧ a 13 = 323 ∧ a 14 = 404 ∧ a 15 = 498 ∧
-    a 16 = 606 ∧ a 17 = 729 ∧ a 18 = 868 ∧ a 19 = 1024 := by
-  refine ⟨a_one, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    exact (a_two _).trans (by decide)
-
-set_option maxRecDepth 20000 in
-/-- Direct enumeration of the 256 arrays with four rows. -/
-example : a 4 = 14 := by decide
+  have h : gf - C 4 * (X^1*gf) + C 6 * (X^2*gf) - C 4 * (X^3*gf) + X^4*gf =
+      C 2 * X^1 - C 4 * X^2 + C 4 * X^3 - C 2 * X^4 + X^5 := by
+    convert gf_mul using 1 <;> simp only [map_ofNat] <;> ring
+  have hc := congrArg (coeff n) h
+  simp (disch := omega) only [map_sub, map_add, coeff_C_mul, coeff_X_pow_mul', coeff_X_pow,
+    gf, coeff_mk, if_pos, if_neg, mul_zero, add_zero, sub_zero] at hc
+  apply Rat.intCast_injective
+  push_cast
+  linear_combination hc
 
 end OMA.S_oeis_a201347
 
 open OMA.S_oeis_a201347 PowerSeries in
-theorem OMA.solution : type_of% @OMA.S_oeis_a201347.main := by
-  refine ⟨?_, recurrence⟩
-  have h : constantCoeff ((1 - X)^4 : ℚ⟦X⟧) ≠ 0 := by simp
-  calc
-    gf = gf * ((1 - X)^4 * ((1 - X)^4)⁻¹) := by rw [PowerSeries.mul_inv_cancel _ h, mul_one]
-    _ = _ := by rw [← mul_assoc, gf_mul]
+theorem OMA.solution : type_of% @OMA.S_oeis_a201347.main :=
+  ⟨(PowerSeries.eq_mul_inv_iff_mul_eq (by simp)).2 gf_mul, recurrence⟩

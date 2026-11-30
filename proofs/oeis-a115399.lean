@@ -17,27 +17,6 @@ namespace OMA.QC
 
 open PowerSeries Finset
 
-/-- Coefficients of the square of a power series without constant term. -/
-lemma coeff_sq (a : ℕ → ℤ) (h0 : a 0 = 0) (n : ℕ) :
-    coeff (n + 2) ((PowerSeries.mk a) ^ 2) = ∑ k ∈ range (n + 1), a (k + 1) * a (n + 1 - k) := by
-  rw [pow_two, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
-    Finset.sum_range_succ', Finset.sum_range_succ]
-  simp only [coeff_mk, h0, zero_mul, add_zero]
-  rw [show n + 2 - (n + 1 + 1) = 0 by omega, h0, mul_zero, add_zero]
-  apply Finset.sum_congr rfl
-  intro k hk
-  have hk' : k < n + 1 := Finset.mem_range.mp hk
-  have e : n + 2 - (k + 1) = n + 1 - k := by omega
-  rw [e]
-
-lemma coeff_sq_zero (a : ℕ → ℤ) (h0 : a 0 = 0) : coeff 0 ((PowerSeries.mk a) ^ 2) = 0 := by
-  rw [pow_two, coeff_mul]
-  simp [h0]
-
-lemma coeff_sq_one (a : ℕ → ℤ) (h0 : a 0 = 0) : coeff 1 ((PowerSeries.mk a) ^ 2) = 0 := by
-  rw [pow_two, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  simp [Finset.sum_range_succ, h0]
-
 /-- If the generating function G of `a` satisfies G^2 = L G - R with L = 1 + l1 X + l2 X^2 and
 R = r1 X + r2 X^2 + r3 X^3 + r4 X^4, then `a` satisfies a linear recurrence of order four with
 linear coefficients. -/
@@ -101,63 +80,6 @@ theorem rec_of_quadratic (a : ℕ → ℤ) (l1 l2 r1 r2 r3 r4 : ℤ)
     s0, s1, s2, s3, s4, LinearMap.map_zero] at h
   linear_combination h
 
-
-/-- The right-hand side L G - R, expanded into monomial multiples of G. -/
-lemma rhs_expand (a : ℕ → ℤ) (l1 l2 r1 r2 r3 r4 : ℤ) :
-    (1 + C l1 * X + C l2 * X ^ 2) * PowerSeries.mk a
-      - (C r1 * X + C r2 * X ^ 2 + C r3 * X ^ 3 + C r4 * X ^ 4)
-    = PowerSeries.mk a + C l1 * (X * PowerSeries.mk a) + C l2 * (X ^ 2 * PowerSeries.mk a)
-      - C r1 * X - C r2 * X ^ 2 - C r3 * X ^ 3 - C r4 * X ^ 4 := by
-  ring
-
-lemma coeff_rhs_big (a : ℕ → ℤ) (l1 l2 r1 r2 r3 r4 : ℤ) (n : ℕ) :
-    coeff (n + 5) ((1 + C l1 * X + C l2 * X ^ 2) * PowerSeries.mk a
-      - (C r1 * X + C r2 * X ^ 2 + C r3 * X ^ 3 + C r4 * X ^ 4))
-    = a (n + 5) + l1 * a (n + 4) + l2 * a (n + 3) := by
-  rw [rhs_expand]
-  have e2 : coeff (n + 5) (X ^ 2 * PowerSeries.mk a) = a (n + 3) := by
-    rw [show n + 5 = n + 3 + 2 from rfl, coeff_X_pow_mul, coeff_mk]
-  simp only [LinearMap.map_add, LinearMap.map_sub, coeff_C_mul, coeff_succ_X_mul, coeff_mk, e2,
-    coeff_X, coeff_X_pow]
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
-  ring
-
-lemma coeff_rhs_small (a : ℕ → ℤ) (l1 l2 r1 r2 r3 r4 : ℤ) (h0 : a 0 = 0) :
-    coeff 0 ((1 + C l1 * X + C l2 * X ^ 2) * PowerSeries.mk a
-        - (C r1 * X + C r2 * X ^ 2 + C r3 * X ^ 3 + C r4 * X ^ 4)) = 0
-    ∧ coeff 1 ((1 + C l1 * X + C l2 * X ^ 2) * PowerSeries.mk a
-        - (C r1 * X + C r2 * X ^ 2 + C r3 * X ^ 3 + C r4 * X ^ 4)) = a 1 - r1
-    ∧ coeff 2 ((1 + C l1 * X + C l2 * X ^ 2) * PowerSeries.mk a
-        - (C r1 * X + C r2 * X ^ 2 + C r3 * X ^ 3 + C r4 * X ^ 4)) = a 2 + l1 * a 1 - r2
-    ∧ coeff 3 ((1 + C l1 * X + C l2 * X ^ 2) * PowerSeries.mk a
-        - (C r1 * X + C r2 * X ^ 2 + C r3 * X ^ 3 + C r4 * X ^ 4)) = a 3 + l1 * a 2 + l2 * a 1 - r3
-    ∧ coeff 4 ((1 + C l1 * X + C l2 * X ^ 2) * PowerSeries.mk a
-        - (C r1 * X + C r2 * X ^ 2 + C r3 * X ^ 3 + C r4 * X ^ 4))
-        = a 4 + l1 * a 3 + l2 * a 2 - r4 := by
-  rw [rhs_expand]
-  have x0 : coeff 0 (X * PowerSeries.mk a) = 0 := coeff_zero_X_mul _
-  have x1 : coeff 1 (X * PowerSeries.mk a) = a 0 := by
-    rw [show (1 : ℕ) = 0 + 1 from rfl, coeff_succ_X_mul, coeff_mk]
-  have x2 : coeff 2 (X * PowerSeries.mk a) = a 1 := by
-    rw [show (2 : ℕ) = 1 + 1 from rfl, coeff_succ_X_mul, coeff_mk]
-  have x3 : coeff 3 (X * PowerSeries.mk a) = a 2 := by
-    rw [show (3 : ℕ) = 2 + 1 from rfl, coeff_succ_X_mul, coeff_mk]
-  have x4 : coeff 4 (X * PowerSeries.mk a) = a 3 := by
-    rw [show (4 : ℕ) = 3 + 1 from rfl, coeff_succ_X_mul, coeff_mk]
-  have y0 : coeff 0 (X ^ 2 * PowerSeries.mk a) = 0 := by
-    rw [coeff_X_pow_mul']; simp
-  have y1 : coeff 1 (X ^ 2 * PowerSeries.mk a) = 0 := by
-    rw [coeff_X_pow_mul']; simp
-  have y2 : coeff 2 (X ^ 2 * PowerSeries.mk a) = a 0 := by
-    rw [show (2 : ℕ) = 0 + 2 from rfl, coeff_X_pow_mul, coeff_mk]
-  have y3 : coeff 3 (X ^ 2 * PowerSeries.mk a) = a 1 := by
-    rw [show (3 : ℕ) = 1 + 2 from rfl, coeff_X_pow_mul, coeff_mk]
-  have y4 : coeff 4 (X ^ 2 * PowerSeries.mk a) = a 2 := by
-    rw [show (4 : ℕ) = 2 + 2 from rfl, coeff_X_pow_mul, coeff_mk]
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
-    (simp only [LinearMap.map_add, LinearMap.map_sub, coeff_C_mul, coeff_mk, x0, x1, x2, x3, x4,
-      y0, y1, y2, y3, y4, coeff_X, coeff_X_pow, h0]
-     norm_num)
 
 end OMA.QC
 

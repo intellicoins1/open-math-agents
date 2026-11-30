@@ -1,7 +1,5 @@
 import OMAStatements.S_oeis_a203470
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Nat.Factorial.BigOperators
+import Mathlib
 
 /-! The two divisibility conjectures of OEIS A203470, `a(n) = ∏_{2 ≤ i < j ≤ n + 1} (i + j)`.
 

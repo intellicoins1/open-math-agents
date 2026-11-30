@@ -26,29 +26,24 @@ theorem conv (n : ℕ) : convPair n =
 theorem inv (n : ℕ) : (st n).1 ^ 2 + 4 * (st n).2 * (st n).1 - 4 * (st n).2 ^ 2 = 1 ∧
     Odd (st n).1 ∧ 0 < (st n).1 ∧ 0 < (st n).2 := by
   induction n with
-  | zero => refine ⟨by norm_num [st], by decide, by norm_num [st], by norm_num [st]⟩
+  | zero => norm_num [st]
   | succ n ih =>
-    obtain ⟨h1, h2, h3, h4⟩ := ih
+    obtain ⟨h1, ⟨m, hm⟩, h3, h4⟩ := ih
     simp only [st]
     refine ⟨by linear_combination h1, ?_, by omega, by omega⟩
-    obtain ⟨m, hm⟩ := h2
     exact ⟨m + 2 * (st n).2, by rw [hm]; ring⟩
 
 def E (s : ℤ × ℤ) : ℤ := 8 * s.2 ^ 2 + 4 * s.2 * s.1
 def O (s : ℤ × ℤ) : ℤ := 24 * s.2 ^ 2 + 10 * s.2 * s.1 + s.1 ^ 2
 
-theorem coprime_of (a b : ℤ) (h : IsCoprime a b) : Nat.Coprime a.natAbs b.natAbs :=
-  Int.isCoprime_iff_gcd_eq_one.mp h
-
 theorem ratio_even (y v : ℤ) (hJ : y ^ 2 + 4 * v * y - 4 * v ^ 2 = 1) (hodd : Odd y)
     (hy : 0 < y) (hv : 0 < v) :
     ((((4 * v + y : ℤ) : ℚ) ^ 2 - ((y : ℤ) : ℚ) ^ 2) / (2 * ((4 * v + y : ℤ) : ℚ) * ((y : ℤ) : ℚ))).num
       = 8 * v ^ 2 + 4 * v * y := by
-  have hx : 0 < 4 * v + y := by omega
   have hr : (((4 * v + y : ℤ) : ℚ) ^ 2 - ((y : ℤ) : ℚ) ^ 2) / (2 * ((4 * v + y : ℤ) : ℚ) * ((y : ℤ) : ℚ))
       = ((8 * v ^ 2 + 4 * v * y : ℤ) : ℚ) / (((4 * v + y) * y : ℤ) : ℚ) := by
-    have hy' : (y : ℚ) ≠ 0 := by exact_mod_cast hy.ne'
-    have hx' : ((4 * v + y : ℤ) : ℚ) ≠ 0 := by exact_mod_cast hx.ne'
+    have hy' : (y : ℚ) ≠ 0 := by positivity
+    have hx' : ((4 * v + y : ℤ) : ℚ) ≠ 0 := by positivity
     push_cast at hx' ⊢
     field_simp
     ring
@@ -60,13 +55,12 @@ theorem ratio_even (y v : ℤ) (hJ : y ^ 2 + 4 * v * y - 4 * v ^ 2 = 1) (hodd : 
       linear_combination hk - 2 * k * hJ
     · refine ⟨m, 1 - m * (2 * y + 12 * v), ?_⟩
       linear_combination hm - 2 * m * hJ
-  rw [hr, Rat.num_div_eq_of_coprime (by positivity) (coprime_of _ _ hcop)]
+  rw [hr, Rat.num_div_eq_of_coprime (by positivity) (Int.isCoprime_iff_gcd_eq_one.mp hcop)]
 
 theorem ratio_odd (y v : ℤ) (hJ : y ^ 2 + 4 * v * y - 4 * v ^ 2 = 1)
     (hy : 0 < y) (hv : 0 < v) :
     ((((5 * v + y : ℤ) : ℚ) ^ 2 - ((v : ℤ) : ℚ) ^ 2) / (2 * ((5 * v + y : ℤ) : ℚ) * ((v : ℤ) : ℚ))).num
       = 24 * v ^ 2 + 10 * v * y + y ^ 2 := by
-  have hu : 0 < 5 * v + y := by omega
   have hr : (((5 * v + y : ℤ) : ℚ) ^ 2 - ((v : ℤ) : ℚ) ^ 2) / (2 * ((5 * v + y : ℤ) : ℚ) * ((v : ℤ) : ℚ))
       = ((24 * v ^ 2 + 10 * v * y + y ^ 2 : ℤ) : ℚ) / ((2 * (5 * v + y) * v : ℤ) : ℚ) := by
     push_cast; ring
@@ -79,7 +73,7 @@ theorem ratio_odd (y v : ℤ) (hJ : y ^ 2 + 4 * v * y - 4 * v ^ 2 = 1)
       linear_combination hJ
     · refine ⟨1, 2 * v - 6 * (5 * v + y), ?_⟩
       linear_combination hJ
-  rw [hr, Rat.num_div_eq_of_coprime (by positivity) (coprime_of _ _ hcop)]
+  rw [hr, Rat.num_div_eq_of_coprime (by positivity) (Int.isCoprime_iff_gcd_eq_one.mp hcop)]
 
 theorem a_even (n : ℕ) : a (2 * n) = (E (st n) : ℚ) := by
   obtain ⟨hJ, hodd, hy, hv⟩ := inv n
@@ -98,8 +92,7 @@ theorem pell8 (m : ℕ) : pell (m + 8) = 34 * pell (m + 4) - pell m := by
   ring
 
 theorem E_pell : ∀ n : ℕ, (E (st n) : ℚ) = pell (4 * n + 4)
-  | 0 => by norm_num [E, st, pell]
-  | 1 => by norm_num [E, st, pell]
+  | 0 | 1 => by norm_num [E, st, pell]
   | n + 2 => by
     have h0 := E_pell n
     have h1 := E_pell (n + 1)
@@ -110,8 +103,7 @@ theorem E_pell : ∀ n : ℕ, (E (st n) : ℚ) = pell (4 * n + 4)
     ring
 
 theorem O_r2 : ∀ n : ℕ, (O (st n) : ℚ) = r2 1 35 (n + 1)
-  | 0 => by norm_num [O, st, r2]
-  | 1 => by norm_num [O, st, r2]
+  | 0 | 1 => by norm_num [O, st, r2]
   | n + 2 => by
     have h0 := O_r2 n
     have h1 := O_r2 (n + 1)

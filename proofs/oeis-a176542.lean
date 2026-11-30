@@ -96,7 +96,7 @@ lemma no_twelve_sq_eq_sq_mul :
     ∀ m x K : ℕ, ¬ 3 ∣ K → 0 < m → 12 * x ^ 2 = m ^ 2 * K → False := by
   intro m
   induction m using Nat.strong_induction_on with
-  | h m ih =>
+  | _ m ih =>
     intro x K hK hm h
     have h3_dvd : 3 ∣ m ^ 2 * K := ⟨4 * x ^ 2, by omega⟩
     have h3m2 : 3 ∣ m ^ 2 := (Nat.prime_three.dvd_mul.mp h3_dvd).resolve_right hK
@@ -343,109 +343,44 @@ lemma lengths_eq_image : lengths = seqA '' Set.Ioi 0 := by
       rw [seqA_odd r]
       exact ⟨3 * r + 4, by omega, by omega, rfl⟩
 
+private lemma seqA_uniform (n : ℕ) (hn : 0 < n) :
+    seqA n = 2 * (3 * (n / 2) + 2 + 2 * (n % 2)) ^ 2 := by
+  rcases Nat.even_or_odd' n with ⟨r, rfl | rfl⟩
+  · rw [seqA_even (by omega), show 2 * r / 2 = r by omega, show 2 * r % 2 = 0 by omega]
+  · rw [seqA_odd, show (2 * r + 1) / 2 = r by omega, show (2 * r + 1) % 2 = 1 by omega]
+
+private lemma seqA_step_two (n : ℕ) (hn : 0 < n) :
+    (seqA (n + 4) : ℤ) - 2 * (seqA (n + 2) : ℤ) + (seqA n : ℤ) = 36 := by
+  rw [seqA_uniform (n + 4) (by omega), seqA_uniform (n + 2) (by omega), seqA_uniform n hn]
+  rw [show (n + 4) / 2 = n / 2 + 2 by omega, show (n + 2) / 2 = n / 2 + 1 by omega,
+    show (n + 4) % 2 = n % 2 by omega, show (n + 2) % 2 = n % 2 by omega]
+  push_cast
+  ring
+
 lemma seqA_rec (n : ℕ) (hn : 5 < n) :
     (seqA n : ℤ) = (seqA (n - 1) : ℤ) + 2 * (seqA (n - 2) : ℤ) -
       2 * (seqA (n - 3) : ℤ) - (seqA (n - 4) : ℤ) + (seqA (n - 5) : ℤ) := by
-  rcases Nat.even_or_odd n with ⟨r, hr⟩ | ⟨r, hr⟩
-  · have hr3 : 3 ≤ r := by omega
-    have h0 : n = 2 * r := by omega
-    have h1 : n - 1 = 2 * (r - 1) + 1 := by omega
-    have h2 : n - 2 = 2 * (r - 1) := by omega
-    have h3 : n - 3 = 2 * (r - 2) + 1 := by omega
-    have h4 : n - 4 = 2 * (r - 2) := by omega
-    have h5 : n - 5 = 2 * (r - 3) + 1 := by omega
-    rw [h1, h2, h3, h4, h5, h0, seqA_even (by omega), seqA_odd, seqA_even (by omega),
-        seqA_odd, seqA_even (by omega), seqA_odd]
-    have hr1 : ((r - 1 : ℕ) : ℤ) = (r : ℤ) - 1 := by omega
-    have hr2 : ((r - 2 : ℕ) : ℤ) = (r : ℤ) - 2 := by omega
-    have hr3' : ((r - 3 : ℕ) : ℤ) = (r : ℤ) - 3 := by omega
-    push_cast
-    rw [hr1, hr2, hr3']
-    ring
-  · have hr3 : 3 ≤ r := by omega
-    have h0 : n = 2 * r + 1 := by omega
-    have h1 : n - 1 = 2 * r := by omega
-    have h2 : n - 2 = 2 * (r - 1) + 1 := by omega
-    have h3 : n - 3 = 2 * (r - 1) := by omega
-    have h4 : n - 4 = 2 * (r - 2) + 1 := by omega
-    have h5 : n - 5 = 2 * (r - 2) := by omega
-    rw [h1, h2, h3, h4, h5, h0, seqA_odd, seqA_even (by omega), seqA_odd,
-        seqA_even (by omega), seqA_odd, seqA_even (by omega)]
-    have hr1 : ((r - 1 : ℕ) : ℤ) = (r : ℤ) - 1 := by omega
-    have hr2 : ((r - 2 : ℕ) : ℤ) = (r : ℤ) - 2 := by omega
-    push_cast
-    rw [hr1, hr2]
-    ring
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
+  simp (disch := omega) only [Nat.add_sub_assoc, Nat.reduceSub]
+  linear_combination seqA_step_two (m + 2) (by omega) - seqA_step_two (m + 1) (by omega)
 
 lemma seqA_gf :
     (PowerSeries.mk (fun n => (seqA n : ℤ))) * (1 - X) ^ 3 * (1 + X) ^ 2 =
       2 * X * (4 * X ^ 4 - 3 * X ^ 3 - 8 * X ^ 2 + 9 * X + 16) := by
-  set A : PowerSeries ℤ := PowerSeries.mk (fun n => (seqA n : ℤ))
-  have hpoly : (1 - (X : PowerSeries ℤ)) ^ 3 * (1 + X) ^ 2 =
-      1 - X ^ 1 - 2 * X ^ 2 + 2 * X ^ 3 + X ^ 4 - X ^ 5 := by ring
-  have hrhs : (2 : PowerSeries ℤ) * X * (4 * X ^ 4 - 3 * X ^ 3 - 8 * X ^ 2 + 9 * X + 16) =
-      32 * X ^ 1 + 18 * X ^ 2 - 16 * X ^ 3 - 6 * X ^ 4 + 8 * X ^ 5 := by ring
-  rw [mul_assoc, hpoly, hrhs]
-  have hmul : A * (1 - X ^ 1 - 2 * X ^ 2 + 2 * X ^ 3 + X ^ 4 - X ^ 5) =
+  let A : PowerSeries ℤ := mk (fun n => (seqA n : ℤ))
+  let P : PowerSeries ℤ := 4 * X ^ 4 - 3 * X ^ 3 - 8 * X ^ 2 + 9 * X + 16
+  have expand : A * (1 - X) ^ 3 * (1 + X) ^ 2 =
       A - A * X ^ 1 - 2 * (A * X ^ 2) + 2 * (A * X ^ 3) + A * X ^ 4 - A * X ^ 5 := by ring
-  rw [hmul]
+  change A * (1 - X) ^ 3 * (1 + X) ^ 2 = 2 * X * P
+  rw [expand, show (2 : PowerSeries ℤ) * X * P = 2 * (X ^ 1 * P) by rw [pow_one, mul_assoc]]
   ext k
-  have hcoeffA : ∀ m, PowerSeries.coeff m A = (seqA m : ℤ) := fun m => PowerSeries.coeff_mk m _
-  have hsmul : ∀ (c : ℤ) (P : PowerSeries ℤ), PowerSeries.coeff k ((c : PowerSeries ℤ) * P) =
-      c * PowerSeries.coeff k P := by
-    intro c P
-    have hc : (c : PowerSeries ℤ) = PowerSeries.C (R := ℤ) c :=
-      (map_intCast (PowerSeries.C (R := ℤ)) c).symm
-    rw [hc, PowerSeries.coeff_C_mul]
-  have hX : ∀ (d : ℕ), PowerSeries.coeff k ((X : PowerSeries ℤ) ^ d) = if k = d then 1 else 0 := by
-    intro d
-    exact PowerSeries.coeff_X_pow k d
-  simp only [map_sub, map_add]
-  have h2 : PowerSeries.coeff k ((2 : PowerSeries ℤ) * (A * X ^ 2)) =
-      2 * PowerSeries.coeff k (A * X ^ 2) := by
-    simpa only [Int.cast_ofNat] using hsmul 2 (A * X ^ 2)
-  have h3 : PowerSeries.coeff k ((2 : PowerSeries ℤ) * (A * X ^ 3)) =
-      2 * PowerSeries.coeff k (A * X ^ 3) := by
-    simpa only [Int.cast_ofNat] using hsmul 2 (A * X ^ 3)
-  have h32 : PowerSeries.coeff k ((32 : PowerSeries ℤ) * X ^ 1) =
-      32 * PowerSeries.coeff k (X ^ 1) := by
-    simpa only [Int.cast_ofNat] using hsmul 32 (X ^ 1)
-  have h18 : PowerSeries.coeff k ((18 : PowerSeries ℤ) * X ^ 2) =
-      18 * PowerSeries.coeff k (X ^ 2) := by
-    simpa only [Int.cast_ofNat] using hsmul 18 (X ^ 2)
-  have h16 : PowerSeries.coeff k ((16 : PowerSeries ℤ) * X ^ 3) =
-      16 * PowerSeries.coeff k (X ^ 3) := by
-    simpa only [Int.cast_ofNat] using hsmul 16 (X ^ 3)
-  have h6 : PowerSeries.coeff k ((6 : PowerSeries ℤ) * X ^ 4) =
-      6 * PowerSeries.coeff k (X ^ 4) := by
-    simpa only [Int.cast_ofNat] using hsmul 6 (X ^ 4)
-  have h8 : PowerSeries.coeff k ((8 : PowerSeries ℤ) * X ^ 5) =
-      8 * PowerSeries.coeff k (X ^ 5) := by
-    simpa only [Int.cast_ofNat] using hsmul 8 (X ^ 5)
-  rw [h2, h3, h32, h18, h16, h6, h8]
-  simp only [PowerSeries.coeff_mul_X_pow', hcoeffA, hX]
-  match k with
-  | 0 => simp [seqA]
-  | 1 => simp [seqA]
-  | 2 => simp [seqA]
-  | 3 => simp [seqA]; decide
-  | 4 => simp [seqA]; decide
-  | 5 => simp [seqA]; decide
-  | k + 6 =>
-    have hrec := seqA_rec (k + 6) (by omega)
-    have hle1 : 1 ≤ k + 6 := by omega
-    have hle2 : 2 ≤ k + 6 := by omega
-    have hle3 : 3 ≤ k + 6 := by omega
-    have hle4 : 4 ≤ k + 6 := by omega
-    have hle5 : 5 ≤ k + 6 := by omega
-    have hne1 : k + 6 ≠ 1 := by omega
-    have hne2 : k + 6 ≠ 2 := by omega
-    have hne3 : k + 6 ≠ 3 := by omega
-    have hne4 : k + 6 ≠ 4 := by omega
-    have hne5 : k + 6 ≠ 5 := by omega
-    simp only [hle1, hle2, hle3, hle4, hle5, hne1, hne2, hne3, hne4, hne5, ↓reduceIte,
-      mul_zero, add_zero, sub_zero]
-    linarith
+  simp only [A, P, map_add, map_sub, ← map_ofNat (C : ℤ →+* PowerSeries ℤ), coeff_C_mul, coeff_mk,
+    coeff_mul_X_pow', coeff_X_pow_mul', coeff_X_pow, coeff_X, coeff_C]
+  by_cases hk : k < 6
+  · interval_cases k <;> norm_num [seqA] <;> decide
+  · have h := seqA_rec k (by omega)
+    simp (disch := omega) only [if_pos, if_neg, mul_zero, sub_zero, add_zero]
+    linear_combination h
 
 end OMA.A176542Proof
 

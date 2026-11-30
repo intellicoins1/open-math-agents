@@ -44,60 +44,43 @@ def F (n : ℕ) (s : R) : ℕ := ∑ y : Fin (n + 1) → R, if Walk y ∧ y 0 = 
 theorem F_zero (s : R) : F 0 s = if ok s then 1 else 0 := by
   unfold F
   rw [← (Equiv.funUnique (Fin 1) R).symm.sum_comp]
-  have h : ∀ r : R, (if Walk ((Equiv.funUnique (Fin 1) R).symm r) ∧
-      (Equiv.funUnique (Fin 1) R).symm r 0 = s then 1 else 0) = if r = s then (if ok s then 1 else 0) else 0 := by
-    intro r
-    simp only [Equiv.funUnique_symm_apply, Walk, IsEmpty.forall_iff, and_true]
-    by_cases hr : r = s
-    · subst hr; simp
-    · simp [hr]
-  rw [Finset.sum_congr rfl (fun r _ => h r), Finset.sum_ite_eq']
+  simp only [Equiv.funUnique_symm_apply, Walk, IsEmpty.forall_iff, and_true, uniqueElim_const, forall_const]
+  rw [show (∑ r : R, if ok r ∧ r = s then 1 else 0) =
+      ∑ r : R, if r = s then (if ok s then 1 else 0) else 0 from
+      Finset.sum_congr rfl fun r _ => by by_cases h : r = s <;> simp [h]]
   simp
 
 theorem F_succ (n : ℕ) (s : R) :
     F (n + 1) s = ∑ t : R, if ok s ∧ compat s t then F n t else 0 := by
-  have lhs : F (n + 1) s = ∑ y : Fin (n + 1) → R, if ok s ∧ compat s (y 0) ∧ Walk y then 1 else 0 := by
-    unfold F
-    rw [← (Fin.consEquiv (fun _ : Fin (n + 2) => R)).sum_comp, Fintype.sum_prod_type, Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro y _
-    have h : ∀ r : R, (if Walk ((Fin.consEquiv (fun _ : Fin (n + 2) => R)) (r, y)) ∧
-        (Fin.consEquiv (fun _ : Fin (n + 2) => R)) (r, y) 0 = s then 1 else 0) =
-        if r = s then (if ok s ∧ compat s (y 0) ∧ Walk y then 1 else 0) else 0 := by
-      intro r
-      rw [show (Fin.consEquiv (fun _ : Fin (n + 2) => R)) (r, y) = (Fin.cons r y : Fin (n + 2) → R)
-        from rfl]
-      simp only [walk_cons, Fin.cons_zero]
-      by_cases hr : r = s
-      · subst hr
-        rw [if_pos rfl]
-        exact if_congr ⟨fun h => h.1, fun h => ⟨h, rfl⟩⟩ rfl rfl
-      · rw [if_neg hr, if_neg (show ¬((ok r ∧ compat r (y 0) ∧ Walk y) ∧ r = s) from fun h => hr h.2)]
-    rw [Finset.sum_congr rfl (fun r _ => h r), Finset.sum_ite_eq', if_pos (Finset.mem_univ _)]
-  rw [lhs]
+  classical
   unfold F
-  have h2 : ∀ t : R, (if ok s ∧ compat s t then
-      ∑ y : Fin (n + 1) → R, (if Walk y ∧ y 0 = t then 1 else 0) else 0) =
-      ∑ y : Fin (n + 1) → R, if y 0 = t then (if ok s ∧ compat s (y 0) ∧ Walk y then 1 else 0) else 0 := by
-    intro t
-    split_ifs with ht
-    · apply Finset.sum_congr rfl
-      intro y _
-      by_cases hy : y 0 = t
-      · subst hy
-        rw [if_pos (rfl : y 0 = y 0)]
-        exact if_congr ⟨fun h => ⟨ht.1, ht.2, h.1⟩, fun h => ⟨h.2.2, rfl⟩⟩ rfl rfl
-      · rw [if_neg hy, if_neg (show ¬(Walk y ∧ y 0 = t) from fun h => hy h.2)]
-    · symm
-      apply Finset.sum_eq_zero
-      intro y _
-      by_cases hy : y 0 = t
-      · subst hy; rw [if_pos rfl, if_neg (fun h => ht ⟨h.1, h.2.1⟩)]
-      · rw [if_neg hy]
-  rw [Finset.sum_congr rfl (fun t _ => h2 t), Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro y _
-  rw [Finset.sum_ite_eq, if_pos (Finset.mem_univ _)]
+  rw [← (Fin.consEquiv (fun _ : Fin (n + 2) => R)).sum_comp,
+    Fintype.sum_prod_type, Finset.sum_comm]
+  trans ∑ y : Fin (n + 1) → R, if ok s ∧ compat s (y 0) ∧ Walk y then 1 else 0
+  · refine Finset.sum_congr rfl fun y _ => ?_
+    trans ∑ r : R, if r = s then (if ok r ∧ compat r (y 0) ∧ Walk y then 1 else 0) else 0
+    · refine Finset.sum_congr rfl fun r _ => ?_
+      change (if Walk (Fin.cons r y : Fin (n + 2) → R) ∧ (Fin.cons r y : Fin (n + 2) → R) 0 = s then 1 else 0) = _
+      simp only [walk_cons, Fin.cons_zero]
+      by_cases hr : r = s <;> simp only [hr, and_true, and_false, if_true, if_false]
+    · simp
+  · have h (t : R) : (if ok s ∧ compat s t then
+        ∑ y : Fin (n + 1) → R, if Walk y ∧ y 0 = t then 1 else 0 else 0) =
+        ∑ y : Fin (n + 1) → R, if y 0 = t then (if ok s ∧ compat s (y 0) ∧ Walk y then 1 else 0) else 0 := by
+      by_cases ht : ok s ∧ compat s t
+      · simp only [ht]
+        refine Finset.sum_congr rfl fun y _ => ?_
+        by_cases hy : y 0 = t <;> simp only [hy, ht, true_and, and_true, and_false, if_true, if_false]
+      · simp only [ht, if_false]
+        symm
+        refine Finset.sum_eq_zero fun y _ => ?_
+        by_cases hy : y 0 = t
+        · simp only [hy, if_true]
+          exact if_neg (fun h => ht ⟨h.1, h.2.1⟩)
+        · exact if_neg hy
+    simp_rw [h]
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun y _ => by simp
 
 /-- Walk counts by row type: 3^n, 2^n or 1 (each class is closed under succession). -/
 def f : ℕ → ℕ

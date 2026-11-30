@@ -1,28 +1,16 @@
 import OMAStatements.S_oeis_a395754
-import Mathlib
 
-namespace OddRadicalCandidates
+open OMA.S_oeis_a395754 UniqueFactorizationMonoid
 
-open Finset UniqueFactorizationMonoid OMA.S_oeis_a395754
-
-private theorem candidates_empty (m : ℕ) (hm : Odd m) : candidates m = ∅ := by
-  classical
-  apply not_nonempty_iff_eq_empty.mp
-  rintro ⟨k, hk⟩
-  obtain ⟨_, hpos, hk₁, hk₂⟩ := mem_filter.mp hk
-  have htwo : Irreducible (2 : ℕ) := (Nat.prime_iff.mp Nat.prime_two).irreducible
-  have hdvd : 2 ∣ m := by
-    by_cases he : 2 ∣ k
-    · exact ((dvd_radical_iff_of_irreducible htwo hpos.ne').mpr he).trans hk₁
-    · have he' : 2 ∣ k + 1 := by omega
-      exact ((dvd_radical_iff_of_irreducible htwo (Nat.succ_ne_zero k)).mpr he').trans hk₂
-  exact (Nat.not_even_iff_odd.mpr hm) (even_iff_two_dvd.mpr hdvd)
-
-end OddRadicalCandidates
-
-open OMA.S_oeis_a395754 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a395754.main := by
-  intro n _ h
-  unfold a
-  rw [OddRadicalCandidates.candidates_empty _ h]
-  rfl
+  intro n _ ho
+  apply Finset.card_eq_zero.mpr
+  apply Finset.eq_empty_iff_forall_notMem.mpr
+  intro k hk
+  obtain ⟨_, hpos, h₀, h₁⟩ := Finset.mem_filter.mp hk
+  have exclude (t : ℕ) (ht : t ≠ 0) (h : radical t ∣ squarefreeTerm n) : ¬ 2 ∣ t := by
+    intro hd
+    have := ((dvd_radical_iff_of_irreducible Nat.prime_two.prime.irreducible ht).2 hd).trans h
+    obtain ⟨j, hj⟩ := ho
+    omega
+  exact (exclude (k + 1) (by omega) h₁) (by have := exclude k hpos.ne' h₀; omega)

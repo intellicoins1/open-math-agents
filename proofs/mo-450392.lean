@@ -11,8 +11,6 @@ open Finset
 -- chords sum to exactly 2n^2 + 3n + 1. Upper bound: sqrt(n^2 + h) <= n + h / (2n) for
 -- h <= 2n, the last term is n + 1, and the total is 2n^2 + 3n + 3/2 < 2n^2 + 3n + 2.
 
-namespace MO450392
-
 open OMA.S_mo_450392
 
 lemma gauss (m : ℕ) : (∑ h ∈ range (m + 1), (h : ℝ)) = (m : ℝ) * (m + 1) / 2 := by
@@ -38,9 +36,7 @@ lemma upper_term (x y : ℝ) (hx : 0 < x) (hy0 : 0 ≤ y) :
   apply Real.sqrt_le_iff.mpr
   exact ⟨by positivity, by nlinarith [sq_nonneg (y / (2 * x)), hyw]⟩
 
-theorem main_proof : ∀ n : ℕ, 1 ≤ n →
-    ⌊∑ h ∈ range (2 * n + 2), Real.sqrt ((n : ℝ) ^ 2 + (h : ℝ))⌋₊
-      = hexagonal (n + 1) := by
+theorem OMA.solution : type_of% @OMA.S_mo_450392.main := by
   intro n hn
   have hx : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hhex : hexagonal (n + 1) = 2 * n ^ 2 + 3 * n + 1 := by
@@ -99,6 +95,3 @@ theorem main_proof : ∀ n : ℕ, 1 ≤ n →
   push_cast
   exact ⟨hlow, hup⟩
 
-end MO450392
-
-theorem OMA.solution : type_of% @OMA.S_mo_450392.main := MO450392.main_proof

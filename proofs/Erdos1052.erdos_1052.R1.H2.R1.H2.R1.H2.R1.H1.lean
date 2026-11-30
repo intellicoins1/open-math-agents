@@ -2,7 +2,7 @@ import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H2_R1
 
 -- Step H1 of the reduction Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H2.R1 (the 631 family): the
 -- 2-adic valuation is bounded, with A = 0.  Both families reduce to the joint 631 ∧ 1663 family
--- (shrink631, shrink1663), which is impossible for a ≥ 16 by a weight inequality (node_joint, masterU)
+-- (shrink631), which is impossible for a ≥ 16 by a weight inequality (node_joint, masterU)
 -- with a mod-3 bound for the leaves 2^k u - 1 (u composed of the primes z with z² ∣ n), the residue
 -- clause (some z ≡ 2 mod 3 lies in S), an explicit chain 8191 ← 16381 and the 2-adic count a ≥ 20.
 -- Helper theorems from the working file Erdos1052Core11.lean (rounds 7, 9 and 11).
@@ -616,216 +616,12 @@ theorem masterT {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧
 
 end Erdos1052C7
 
-namespace Erdos1052C7
-
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1 hiding H1 H2 main
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H2_R1 hiding H1 H2 main
-end Erdos1052C7
-
-namespace Erdos1052C7
-
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1 hiding H1 H2 main
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H2_R1 hiding H1 H2 main
-end Erdos1052C7
-
-namespace Erdos1052C7
-
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1 hiding H1 H2 main
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H2_R1 hiding H1 H2 main
-end Erdos1052C7
-
-namespace Erdos1052C7
-
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1 hiding H1 H2 main
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H2_R1 hiding H1 H2 main
-end Erdos1052C7
-
 namespace Erdos1052C7b
 
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1 hiding H1 H2 main
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H2_R1 hiding H1 H2 main
 open Erdos1052C7
 -- A prime p with 1663 ∣ p + 1 is at least 6651 (3325 is composite).
-theorem T1663 {p : ℕ} (hp : p.Prime) (hd : 1663 ∣ p + 1) : 6651 ≤ p := by
-  by_contra hlt
-  have hp2 : p ≠ 2 := by
-    rintro rfl
-    norm_num at hd
-  have h2 : 2 ∣ p + 1 := by
-    rcases hp.eq_two_or_odd with h | h
-    · exact absurd h hp2
-    · omega
-  obtain ⟨j, hj⟩ : 2 * 1663 ∣ p + 1 :=
-    Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h2 hd
-  have hjlt : j < 2 := by omega
-  have hj0 : 0 < j := by omega
-  obtain rfl : p = 2 * 1663 * j - 1 := by omega
-  clear hd h2 hlt hp2 hj
-  interval_cases j <;> first | omega | (norm_num at hp)
-
--- The 1663 family without 631: impossible for m at least 16.
-theorem node1663 {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
-    (hN : ∀ z ∈ N, z.Prime ∧ 128 ≤ z ∧ N.card + 3 ≤ z)
-    (hK : ∀ c : ℕ, c.Prime → c ∣ K → c ∈ N)
-    (hKr : (K' : ℚ) / K ≤ 1 + 1 / (2097 * 2100))
-    (hNb : ∀ z ∈ N, 2100 ≤ z) (hY : ∏ z ∈ N, (1 + 4 / (z : ℚ)) ≤ 2101 / 2097)
-    (E : (2 ^ m + 1) * K' * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * K * ∏ p ∈ P, p) (hm : 16 ≤ m)
-    (T3 : ∀ p ∈ P, 3 ∣ p + 1 → p = 5) (T5 : ∀ p ∈ P, 5 ∣ p + 1 → p = 79)
-    (hs : ∀ q ∈ P, q < 342 → q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 13 ∨ q = 79) (h13 : 13 ∈ P) (h1663 : 1663 ∈ P) (h631 : 631 ∉ P) :
-    False := by
-  obtain ⟨S1, S5, S2, S3, S4a, S4b, S6, S7⟩ := facts hP hK E
-  have h31 : 31 ∉ P := fun h => by
-    have := hs 31 h (by norm_num)
-    omega
-  have h127 : 127 ∉ P := fun h => by
-    have := hs 127 h (by norm_num)
-    omega
-  have T7 : ∀ p ∈ P, 7 ∣ p + 1 → p = 13 := fun p hp hd =>
-    S2 7 (by norm_num) (by norm_num) (big_notMem hNb (by norm_num)) p hp 13 h13 hd (by norm_num)
-  have T13 : ∀ p ∈ P, 13 ∣ p + 1 → p = 1663 := fun p hp hd =>
-    S2 13 (by norm_num) (by norm_num) (big_notMem hNb (by norm_num)) p hp 1663 h1663 hd (by norm_num)
-  obtain ⟨β, hβ⟩ : ∃ β : ℕ → ℚ, ∀ p : ℕ, β p =
-      if p = 3 then 4 / 3 * (6 / 5 * (80 / 79 * (10112 / 10110))) else
-      if p = 5 then 6 / 5 * (80 / 79 * (10112 / 10110)) else
-      if p = 79 then 80 / 79 * (10112 / 10110) else
-      if p = 7 then 8 / 7 * (14 / 13 * (1664 / 1663 * (6652 / 6650))) else
-      if p = 13 then 14 / 13 * (1664 / 1663 * (6652 / 6650)) else
-      if p = 1663 then 1664 / 1663 * (6652 / 6650) else
-      if p = 31 then 1 else
-      if p = 127 then 1 else
-      ((p : ℚ) + 1) / ((p : ℚ) - 1) := ⟨_, fun _ => rfl⟩
-  have b3 : β 3 = 4 / 3 * (6 / 5 * (80 / 79 * (10112 / 10110))) := by rw [hβ]; norm_num
-  have b5 : β 5 = 6 / 5 * (80 / 79 * (10112 / 10110)) := by rw [hβ]; norm_num
-  have b79 : β 79 = 80 / 79 * (10112 / 10110) := by rw [hβ]; norm_num
-  have b7 : β 7 = 8 / 7 * (14 / 13 * (1664 / 1663 * (6652 / 6650))) := by rw [hβ]; norm_num
-  have b13 : β 13 = 14 / 13 * (1664 / 1663 * (6652 / 6650)) := by rw [hβ]; norm_num
-  have b1663 : β 1663 = 1664 / 1663 * (6652 / 6650) := by rw [hβ]; norm_num
-  have b31 : β 31 = 1 := by rw [hβ]; norm_num
-  have b127 : β 127 = 1 := by rw [hβ]; norm_num
-  have bd : ∀ c : ℕ, c ≠ 3 → c ≠ 5 → c ≠ 79 → c ≠ 7 → c ≠ 13 → c ≠ 1663 → c ≠ 31 → c ≠ 127 → 
-      β c = ((c : ℚ) + 1) / ((c : ℚ) - 1) :=
-    fun c e3 e5 e79 e7 e13 e1663 e31 e127 => by
-      rw [hβ, if_neg e3, if_neg e5, if_neg e79, if_neg e7, if_neg e13, if_neg e1663, if_neg e31, if_neg e127]
-  have hB : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ β p ∧ β p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) := by
-    intro p hp
-    by_cases e3 : p = 3
-    · subst e3; rw [b3]; norm_num
-    by_cases e5 : p = 5
-    · subst e5; rw [b5]; norm_num
-    by_cases e79 : p = 79
-    · subst e79; rw [b79]; norm_num
-    by_cases e7 : p = 7
-    · subst e7; rw [b7]; norm_num
-    by_cases e13 : p = 13
-    · subst e13; rw [b13]; norm_num
-    by_cases e1663 : p = 1663
-    · subst e1663; rw [b1663]; norm_num
-    by_cases e31 : p = 31
-    · subst e31; exact absurd hp h31
-    by_cases e127 : p = 127
-    · subst e127; exact absurd hp h127
-    rw [bd p e3 e5 e79 e7 e13 e1663 e31 e127]; exact ⟨one_add_le_B (hP p hp).1.two_le, le_refl _⟩
-  refine masterT hP hN hK hKr hNb hY E hm β hB ?_ ?_ ?_
-  · intro p hp c hc hd hmin hne
-    by_cases e3 : c = 3
-    · subst e3
-      obtain rfl : p = 5 := T3 p hp hd
-      rw [b3, b5]; norm_num
-    by_cases e5 : c = 5
-    · subst e5
-      obtain rfl : p = 79 := T5 p hp hd
-      rw [b5, b79]; norm_num
-    by_cases e79 : c = 79
-    · subst e79
-      have hge : 10111 ≤ p := R79c (hP p hp).1 hd
-        (S4b 79 (by norm_num) (by norm_num) (big_notMem hNb (by norm_num)) p hp)
-        (fun c' h1 h2 hne h3 => if hcN : c' ∈ N then by have := hNb c' hcN; omega else by
-          have hle := hmin c' h1 h2 hcN h3
-          by_contra hcon
-          have := hs c' (S1 c' h1 h2 hcN p hp h3) (by omega)
-          omega)
-        (fun h => by
-          have := hs 157 (h ▸ hp) (by norm_num)
-          omega)
-        (fun h => h631 (h ▸ hp))
-      rw [b79]
-      exact step_ge (t := 10111) (by norm_num) hge (hB p hp).2 (by norm_num)
-    by_cases e7 : c = 7
-    · subst e7
-      obtain rfl : p = 13 := T7 p hp hd
-      rw [b7, b13]; norm_num
-    by_cases e13 : c = 13
-    · subst e13
-      obtain rfl : p = 1663 := T13 p hp hd
-      rw [b13, b1663]; norm_num
-    by_cases e1663 : c = 1663
-    · subst e1663
-      have hge : 6651 ≤ p := T1663 (hP p hp).1 hd
-      rw [b1663]
-      exact step_ge (t := 6651) (by norm_num) hge (hB p hp).2 (by norm_num)
-    by_cases e31 : c = 31
-    · subst e31
-      exact absurd hc h31
-    by_cases e127 : c = 127
-    · subst e127
-      exact absurd hc h127
-    exact absurd (bd c e3 e5 e79 e7 e13 e1663 e31 e127) hne
-  · rw [b3, b7, b31, b127]; norm_num
-  · rw [b3, b7, b31, b127]; norm_num
-
--- The 1663 family (step H2 of the reduction R1.H2.R1.H2.R1.H2.R1, without its unused hypotheses):
--- a = 0 or 631 divides n.
-theorem shrink1663 {n : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect n)
-    (hS : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n)
-    (hadm1 : ∀ z ∈ S, 128 ≤ z ∧ S.card + 3 ≤ z)
-    (hadm2 : ∏ z ∈ S, (((z : ℚ) + 1) / ((z : ℚ) - 2 - (S.card : ℚ))) ≤ 2101 / 2097)
-    (h5 : 5 ∣ n) (h16 : 16 ∣ padicValNat 2 n) (h79 : 79 ∣ n) (h13 : 13 ∣ n)
-    (hsmall : ∀ q : ℕ, q.Prime → q ∣ n → q < 342 →
-      q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 13 ∨ q = 79)
-    (h1663 : 1663 ∣ n) : padicValNat 2 n = 0 ∨ 631 ∣ n := by
-  by_cases h631 : 631 ∣ n
-  · exact Or.inr h631
-  left
-  by_contra h0
-  have hm : 16 ≤ padicValNat 2 n := by
-    obtain ⟨k, hk⟩ := h16
-    omega
-  have h2 : 2 ∣ n := dvd_of_one_le_padicValNat (by omega)
-  have hNS : ∀ z ∈ S, z.Prime ∧ 128 ≤ z ∧ S.card + 3 ≤ z := fun z hz =>
-    ⟨((hS z).mp hz).1, hadm1 z hz⟩
-  have hNb := adm_ge_2100 hNS hadm2
-  have hY := adm_hY hNS hadm2
-  obtain ⟨K, K', P, hP, hK, -, hKr0, E, hmem⟩ := setup7 h hS h2
-  have hKr : (K' : ℚ) / K ≤ 1 + 1 / (2097 * 2100) := hKr0.trans (kk_bound subset_rfl hNb hY)
-  obtain ⟨S1, S5, S2, S3, S4a, S4b, S6, S7⟩ := facts hP hK E
-  have mem : ∀ q, q.Prime → q ∣ n → q < 2100 → q ≠ 2 → q ∈ P := fun q hq hqn hlt hq2 =>
-    (hmem q).mpr ⟨hq, hq2, hqn, big_notMem hNb hlt⟩
-  have m5 := mem 5 (by norm_num) h5 (by norm_num) (by norm_num)
-  have m79 := mem 79 (by norm_num) h79 (by norm_num) (by norm_num)
-  have m13 := mem 13 (by norm_num) h13 (by norm_num) (by norm_num)
-  have m1663 := mem 1663 (by norm_num) h1663 (by norm_num) (by norm_num)
-  have n631 : 631 ∉ P := fun hx => h631 ((hmem 631).mp hx).2.2.1
-  have T3 : ∀ p ∈ P, 3 ∣ p + 1 → p = 5 := fun p hp hd =>
-    S2 3 (by norm_num) (by norm_num) (big_notMem hNb (by norm_num)) p hp 5 m5 hd (by norm_num)
-  have T5 : ∀ p ∈ P, 5 ∣ p + 1 → p = 79 := fun p hp hd =>
-    S2 5 (by norm_num) (by norm_num) (big_notMem hNb (by norm_num)) p hp 79 m79 hd (by norm_num)
-  have hs : ∀ q ∈ P, q < 342 → q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 13 ∨ q = 79 := fun q hq hlt => by
-    obtain ⟨hqp, hq2, hqn, _⟩ := (hmem q).mp hq
-    rcases hsmall q hqp hqn hlt with e | e | e | e | e | e
-    · exact absurd e hq2
-    all_goals (subst e; norm_num)
-  exact node1663 hP hNS hK hKr hNb hY E hm T3 T5 hs m13 m1663 n631
-
--- So step H1 (the 631 family) implies step H2 (the 1663 family) of R1.H2.R1.H2.R1.H2.R1.
-theorem H1_imp_H2 : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H2_R1.H1 →
-    OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H2_R1.H2 := by
-  rintro ⟨A, hA⟩
-  refine ⟨A, fun n h hsq S hS hadm1 hadm2 h4 h3 h5 h7 h19 hres h16 h64 h79 h13 hsmall h1663 => ?_⟩
-  rcases shrink1663 h hS hadm1 hadm2 h5 h16 h79 h13 hsmall h1663 with h0 | h631
-  · rw [h0]
-    exact Nat.zero_le A
-  · exact hA n h hsq S hS hadm1 hadm2 h4 h3 h5 h7 h19 hres h16 h64 h79 h13 hsmall h631
-
 end Erdos1052C7b
 
 namespace Erdos1052C9
@@ -1193,35 +989,6 @@ theorem shrink631 {n : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     · exact absurd e hq2
     all_goals (subst e; norm_num)
   exact node631 hP hNS hK hKr hKK1 hNb hY E hm T3 T5 hs m3 m5 m7 m13 m79 m631 n1663
-
-end Erdos1052C9
-
-namespace Erdos1052C9
-
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1 hiding H1 H2 main
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H2_R1 hiding H1 H2 main
-open Erdos1052C7
-end Erdos1052C9
-
-namespace Erdos1052C9
-
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1 hiding H1 H2 main
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H2_R1 hiding H1 H2 main
-open Erdos1052C7
-end Erdos1052C9
-
-namespace Erdos1052C9
-
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1 hiding H1 H2 main
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H2_R1 hiding H1 H2 main
-open Erdos1052C7
-end Erdos1052C9
-
-namespace Erdos1052C9
-
-end Erdos1052C9
-
-namespace Erdos1052C9
 
 end Erdos1052C9
 
@@ -2207,9 +1974,6 @@ theorem solution_H1 : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H2_R1.H1 := by
     rw [joint_zero h hS hadm1 hadm2 hz h3 h5 h7 h16 h79 h13 hsmall h631 h1663]
 
 -- Step H2 (1663 family) of R1.H2.R1.H2.R1.H2.R1, from H1 by round 7's H1_imp_H2.
-theorem solution_H2 : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H2_R1.H2 :=
-  Erdos1052C7b.H1_imp_H2 solution_H1
-
 end Erdos1052C11
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H2_R1.H1 :=

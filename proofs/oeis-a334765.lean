@@ -129,135 +129,102 @@ section
 
 private lemma c0 : checked 0 0 := ⟨rfl, rfl⟩
 
-set_option maxHeartbeats 2000000 in
 private lemma c1024 : checked 1024 8 :=
   extend 0 10 0 8 c0 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c2048 : checked 2048 19 :=
   extend 1024 10 8 11 c1024 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c3072 : checked 3072 20 :=
   extend 2048 10 19 1 c2048 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c4096 : checked 4096 26 :=
   extend 3072 10 20 6 c3072 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c5120 : checked 5120 37 :=
   extend 4096 10 26 11 c4096 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c6144 : checked 6144 38 :=
   extend 5120 10 37 1 c5120 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c7168 : checked 7168 39 :=
   extend 6144 10 38 1 c6144 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c8192 : checked 8192 39 :=
   extend 7168 10 39 0 c7168 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c9216 : checked 9216 39 :=
   extend 8192 10 39 0 c8192 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c10240 : checked 10240 46 :=
   extend 9216 10 39 7 c9216 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c11264 : checked 11264 57 :=
   extend 10240 10 46 11 c10240 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c12288 : checked 12288 58 :=
   extend 11264 10 57 1 c11264 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c13312 : checked 13312 64 :=
   extend 12288 10 58 6 c12288 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c14336 : checked 14336 65 :=
   extend 13312 10 64 1 c13312 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c15360 : checked 15360 65 :=
   extend 14336 10 65 0 c14336 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c16384 : checked 16384 65 :=
   extend 15360 10 65 0 c15360 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c17408 : checked 17408 95 :=
   extend 16384 10 65 30 c16384 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c18432 : checked 18432 97 :=
   extend 17408 10 95 2 c17408 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c19456 : checked 19456 100 :=
   extend 18432 10 97 3 c18432 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c20480 : checked 20480 100 :=
   extend 19456 10 100 0 c19456 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c21504 : checked 21504 100 :=
   extend 20480 10 100 0 c20480 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c22528 : checked 22528 101 :=
   extend 21504 10 100 1 c21504 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c23552 : checked 23552 101 :=
   extend 22528 10 101 0 c22528 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c24576 : checked 24576 101 :=
   extend 23552 10 101 0 c23552 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c25600 : checked 25600 102 :=
   extend 24576 10 101 1 c24576 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c26624 : checked 26624 102 :=
   extend 25600 10 102 0 c25600 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c27648 : checked 27648 102 :=
   extend 26624 10 102 0 c26624 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c28672 : checked 28672 102 :=
   extend 27648 10 102 0 c27648 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c29696 : checked 29696 105 :=
   extend 28672 10 102 3 c28672 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c30720 : checked 30720 111 :=
   extend 29696 10 105 6 c29696 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c31744 : checked 31744 114 :=
   extend 30720 10 111 3 c30720 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c32768 : checked 32768 115 :=
   extend 31744 10 114 1 c31744 (by decide +kernel)
 
-set_option maxHeartbeats 2000000 in
 private lemma c32770 : checked 32770 115 :=
   extend 32768 1 115 0 c32768 (by decide +kernel)
 

@@ -22,13 +22,13 @@ open OMA.S_oeis_a005479 OMA.Step_oeis_a005479_R1_H1 in
 theorem OMA.solution : OMA.R_oeis_a005479_R1.H1 := by
   refine ⟨?_, ?_⟩
   · intro p hp
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hp
+    simp at hp
     rcases hp with rfl | rfl | rfl
     · exact ⟨⟨4, lucas_four⟩, by norm_num, by norm_num⟩
     · exact ⟨⟨8, lucas_eight⟩, by norm_num, by norm_num⟩
     · exact ⟨⟨16, lucas_sixteen⟩, prime_2207, by norm_num⟩
   · intro p hp
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hp
+    simp at hp
     rcases hp with rfl | rfl | rfl
     · exact ⟨4, by norm_num, by norm_num, lucas_four, by norm_num⟩
     · exact ⟨8, by norm_num, by norm_num, lucas_eight, by norm_num⟩

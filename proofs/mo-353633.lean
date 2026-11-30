@@ -1,6 +1,7 @@
 import OMAStatements.S_mo_353633
 import Mathlib
 
+-- Shorter proof: @midnitefox.
 open Matrix Finset
 
 open OMA.S_mo_353633
@@ -46,7 +47,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_353633.main := by
     rw [Matrix.rank_of_det_ne_zero hDet]
     simp
   have hLow := Matrix.rank_submatrix_le (Matrix.vandermonde x) (pick ∘ e) (Fin.castLE hd)
-  rw [hSub] at hLow
-  have he := le_antisymm hUpper (hFull.trans hLow)
-  change S.card = k
-  rw [←hCard,←he,hRank]
+  grind

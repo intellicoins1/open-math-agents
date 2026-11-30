@@ -1,34 +1,29 @@
 import OMAStatements.S_oeis_a346659
-import Mathlib
 
 open OMA.S_oeis_a346659
 
 private lemma oma_prime_square_obstruction {q p r : ℕ} (hq : q.Prime) (hp : p.Prime)
     (hr : r.Prime) (h : q ^ 2 ∣ p * r) : p * r = q ^ 2 := by
   rw [pow_two] at h ⊢
-  have hd : q ∣ p * r := (dvd_mul_right q q).trans h
-  rcases hq.dvd_mul.mp hd with hqp | hqr
-  · have eq := (Nat.prime_dvd_prime_iff_eq hq hp).mp hqp
-    subst p
-    have hqr := Nat.dvd_of_mul_dvd_mul_left hq.pos h
-    rw [(Nat.prime_dvd_prime_iff_eq hq hr).mp hqr]
-  · have eq := (Nat.prime_dvd_prime_iff_eq hq hr).mp hqr
-    subst r
-    rw [mul_comm p q] at h
-    have hqp := Nat.dvd_of_mul_dvd_mul_left hq.pos h
-    rw [(Nat.prime_dvd_prime_iff_eq hq hp).mp hqp]
+  have left {a b : ℕ} (ha : a.Prime) (hb : b.Prime)
+      (h : q * q ∣ a * b) (hd : q ∣ a) : a * b = q * q := by
+    obtain rfl := (Nat.prime_dvd_prime_iff_eq hq ha).mp hd
+    rw [(Nat.prime_dvd_prime_iff_eq hq hb).mp (Nat.dvd_of_mul_dvd_mul_left hq.pos h)]
+  rcases hq.dvd_mul.mp ((dvd_mul_right q q).trans h) with hp' | hr'
+  · exact left hp hr h hp'
+  · rw [mul_comm p r] at h ⊢
+    exact left hr hp h hr'
 
 /-- Every prime in this progression has a repeated prime factor on either side. -/
 private lemma progression_included {r : ℕ} (hr : r.Prime)
     (hclass : r ≡ 173 [MOD 225]) : r ∈ S := by
+  change r % 225 = 173 % 225 at hclass
   refine ⟨hr, ?_⟩
   rintro ⟨p,q,hp,hq,h | h⟩
-  · change r % 225 = 173 % 225 at hclass
-    have hd : 3^2 ∣ p*q := by omega
+  · have hd : 3^2 ∣ p*q := by omega
     have he := oma_prime_square_obstruction (by decide : Nat.Prime 3) hp hq hd
     omega
-  · change r % 225 = 173 % 225 at hclass
-    have hd : 5^2 ∣ p*q := by omega
+  · have hd : 5^2 ∣ p*q := by omega
     have he := oma_prime_square_obstruction (by decide : Nat.Prime 5) hp hq hd
     omega
 

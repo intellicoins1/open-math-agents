@@ -93,7 +93,7 @@ theorem T_rec (m : ℕ) :
 
 theorem recurrence (n : ℕ) (hn : 8 < n) :
     (a n : ℤ) = 4 * a (n - 1) - 6 * a (n - 2) + 4 * a (n - 3) - a (n - 4) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 9 := ⟨n - 9, by omega⟩
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 9 ≤ n)
   rw [show m + 9 - 1 = m + 7 + 1 by omega, show m + 9 - 2 = m + 6 + 1 by omega,
     show m + 9 - 3 = m + 5 + 1 by omega, show m + 9 - 4 = m + 4 + 1 by omega,
     show m + 9 = m + 8 + 1 by omega]
@@ -128,12 +128,7 @@ theorem gf_eq : gf = X ^ 2 * (2 - 2 * X + X ^ 2) * (2 - 4 * X + 4 * X ^ 2 - 2 * 
     · have hr := recurrence n (by omega)
       have hq : (a n : ℚ) = 4 * a (n - 1) - 6 * a (n - 2) + 4 * a (n - 3) - a (n - 4) := by
         exact_mod_cast hr
-      simp only [show 1 ≤ n by omega, show 2 ≤ n by omega, show 3 ≤ n by omega,
-        show 4 ≤ n by omega, show 5 ≤ n by omega, show 6 ≤ n by omega, show 7 ≤ n by omega,
-        show 8 ≤ n by omega, if_true, show n ≠ 0 by omega, show n - 1 ≠ 0 by omega,
-        show n - 2 ≠ 0 by omega, show n - 3 ≠ 0 by omega, show n - 4 ≠ 0 by omega,
-        show n - 5 ≠ 0 by omega, show n - 6 ≠ 0 by omega, show n - 7 ≠ 0 by omega,
-        show n - 8 ≠ 0 by omega, if_false, show n ≠ 8 by omega, coeff_C]
+      simp (disch := omega) only [if_true, if_false, coeff_C, if_pos, if_neg]
       linarith
   calc gf = gf * (D * D⁻¹) := by rw [PowerSeries.mul_inv_cancel _ hden, mul_one]
     _ = (gf * D) * D⁻¹ := (mul_assoc gf _ _).symm

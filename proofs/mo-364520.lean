@@ -1,73 +1,35 @@
 import OMAStatements.S_mo_364520
 import Mathlib
 
--- Retains @caa1982’s uniform-matroid counterexample from PR #27465.
--- Counts its three-element circuits using the standard finite-subset formula.
+open OMA.S_mo_364520 Set
 
-open OMA.S_mo_364520
-
-/-- The uniform matroid `U_{2,4}` on `Fin 4`. -/
-noncomputable def mo364520_U : Matroid (Fin 4) :=
-  (IndepMatroid.ofFinite (E := Set.univ) Set.finite_univ (fun I => I.ncard ≤ 2)
-    (by simp)
-    (fun I J hJ hIJ => le_trans (Set.ncard_le_ncard hIJ) hJ)
+noncomputable def U : Matroid (Fin 4) :=
+  (IndepMatroid.ofFinite finite_univ (fun I => I.ncard ≤ 2) (by simp)
+    (fun I J hJ hIJ => (ncard_le_ncard hIJ).trans hJ)
     (fun I J hI hJ hlt => by
-      have hne : ¬ J ⊆ I := fun h => absurd (Set.ncard_le_ncard h) (not_le.mpr hlt)
-      obtain ⟨e, heJ, heI⟩ := Set.not_subset.mp hne
-      refine ⟨e, heJ, heI, ?_⟩
-      have := Set.ncard_insert_le e I
-      omega)
-    (fun I _ => Set.subset_univ I)).matroid
-
-lemma mo364520_indep (I : Set (Fin 4)) : mo364520_U.Indep I ↔ I.ncard ≤ 2 := by
-  simp [mo364520_U]
-
-lemma mo364520_E : mo364520_U.E = Set.univ := rfl
-
-lemma mo364520_circuit (C : Set (Fin 4)) : mo364520_U.IsCircuit C ↔ C.ncard = 3 := by
-  rw [Matroid.isCircuit_iff_forall_ssubset]
-  constructor
-  · rintro ⟨hd, hs⟩
-    have h1 : ¬ C.ncard ≤ 2 := by
-      intro h; exact hd.not_indep ((mo364520_indep C).mpr h)
-    by_contra h3
-    have h4 : 4 ≤ C.ncard := by omega
-    obtain ⟨e, he⟩ : C.Nonempty := Set.nonempty_of_ncard_ne_zero (by omega)
-    have hlt : C \ {e} ⊂ C := Set.sdiff_singleton_ssubset.mpr he
-    have hi := (mo364520_indep _).mp (hs hlt)
-    have := Set.ncard_sdiff_singleton_of_mem he
-    omega
-  · intro h
-    refine ⟨⟨fun hi => by rw [mo364520_indep] at hi; omega, Set.subset_univ C⟩, ?_⟩
-    intro I hI
-    rw [mo364520_indep]
-    have := Set.ncard_lt_ncard hI
-    omega
-
-lemma mo364520_base : mo364520_U.IsBase {0, 1} := by
-  rw [Matroid.isBase_iff_maximal_indep]
-  refine ⟨(mo364520_indep _).mpr (by rw [Set.ncard_pair (by decide)]), ?_⟩
-  intro J hJ hsub
-  rw [mo364520_indep] at hJ
-  have h2 : ({0, 1} : Set (Fin 4)).ncard = 2 := Set.ncard_pair (by decide)
-  have := Set.eq_of_subset_of_ncard_le hsub (by omega)
-  rw [this]
-
-lemma mo364520_count : {C : Set (Fin 4) | C.ncard = 3}.ncard = 4 := by
-  simpa using Set.ncard_powerset_ncard (Set.finite_univ : (Set.univ : Set (Fin 4)).Finite) 3
+      obtain ⟨e, heJ, heI⟩ := not_subset.1 fun h => (ncard_le_ncard h).not_gt hlt
+      exact ⟨e, heJ, heI, by have := ncard_insert_le e I; omega⟩)
+    (fun I _ => subset_univ I)).matroid
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_364520.main) := by
-  intro hmain
-  have hcirc : {C | mo364520_U.IsCircuit C ∧ C.ncard = 3} = {C : Set (Fin 4) | C.ncard = 3} := by
-    ext C
-    simp only [Set.mem_setOf_eq, mo364520_circuit]
-    tauto
-  have := hmain (Fin 4) mo364520_U 2 3 (Set.toFinite _)
-    ⟨{0, 1}, mo364520_base, Set.ncard_pair (by decide)⟩ (by decide)
-    ⟨{0, 1, 2}, (mo364520_circuit _).mpr (by
-        rw [Set.ncard_eq_toFinset_card']; decide), by
-        rw [Set.ncard_eq_toFinset_card']; decide⟩
-    (fun C hC => by rw [(mo364520_circuit C).mp hC])
-  rw [hcirc, mo364520_count, mo364520_E, Set.ncard_univ, Nat.card_eq_fintype_card,
-    Fintype.card_fin] at this
-  omega
+  intro h
+  have hi (I : Set (Fin 4)) : U.Indep I ↔ I.ncard ≤ 2 := by simp [U]
+  have hc (C : Set (Fin 4)) : U.IsCircuit C ↔ C.ncard = 3 := by
+    simp only [Matroid.isCircuit_iff_forall_ssubset, Matroid.Dep, hi]
+    refine ⟨fun ⟨⟨h1, _⟩, h2⟩ => ?_, fun h3 => ⟨⟨by omega, subset_univ C⟩, fun I hI => ?_⟩⟩
+    · by_contra
+      obtain ⟨t, ht, htc⟩ := exists_subset_card_eq (show 3 ≤ C.ncard by omega)
+      have := h2 (ht.ssubset_of_ne (by rintro rfl; omega))
+      omega
+    · have := ncard_lt_ncard hI
+      omega
+  obtain ⟨B, hB⟩ := U.exists_isBase
+  have hb := (hi B).1 hB.indep
+  have hm := h _ U B.ncard 3 (toFinite _) ⟨B, hB, rfl⟩ (by decide)
+    ⟨{0, 1, 2}, (hc _).2 (by rw [ncard_eq_toFinset_card']; decide), by rw [ncard_eq_toFinset_card']; decide⟩
+    (fun C hC => ((hc C).1 hC).ge)
+  simp only [hc, and_self] at hm
+  have hn : {C : Set (Fin 4) | C.ncard = 3}.ncard = 4 := by simpa using ncard_powerset_ncard (finite_univ (α := Fin 4)) 3
+  rw [hn, show U.E = univ from rfl, ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fin] at hm
+  generalize B.ncard = r at hb hm
+  interval_cases r <;> omega

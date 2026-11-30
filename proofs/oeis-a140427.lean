@@ -5,15 +5,11 @@ namespace OMA.S_oeis_a140427
 
 open Finset
 
-private theorem digit_period (i : ℕ) : digit 23 (8+i) = digit 23 i := by
-  unfold digit
-  rw [show (8+i)%8=i%8 by omega]
-
 private theorem next_period (n : ℕ) :
     (∑ i ∈ range (n+8), digit 23 i) = 4 + ∑ i ∈ range n, digit 23 i := by
   have h : (∑ i ∈ range 8, digit 23 i) = 4 := by decide +kernel
   rw [Nat.add_comm n 8, sum_range_add, h]
-  simp_rw [digit_period]
+  simp [digit, Nat.add_mod]
 
 end OMA.S_oeis_a140427
 

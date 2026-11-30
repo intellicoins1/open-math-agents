@@ -118,8 +118,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a211440.main := by
     by_cases h : ((i : ℤ) + 1) % 3 = 0
     · have h' : (-((i : ℤ) + 1)) % 3 = 0 := by omega
       have hd : (-((i : ℤ) + 1)) / 3 = -(((i : ℤ) + 1) / 3) := by omega
-      rw [if_pos h, if_pos h, if_pos h', if_pos (show (0 : ℤ) ≤ (i : ℤ) + 1 by omega),
-        if_neg (show ¬ ((0 : ℤ) ≤ -((i : ℤ) + 1)) by omega), hd]
+      simp (disch := omega) only [if_pos h, if_pos h', if_pos, if_neg, hd]
       ring
     · have h' : ¬ ((-((i : ℤ) + 1)) % 3 = 0) := by omega
       rw [if_neg h, if_neg h, if_neg h', add_zero]
@@ -150,30 +149,18 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a211440.main := by
     obtain ⟨j, hj | hj | hj⟩ : ∃ j, n = 3 * j + 7 ∨ n = 3 * j + 8 ∨ n = 3 * j + 9 :=
       ⟨(n - 7) / 3, by omega⟩
     · subst hj
-      rw [show 3 * j + 7 - 1 = 3 * j + 6 by omega, show 3 * j + 7 - 3 = 3 * j + 4 by omega,
-        show 3 * j + 7 - 4 = 3 * j + 3 by omega, show 3 * j + 7 - 6 = 3 * j + 1 by omega,
-        show 3 * j + 7 - 7 = 3 * j by omega, hB, hB, hB, hB, hB, hB,
-        show (3 * j + 7) / 3 = j + 2 by omega, show (3 * j + 6) / 3 = j + 2 by omega,
-        show (3 * j + 4) / 3 = j + 1 by omega, show (3 * j + 3) / 3 = j + 1 by omega,
-        show (3 * j + 1) / 3 = j by omega, show 3 * j / 3 = j by omega]
+      simp only [Nat.reduceSubDiff]
+      rw [hB, hB, hB, hB, hB, hB, show (3 * j + 7) / 3 = j + 2 by omega, show (3 * j + 6) / 3 = j + 2 by omega, show (3 * j + 4) / 3 = j + 1 by omega, show (3 * j + 3) / 3 = j + 1 by omega, show (3 * j + 1) / 3 = j by omega, show 3 * j / 3 = j by omega]
       push_cast
       ring
     · subst hj
-      rw [show 3 * j + 8 - 1 = 3 * j + 7 by omega, show 3 * j + 8 - 3 = 3 * j + 5 by omega,
-        show 3 * j + 8 - 4 = 3 * j + 4 by omega, show 3 * j + 8 - 6 = 3 * j + 2 by omega,
-        show 3 * j + 8 - 7 = 3 * j + 1 by omega, hB, hB, hB, hB, hB, hB,
-        show (3 * j + 8) / 3 = j + 2 by omega, show (3 * j + 7) / 3 = j + 2 by omega,
-        show (3 * j + 5) / 3 = j + 1 by omega, show (3 * j + 4) / 3 = j + 1 by omega,
-        show (3 * j + 2) / 3 = j by omega, show (3 * j + 1) / 3 = j by omega]
+      simp only [Nat.reduceSubDiff]
+      rw [hB, hB, hB, hB, hB, hB, show (3 * j + 8) / 3 = j + 2 by omega, show (3 * j + 7) / 3 = j + 2 by omega, show (3 * j + 5) / 3 = j + 1 by omega, show (3 * j + 4) / 3 = j + 1 by omega, show (3 * j + 2) / 3 = j by omega, show (3 * j + 1) / 3 = j by omega]
       push_cast
       ring
     · subst hj
-      rw [show 3 * j + 9 - 1 = 3 * j + 8 by omega, show 3 * j + 9 - 3 = 3 * j + 6 by omega,
-        show 3 * j + 9 - 4 = 3 * j + 5 by omega, show 3 * j + 9 - 6 = 3 * j + 3 by omega,
-        show 3 * j + 9 - 7 = 3 * j + 2 by omega, hB, hB, hB, hB, hB, hB,
-        show (3 * j + 9) / 3 = j + 3 by omega, show (3 * j + 8) / 3 = j + 2 by omega,
-        show (3 * j + 6) / 3 = j + 2 by omega, show (3 * j + 5) / 3 = j + 1 by omega,
-        show (3 * j + 3) / 3 = j + 1 by omega, show (3 * j + 2) / 3 = j by omega]
+      simp only [Nat.reduceSubDiff]
+      rw [hB, hB, hB, hB, hB, hB, show (3 * j + 9) / 3 = j + 3 by omega, show (3 * j + 8) / 3 = j + 2 by omega, show (3 * j + 6) / 3 = j + 2 by omega, show (3 * j + 5) / 3 = j + 1 by omega, show (3 * j + 3) / 3 = j + 1 by omega, show (3 * j + 2) / 3 = j by omega]
       push_cast
       ring
   refine ⟨hrc, ?_⟩
@@ -209,9 +196,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a211440.main := by
       - 2 * (a (k + 3) : ℚ) - (a (k + 1) : ℚ) + (a k : ℚ) := by
     intro k
     have h := hrc (k + 7) (by omega)
-    rw [show k + 7 - 1 = k + 6 by omega, show k + 7 - 3 = k + 4 by omega,
-      show k + 7 - 4 = k + 3 by omega, show k + 7 - 6 = k + 1 by omega,
-      show k + 7 - 7 = k by omega] at h
+    simp only [Nat.reduceSubDiff] at h
     have h2 := congrArg (fun z : ℤ => (z : ℚ)) h
     push_cast at h2
     linarith
@@ -241,18 +226,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a211440.main := by
       · norm_num [a0, a1, a3, a4]
       · norm_num [a1, a2, a4, a5]
       · norm_num [a0, a2, a3, a5, a6]
-    · obtain ⟨k, rfl⟩ : ∃ k, m = k + 7 := ⟨m - 7, by omega⟩
-      rw [if_pos (show 1 ≤ k + 7 by omega), if_pos (show 3 ≤ k + 7 by omega),
-        if_pos (show 4 ≤ k + 7 by omega), if_pos (show 6 ≤ k + 7 by omega),
-        if_pos (show 7 ≤ k + 7 by omega),
-        if_neg (show ¬ (k + 7 = 0) by omega), if_neg (show ¬ (k + 7 = 1) by omega),
-        if_neg (show ¬ (k + 7 = 2) by omega), if_neg (show ¬ (k + 7 = 3) by omega),
-        if_neg (show ¬ (k + 7 = 4) by omega), if_neg (show ¬ (k + 7 = 5) by omega),
-        if_neg (show ¬ (k + 7 = 6) by omega),
-        show k + 7 - 1 = k + 6 by omega, show k + 7 - 3 = k + 4 by omega,
-        show k + 7 - 4 = k + 3 by omega, show k + 7 - 6 = k + 1 by omega,
-        show k + 7 - 7 = k by omega, hrecQ k]
+    · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 7 ≤ m)
+      simp (disch := omega) only [if_pos, if_neg, hrecQ k, Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
       ring
-  rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2,
-    map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 10] at key
+  simp only [map_ofNat] at key
   linear_combination key

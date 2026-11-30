@@ -42,10 +42,7 @@ end PA295286
 theorem OMA.solution : type_of% @OMA.S_oeis_a295286.main := by
   intro n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 13 := ⟨n - 13, by omega⟩
-  rw [show m + 13 - 1 = m + 12 by omega, show m + 13 - 4 = m + 9 by omega,
-    show m + 13 - 5 = m + 8 by omega, show m + 13 - 8 = m + 5 by omega,
-    show m + 13 - 9 = m + 4 by omega, show m + 13 - 12 = m + 1 by omega,
-    show m + 13 - 13 = m by omega]
+  simp only [Nat.reduceSubDiff]
   have key : ((OMA.S_oeis_a295286.a (m + 13) : ℤ) : ℚ) = (((OMA.S_oeis_a295286.a (m + 12) : ℤ) + 3 * OMA.S_oeis_a295286.a (m + 9) -
       3 * OMA.S_oeis_a295286.a (m + 8) - 3 * OMA.S_oeis_a295286.a (m + 5) + 3 * OMA.S_oeis_a295286.a (m + 4) + OMA.S_oeis_a295286.a (m + 1) -
       OMA.S_oeis_a295286.a m : ℤ) : ℚ) := by

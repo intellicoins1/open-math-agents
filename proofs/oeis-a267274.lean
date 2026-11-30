@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a267274
+-- Credit: @LordMike. Shortened from the proof by @0xeriic.
 
 namespace OMA.A267274Proof
 open OMA.S_oeis_a267274 PowerSeries
@@ -11,17 +12,12 @@ def P (r t : ℕ) (x : ℤ) : Bool :=
 
 theorem S (r : ℕ) (hr : r = 117 ∨ r = 81) (t : ℕ) : ∀ x, state r t x = P r t x := by
   induction t with
-  | zero => intro x; simp [state, P]
-  | succ t ih =>
-    intro x
-    simp only [state, step, ih, P]
-    push_cast
-    rcases hr with rfl | rfl <;> split_ifs <;> first | rfl | (exfalso; omega)
+  | zero => grind [state, P]
+  | succ t ih => intro x; simp only [state, step, ih, P]; rcases hr with rfl | rfl <;> grind
 
 theorem L (n i : ℕ) (hn : 2 ≤ n) (hi : i < 2 * n + 1) :
     (P 117 n (n - i)).toNat = if i < 2 * n - 1 then n % 2 else 1 - n % 2 := by
-  simp only [P]
-  split_ifs <;> first | (exfalso; omega) | contradiction | (simp; omega)
+  grind [P]
 
 theorem V (n : ℕ) (hn : 2 ≤ n) : (a n : ℚ) = ((-4) ^ n + (-1) ^ n + 2 ^ (2 * n + 1) - 1) / 2 := by
   have e : a n = ∑ i ∈ Finset.range (2 * n - 1), n % 2 * 2 ^ i + (1 - n % 2) * (2 ^ (2 * n - 1) + 2 ^ (2 * n)) := by
@@ -31,15 +27,8 @@ theorem V (n : ℕ) (hn : 2 ≤ n) : (a n : ℚ) = ((-4) ^ n + (-1) ^ n + 2 ^ (2
       L n _ hn (by omega), L n _ hn (by omega), if_neg (by omega), if_neg (by omega),
       show 2 * n - 1 + 1 = 2 * n by omega]
     ring
-  obtain ⟨p, rfl⟩ : ∃ p, n = p + 1 := ⟨n - 1, by omega⟩
-  rw [e, show 2 * (p + 1) - 1 = 2 * p + 1 by omega]
-  push_cast
-  rw [← Finset.mul_sum, geom_sum_eq (by norm_num)]
-  rcases Nat.even_or_odd p with h | h
-  · rw [show (p + 1) % 2 = 1 by have := Nat.even_iff.1 h; omega, (h.add_one).neg_pow, (h.add_one).neg_one_pow, show (4 : ℚ) ^ (p + 1) = 2 ^ (2 * (p + 1)) by rw [pow_mul]; norm_num]
-    push_cast; ring
-  · rw [show (p + 1) % 2 = 0 by have := Nat.odd_iff.1 h; omega, (h.add_one).neg_pow, (h.add_one).neg_one_pow, show (4 : ℚ) ^ (p + 1) = 2 ^ (2 * (p + 1)) by rw [pow_mul]; norm_num]
-    push_cast; ring
+  obtain ⟨k, rfl | rfl⟩ : ∃ k, n = 2 * k + 2 ∨ n = 2 * k + 3 := ⟨(n - 2) / 2, by omega⟩ <;>
+  rw [e] <;> simp [Nat.add_mod, pow_succ, pow_mul, geom_sum_eq, show 2 * (2 * k + 2) - 1 = 4 * k + 3 by omega, show 2 * (2 * k + 3) - 1 = 4 * k + 5 by omega] <;> ring
 
 theorem R (n : ℕ) (hn : 5 < n) : (a n : ℤ) = 17 * a (n - 2) - 16 * a (n - 4) := by
   obtain ⟨p, rfl⟩ : ∃ p, n = p + 6 := ⟨n - 6, by omega⟩

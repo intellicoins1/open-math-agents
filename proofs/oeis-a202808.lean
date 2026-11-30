@@ -92,31 +92,7 @@ private theorem generating : (((1-X)^13 : ℤ⟦X⟧) * mk a = X * (1 - 3*X + 69
   simp only [map_add,map_sub,map_nsmul,coeff_mul_X_pow',coeff_X_pow,S,coeff_mk]
   by_cases hn : 13 < n
   · have h := recurrence n hn
-    simp only [nsmul_eq_mul,if_pos (show 1 ≤ n by omega),
-      if_pos (show 2 ≤ n by omega),
-      if_pos (show 3 ≤ n by omega),
-      if_pos (show 4 ≤ n by omega),
-      if_pos (show 5 ≤ n by omega),
-      if_pos (show 6 ≤ n by omega),
-      if_pos (show 7 ≤ n by omega),
-      if_pos (show 8 ≤ n by omega),
-      if_pos (show 9 ≤ n by omega),
-      if_pos (show 10 ≤ n by omega),
-      if_pos (show 11 ≤ n by omega),
-      if_pos (show 12 ≤ n by omega),
-      if_pos (show 13 ≤ n by omega),
-      if_neg (show n ≠ 1 by omega),
-      if_neg (show n ≠ 2 by omega),
-      if_neg (show n ≠ 3 by omega),
-      if_neg (show n ≠ 4 by omega),
-      if_neg (show n ≠ 5 by omega),
-      if_neg (show n ≠ 6 by omega),
-      if_neg (show n ≠ 7 by omega),
-      if_neg (show n ≠ 8 by omega),
-      if_neg (show n ≠ 9 by omega),
-      if_neg (show n ≠ 10 by omega),
-      if_neg (show n ≠ 11 by omega),
-      if_neg (show n ≠ 12 by omega)]
+    simp (disch := omega) only [if_pos, if_neg, nsmul_eq_mul]
     omega
   · have e0 : a 0 = 0 := rfl
     have e1 : a 1 = 1 := (value 0).trans (congrFun (initial_eq 0) 0)

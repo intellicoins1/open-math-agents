@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a097155
 
+open OMA.S_oeis_a097155
+
 namespace OMA.P_oeis_a097155
 
 lemma le_foldr_max (L : List ℕ) : ∀ d ∈ L, d ≤ L.foldr max 0 := by
@@ -37,8 +39,8 @@ lemma ofDigits_zeros (L : List ℕ) (h : ∀ d ∈ L, d = 0) : Nat.ofDigits 10 L
   | cons hd t ih =>
     rw [Nat.ofDigits_cons, h hd (by simp), ih (fun d hdm => h d (by simp [hdm]))]
 
-lemma rev_modEq (x : ℕ) : OMA.S_oeis_a097155.rev x ≡ x [MOD 9] := by
-  unfold OMA.S_oeis_a097155.rev
+lemma rev_modEq (x : ℕ) : rev x ≡ x [MOD 9] := by
+  unfold rev
   have h1 := Nat.ofDigits_modEq 10 9 (Nat.digits 10 x).reverse
   have h2 := Nat.ofDigits_modEq 10 9 (Nat.digits 10 x)
   rw [Nat.ofDigits_digits] at h2
@@ -57,20 +59,20 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a097155.main := by
   rcases Nat.eq_zero_or_pos x with hx0 | hxpos
   · exact Or.inl hx0
   right
-  unfold OMA.S_oeis_a097155.f at hfx
+  unfold f at hfx
   set L := Nat.digits 10 x with hL
   have hdig : ∀ d ∈ L, d < 10 := fun d hd => Nat.digits_lt_base (by norm_num) hd
-  have hm9 : OMA.S_oeis_a097155.maxDigit x ≤ 9 := foldr_max_le L hdig
-  have hrev : OMA.S_oeis_a097155.rev x = x + OMA.S_oeis_a097155.maxDigit x := by omega
+  have hm9 : maxDigit x ≤ 9 := foldr_max_le L hdig
+  have hrev : rev x = x + maxDigit x := by omega
   have hmod := rev_modEq x
   rw [hrev] at hmod
-  have hm : OMA.S_oeis_a097155.maxDigit x = 0 ∨ OMA.S_oeis_a097155.maxDigit x = 9 := by
+  have hm : maxDigit x = 0 ∨ maxDigit x = 9 := by
     unfold Nat.ModEq at hmod
     omega
   have hLne : L ≠ [] := by
     rw [hL]; exact Nat.digits_ne_nil_iff_ne_zero.mpr (by omega)
   have hlast : L.getLast hLne ≠ 0 := Nat.getLast_digit_ne_zero 10 (by omega)
-  have hlastle : L.getLast hLne ≤ OMA.S_oeis_a097155.maxDigit x :=
+  have hlastle : L.getLast hLne ≤ maxDigit x :=
     le_foldr_max L _ (List.getLast_mem hLne)
   rcases hm with hm | hm
   · omega
@@ -80,8 +82,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a097155.main := by
     by_contra hlt
     push Not at hlt
     have hd : L = [x] := by rw [hL]; exact Nat.digits_of_lt 10 x (by omega) hlt
-    have : OMA.S_oeis_a097155.rev x = x := by
-      unfold OMA.S_oeis_a097155.rev; rw [← hL, hd]; simp
+    have : rev x = x := by
+      unfold rev; rw [← hL, hd]; simp
     omega
   have hLc : L = (x % 10) :: Nat.digits 10 (x / 10) := by
     rw [hL]; exact Nat.digits_def' (by norm_num) hxpos
@@ -103,8 +105,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a097155.main := by
     have := Nat.ofDigits_digits 10 x
     rw [← hL, hLf, Nat.ofDigits_cons, Nat.ofDigits_append, Nat.ofDigits_singleton] at this
     rw [← this]
-  have hre : OMA.S_oeis_a097155.rev x = a + 10 * (M' + Q * d0) := by
-    unfold OMA.S_oeis_a097155.rev
+  have hre : rev x = a + 10 * (M' + Q * d0) := by
+    unfold rev
     rw [← hL, hLf, List.reverse_cons, List.reverse_append, List.reverse_singleton,
       List.singleton_append, List.cons_append, Nat.ofDigits_cons, Nat.ofDigits_append,
       Nat.ofDigits_singleton, List.length_reverse]
@@ -124,8 +126,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a097155.main := by
         have : 10 ^ 1 ≤ 10 ^ mid.length := Nat.pow_le_pow_right (by norm_num) (by omega)
         omega
       exact List.eq_nil_of_length_eq_zero this
-    have hmax : OMA.S_oeis_a097155.maxDigit x = max d0 (max a 0) := by
-      unfold OMA.S_oeis_a097155.maxDigit
+    have hmax : maxDigit x = max d0 (max a 0) := by
+      unfold maxDigit
       rw [← hL, hLf, hmidnil]
       rfl
     rw [hm] at hmax

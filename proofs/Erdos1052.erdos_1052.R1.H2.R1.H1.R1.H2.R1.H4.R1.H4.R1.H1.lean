@@ -1006,187 +1006,187 @@ theorem table_finish_skip {m e z a0 e0 s : ℕ} {P : Finset ℕ} {C : ℚ}
     (Finset.prod_nonneg fun x hx =>
       B_nonneg (hP x (hLP (Finset.mem_filter.mp hx).1)).1.one_lt.le) hZ hnum
 
-/-- `z = 7`: the leaves `x` with `x + 1 = 2 ^ k * 7 ^ j`, `j ≥ 1`, weigh at most `(49/46)(14/12)(112/110)`
-(for `j = 1` only `13` is below `223`, since `27`, `55`, `111` are not prime). -/
-theorem seven_leaves {L : Finset ℕ} (hLp : ∀ x ∈ L, x.Prime ∧ x ≠ 2)
-    (hleaf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 7) :
-    ∏ x ∈ L.filter (fun x => 7 ∣ x + 1), (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤
-      (49 / 46) * ((14 / 12) * (112 / 110)) := by
-  classical
-  have hform : ∀ x ∈ L.filter (fun x => 7 ∣ x + 1), ∃ k j, 1 ≤ k ∧ 1 ≤ j ∧ x + 1 = 2 ^ k * 7 ^ j := by
-    intro x hx
-    obtain ⟨hxL, hx7⟩ := Finset.mem_filter.mp hx
-    obtain ⟨k, j, hkj⟩ := two_pow_mul_pow_of_odd_primes_eq (M := x + 1) (z := 7) (by omega)
-      (hleaf x hxL)
-    refine ⟨k, j, ?_, ?_, hkj⟩
-    · by_contra hk
-      have hk0 : k = 0 := by omega
-      subst hk0
-      have hodd : Odd x := (hLp x hxL).1.odd_of_ne_two (hLp x hxL).2
-      have h7 : Odd (7 ^ j) := Odd.pow (by decide)
-      rw [pow_zero, one_mul] at hkj
-      rw [← hkj] at h7
-      rcases hodd with ⟨u, hu⟩
-      rcases h7 with ⟨v, hv⟩
-      omega
-    · by_contra hj
-      have hj0 : j = 0 := by omega
-      subst hj0
-      rw [pow_zero, mul_one] at hkj
-      rw [hkj] at hx7
-      have := (Nat.prime_dvd_prime_iff_eq (by norm_num : Nat.Prime 7) Nat.prime_two).mp
-        ((by norm_num : Nat.Prime 7).dvd_of_dvd_pow hx7)
-      omega
-  have hB0 : ∀ x ∈ L, (0 : ℚ) ≤ ((x : ℚ) + 1) / ((x : ℚ) - 1) := fun x hx =>
-    B_nonneg (hLp x hx).1.one_lt.le
-  -- j ≥ 2
-  have hA : ∏ x ∈ (L.filter (fun x => 7 ∣ x + 1)).filter (fun x => 49 ∣ x + 1),
-      (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤ 49 / 46 := by
-    have h := zleaf_bound (z := 7) (by norm_num) 2 (by norm_num)
-      ((L.filter (fun x => 7 ∣ x + 1)).filter (fun x => 49 ∣ x + 1)) (fun x hx => by
-        obtain ⟨hx1, h49⟩ := Finset.mem_filter.mp hx
-        obtain ⟨k, j, hk, hj, hkj⟩ := hform x hx1
-        refine ⟨k, j, hk, ?_, hkj⟩
-        by_contra hj2
-        have hj1 : j = 1 := by omega
-        subst hj1
-        rw [hkj, pow_one, show (49 : ℕ) = 7 * 7 by norm_num] at h49
-        have h7 : 7 ∣ 2 ^ k := Nat.dvd_of_mul_dvd_mul_right (by norm_num) h49
-        have := (Nat.prime_dvd_prime_iff_eq (by norm_num : Nat.Prime 7) Nat.prime_two).mp
-          ((by norm_num : Nat.Prime 7).dvd_of_dvd_pow h7)
-        omega)
-    norm_num at h ⊢
-    exact h
-  -- j = 1
-  have hj1 : ∀ x ∈ (L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ 49 ∣ x + 1),
-      ∃ k, 1 ≤ k ∧ x + 1 = 2 ^ k * 7 := by
-    intro x hx
-    obtain ⟨hx1, h49⟩ := Finset.mem_filter.mp hx
-    obtain ⟨k, j, hk, hj, hkj⟩ := hform x hx1
-    refine ⟨k, hk, ?_⟩
-    have hj1 : j = 1 := by
-      by_contra hne
-      apply h49
-      rw [hkj, show (49 : ℕ) = 7 ^ 2 by norm_num]
-      exact Dvd.dvd.mul_left (pow_dvd_pow 7 (by omega)) _
-    rw [hkj, hj1, pow_one]
-  have hsmall : ∏ x ∈ ((L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ 49 ∣ x + 1)).filter
-      (fun x => x < 223), (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤ 14 / 12 := by
-    have hsub : ((L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ 49 ∣ x + 1)).filter
-        (fun x => x < 223) ⊆ ({13} : Finset ℕ) := by
-      intro x hx
-      obtain ⟨hx2, hlt⟩ := Finset.mem_filter.mp hx
-      obtain ⟨k, hk, hkx⟩ := hj1 x hx2
-      have hxL : x ∈ L := (Finset.mem_filter.mp (Finset.mem_filter.mp hx2).1).1
-      have hxp := (hLp x hxL).1
-      have hk5 : k < 5 := by
-        by_contra h5
-        have : 2 ^ 5 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
-        norm_num at this
-        omega
-      rw [Finset.mem_singleton]
-      interval_cases k <;> norm_num at hkx <;>
-        first
-        | omega
-        | (have hx' : x = 27 := by omega
-           subst hx'; exact absurd hxp (by norm_num))
-        | (have hx' : x = 55 := by omega
-           subst hx'; exact absurd hxp (by norm_num))
-        | (have hx' : x = 111 := by omega
-           subst hx'; exact absurd hxp (by norm_num))
-    have h := Finset.prod_le_prod_of_subset_of_one_le
-      (f := fun x : ℕ => ((x : ℚ) + 1) / ((x : ℚ) - 1)) hsub
-      (fun x hx => hB0 x (Finset.mem_filter.mp (Finset.mem_filter.mp
-        (Finset.mem_filter.mp hx).1).1).1) (fun x hx _ => by
-        rw [Finset.mem_singleton.mp hx]
-        norm_num)
-    rw [Finset.prod_singleton] at h
-    norm_num at h ⊢
-    exact h
-  have hlarge : ∏ x ∈ ((L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ 49 ∣ x + 1)).filter
-      (fun x => ¬ x < 223), (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤ 112 / 110 := by
-    have h := fiber_bound (u := 112) (by norm_num)
-      (((L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ 49 ∣ x + 1)).filter
-        (fun x => ¬ x < 223)) (fun x hx => by
-        obtain ⟨hx2, hge⟩ := Finset.mem_filter.mp hx
-        obtain ⟨k, hk, hkx⟩ := hj1 x hx2
-        have hk5 : 5 ≤ k := by
-          by_contra h5
-          have : 2 ^ k ≤ 2 ^ 4 := Nat.pow_le_pow_right (by norm_num) (by omega)
-          norm_num at this
-          omega
-        refine ⟨k - 4, by omega, ?_⟩
-        rw [hkx, show (112 : ℕ) = 2 ^ 4 * 7 by norm_num, ← mul_assoc, ← pow_add]
-        congr 2
-        omega)
-    norm_num at h ⊢
-    exact h
-  have hB' : ∏ x ∈ (L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ 49 ∣ x + 1),
-      (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤ (14 / 12) * (112 / 110) := by
-    rw [← Finset.prod_filter_mul_prod_filter_not
-      ((L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ 49 ∣ x + 1)) (fun x => x < 223)]
-    refine mul_le_mul hsmall hlarge (Finset.prod_nonneg fun x hx => ?_) (by norm_num)
-    exact hB0 x (Finset.mem_filter.mp (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1).1
-  rw [← Finset.prod_filter_mul_prod_filter_not (L.filter (fun x => 7 ∣ x + 1))
-    (fun x => 49 ∣ x + 1)]
-  refine mul_le_mul hA hB' (Finset.prod_nonneg fun x hx => ?_) (by norm_num)
-  exact hB0 x (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1
 
-/-- `3` pinned, `z = 7` (so `7` is not a simple prime): no solution. Total at most `1.8683`. -/
-theorem pinned_seven {m e q : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
-    (E : (2 ^ m + 1) * (1 + 7 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 7 ^ e * ∏ p ∈ P, p)
-    (hzP : 7 ∉ P) (hqP : q ∈ P) (h3q : 3 ∣ q + 1) (hq : 4097 ≤ q) (hm : 11 ≤ m) (he : 2 ≤ e) :
-    False := by
-  have hz : Nat.Prime 7 := by norm_num
-  obtain ⟨L, hLP, hleaf, hmain⟩ := pinned_master hP hz (by norm_num) E hqP h3q hq 1 (16 / 15)
-    ⟨le_refl _, fun h => absurd h hzP⟩
-    ⟨by norm_num, fun _ => ⟨by norm_num, le_refl _, fun h => absurd rfl h⟩⟩
-  have hZ := seven_leaves (fun x hx => hP x (hLP hx)) hleaf
-  refine pinned_close hm hmain (by positivity)
-    (kk_le (a := 7) (b := 2) (by norm_num) (le_refl _) he) (by norm_num)
-    (Finset.prod_nonneg fun x hx =>
-      B_nonneg (hP x (hLP (Finset.mem_filter.mp hx).1)).1.one_lt.le) hZ ?_
-  norm_num
 
-/-- `3` pinned, `z = 31` (so `31` is not a simple prime): no solution. Total at most `1.9415`. -/
-theorem pinned_thirtyone {m e q : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
-    (E : (2 ^ m + 1) * (1 + 31 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 31 ^ e * ∏ p ∈ P, p)
-    (hzP : 31 ∉ P) (hqP : q ∈ P) (h3q : 3 ∣ q + 1) (hq : 4097 ≤ q) (hm : 11 ≤ m) (he : 2 ≤ e) :
-    False := by
-  have hz : Nat.Prime 31 := by norm_num
-  obtain ⟨L, hLP, hleaf, hmain⟩ := pinned_master hP hz (by norm_num) E hqP h3q hq (4 / 3) 1
-    ⟨by norm_num, fun _ => ⟨by norm_num, le_refl _, fun h => absurd rfl h⟩⟩
-    ⟨le_refl _, fun h => absurd h hzP⟩
-  have hZ := zleaves_generic hz (by norm_num) (fun x hx => hP x (hLP hx)) hleaf
-  refine pinned_close hm hmain (by positivity)
-    (kk_le (a := 31) (b := 2) (by norm_num) (le_refl _) he) (by norm_num)
-    (Finset.prod_nonneg fun x hx =>
-      B_nonneg (hP x (hLP (Finset.mem_filter.mp hx).1)).1.one_lt.le) hZ ?_
-  norm_num
 
-/-- A prime `p` with `13 ∣ p + 1` is at least `103`. -/
-theorem nx13_103 {p : ℕ} (hp : p.Prime) (hd : 13 ∣ p + 1) : 103 ≤ p := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨k, hk⟩ := hd
-  have hk8 : k < 8 := by omega
-  obtain rfl : p = 13 * k - 1 := by omega
-  interval_cases k <;> first | omega | (norm_num at hp)
 
-/-- Core prime `7`: kept parents of `127` (least odd prime factor other than `7`) are at least `1777`. -/
-theorem nx127_7 {p : ℕ} (hp : p.Prime) (hd : 127 ∣ p + 1)
-    (hl : ∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({7} : Finset ℕ) → c' ∣ p + 1 → 127 ≤ c') :
-    1777 ≤ p := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨k, hk⟩ := hd
-  have hk8 : k < 14 := by omega
-  obtain rfl : p = 127 * k - 1 := by omega
-  interval_cases k <;>
-    first
-    | omega
-    | (norm_num at hp; done)
-    | (have := hl 3 (by norm_num) (by norm_num) (by simp) (by decide); omega)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /-- A fibre of leaves `x + 1 = 2 ^ k * u0` in which the only one with `k ≤ k0` is `q0`. -/
 theorem fiber_split {u0 k0 q0 : ℕ} (hu : 3 ≤ u0) (hq0 : 2 ≤ q0) (S : Finset ℕ)
@@ -1235,838 +1235,838 @@ theorem fiber_split {u0 k0 q0 : ℕ} (hu : 3 ≤ u0) (hq0 : 2 ≤ q0) (S : Finse
 /-- Core prime `7`: the leaves `x ≠ 13` with `x + 1 = 2 ^ k * 7 ^ j`, `j ≥ 1`, weigh at most
 `(343/340) (98/96)(392/390) (224/222)(224/222)`: for `j = 1` only `223` has `k ≤ 5` (`27, 55, 111` are not
 prime), for `j = 2` only `97` has `k ≤ 3` (`195, 391` are not prime). -/
-theorem seven_leaves2 {L : Finset ℕ} (hLp : ∀ x ∈ L, x.Prime ∧ x ≠ 2)
-    (hleaf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 7) :
-    ∏ x ∈ (L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ x = 13),
-      (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤
-      (343 / 340) * (((98 / 96) * (392 / 390)) * ((224 / 222) * (224 / 222))) := by
-  classical
-  have h7pow : ∀ k : ℕ, ¬ 7 ∣ 2 ^ k := fun k h => by
-    have := (Nat.prime_dvd_prime_iff_eq (by norm_num : Nat.Prime 7) Nat.prime_two).mp
-      ((by norm_num : Nat.Prime 7).dvd_of_dvd_pow h)
-    omega
-  have hmem : ∀ x ∈ (L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ x = 13),
-      x ∈ L ∧ 7 ∣ x + 1 ∧ ¬ x = 13 := fun x hx =>
-    ⟨(Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1,
-      (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).2, (Finset.mem_filter.mp hx).2⟩
-  have hform : ∀ x ∈ (L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ x = 13),
-      ∃ k j, 1 ≤ k ∧ 1 ≤ j ∧ x + 1 = 2 ^ k * 7 ^ j := by
-    intro x hx
-    obtain ⟨hxL, hx7, -⟩ := hmem x hx
-    obtain ⟨k, j, hkj⟩ := two_pow_mul_pow_of_odd_primes_eq (M := x + 1) (z := 7) (by omega)
-      (hleaf x hxL)
-    refine ⟨k, j, ?_, ?_, hkj⟩
-    · by_contra hk
-      have hk0 : k = 0 := by omega
-      subst hk0
-      have hodd : Odd x := (hLp x hxL).1.odd_of_ne_two (hLp x hxL).2
-      have h7 : Odd (7 ^ j) := Odd.pow (by decide)
-      rw [pow_zero, one_mul] at hkj
-      rw [← hkj] at h7
-      rcases hodd with ⟨u, hu⟩
-      rcases h7 with ⟨v, hv⟩
-      omega
-    · by_contra hj
-      have hj0 : j = 0 := by omega
-      subst hj0
-      rw [pow_zero, mul_one] at hkj
-      rw [hkj] at hx7
-      exact h7pow k hx7
-  have hB0 : ∀ x ∈ (L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ x = 13),
-      (0 : ℚ) ≤ ((x : ℚ) + 1) / ((x : ℚ) - 1) := fun x hx =>
-    B_nonneg (hLp x (hmem x hx).1).1.one_lt.le
-  -- j ≥ 3
-  have hA : ∏ x ∈ ((L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ x = 13)).filter
-      (fun x => 343 ∣ x + 1), (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤ 343 / 340 := by
-    have h := zleaf_bound (z := 7) (by norm_num) 3 (by norm_num)
-      (((L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ x = 13)).filter
-        (fun x => 343 ∣ x + 1)) (fun x hx => by
-        obtain ⟨hx1, h343⟩ := Finset.mem_filter.mp hx
-        obtain ⟨k, j, hk, hj, hkj⟩ := hform x hx1
-        refine ⟨k, j, hk, ?_, hkj⟩
-        by_contra hj3
-        have hj' : j = 1 ∨ j = 2 := by omega
-        rcases hj' with rfl | rfl
-        · rw [hkj, pow_one, show (343 : ℕ) = 49 * 7 by norm_num] at h343
-          exact h7pow k ((by norm_num : (7 : ℕ) ∣ 49).trans
-            (Nat.dvd_of_mul_dvd_mul_right (by norm_num) h343))
-        · rw [hkj, show (343 : ℕ) = 7 * 7 ^ 2 by norm_num] at h343
-          exact h7pow k (Nat.dvd_of_mul_dvd_mul_right (by norm_num) h343))
-    norm_num at h ⊢
-    exact h
-  -- j = 2
-  have hB2 : ∏ x ∈ (((L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ x = 13)).filter
-      (fun x => ¬ 343 ∣ x + 1)).filter (fun x => 49 ∣ x + 1),
-      (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤ (98 / 96) * (392 / 390) := by
-    have h := fiber_split (u0 := 49) (k0 := 3) (q0 := 97) (by norm_num) (by norm_num)
-      ((((L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ x = 13)).filter
-        (fun x => ¬ 343 ∣ x + 1)).filter (fun x => 49 ∣ x + 1)) (fun x hx => by
-        obtain ⟨hx2, h49⟩ := Finset.mem_filter.mp hx
-        obtain ⟨hx1, h343⟩ := Finset.mem_filter.mp hx2
-        obtain ⟨k, j, hk, hj, hkj⟩ := hform x hx1
-        refine ⟨k, hk, ?_⟩
-        have hj2 : j = 2 := by
-          by_contra hne
-          have hj' : j = 1 ∨ 3 ≤ j := by omega
-          rcases hj' with rfl | hj3
-          · rw [hkj, pow_one, show (49 : ℕ) = 7 * 7 by norm_num] at h49
-            exact h7pow k (Nat.dvd_of_mul_dvd_mul_right (by norm_num) h49)
-          · apply h343
-            rw [hkj, show (343 : ℕ) = 7 ^ 3 by norm_num]
-            exact Dvd.dvd.mul_left (pow_dvd_pow 7 hj3) _
-        rw [hkj, hj2]
-        norm_num) (fun x hx k hk hk3 hkx => by
-        have hxp := (hLp x (hmem x (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1).1).1
-        interval_cases k <;> norm_num at hkx <;>
-          first
-          | omega
-          | (have hx' : x = 195 := by omega
-             subst hx'; exact absurd hxp (by norm_num))
-          | (have hx' : x = 391 := by omega
-             subst hx'; exact absurd hxp (by norm_num)))
-    norm_num at h ⊢
-    exact h
-  -- j = 1
-  have hB1 : ∏ x ∈ (((L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ x = 13)).filter
-      (fun x => ¬ 343 ∣ x + 1)).filter (fun x => ¬ 49 ∣ x + 1),
-      (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤ (224 / 222) * (224 / 222) := by
-    have h := fiber_split (u0 := 7) (k0 := 5) (q0 := 223) (by norm_num) (by norm_num)
-      ((((L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ x = 13)).filter
-        (fun x => ¬ 343 ∣ x + 1)).filter (fun x => ¬ 49 ∣ x + 1)) (fun x hx => by
-        obtain ⟨hx2, h49⟩ := Finset.mem_filter.mp hx
-        obtain ⟨hx1, -⟩ := Finset.mem_filter.mp hx2
-        obtain ⟨k, j, hk, hj, hkj⟩ := hform x hx1
-        refine ⟨k, hk, ?_⟩
-        have hj1 : j = 1 := by
-          by_contra hne
-          apply h49
-          rw [hkj, show (49 : ℕ) = 7 ^ 2 by norm_num]
-          exact Dvd.dvd.mul_left (pow_dvd_pow 7 (by omega)) _
-        rw [hkj, hj1, pow_one]) (fun x hx k hk hk5 hkx => by
-        have hx1 := (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1
-        have hxp := (hLp x (hmem x hx1).1).1
-        have hx13 := (hmem x hx1).2.2
-        interval_cases k <;> norm_num at hkx <;>
-          first
-          | omega
-          | (have hx' : x = 27 := by omega
-             subst hx'; exact absurd hxp (by norm_num))
-          | (have hx' : x = 55 := by omega
-             subst hx'; exact absurd hxp (by norm_num))
-          | (have hx' : x = 111 := by omega
-             subst hx'; exact absurd hxp (by norm_num)))
-    norm_num at h ⊢
-    exact h
-  rw [← Finset.prod_filter_mul_prod_filter_not
-    ((L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ x = 13)) (fun x => 343 ∣ x + 1)]
-  refine mul_le_mul hA ?_ (Finset.prod_nonneg fun x hx => hB0 x (Finset.mem_filter.mp hx).1)
-    (by norm_num)
-  rw [← Finset.prod_filter_mul_prod_filter_not
-    (((L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ x = 13)).filter
-      (fun x => ¬ 343 ∣ x + 1)) (fun x => 49 ∣ x + 1)]
-  exact mul_le_mul hB2 hB1 (Finset.prod_nonneg fun x hx =>
-    hB0 x (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1) (by norm_num)
 
-/-- The weights argument for the core prime `7` and `a = 2 (mod 4)`: `3` weighs `8/5`, the leaf `13`
-(`14 = 2 * 7`) weighs `(14/13)(104/102)` because its parents are at least `103`, and `127` weighs
-`(128/127)(1778/1776)` because its kept parents are at least `1777`. -/
-theorem seven_master {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
-    (E : (2 ^ m + 1) * (1 + 7 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 7 ^ e * ∏ p ∈ P, p)
-    (hzP : 7 ∉ P) (h5P : 5 ∈ P) (h5c : ∀ p ∈ P, ¬ 5 ∣ p + 1) :
-    ∃ L : Finset ℕ, L ⊆ P ∧ (∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 7) ∧
-      (2 : ℚ) ≤ (1 + 1 / (2 : ℚ) ^ m) * (((1 + 7 ^ e : ℕ) : ℚ) / ((7 ^ e : ℕ) : ℚ)) *
-        ((8 / 5 * 1 * (16 / 15) * (128 / 127 * (1778 / 1776)) * (2048 / 2047)) *
-          ((14 / 13 * (104 / 102)) *
-            ∏ x ∈ (L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ x = 13),
-              (((x : ℚ) + 1) / ((x : ℚ) - 1)))) := by
-  classical
-  have hz : Nat.Prime 7 := by norm_num
-  have hK : ∀ c : ℕ, c.Prime → c ∣ 7 ^ e → c ∈ ({7} : Finset ℕ) := fun c hc hcd =>
-    Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hcd))
-  obtain ⟨-, -, F3, -, -, -, -, -⟩ := facts hP hK E
-  obtain ⟨β, hβ3, hβ5, hβ7, hβ13, hβ127, hβ⟩ : ∃ β : ℕ → ℚ, β 3 = 8 / 5 ∧ β 5 = 6 / 5 ∧ β 7 = 1 ∧
-      β 13 = 14 / 13 * (104 / 102) ∧ β 127 = 128 / 127 * (1778 / 1776) ∧
-      ∀ x : ℕ, x ≠ 3 → x ≠ 5 → x ≠ 7 → x ≠ 13 → x ≠ 127 →
-        β x = ((x : ℚ) + 1) / ((x : ℚ) - 1) :=
-    ⟨fun x => if x = 3 then 8 / 5 else if x = 5 then 6 / 5 else if x = 7 then 1
-      else if x = 13 then 14 / 13 * (104 / 102) else if x = 127 then 128 / 127 * (1778 / 1776)
-      else ((x : ℚ) + 1) / ((x : ℚ) - 1), by simp, by simp, by simp, by simp, by simp,
-      fun x h1 h2 h3 h4 h5 => by simp [h1, h2, h3, h4, h5]⟩
-  have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ β p ∧ β p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) := by
-    intro p hp
-    by_cases e3 : p = 3
-    · subst e3
-      rw [hβ3]
-      norm_num
-    by_cases e5 : p = 5
-    · subst e5
-      rw [hβ5]
-      norm_num
-    by_cases e7 : p = 7
-    · subst e7
-      exact absurd hp hzP
-    by_cases e13 : p = 13
-    · subst e13
-      rw [hβ13]
-      norm_num
-    by_cases e127 : p = 127
-    · subst e127
-      rw [hβ127]
-      norm_num
-    rw [hβ p e3 e5 e7 e13 e127]
-    exact ⟨one_add_le_B (hP p hp).1.two_le, le_refl _⟩
-  have hsp : ∀ c : ℕ, β c ≠ ((c : ℚ) + 1) / ((c : ℚ) - 1) →
-      c = 3 ∨ c = 5 ∨ c = 7 ∨ c = 13 ∨ c = 127 := by
-    intro c hc
-    by_contra hcon
-    push Not at hcon
-    exact hc (hβ c hcon.1 hcon.2.1 hcon.2.2.1 hcon.2.2.2.1 hcon.2.2.2.2)
-  have h4 : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
-      (∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({7} : Finset ℕ) → c' ∣ p + 1 → c ≤ c') →
-      β c ≠ ((c : ℚ) + 1) / ((c : ℚ) - 1) → (1 + 1 / (c : ℚ)) * β p ≤ β c := by
-    intro p hp c hc hd hl hne
-    have hpp := (hP p hp).1
-    have hwp := (hBd p hp).2
-    rcases hsp c hne with rfl | rfl | rfl | rfl | rfl
-    · have hp5 : p = 5 := F3 3 Nat.prime_three (by norm_num) (by simp) p hp 5 h5P hd (by norm_num)
-      rw [hp5, hβ5, hβ3]
-      norm_num
-    · exact absurd hd (h5c p hp)
-    · exact absurd hc hzP
-    · rw [hβ13]
-      exact far_step (c := 13) (N := 103) (by norm_num) (nx13_103 hpp hd) hwp
-        (le_of_eq (by norm_num))
-    · rw [hβ127]
-      exact far_step (c := 127) (N := 1777) (by norm_num) (nx127_7 hpp hd hl) hwp
-        (le_of_eq (by norm_num))
-  obtain ⟨L, hLP, hLleaf, hmain⟩ := master_gen hP hK (by positivity) E β hBd h4
-  have hleaf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 7 := fun x hx c hc h2 hd =>
-    Finset.mem_singleton.mp (hLleaf x hx c hc h2 hd)
-  refine ⟨L, hLP, hleaf, ?_⟩
-  have hpos : ∀ x ∈ L, 0 < β x := fun x hx =>
-    lt_of_lt_of_le (by positivity) (hBd x (hLP hx)).1
-  have hBq : ∀ x ∈ L, β x ≤ ((x : ℚ) + 1) / ((x : ℚ) - 1) := fun x hx => (hBd x (hLP hx)).2
-  have hd31 := hβ 31 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  have e31 : (((31 : ℕ) : ℚ) + 1) / (((31 : ℕ) : ℚ) - 1) = 16 / 15 := by norm_num
-  rw [e31] at hd31
-  have hM : ∏ x ∈ L.filter (fun x => ¬ 7 ∣ x + 1), β x ≤
-      (β 3 * β 7 * β 31 * β 127) * (2048 / 2047) := by
-    apply mersenne_bound
-    · intro x hx
-      exact (hP x (hLP (Finset.mem_filter.mp hx).1)).1
-    · intro x hx
-      obtain ⟨hxL, hxz⟩ := Finset.mem_filter.mp hx
-      exact two_pow_of_no_odd_prime (fun c hc h2 hd => hxz (hleaf x hxL c hc h2 hd ▸ hd))
-    · intro x hx
-      have hxL := (Finset.mem_filter.mp hx).1
-      exact ⟨hpos x hxL, hBq x hxL⟩
-    · rw [hβ3, hβ7, hd31, hβ127]
-      norm_num
-  rw [hβ3, hβ7, hd31, hβ127] at hM
-  -- the leaves with 7 ∣ x + 1: the leaf 13 has its own weight
-  have h13 : ∏ x ∈ (L.filter (fun x => 7 ∣ x + 1)).filter (fun x => x = 13), β x ≤
-      14 / 13 * (104 / 102) := by
-    have hsub : (L.filter (fun x => 7 ∣ x + 1)).filter (fun x => x = 13) ⊆ ({13} : Finset ℕ) :=
-      fun x hx => by
-        rw [Finset.mem_singleton]
-        exact (Finset.mem_filter.mp hx).2
-    have h := Finset.prod_le_prod_of_subset_of_one_le (f := β) hsub
-      (fun x hx => (hpos x (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1).le)
-      (fun x hx _ => by
-        rw [Finset.mem_singleton.mp hx, hβ13]
-        norm_num)
-    rwa [Finset.prod_singleton, hβ13] at h
-  have hrest : ∏ x ∈ (L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ x = 13), β x ≤
-      ∏ x ∈ (L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ x = 13),
-        (((x : ℚ) + 1) / ((x : ℚ) - 1)) :=
-    Finset.prod_le_prod
-      (fun x hx => (hpos x (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1).le)
-      (fun x hx => hBq x (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1)
-  have hZ : ∏ x ∈ L.filter (fun x => 7 ∣ x + 1), β x ≤ (14 / 13 * (104 / 102)) *
-      ∏ x ∈ (L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ x = 13),
-        (((x : ℚ) + 1) / ((x : ℚ) - 1)) := by
-    rw [← Finset.prod_filter_mul_prod_filter_not (L.filter (fun x => 7 ∣ x + 1))
-      (fun x => x = 13) β]
-    exact mul_le_mul h13 hrest (Finset.prod_nonneg fun x hx =>
-      (hpos x (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1).le) (by norm_num)
-  have hX : ∏ x ∈ L, β x ≤
-      (8 / 5 * 1 * (16 / 15) * (128 / 127 * (1778 / 1776)) * (2048 / 2047)) *
-        ((14 / 13 * (104 / 102)) *
-          ∏ x ∈ (L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ x = 13),
-            (((x : ℚ) + 1) / ((x : ℚ) - 1))) := by
-    rw [← Finset.prod_filter_mul_prod_filter_not L (fun x => 7 ∣ x + 1) β, mul_comm]
-    exact mul_le_mul hM hZ (Finset.prod_nonneg fun x hx => (hpos x (Finset.mem_filter.mp hx).1).le)
-      (by norm_num)
-  exact hmain.trans (mul_le_mul_of_nonneg_left hX (by positivity))
 
-/-- `z = 7`, `a = 2 (mod 4)`, `a ≥ 22`, `e ≥ 3`: no solution. Total at most `1.99950`. -/
-theorem amod4_7 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
-    (E : (2 ^ m + 1) * (1 + 7 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 7 ^ e * ∏ p ∈ P, p)
-    (hzP : 7 ∉ P) (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 3 ≤ e) : False := by
-  have hz : Nat.Prime 7 := by norm_num
-  obtain ⟨-, h5P, h5c, -⟩ := setup5 hP hz (le_refl 7) E hm4
-  obtain ⟨L, hLP, hleaf, hmain⟩ := seven_master hP E hzP h5P h5c
-  have hZ := seven_leaves2 (fun x hx => hP x (hLP hx)) hleaf
-  have hZ0 : (0 : ℚ) ≤ ∏ x ∈ (L.filter (fun x => 7 ∣ x + 1)).filter (fun x => ¬ x = 13),
-      (((x : ℚ) + 1) / ((x : ℚ) - 1)) :=
-    Finset.prod_nonneg fun x hx => B_nonneg
-      (hP x (hLP (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1)).1.one_lt.le
-  refine table_close hm hmain (by positivity)
-    (kk_le (a := 7) (b := 3) (by norm_num) (le_refl _) he) (by norm_num)
-    (mul_nonneg (by norm_num) hZ0) (mul_le_mul_of_nonneg_left hZ (by norm_num)) ?_
-  norm_num
 
-/-- Core prime `31`: the leaves `x ≠ 61` with `x + 1 = 2 ^ k * 31 ^ j`, `j ≥ 1`: for `j = 1` only `991` has
-`k ≤ 6` (`123, 247, 495, 1983` are not prime), for `j = 2` only `7687` has `k ≤ 3` (`1921, 3843` are not prime). -/
-theorem thirtyone_leaves {L : Finset ℕ} (hLp : ∀ x ∈ L, x.Prime ∧ x ≠ 2)
-    (hleaf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 31) :
-    ∏ x ∈ (L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 61),
-      (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤
-      (29791 / 29788) * (((7688 / 7686) * (7688 / 7686)) * ((992 / 990) * (1984 / 1982))) := by
-  classical
-  have hzpow : ∀ k : ℕ, ¬ 31 ∣ 2 ^ k := fun k h => by
-    have := (Nat.prime_dvd_prime_iff_eq (by norm_num : Nat.Prime 31) Nat.prime_two).mp
-      ((by norm_num : Nat.Prime 31).dvd_of_dvd_pow h)
-    omega
-  have hmem : ∀ x ∈ (L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 61),
-      x ∈ L ∧ 31 ∣ x + 1 ∧ ¬ x = 61 := fun x hx =>
-    ⟨(Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1,
-      (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).2, (Finset.mem_filter.mp hx).2⟩
-  have hform : ∀ x ∈ (L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 61),
-      ∃ k j, 1 ≤ k ∧ 1 ≤ j ∧ x + 1 = 2 ^ k * 31 ^ j := by
-    intro x hx
-    obtain ⟨hxL, hxz, -⟩ := hmem x hx
-    obtain ⟨k, j, hkj⟩ := two_pow_mul_pow_of_odd_primes_eq (M := x + 1) (z := 31) (by omega)
-      (hleaf x hxL)
-    refine ⟨k, j, ?_, ?_, hkj⟩
-    · by_contra hk
-      have hk0 : k = 0 := by omega
-      subst hk0
-      have hodd : Odd x := (hLp x hxL).1.odd_of_ne_two (hLp x hxL).2
-      have hzo : Odd (31 ^ j) := Odd.pow (by decide)
-      rw [pow_zero, one_mul] at hkj
-      rw [← hkj] at hzo
-      rcases hodd with ⟨u, hu⟩
-      rcases hzo with ⟨v, hv⟩
-      omega
-    · by_contra hj
-      have hj0 : j = 0 := by omega
-      subst hj0
-      rw [pow_zero, mul_one] at hkj
-      rw [hkj] at hxz
-      exact hzpow k hxz
-  have hB0 : ∀ x ∈ (L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 61),
-      (0 : ℚ) ≤ ((x : ℚ) + 1) / ((x : ℚ) - 1) := fun x hx =>
-    B_nonneg (hLp x (hmem x hx).1).1.one_lt.le
-  -- j ≥ 3
-  have hA : ∏ x ∈ ((L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 61)).filter
-      (fun x => 29791 ∣ x + 1), (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤ 29791 / 29788 := by
-    have h := zleaf_bound (z := 31) (by norm_num) 3 (by norm_num)
-      (((L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 61)).filter
-        (fun x => 29791 ∣ x + 1)) (fun x hx => by
-        obtain ⟨hx1, hcu⟩ := Finset.mem_filter.mp hx
-        obtain ⟨k, j, hk, hj, hkj⟩ := hform x hx1
-        refine ⟨k, j, hk, ?_, hkj⟩
-        by_contra hj3
-        have hj' : j = 1 ∨ j = 2 := by omega
-        rcases hj' with rfl | rfl
-        · rw [hkj, pow_one, show (29791 : ℕ) = 961 * 31 by norm_num] at hcu
-          exact hzpow k ((by norm_num : (31 : ℕ) ∣ 961).trans
-            (Nat.dvd_of_mul_dvd_mul_right (by norm_num) hcu))
-        · rw [hkj, show (29791 : ℕ) = 31 * 31 ^ 2 by norm_num] at hcu
-          exact hzpow k (Nat.dvd_of_mul_dvd_mul_right (by norm_num) hcu))
-    norm_num at h ⊢
-    exact h
-  -- j = 2
-  have hB2 : ∏ x ∈ (((L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 61)).filter
-      (fun x => ¬ 29791 ∣ x + 1)).filter (fun x => 961 ∣ x + 1),
-      (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤ (7688 / 7686) * (7688 / 7686) := by
-    have h := fiber_split (u0 := 961) (k0 := 3) (q0 := 7687) (by norm_num) (by norm_num)
-      ((((L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 61)).filter
-        (fun x => ¬ 29791 ∣ x + 1)).filter (fun x => 961 ∣ x + 1)) (fun x hx => by
-        obtain ⟨hx2, hsq⟩ := Finset.mem_filter.mp hx
-        obtain ⟨hx1, hcu⟩ := Finset.mem_filter.mp hx2
-        obtain ⟨k, j, hk, hj, hkj⟩ := hform x hx1
-        refine ⟨k, hk, ?_⟩
-        have hj2 : j = 2 := by
-          by_contra hne
-          have hj' : j = 1 ∨ 3 ≤ j := by omega
-          rcases hj' with rfl | hj3
-          · rw [hkj, pow_one, show (961 : ℕ) = 31 * 31 by norm_num] at hsq
-            exact hzpow k (Nat.dvd_of_mul_dvd_mul_right (by norm_num) hsq)
-          · apply hcu
-            rw [hkj, show (29791 : ℕ) = 31 ^ 3 by norm_num]
-            exact Dvd.dvd.mul_left (pow_dvd_pow 31 hj3) _
-        rw [hkj, hj2]
-        norm_num) (fun x hx k hk hk3 hkx => by
-        have hxp := (hLp x (hmem x (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1).1).1
-        interval_cases k <;> norm_num at hkx <;>
-          first
-          | omega
-          | (have hx' : x = 1921 := by omega
-             subst hx'; exact absurd hxp (by norm_num))
-          | (have hx' : x = 3843 := by omega
-             subst hx'; exact absurd hxp (by norm_num)))
-    norm_num at h ⊢
-    exact h
-  -- j = 1
-  have hB1 : ∏ x ∈ (((L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 61)).filter
-      (fun x => ¬ 29791 ∣ x + 1)).filter (fun x => ¬ 961 ∣ x + 1),
-      (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤ (992 / 990) * (1984 / 1982) := by
-    have h := fiber_split (u0 := 31) (k0 := 6) (q0 := 991) (by norm_num) (by norm_num)
-      ((((L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 61)).filter
-        (fun x => ¬ 29791 ∣ x + 1)).filter (fun x => ¬ 961 ∣ x + 1)) (fun x hx => by
-        obtain ⟨hx2, hsq⟩ := Finset.mem_filter.mp hx
-        obtain ⟨hx1, -⟩ := Finset.mem_filter.mp hx2
-        obtain ⟨k, j, hk, hj, hkj⟩ := hform x hx1
-        refine ⟨k, hk, ?_⟩
-        have hj1 : j = 1 := by
-          by_contra hne
-          apply hsq
-          rw [hkj, show (961 : ℕ) = 31 ^ 2 by norm_num]
-          exact Dvd.dvd.mul_left (pow_dvd_pow 31 (by omega)) _
-        rw [hkj, hj1, pow_one]) (fun x hx k hk hk5 hkx => by
-        have hx1 := (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1
-        have hxp := (hLp x (hmem x hx1).1).1
-        have hxe := (hmem x hx1).2.2
-        have hxL := (hmem x hx1).1
-        interval_cases k <;> norm_num at hkx <;>
-          first
-          | omega
-          | (have hx' : x = 123 := by omega
-             subst hx'; exact absurd hxp (by norm_num))
-          | (have hx' : x = 247 := by omega
-             subst hx'; exact absurd hxp (by norm_num))
-          | (have hx' : x = 495 := by omega
-             subst hx'; exact absurd hxp (by norm_num))
-          | (have hx' : x = 1983 := by omega
-             subst hx'; exact absurd hxp (by norm_num)))
-    norm_num at h ⊢
-    exact h
-  rw [← Finset.prod_filter_mul_prod_filter_not
-    ((L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 61)) (fun x => 29791 ∣ x + 1)]
-  refine mul_le_mul hA ?_ (Finset.prod_nonneg fun x hx => hB0 x (Finset.mem_filter.mp hx).1)
-    (by norm_num)
-  rw [← Finset.prod_filter_mul_prod_filter_not
-    (((L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 61)).filter
-      (fun x => ¬ 29791 ∣ x + 1)) (fun x => 961 ∣ x + 1)]
-  exact mul_le_mul hB2 hB1 (Finset.prod_nonneg fun x hx =>
-    hB0 x (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1) (by norm_num)
 
-/-- Core prime `31`, `61` not a leaf: the leaves `x ≠ 991` with `x + 1 = 2 ^ k * 31 ^ j`, `j ≥ 1`: for `j = 1` only
-`3967` has `k ≤ 8` (`123, 247, 495, 1983, 7935` are not prime), for `j = 2` only `7687` has `k ≤ 3`. -/
-theorem thirtyone_leaves_a {L : Finset ℕ} (hLp : ∀ x ∈ L, x.Prime ∧ x ≠ 2)
-    (hleaf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 31) (h61 : 61 ∉ L) :
-    ∏ x ∈ (L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 991),
-      (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤
-      (29791 / 29788) * (((7688 / 7686) * (7688 / 7686)) * ((3968 / 3966) * (7936 / 7934))) := by
-  classical
-  have hzpow : ∀ k : ℕ, ¬ 31 ∣ 2 ^ k := fun k h => by
-    have := (Nat.prime_dvd_prime_iff_eq (by norm_num : Nat.Prime 31) Nat.prime_two).mp
-      ((by norm_num : Nat.Prime 31).dvd_of_dvd_pow h)
-    omega
-  have hmem : ∀ x ∈ (L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 991),
-      x ∈ L ∧ 31 ∣ x + 1 ∧ ¬ x = 991 := fun x hx =>
-    ⟨(Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1,
-      (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).2, (Finset.mem_filter.mp hx).2⟩
-  have hform : ∀ x ∈ (L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 991),
-      ∃ k j, 1 ≤ k ∧ 1 ≤ j ∧ x + 1 = 2 ^ k * 31 ^ j := by
-    intro x hx
-    obtain ⟨hxL, hxz, -⟩ := hmem x hx
-    obtain ⟨k, j, hkj⟩ := two_pow_mul_pow_of_odd_primes_eq (M := x + 1) (z := 31) (by omega)
-      (hleaf x hxL)
-    refine ⟨k, j, ?_, ?_, hkj⟩
-    · by_contra hk
-      have hk0 : k = 0 := by omega
-      subst hk0
-      have hodd : Odd x := (hLp x hxL).1.odd_of_ne_two (hLp x hxL).2
-      have hzo : Odd (31 ^ j) := Odd.pow (by decide)
-      rw [pow_zero, one_mul] at hkj
-      rw [← hkj] at hzo
-      rcases hodd with ⟨u, hu⟩
-      rcases hzo with ⟨v, hv⟩
-      omega
-    · by_contra hj
-      have hj0 : j = 0 := by omega
-      subst hj0
-      rw [pow_zero, mul_one] at hkj
-      rw [hkj] at hxz
-      exact hzpow k hxz
-  have hB0 : ∀ x ∈ (L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 991),
-      (0 : ℚ) ≤ ((x : ℚ) + 1) / ((x : ℚ) - 1) := fun x hx =>
-    B_nonneg (hLp x (hmem x hx).1).1.one_lt.le
-  -- j ≥ 3
-  have hA : ∏ x ∈ ((L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 991)).filter
-      (fun x => 29791 ∣ x + 1), (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤ 29791 / 29788 := by
-    have h := zleaf_bound (z := 31) (by norm_num) 3 (by norm_num)
-      (((L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 991)).filter
-        (fun x => 29791 ∣ x + 1)) (fun x hx => by
-        obtain ⟨hx1, hcu⟩ := Finset.mem_filter.mp hx
-        obtain ⟨k, j, hk, hj, hkj⟩ := hform x hx1
-        refine ⟨k, j, hk, ?_, hkj⟩
-        by_contra hj3
-        have hj' : j = 1 ∨ j = 2 := by omega
-        rcases hj' with rfl | rfl
-        · rw [hkj, pow_one, show (29791 : ℕ) = 961 * 31 by norm_num] at hcu
-          exact hzpow k ((by norm_num : (31 : ℕ) ∣ 961).trans
-            (Nat.dvd_of_mul_dvd_mul_right (by norm_num) hcu))
-        · rw [hkj, show (29791 : ℕ) = 31 * 31 ^ 2 by norm_num] at hcu
-          exact hzpow k (Nat.dvd_of_mul_dvd_mul_right (by norm_num) hcu))
-    norm_num at h ⊢
-    exact h
-  -- j = 2
-  have hB2 : ∏ x ∈ (((L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 991)).filter
-      (fun x => ¬ 29791 ∣ x + 1)).filter (fun x => 961 ∣ x + 1),
-      (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤ (7688 / 7686) * (7688 / 7686) := by
-    have h := fiber_split (u0 := 961) (k0 := 3) (q0 := 7687) (by norm_num) (by norm_num)
-      ((((L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 991)).filter
-        (fun x => ¬ 29791 ∣ x + 1)).filter (fun x => 961 ∣ x + 1)) (fun x hx => by
-        obtain ⟨hx2, hsq⟩ := Finset.mem_filter.mp hx
-        obtain ⟨hx1, hcu⟩ := Finset.mem_filter.mp hx2
-        obtain ⟨k, j, hk, hj, hkj⟩ := hform x hx1
-        refine ⟨k, hk, ?_⟩
-        have hj2 : j = 2 := by
-          by_contra hne
-          have hj' : j = 1 ∨ 3 ≤ j := by omega
-          rcases hj' with rfl | hj3
-          · rw [hkj, pow_one, show (961 : ℕ) = 31 * 31 by norm_num] at hsq
-            exact hzpow k (Nat.dvd_of_mul_dvd_mul_right (by norm_num) hsq)
-          · apply hcu
-            rw [hkj, show (29791 : ℕ) = 31 ^ 3 by norm_num]
-            exact Dvd.dvd.mul_left (pow_dvd_pow 31 hj3) _
-        rw [hkj, hj2]
-        norm_num) (fun x hx k hk hk3 hkx => by
-        have hxp := (hLp x (hmem x (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1).1).1
-        interval_cases k <;> norm_num at hkx <;>
-          first
-          | omega
-          | (have hx' : x = 1921 := by omega
-             subst hx'; exact absurd hxp (by norm_num))
-          | (have hx' : x = 3843 := by omega
-             subst hx'; exact absurd hxp (by norm_num)))
-    norm_num at h ⊢
-    exact h
-  -- j = 1
-  have hB1 : ∏ x ∈ (((L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 991)).filter
-      (fun x => ¬ 29791 ∣ x + 1)).filter (fun x => ¬ 961 ∣ x + 1),
-      (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤ (3968 / 3966) * (7936 / 7934) := by
-    have h := fiber_split (u0 := 31) (k0 := 8) (q0 := 3967) (by norm_num) (by norm_num)
-      ((((L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 991)).filter
-        (fun x => ¬ 29791 ∣ x + 1)).filter (fun x => ¬ 961 ∣ x + 1)) (fun x hx => by
-        obtain ⟨hx2, hsq⟩ := Finset.mem_filter.mp hx
-        obtain ⟨hx1, -⟩ := Finset.mem_filter.mp hx2
-        obtain ⟨k, j, hk, hj, hkj⟩ := hform x hx1
-        refine ⟨k, hk, ?_⟩
-        have hj1 : j = 1 := by
-          by_contra hne
-          apply hsq
-          rw [hkj, show (961 : ℕ) = 31 ^ 2 by norm_num]
-          exact Dvd.dvd.mul_left (pow_dvd_pow 31 (by omega)) _
-        rw [hkj, hj1, pow_one]) (fun x hx k hk hk5 hkx => by
-        have hx1 := (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1
-        have hxp := (hLp x (hmem x hx1).1).1
-        have hxe := (hmem x hx1).2.2
-        have hxL := (hmem x hx1).1
-        interval_cases k <;> norm_num at hkx <;>
-          first
-          | omega
-          | (have hx' : x = 61 := by omega
-             subst hx'; exact absurd hxL h61)
-          | (have hx' : x = 123 := by omega
-             subst hx'; exact absurd hxp (by norm_num))
-          | (have hx' : x = 247 := by omega
-             subst hx'; exact absurd hxp (by norm_num))
-          | (have hx' : x = 495 := by omega
-             subst hx'; exact absurd hxp (by norm_num))
-          | (have hx' : x = 1983 := by omega
-             subst hx'; exact absurd hxp (by norm_num))
-          | (have hx' : x = 7935 := by omega
-             subst hx'; exact absurd hxp (by norm_num)))
-    norm_num at h ⊢
-    exact h
-  rw [← Finset.prod_filter_mul_prod_filter_not
-    ((L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 991)) (fun x => 29791 ∣ x + 1)]
-  refine mul_le_mul hA ?_ (Finset.prod_nonneg fun x hx => hB0 x (Finset.mem_filter.mp hx).1)
-    (by norm_num)
-  rw [← Finset.prod_filter_mul_prod_filter_not
-    (((L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 991)).filter
-      (fun x => ¬ 29791 ∣ x + 1)) (fun x => 961 ∣ x + 1)]
-  exact mul_le_mul hB2 hB1 (Finset.prod_nonneg fun x hx =>
-    hB0 x (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1) (by norm_num)
 
-/-- A prime `p` with `991 ∣ p + 1` is at least `7927` (`1981`, `3963`, `5945` are not prime). -/
-theorem nx991 {p : ℕ} (hp : p.Prime) (hd : 991 ∣ p + 1) : 7927 ≤ p := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨k, hk⟩ := hd
-  have hk8 : k < 8 := by omega
-  obtain rfl : p = 991 * k - 1 := by omega
-  interval_cases k <;> first | omega | (norm_num at hp)
 
-/-- `3, 5, 7, 13, 61` cannot all be simple primes: `(4/3)(6/5)(8/7)(14/13)(62/61) > 2`. -/
-theorem kill_7_13_61 {m e z : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hz : z.Prime)
-    (E : (2 ^ m + 1) * (1 + z ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * z ^ e * ∏ p ∈ P, p)
-    (h3 : 3 ∈ P) (h5 : 5 ∈ P) (h7 : 7 ∈ P) (h13 : 13 ∈ P) (h61 : 61 ∈ P) : False := by
-  refine lower_kill hP hz E (S := {3, 5, 7, 13, 61}) ?_ ?_
-  · intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl | rfl | rfl | rfl <;> assumption
-  · rw [Finset.prod_insert (by decide), Finset.prod_insert (by decide),
-      Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_singleton]
-    norm_num
 
-/-- Splits one element `q` off a product of default weights. -/
-theorem split_leaf (S : Finset ℕ) (q : ℕ) (hq : 2 ≤ q) (hS : ∀ x ∈ S, 1 ≤ x) :
-    ∏ x ∈ S, (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤
-      (((q : ℚ) + 1) / ((q : ℚ) - 1)) *
-        ∏ x ∈ S.filter (fun x => ¬ x = q), (((x : ℚ) + 1) / ((x : ℚ) - 1)) := by
-  classical
-  have h1 : ∏ x ∈ S.filter (fun x => x = q), (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤
-      ((q : ℚ) + 1) / ((q : ℚ) - 1) := by
-    have hsub : S.filter (fun x => x = q) ⊆ ({q} : Finset ℕ) := fun x hx => by
-      rw [Finset.mem_singleton]
-      exact (Finset.mem_filter.mp hx).2
-    have h := Finset.prod_le_prod_of_subset_of_one_le
-      (f := fun x : ℕ => ((x : ℚ) + 1) / ((x : ℚ) - 1)) hsub
-      (fun x hx => B_nonneg (hS x (Finset.mem_filter.mp hx).1)) (fun x hx _ => by
-        rw [Finset.mem_singleton.mp hx]
-        show (1 : ℚ) ≤ ((q : ℚ) + 1) / ((q : ℚ) - 1)
-        have h2 : (2 : ℚ) ≤ q := by exact_mod_cast hq
-        rw [le_div_iff₀ (by linarith)]
-        linarith)
-    rwa [Finset.prod_singleton] at h
-  rw [← Finset.prod_filter_mul_prod_filter_not S (fun x => x = q)]
-  exact mul_le_mul_of_nonneg_right h1
-    (Finset.prod_nonneg fun x hx => B_nonneg (hS x (Finset.mem_filter.mp hx).1))
 
-/-- The weights argument for the core prime `31` and `a = 2 (mod 4)` when `13` and `103` are simple primes
-and `127` is not: `3` weighs `8/5`, the chain `7 ← 13 ← 103` ends with kept parents of `103` at least `823`,
-and the leaf `991` (`992 = 32 * 31`) weighs `(992/991)(7928/7926)` because its parents are at least `7927`. -/
-theorem thirtyone_master_a {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
-    (E : (2 ^ m + 1) * (1 + 31 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 31 ^ e * ∏ p ∈ P, p)
-    (hzP : 31 ∉ P) (h5P : 5 ∈ P) (h5c : ∀ p ∈ P, ¬ 5 ∣ p + 1) (h13 : 13 ∈ P) (h103 : 103 ∈ P)
-    (h127 : 127 ∉ P) :
-    ∃ L : Finset ℕ, L ⊆ P ∧ (∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 31) ∧
-      (2 : ℚ) ≤ (1 + 1 / (2 : ℚ) ^ m) * (((1 + 31 ^ e : ℕ) : ℚ) / ((31 ^ e : ℕ) : ℚ)) *
-        ((8 / 5 * (8 / 7 * (14 / 13 * (104 / 103 * (824 / 822)))) * 1 * 1 * (2048 / 2047)) *
-          ((992 / 991 * (7928 / 7926)) *
-            ∏ x ∈ (L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 991),
-              (((x : ℚ) + 1) / ((x : ℚ) - 1)))) := by
-  classical
-  have hz : Nat.Prime 31 := by norm_num
-  have hK : ∀ c : ℕ, c.Prime → c ∣ 31 ^ e → c ∈ ({31} : Finset ℕ) := fun c hc hcd =>
-    Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hcd))
-  obtain ⟨-, -, F3, -, -, -, -, -⟩ := facts hP hK E
-  obtain ⟨β, hβ3, hβ5, hβ7, hβ13, hβ31, hβ103, hβ127, hβ991, hβ⟩ : ∃ β : ℕ → ℚ, β 3 = 8 / 5 ∧
-      β 5 = 6 / 5 ∧ β 7 = 8 / 7 * (14 / 13 * (104 / 103 * (824 / 822))) ∧
-      β 13 = 14 / 13 * (104 / 103 * (824 / 822)) ∧ β 31 = 1 ∧ β 103 = 104 / 103 * (824 / 822) ∧
-      β 127 = 1 ∧ β 991 = 992 / 991 * (7928 / 7926) ∧
-      ∀ x : ℕ, x ≠ 3 → x ≠ 5 → x ≠ 7 → x ≠ 13 → x ≠ 31 → x ≠ 103 → x ≠ 127 → x ≠ 991 →
-        β x = ((x : ℚ) + 1) / ((x : ℚ) - 1) :=
-    ⟨fun x => if x = 3 then 8 / 5 else if x = 5 then 6 / 5
-      else if x = 7 then 8 / 7 * (14 / 13 * (104 / 103 * (824 / 822)))
-      else if x = 13 then 14 / 13 * (104 / 103 * (824 / 822)) else if x = 31 then 1
-      else if x = 103 then 104 / 103 * (824 / 822) else if x = 127 then 1
-      else if x = 991 then 992 / 991 * (7928 / 7926) else ((x : ℚ) + 1) / ((x : ℚ) - 1),
-      by simp, by simp, by simp, by simp, by simp, by simp, by simp, by simp,
-      fun x h1 h2 h3 h4 h5 h6 h7 h8 => by simp [h1, h2, h3, h4, h5, h6, h7, h8]⟩
-  have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ β p ∧ β p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) := by
-    intro p hp
-    by_cases e3 : p = 3
-    · subst e3
-      rw [hβ3]
-      norm_num
-    by_cases e5 : p = 5
-    · subst e5
-      rw [hβ5]
-      norm_num
-    by_cases e7 : p = 7
-    · subst e7
-      rw [hβ7]
-      norm_num
-    by_cases e13 : p = 13
-    · subst e13
-      rw [hβ13]
-      norm_num
-    by_cases e31 : p = 31
-    · subst e31
-      exact absurd hp hzP
-    by_cases e103 : p = 103
-    · subst e103
-      rw [hβ103]
-      norm_num
-    by_cases e127 : p = 127
-    · subst e127
-      exact absurd hp h127
-    by_cases e991 : p = 991
-    · subst e991
-      rw [hβ991]
-      norm_num
-    rw [hβ p e3 e5 e7 e13 e31 e103 e127 e991]
-    exact ⟨one_add_le_B (hP p hp).1.two_le, le_refl _⟩
-  have hsp : ∀ c : ℕ, β c ≠ ((c : ℚ) + 1) / ((c : ℚ) - 1) →
-      c = 3 ∨ c = 5 ∨ c = 7 ∨ c = 13 ∨ c = 31 ∨ c = 103 ∨ c = 127 ∨ c = 991 := by
-    intro c hc
-    by_contra hcon
-    push Not at hcon
-    exact hc (hβ c hcon.1 hcon.2.1 hcon.2.2.1 hcon.2.2.2.1 hcon.2.2.2.2.1 hcon.2.2.2.2.2.1
-      hcon.2.2.2.2.2.2.1 hcon.2.2.2.2.2.2.2)
-  have h4 : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
-      (∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({31} : Finset ℕ) → c' ∣ p + 1 → c ≤ c') →
-      β c ≠ ((c : ℚ) + 1) / ((c : ℚ) - 1) → (1 + 1 / (c : ℚ)) * β p ≤ β c := by
-    intro p hp c hc hd hl hne
-    have hpp := (hP p hp).1
-    have hwp := (hBd p hp).2
-    rcases hsp c hne with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · have hp5 : p = 5 := F3 3 Nat.prime_three (by norm_num) (by simp) p hp 5 h5P hd (by norm_num)
-      rw [hp5, hβ5, hβ3]
-      norm_num
-    · exact absurd hd (h5c p hp)
-    · have hp13 : p = 13 := F3 7 (by norm_num) (by norm_num) (by simp) p hp 13 h13 hd (by norm_num)
-      rw [hp13, hβ13, hβ7]
-      norm_num
-    · have hp103 : p = 103 :=
-        F3 13 (by norm_num) (by norm_num) (by simp) p hp 103 h103 hd (by norm_num)
-      rw [hp103, hβ103, hβ13]
-      norm_num
-    · exact absurd hc hzP
-    · rw [hβ103]
-      exact far_step (c := 103) (N := 823) (by norm_num)
-        (nx103 (z := 31) (by norm_num) hpp hd hl) hwp (le_of_eq (by norm_num))
-    · exact absurd hc h127
-    · rw [hβ991]
-      exact far_step (c := 991) (N := 7927) (by norm_num) (nx991 hpp hd) hwp
-        (le_of_eq (by norm_num))
-  obtain ⟨L, hLP, hLleaf, hmain⟩ := master_gen hP hK (by positivity) E β hBd h4
-  have hleaf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 31 := fun x hx c hc h2 hd =>
-    Finset.mem_singleton.mp (hLleaf x hx c hc h2 hd)
-  refine ⟨L, hLP, hleaf, ?_⟩
-  have hpos : ∀ x ∈ L, 0 < β x := fun x hx =>
-    lt_of_lt_of_le (by positivity) (hBd x (hLP hx)).1
-  have hBq : ∀ x ∈ L, β x ≤ ((x : ℚ) + 1) / ((x : ℚ) - 1) := fun x hx => (hBd x (hLP hx)).2
-  have hM : ∏ x ∈ L.filter (fun x => ¬ 31 ∣ x + 1), β x ≤
-      (β 3 * β 7 * β 31 * β 127) * (2048 / 2047) := by
-    apply mersenne_bound
-    · intro x hx
-      exact (hP x (hLP (Finset.mem_filter.mp hx).1)).1
-    · intro x hx
-      obtain ⟨hxL, hxz⟩ := Finset.mem_filter.mp hx
-      exact two_pow_of_no_odd_prime (fun c hc h2 hd => hxz (hleaf x hxL c hc h2 hd ▸ hd))
-    · intro x hx
-      have hxL := (Finset.mem_filter.mp hx).1
-      exact ⟨hpos x hxL, hBq x hxL⟩
-    · rw [hβ3, hβ7, hβ31, hβ127]
-      norm_num
-  rw [hβ3, hβ7, hβ31, hβ127] at hM
-  have h991 : ∏ x ∈ (L.filter (fun x => 31 ∣ x + 1)).filter (fun x => x = 991), β x ≤
-      992 / 991 * (7928 / 7926) := by
-    have hsub : (L.filter (fun x => 31 ∣ x + 1)).filter (fun x => x = 991) ⊆
-        ({991} : Finset ℕ) := fun x hx => by
-      rw [Finset.mem_singleton]
-      exact (Finset.mem_filter.mp hx).2
-    have h := Finset.prod_le_prod_of_subset_of_one_le (f := β) hsub
-      (fun x hx => (hpos x (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1).le)
-      (fun x hx _ => by
-        rw [Finset.mem_singleton.mp hx, hβ991]
-        norm_num)
-    rwa [Finset.prod_singleton, hβ991] at h
-  have hrest : ∏ x ∈ (L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 991), β x ≤
-      ∏ x ∈ (L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 991),
-        (((x : ℚ) + 1) / ((x : ℚ) - 1)) :=
-    Finset.prod_le_prod
-      (fun x hx => (hpos x (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1).le)
-      (fun x hx => hBq x (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1)
-  have hZ : ∏ x ∈ L.filter (fun x => 31 ∣ x + 1), β x ≤ (992 / 991 * (7928 / 7926)) *
-      ∏ x ∈ (L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 991),
-        (((x : ℚ) + 1) / ((x : ℚ) - 1)) := by
-    rw [← Finset.prod_filter_mul_prod_filter_not (L.filter (fun x => 31 ∣ x + 1))
-      (fun x => x = 991) β]
-    exact mul_le_mul h991 hrest (Finset.prod_nonneg fun x hx =>
-      (hpos x (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1).le) (by norm_num)
-  have hX : ∏ x ∈ L, β x ≤
-      (8 / 5 * (8 / 7 * (14 / 13 * (104 / 103 * (824 / 822)))) * 1 * 1 * (2048 / 2047)) *
-        ((992 / 991 * (7928 / 7926)) *
-          ∏ x ∈ (L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 991),
-            (((x : ℚ) + 1) / ((x : ℚ) - 1))) := by
-    rw [← Finset.prod_filter_mul_prod_filter_not L (fun x => 31 ∣ x + 1) β, mul_comm]
-    exact mul_le_mul hM hZ (Finset.prod_nonneg fun x hx => (hpos x (Finset.mem_filter.mp hx).1).le)
-      (by norm_num)
-  exact hmain.trans (mul_le_mul_of_nonneg_left hX (by positivity))
 
-/-- `z = 31`, `a = 2 (mod 4)`, `a ≥ 22`, `e ≥ 3`: no solution. Cases on which of `13, 61, 103, 127` are simple
-primes; totals at most `1.99950`. -/
-theorem amod4_31 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
-    (E : (2 ^ m + 1) * (1 + 31 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 31 ^ e * ∏ p ∈ P, p)
-    (hzP : 31 ∉ P) (hm4 : m % 4 = 2) (hm : 22 ≤ m) (he : 3 ≤ e) : False := by
-  classical
-  have hz : Nat.Prime 31 := by norm_num
-  obtain ⟨h3P, h5P, h5c, -⟩ := setup5 hP hz (by norm_num) E hm4
-  have hK : ∀ c : ℕ, c.Prime → c ∣ 31 ^ e → c ∈ ({31} : Finset ℕ) := fun c hc hcd =>
-    Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hcd))
-  obtain ⟨F1, -, -, -, -, -, -, -⟩ := facts hP hK E
-  by_cases h13 : 13 ∈ P
-  · have h7 : 7 ∈ P := F1 7 (by norm_num) (by norm_num) (by simp) 13 h13 (by norm_num)
-    by_cases h61 : 61 ∈ P
-    · exact kill_7_13_61 hP hz E h3P h5P h7 h13 h61
-    · by_cases h103 : 103 ∈ P
-      · by_cases h127 : 127 ∈ P
-        · exact kill_7_13_103_127 hP hz E h3P h5P h7 h13 h103 h127
-        · -- 7 <- 13 <- 103; 61 and 127 are not simple; the leaf 991 has its own weight
-          obtain ⟨L, hLP, hleaf, hmain⟩ := thirtyone_master_a hP E hzP h5P h5c h13 h103 h127
-          have h61L : 61 ∉ L := fun h => h61 (hLP h)
-          have hZ := thirtyone_leaves_a (fun x hx => hP x (hLP hx)) hleaf h61L
-          have hZ0 : (0 : ℚ) ≤ ∏ x ∈ (L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 991),
-              (((x : ℚ) + 1) / ((x : ℚ) - 1)) :=
-            Finset.prod_nonneg fun x hx => B_nonneg
-              (hP x (hLP (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1)).1.one_lt.le
-          refine table_close hm hmain (by positivity)
-            (kk_le (a := 31) (b := 3) (by norm_num) (le_refl _) he) (by norm_num)
-            (mul_nonneg (by norm_num) hZ0) (mul_le_mul_of_nonneg_left hZ (by norm_num)) ?_
-          norm_num
-      · -- 7 <- 13, kept parents of 13 at least 883; 61 and 103 are not simple
-        obtain ⟨L, hLP, hleaf, hmain⟩ := table_master hP hz (by norm_num) E hzP h5P h5c
-          (8 / 7 * (14 / 13 * (884 / 882))) (14 / 13 * (884 / 882)) 1
-          1 1 (128 / 127 * (4064 / 4062))
-          ⟨by norm_num, fun _ => ⟨by norm_num, by norm_num, Or.inr (Or.inr (Or.inl ⟨h13, le_refl _⟩))⟩⟩
-          ⟨by norm_num, fun _ => ⟨by norm_num, by norm_num, Or.inr (Or.inr (Or.inr ⟨h103, le_refl _⟩))⟩⟩
-          ⟨le_refl _, fun h => absurd h hzP⟩
-          ⟨le_refl _, fun h => absurd h h61⟩
-          ⟨le_refl _, fun h => absurd h h103⟩
-          ⟨by norm_num, fun _ => ⟨by norm_num, by norm_num, Or.inr (Or.inr (le_refl _))⟩⟩
-        have hZ := thirtyone_leaves (fun x hx => hP x (hLP hx)) hleaf
-        have heq : (L.filter (fun x => 31 ∣ x + 1)).filter (fun x => ¬ x = 61) =
-            L.filter (fun x => 31 ∣ x + 1) :=
-          Finset.filter_true_of_mem (fun x hx => by
-            rintro rfl
-            exact h61 (hLP (Finset.mem_filter.mp hx).1))
-        rw [heq] at hZ
-        refine table_close hm hmain (by positivity)
-          (kk_le (a := 31) (b := 3) (by norm_num) (le_refl _) he) (by norm_num)
-          (Finset.prod_nonneg fun x hx =>
-            B_nonneg (hP x (hLP (Finset.mem_filter.mp hx).1)).1.one_lt.le) hZ ?_
-        norm_num
-  · -- 13 is not simple: kept parents of 7 at least 181; the leaf 61 keeps the default weight 62/60
-    obtain ⟨L, hLP, hleaf, hmain⟩ := table_master hP hz (by norm_num) E hzP h5P h5c
-      (8 / 7 * (182 / 180)) 1 1
-      (31 / 30) (52 / 51) (128 / 127 * (4064 / 4062))
-      ⟨by norm_num, fun _ => ⟨by norm_num, by norm_num, Or.inr (Or.inr (Or.inr ⟨h13, le_refl _⟩))⟩⟩
-      ⟨le_refl _, fun h => absurd h h13⟩
-      ⟨le_refl _, fun h => absurd h hzP⟩
-      ⟨by norm_num, fun _ => ⟨by norm_num, le_refl _, Or.inl rfl⟩⟩
-      ⟨by norm_num, fun _ => ⟨by norm_num, le_refl _, Or.inl rfl⟩⟩
-      ⟨by norm_num, fun _ => ⟨by norm_num, by norm_num, Or.inr (Or.inr (le_refl _))⟩⟩
-    have hZ := thirtyone_leaves (fun x hx => hP x (hLP hx)) hleaf
-    have hS := split_leaf (L.filter (fun x => 31 ∣ x + 1)) 61 (by norm_num)
-      (fun x hx => (hP x (hLP (Finset.mem_filter.mp hx).1)).1.one_lt.le)
-    refine table_close hm hmain (by positivity)
-      (kk_le (a := 31) (b := 3) (by norm_num) (le_refl _) he) (by norm_num)
-      (Finset.prod_nonneg fun x hx =>
-        B_nonneg (hP x (hLP (Finset.mem_filter.mp hx).1)).1.one_lt.le)
-      (hS.trans (mul_le_mul_of_nonneg_left hZ (by norm_num))) ?_
-    norm_num
 
-/-- The weights argument for `a` odd: `3 ∣ 2 ^ a + 1` is the source of `3`, so `3` has no consumer and weighs
-`4/3`; default weights elsewhere. -/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 theorem odd_master {m e z : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hz : z.Prime)
     (hz5 : 5 ≤ z)
     (E : (2 ^ m + 1) * (1 + z ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * z ^ e * ∏ p ∈ P, p)
@@ -3649,541 +3649,541 @@ theorem amod4_dead_mid {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (hz : z.Pr
 
 /-- The weights argument for `a` odd with separate weights for `7` and `31` (not simple, without consumer, or
 default): `3 ∣ 2 ^ a + 1` is the source of `3`, so `3` weighs `4/3`. -/
-theorem odd_master_b {m e z : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hz : z.Prime)
-    (hz5 : 5 ≤ z)
-    (E : (2 ^ m + 1) * (1 + z ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * z ^ e * ∏ p ∈ P, p)
-    (hmo : m % 2 = 1) (b7 b31 : ℚ)
-    (h7 : 1 ≤ b7 ∧ (7 ∈ P → 8 / 7 ≤ b7 ∧ b7 ≤ 4 / 3 ∧ (b7 ≠ 4 / 3 → ∀ p ∈ P, ¬ 7 ∣ p + 1)))
-    (h31 : 1 ≤ b31 ∧
-      (31 ∈ P → 32 / 31 ≤ b31 ∧ b31 ≤ 16 / 15 ∧ (b31 ≠ 16 / 15 → ∀ p ∈ P, ¬ 31 ∣ p + 1))) :
-    ∃ L : Finset ℕ, L ⊆ P ∧ (∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = z) ∧
-      (2 : ℚ) ≤ (1 + 1 / (2 : ℚ) ^ m) * (((1 + z ^ e : ℕ) : ℚ) / ((z ^ e : ℕ) : ℚ)) *
-        ((4 / 3 * b7 * b31 * (64 / 63) * (2048 / 2047)) *
-          ∏ x ∈ L.filter (fun x => z ∣ x + 1), (((x : ℚ) + 1) / ((x : ℚ) - 1))) := by
-  classical
-  have hK : ∀ c : ℕ, c.Prime → c ∣ z ^ e → c ∈ ({z} : Finset ℕ) := fun c hc hcd =>
-    Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hcd))
-  obtain ⟨-, -, -, F4, -, -, -, -⟩ := facts hP hK E
-  have h3z : (3 : ℕ) ∉ ({z} : Finset ℕ) := by
-    rw [Finset.mem_singleton]
-    omega
-  have hno3 : ∀ p ∈ P, ¬ 3 ∣ p + 1 :=
-    F4 3 Nat.prime_three (by norm_num) h3z (three_dvd_two_pow_add_one hmo)
-  obtain ⟨β, hβ3, hβ7, hβ31, hβ⟩ : ∃ β : ℕ → ℚ, β 3 = 4 / 3 ∧ β 7 = b7 ∧ β 31 = b31 ∧
-      ∀ x : ℕ, x ≠ 3 → x ≠ 7 → x ≠ 31 → β x = ((x : ℚ) + 1) / ((x : ℚ) - 1) :=
-    ⟨fun x => if x = 3 then 4 / 3 else if x = 7 then b7 else if x = 31 then b31
-      else ((x : ℚ) + 1) / ((x : ℚ) - 1), by simp, by simp, by simp,
-      fun x h1 h2 h3 => by simp [h1, h2, h3]⟩
-  have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ β p ∧ β p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) := by
-    intro p hp
-    by_cases e3 : p = 3
-    · subst e3
-      rw [hβ3]
-      norm_num
-    by_cases e7 : p = 7
-    · subst e7
-      obtain ⟨hlo, hhi, -⟩ := h7.2 hp
-      rw [hβ7]
-      exact ⟨le_trans (by norm_num) hlo, le_trans hhi (by norm_num)⟩
-    by_cases e31 : p = 31
-    · subst e31
-      obtain ⟨hlo, hhi, -⟩ := h31.2 hp
-      rw [hβ31]
-      exact ⟨le_trans (by norm_num) hlo, le_trans hhi (by norm_num)⟩
-    rw [hβ p e3 e7 e31]
-    exact ⟨one_add_le_B (hP p hp).1.two_le, le_refl _⟩
-  have hsp : ∀ c : ℕ, β c ≠ ((c : ℚ) + 1) / ((c : ℚ) - 1) → c = 3 ∨ c = 7 ∨ c = 31 := by
-    intro c hc
-    by_contra hcon
-    push Not at hcon
-    exact hc (hβ c hcon.1 hcon.2.1 hcon.2.2)
-  have h4 : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
-      (∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({z} : Finset ℕ) → c' ∣ p + 1 → c ≤ c') →
-      β c ≠ ((c : ℚ) + 1) / ((c : ℚ) - 1) → (1 + 1 / (c : ℚ)) * β p ≤ β c := by
-    intro p hp c hc hd hl hne
-    rcases hsp c hne with rfl | rfl | rfl
-    · exact absurd hd (hno3 p hp)
-    · have hne' : b7 ≠ 4 / 3 := by
-        intro hb
-        apply hne
-        rw [hβ7, hb]
-        norm_num
-      exact absurd hd ((h7.2 hc).2.2 hne' p hp)
-    · have hne' : b31 ≠ 16 / 15 := by
-        intro hb
-        apply hne
-        rw [hβ31, hb]
-        norm_num
-      exact absurd hd ((h31.2 hc).2.2 hne' p hp)
-  obtain ⟨L, hLP, hLleaf, hmain⟩ := master_gen hP hK (by positivity) E β hBd h4
-  have hleaf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = z := fun x hx c hc h2 hd =>
-    Finset.mem_singleton.mp (hLleaf x hx c hc h2 hd)
-  refine ⟨L, hLP, hleaf, ?_⟩
-  have hpos : ∀ x ∈ L, 0 < β x := fun x hx =>
-    lt_of_lt_of_le (by positivity) (hBd x (hLP hx)).1
-  have hBq : ∀ x ∈ L, β x ≤ ((x : ℚ) + 1) / ((x : ℚ) - 1) := fun x hx => (hBd x (hLP hx)).2
-  have hd127 := hβ 127 (by norm_num) (by norm_num) (by norm_num)
-  have e127 : (((127 : ℕ) : ℚ) + 1) / (((127 : ℕ) : ℚ) - 1) = 64 / 63 := by norm_num
-  rw [e127] at hd127
-  have hM : ∏ x ∈ L.filter (fun x => ¬ z ∣ x + 1), β x ≤
-      (β 3 * β 7 * β 31 * β 127) * (2048 / 2047) := by
-    apply mersenne_bound
-    · intro x hx
-      exact (hP x (hLP (Finset.mem_filter.mp hx).1)).1
-    · intro x hx
-      obtain ⟨hxL, hxz⟩ := Finset.mem_filter.mp hx
-      exact two_pow_of_no_odd_prime (fun c hc h2 hd => hxz (hleaf x hxL c hc h2 hd ▸ hd))
-    · intro x hx
-      have hxL := (Finset.mem_filter.mp hx).1
-      exact ⟨hpos x hxL, hBq x hxL⟩
-    · rw [hβ3, hβ7, hβ31, hd127]
-      exact ⟨by norm_num, h7.1, h31.1, by norm_num⟩
-  rw [hβ3, hβ7, hβ31, hd127] at hM
-  have hZ : ∏ x ∈ L.filter (fun x => z ∣ x + 1), β x ≤
-      ∏ x ∈ L.filter (fun x => z ∣ x + 1), (((x : ℚ) + 1) / ((x : ℚ) - 1)) :=
-    Finset.prod_le_prod (fun x hx => (hpos x (Finset.mem_filter.mp hx).1).le)
-      (fun x hx => hBq x (Finset.mem_filter.mp hx).1)
-  have hX : ∏ x ∈ L, β x ≤ (4 / 3 * b7 * b31 * (64 / 63) * (2048 / 2047)) *
-      ∏ x ∈ L.filter (fun x => z ∣ x + 1), (((x : ℚ) + 1) / ((x : ℚ) - 1)) := by
-    rw [← Finset.prod_filter_mul_prod_filter_not L (fun x => z ∣ x + 1) β, mul_comm]
-    exact mul_le_mul hM hZ (Finset.prod_nonneg fun x hx => (hpos x (Finset.mem_filter.mp hx).1).le)
-      (by
-        have := h7.1
-        have := h31.1
-        positivity)
-  exact hmain.trans (mul_le_mul_of_nonneg_left hX (by positivity))
 
-/-- `z = 7`, `a` odd, `a ≥ 5`: no solution. Total at most `1.92472`. -/
-theorem odd_seven {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
-    (E : (2 ^ m + 1) * (1 + 7 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 7 ^ e * ∏ p ∈ P, p)
-    (hzP : 7 ∉ P) (hmo : m % 2 = 1) (hm : 5 ≤ m) (he : 2 ≤ e) : False := by
-  have hz : Nat.Prime 7 := by norm_num
-  obtain ⟨L, hLP, hleaf, hmain⟩ := odd_master_b hP hz (by norm_num) E hmo 1 (16 / 15)
-    ⟨le_refl _, fun h => absurd h hzP⟩
-    ⟨by norm_num, fun _ => ⟨by norm_num, le_refl _, fun h => absurd rfl h⟩⟩
-  have hZ := seven_leaves (fun x hx => hP x (hLP hx)) hleaf
-  refine table_close hm hmain (by positivity)
-    (kk_le (a := 7) (b := 2) (by norm_num) (le_refl _) he) (by norm_num)
-    (Finset.prod_nonneg fun x hx =>
-      B_nonneg (hP x (hLP (Finset.mem_filter.mp hx).1)).1.one_lt.le) hZ ?_
-  norm_num
 
-/-- `z = 31`, `a` odd, `a ≥ 7`: no solution. Total at most `1.95471`. -/
-theorem odd_thirtyone {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
-    (E : (2 ^ m + 1) * (1 + 31 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 31 ^ e * ∏ p ∈ P, p)
-    (hzP : 31 ∉ P) (hmo : m % 2 = 1) (hm : 7 ≤ m) (he : 2 ≤ e) : False := by
-  have hz : Nat.Prime 31 := by norm_num
-  exact table_finish hP hz (by norm_num) (le_refl 31) hm he (by norm_num)
-    (odd_master_b hP hz (by norm_num) E hmo (4 / 3) 1
-      ⟨by norm_num, fun _ => ⟨by norm_num, le_refl _, fun h => absurd rfl h⟩⟩
-      ⟨le_refl _, fun h => absurd h hzP⟩)
-    (by norm_num)
 
-/-- `z = 7` or `z = 31`, `4 ∣ a` and the exact power of `2` in `a` at least `2 ^ 11`: no solution. -/
-theorem four_dvd_small {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (hz : z.Prime)
-    (hl : z = 7 ∨ z = 31) (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = z)
-    (h4 : padicValNat 2 n % 4 = 0)
-    (h8 : padicValNat 2 n % 8 ≠ 4) (h16 : padicValNat 2 n % 16 ≠ 8) (h32 : padicValNat 2 n % 32 ≠ 16)
-    (h64 : padicValNat 2 n % 64 ≠ 32) (h128 : padicValNat 2 n % 128 ≠ 64)
-    (h256 : padicValNat 2 n % 256 ≠ 128) (h512 : padicValNat 2 n % 512 ≠ 256)
-    (h1024 : padicValNat 2 n % 1024 ≠ 512) (h2048 : padicValNat 2 n % 2048 ≠ 1024) :
-    padicValNat 2 n = 0 := by
-  classical
-  by_contra hm0
-  obtain ⟨hzn, hs⟩ := simple_of_unique_repeated h.2.ne' hS
-  have hz2 : z ≠ 2 := ((hS z).mpr rfl).2.1
-  have hzpf : z ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨hz, hzn, h.2.ne'⟩
-  obtain ⟨hP, E⟩ := kernel_balance_one h hzpf hz2 hs
-  rw [Nat.factorization_def n Nat.prime_two] at E
-  have he2 : 2 ≤ n.factorization z :=
-    (hz.pow_dvd_iff_le_factorization h.2.ne').mp ((hS z).mpr rfl).2.2
-  have hzP : z ∉ (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({z} : Finset ℕ)) := fun hmem =>
-    (Finset.mem_filter.mp hmem).2 (Finset.mem_singleton_self z)
-  have hme : Even (padicValNat 2 n) := Nat.even_iff.mpr (by omega)
-  obtain ⟨c, k, t, hc, hc2, hc3, hcm, hk, hcF, ht, hmt⟩ := exists_fermat_prime hm0 hme
-  have hk11 : 11 ≤ k := v2_large ht hmt h4 h8 h16 h32 h64 h128 h256 h512 h1024 h2048
-  have hK : ∀ c : ℕ, c.Prime → c ∣ z ^ n.factorization z → c ∈ ({z} : Finset ℕ) := fun c hc hcd =>
-    Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hcd))
-  obtain ⟨-, F2, -, -, -, -, -, -⟩ := facts hP hK E
-  have hd := two_pow_succ_dvd_pred hc hcF
-  have hc4097 : 4097 ≤ c := by
-    have h12 : 2 ^ 12 ∣ c - 1 := (pow_dvd_pow 2 (by omega : 12 ≤ k + 1)).trans hd
-    have hc2' := hc.two_le
-    have hle := Nat.le_of_dvd (by omega) h12
-    norm_num at hle
-    omega
-  have hz31 : z ≤ 31 := by
-    rcases hl with rfl | rfl <;> norm_num
-  have hcz : c ∉ ({z} : Finset ℕ) := by
-    rw [Finset.mem_singleton]
-    intro hcz'
-    exact absurd (hcz' ▸ hc4097) (Nat.not_le.mpr (lt_of_le_of_lt hz31 (by norm_num)))
-  have hcP := F2 c hc hc2 hcz hcm
-  have h3c : 3 ∣ c + 1 := Nat.dvd_of_mod_eq_zero (by omega)
-  have hm11 : 11 ≤ padicValNat 2 n := by
-    have h1 : 2048 ≤ 2 ^ k := by
-      calc 2048 = 2 ^ 11 := by norm_num
-        _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk11
-    have ht1 : 1 ≤ t := by
-      obtain ⟨s, rfl⟩ := ht
-      omega
-    have h2 : 2 ^ k * 1 ≤ 2 ^ k * t := Nat.mul_le_mul_left _ ht1
-    omega
-  rcases hl with rfl | rfl
-  · exact pinned_seven hP E hzP hcP h3c hc4097 hm11 he2
-  · exact pinned_thirtyone hP E hzP hcP h3c hc4097 hm11 he2
 
-/-- `z = 7` or `z = 31` with `8 ∣ e`: `a ≤ 21`. -/
-theorem small_dead {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (hz : z.Prime)
-    (hl : z = 7 ∨ z = 31) (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = z)
-    (he : n.factorization z % 8 = 0)
-    (h8 : padicValNat 2 n % 8 ≠ 4) (h16 : padicValNat 2 n % 16 ≠ 8) (h32 : padicValNat 2 n % 32 ≠ 16)
-    (h64 : padicValNat 2 n % 64 ≠ 32) (h128 : padicValNat 2 n % 128 ≠ 64)
-    (h256 : padicValNat 2 n % 256 ≠ 128) (h512 : padicValNat 2 n % 512 ≠ 256)
-    (h1024 : padicValNat 2 n % 1024 ≠ 512) (h2048 : padicValNat 2 n % 2048 ≠ 1024) :
-    padicValNat 2 n ≤ 21 := by
-  by_contra hgt
-  obtain ⟨hzn, hs⟩ := simple_of_unique_repeated h.2.ne' hS
-  have hz2 : z ≠ 2 := ((hS z).mpr rfl).2.1
-  have hzpf : z ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨hz, hzn, h.2.ne'⟩
-  obtain ⟨hP, E⟩ := kernel_balance_one h hzpf hz2 hs
-  rw [Nat.factorization_def n Nat.prime_two] at E
-  have he2 : 2 ≤ n.factorization z :=
-    (hz.pow_dvd_iff_le_factorization h.2.ne').mp ((hS z).mpr rfl).2.2
-  have hzP : z ∉ (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({z} : Finset ℕ)) := fun hmem =>
-    (Finset.mem_filter.mp hmem).2 (Finset.mem_singleton_self z)
-  rcases (by omega : padicValNat 2 n % 4 = 2 ∨ padicValNat 2 n % 4 = 0 ∨
-    padicValNat 2 n % 2 = 1) with c | c | c
-  · rcases hl with rfl | rfl
-    · exact amod4_7 hP E hzP c (by omega) (by omega)
-    · exact amod4_31 hP E hzP c (by omega) (by omega)
-  · have h0 := four_dvd_small h hz hl hS c h8 h16 h32 h64 h128 h256 h512 h1024 h2048
-    omega
-  · rcases hl with rfl | rfl
-    · exact odd_seven hP E hzP c (by omega) he2
-    · exact odd_thirtyone hP E hzP c (by omega) he2
 
-/-- `a` odd with any bound `Zb` for the leaves `x` with `z ∣ x + 1`: no solution when the total is below `2`. -/
-theorem odd_leaf {m e z a0 e0 : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hz : z.Prime)
-    (hz5 : 5 ≤ z)
-    (E : (2 ^ m + 1) * (1 + z ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * z ^ e * ∏ p ∈ P, p)
-    (hmo : m % 2 = 1) (hm : a0 ≤ m) (he : e0 ≤ e) (Zb : ℚ)
-    (hZ : ∀ L : Finset ℕ, L ⊆ P → (∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = z) →
-      ∏ x ∈ L.filter (fun x => z ∣ x + 1), (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤ Zb)
-    (hnum : (1 + 1 / (2 : ℚ) ^ a0) * (((1 + z ^ e0 : ℕ) : ℚ) / ((z ^ e0 : ℕ) : ℚ)) *
-      ((4 / 3 * (4 / 3) * (16 / 15) * (64 / 63) * (2048 / 2047)) * Zb) < 2) : False := by
-  obtain ⟨L, hLP, hleaf, hmain⟩ := odd_master hP hz hz5 E hmo
-  exact table_close hm hmain (by positivity) (kk_le (by omega) (le_refl z) he) (by norm_num)
-    (Finset.prod_nonneg fun x hx =>
-      B_nonneg (hP x (hLP (Finset.mem_filter.mp hx).1)).1.one_lt.le) (hZ L hLP hleaf) hnum
 
-/-- `3` pinned under a simple prime `q ≥ 4097`, with any bound `Zb` for the leaves `x` with `z ∣ x + 1`. -/
-theorem pinned_leaf {m e z q e0 : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hz : z.Prime)
-    (hz5 : 5 ≤ z)
-    (E : (2 ^ m + 1) * (1 + z ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * z ^ e * ∏ p ∈ P, p)
-    (hqP : q ∈ P) (h3q : 3 ∣ q + 1) (hq : 4097 ≤ q) (hm : 11 ≤ m) (he : e0 ≤ e) (Zb : ℚ)
-    (hZ : ∀ L : Finset ℕ, L ⊆ P → (∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = z) →
-      ∏ x ∈ L.filter (fun x => z ∣ x + 1), (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤ Zb)
-    (hnum : (1 + 1 / (2 : ℚ) ^ 11) * (((1 + z ^ e0 : ℕ) : ℚ) / ((z ^ e0 : ℕ) : ℚ)) *
-      ((4 / 3 * (4098 / 4096) * (4 / 3) * (16 / 15) * (64 / 63) * (2048 / 2047)) * Zb) < 2) :
-    False := by
-  obtain ⟨L, hLP, hleaf, hmain⟩ := pinned_master hP hz hz5 E hqP h3q hq (4 / 3) (16 / 15)
-    ⟨by norm_num, fun _ => ⟨by norm_num, le_refl _, fun h => absurd rfl h⟩⟩
-    ⟨by norm_num, fun _ => ⟨by norm_num, le_refl _, fun h => absurd rfl h⟩⟩
-  exact table_close hm hmain (by positivity) (kk_le (by omega) (le_refl z) he) (by norm_num)
-    (Finset.prod_nonneg fun x hx =>
-      B_nonneg (hP x (hLP (Finset.mem_filter.mp hx).1)).1.one_lt.le) (hZ L hLP hleaf) hnum
 
-theorem odd_ge_nine {a : ℕ} (h : ¬ a ≤ 7) (c : a % 2 = 1) : 9 ≤ a := by omega
 
-theorem four_dvd_of_not {a : ℕ} (c : ¬ a % 2 = 1) (hna : a % 4 ≠ 2) : a % 4 = 0 := by omega
 
-/-- A prime `c` with `2 ^ (k + 1) ∣ c - 1` and `k ≥ 11` is at least `4097`. -/
-theorem ge_4097 {c k : ℕ} (hc : c.Prime) (hk : 11 ≤ k) (hd : 2 ^ (k + 1) ∣ c - 1) :
-    4097 ≤ c := by
-  have h12 : 2 ^ 12 ∣ c - 1 := (pow_dvd_pow 2 (by omega : 12 ≤ k + 1)).trans hd
-  have hc2' := hc.two_le
-  have hle := Nat.le_of_dvd (by omega) h12
-  norm_num at hle
-  omega
 
-theorem ge_eleven {m k t : ℕ} (hk : 11 ≤ k) (ht : Odd t) (hm : m = 2 ^ k * t) : 11 ≤ m := by
-  have h1 : 2048 ≤ 2 ^ k := by
-    calc 2048 = 2 ^ 11 := by norm_num
-      _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-  have ht1 : 1 ≤ t := by
-    obtain ⟨s, rfl⟩ := ht
-    omega
-  have h2 : 2 ^ k * 1 ≤ 2 ^ k * t := Nat.mul_le_mul_left _ ht1
-  omega
 
-/-- One prime `5 ≤ z < 4097` with a bound `Zb` for its leaves: if `a` is not `2 (mod 4)` and the exact power of
-`2` in `a` is none of `2 ^ 2, ..., 2 ^ 10`, then `a ≤ 7` (`a` odd: `3` has no consumer; `4 ∣ a`: `3` is pinned
-under the Fermat prime). -/
-theorem small_core {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (hz : z.Prime) (hz5 : 5 ≤ z)
-    (hz4097 : z < 4097) (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = z)
-    (hna : padicValNat 2 n % 4 ≠ 2)
-    (h8 : padicValNat 2 n % 8 ≠ 4) (h16 : padicValNat 2 n % 16 ≠ 8) (h32 : padicValNat 2 n % 32 ≠ 16)
-    (h64 : padicValNat 2 n % 64 ≠ 32) (h128 : padicValNat 2 n % 128 ≠ 64)
-    (h256 : padicValNat 2 n % 256 ≠ 128) (h512 : padicValNat 2 n % 512 ≠ 256)
-    (h1024 : padicValNat 2 n % 1024 ≠ 512) (h2048 : padicValNat 2 n % 2048 ≠ 1024) (Zb : ℚ)
-    (hZ : ∀ L : Finset ℕ, (∀ x ∈ L, x.Prime ∧ x ≠ 2) →
-      (∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = z) →
-      ∏ x ∈ L.filter (fun x => z ∣ x + 1), (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤ Zb)
-    (hodd : (1 + 1 / (2 : ℚ) ^ 9) * (((1 + z ^ 2 : ℕ) : ℚ) / ((z ^ 2 : ℕ) : ℚ)) *
-      ((4 / 3 * (4 / 3) * (16 / 15) * (64 / 63) * (2048 / 2047)) * Zb) < 2)
-    (hpin : (1 + 1 / (2 : ℚ) ^ 11) * (((1 + z ^ 2 : ℕ) : ℚ) / ((z ^ 2 : ℕ) : ℚ)) *
-      ((4 / 3 * (4098 / 4096) * (4 / 3) * (16 / 15) * (64 / 63) * (2048 / 2047)) * Zb) < 2) :
-    padicValNat 2 n ≤ 7 := by
-  classical
-  by_contra hgt
-  obtain ⟨hzn, hs⟩ := simple_of_unique_repeated h.2.ne' hS
-  have hz2 : z ≠ 2 := ((hS z).mpr rfl).2.1
-  have hzpf : z ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨hz, hzn, h.2.ne'⟩
-  obtain ⟨hP, E⟩ := kernel_balance_one h hzpf hz2 hs
-  rw [Nat.factorization_def n Nat.prime_two] at E
-  have he2 : 2 ≤ n.factorization z :=
-    (hz.pow_dvd_iff_le_factorization h.2.ne').mp ((hS z).mpr rfl).2.2
-  by_cases c : padicValNat 2 n % 2 = 1
-  · exact odd_leaf hP hz hz5 E c (odd_ge_nine hgt c) he2 Zb
-      (fun L hLP hleaf => hZ L (fun x hx => hP x (hLP hx)) hleaf) hodd
-  · have h4 : padicValNat 2 n % 4 = 0 := four_dvd_of_not c hna
-    have hm0 : padicValNat 2 n ≠ 0 := fun h0 => hgt (by rw [h0]; norm_num)
-    have hme : Even (padicValNat 2 n) := Nat.even_iff.mpr
-      ((Nat.mod_two_eq_zero_or_one (padicValNat 2 n)).resolve_right c)
-    obtain ⟨c', k, t, hc, hc2, hc3, hcm, hk, hcF, ht, hmt⟩ := exists_fermat_prime hm0 hme
-    have hk11 : 11 ≤ k := v2_large ht hmt h4 h8 h16 h32 h64 h128 h256 h512 h1024 h2048
-    have hK : ∀ c : ℕ, c.Prime → c ∣ z ^ n.factorization z → c ∈ ({z} : Finset ℕ) :=
-      fun c hc hcd =>
-        Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hcd))
-    obtain ⟨-, F2, -, -, -, -, -, -⟩ := facts hP hK E
-    have hc4097 : 4097 ≤ c' := ge_4097 hc hk11 (two_pow_succ_dvd_pred hc hcF)
-    have hcz : c' ∉ ({z} : Finset ℕ) := by
-      rw [Finset.mem_singleton]
-      intro hcz'
-      exact absurd (hcz' ▸ hc4097) (Nat.not_le.mpr hz4097)
-    have hcP := F2 c' hc hc2 hcz hcm
-    have h3c : 3 ∣ c' + 1 := Nat.dvd_of_mod_eq_zero (by rw [Nat.add_mod, hc3])
-    exact pinned_leaf hP hz hz5 E hcP h3c hc4097 (ge_eleven hk11 ht hmt) he2 Zb
-      (fun L hLP hleaf => hZ L (fun x hx => hP x (hLP hx)) hleaf) hpin
 
-/-- `z` in `{23, 29, 37, 41, 43, 47, 53, 59}`: if `a` is not `2 (mod 4)` and the exact power of `2` in `a` is none
-of `2 ^ 2, ..., 2 ^ 10`, then `a ≤ 7`. Totals at most `1.99731` (`a` odd, `a ≥ 9`) and `1.99536` (`4 ∣ a`). -/
-theorem small8_dead {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (hz : z.Prime)
-    (hl : z ∈ ({23, 29, 37, 41, 43, 47, 53, 59} : Finset ℕ))
-    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = z) (hna : padicValNat 2 n % 4 ≠ 2)
-    (h8 : padicValNat 2 n % 8 ≠ 4) (h16 : padicValNat 2 n % 16 ≠ 8) (h32 : padicValNat 2 n % 32 ≠ 16)
-    (h64 : padicValNat 2 n % 64 ≠ 32) (h128 : padicValNat 2 n % 128 ≠ 64)
-    (h256 : padicValNat 2 n % 256 ≠ 128) (h512 : padicValNat 2 n % 512 ≠ 256)
-    (h1024 : padicValNat 2 n % 1024 ≠ 512) (h2048 : padicValNat 2 n % 2048 ≠ 1024) :
-    padicValNat 2 n ≤ 7 := by
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hl
-  rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact small_core h hz (by norm_num) (by norm_num) hS hna h8 h16 h32 h64 h128 h256 h512 h1024 h2048 _
-      (fun L hLp hleaf => zleaves_skip (s := 2) hz (by norm_num) (fun k h1 h2 => by interval_cases k <;> norm_num) hLp hleaf)
-      (by norm_num) (by norm_num)
-  · exact small_core h hz (by norm_num) (by norm_num) hS hna h8 h16 h32 h64 h128 h256 h512 h1024 h2048 _
-      (fun L hLp hleaf => zleaves_skip (s := 2) hz (by norm_num) (fun k h1 h2 => by interval_cases k <;> norm_num) hLp hleaf)
-      (by norm_num) (by norm_num)
-  · exact small_core h hz (by norm_num) (by norm_num) hS hna h8 h16 h32 h64 h128 h256 h512 h1024 h2048 _
-      (fun L hLp hleaf => zleaves_one (s := 4) (q0 := 73) hz (by norm_num) (by norm_num)
-        (fun k h1 h2 hp => by
-          by_cases hk : k = 1
-          · subst hk
-            norm_num
-          · exfalso
-            interval_cases k <;> first | omega | (norm_num at hp)) hLp hleaf)
-      (by norm_num) (by norm_num)
-  · exact small_core h hz (by norm_num) (by norm_num) hS hna h8 h16 h32 h64 h128 h256 h512 h1024 h2048 _
-      (fun L hLp hleaf => zleaves_skip (s := 1) hz (by norm_num) (fun k h1 h2 => by obtain rfl : k = 1 := (by omega); norm_num) hLp hleaf)
-      (by norm_num) (by norm_num)
-  · exact small_core h hz (by norm_num) (by norm_num) hS hna h8 h16 h32 h64 h128 h256 h512 h1024 h2048 _
-      (fun L hLp hleaf => zleaves_skip (s := 1) hz (by norm_num) (fun k h1 h2 => by obtain rfl : k = 1 := (by omega); norm_num) hLp hleaf)
-      (by norm_num) (by norm_num)
-  · exact small_core h hz (by norm_num) (by norm_num) hS hna h8 h16 h32 h64 h128 h256 h512 h1024 h2048 _
-      (fun L hLp hleaf => zleaves_skip (s := 1) hz (by norm_num) (fun k h1 h2 => by obtain rfl : k = 1 := (by omega); norm_num) hLp hleaf)
-      (by norm_num) (by norm_num)
-  · exact small_core h hz (by norm_num) (by norm_num) hS hna h8 h16 h32 h64 h128 h256 h512 h1024 h2048 _
-      (fun L hLp hleaf => zleaves_skip (s := 1) hz (by norm_num) (fun k h1 h2 => by obtain rfl : k = 1 := (by omega); norm_num) hLp hleaf)
-      (by norm_num) (by norm_num)
-  · exact small_core h hz (by norm_num) (by norm_num) hS hna h8 h16 h32 h64 h128 h256 h512 h1024 h2048 _
-      (fun L hLp hleaf => zleaves_skip (s := 1) hz (by norm_num) (fun k h1 h2 => by obtain rfl : k = 1 := (by omega); norm_num) hLp hleaf)
-      (by norm_num) (by norm_num)
 
-/-- The weights argument when `3` is pinned: some simple prime `q ≥ 257` has `3 ∣ q + 1`. The weight of `3`
-is `(4/3)(4098/4096)`; `7` and `31` have the weights `b7`, `b31`, which may be below the default when the
-prime is not simple or has no consumer. -/
-theorem pinned_master257 {m e z q : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hz : z.Prime)
-    (hz5 : 5 ≤ z)
-    (E : (2 ^ m + 1) * (1 + z ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * z ^ e * ∏ p ∈ P, p)
-    (hqP : q ∈ P) (h3q : 3 ∣ q + 1) (hq : 257 ≤ q) (b7 b31 : ℚ)
-    (h7 : 1 ≤ b7 ∧ (7 ∈ P → 8 / 7 ≤ b7 ∧ b7 ≤ 4 / 3 ∧ (b7 ≠ 4 / 3 → ∀ p ∈ P, ¬ 7 ∣ p + 1)))
-    (h31 : 1 ≤ b31 ∧
-      (31 ∈ P → 32 / 31 ≤ b31 ∧ b31 ≤ 16 / 15 ∧ (b31 ≠ 16 / 15 → ∀ p ∈ P, ¬ 31 ∣ p + 1))) :
-    ∃ L : Finset ℕ, L ⊆ P ∧ (∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = z) ∧
-      (2 : ℚ) ≤ (1 + 1 / (2 : ℚ) ^ m) * (((1 + z ^ e : ℕ) : ℚ) / ((z ^ e : ℕ) : ℚ)) *
-        ((4 / 3 * (258 / 256) * b7 * b31 * (64 / 63) * (2048 / 2047)) *
-          ∏ x ∈ L.filter (fun x => z ∣ x + 1), (((x : ℚ) + 1) / ((x : ℚ) - 1))) := by
-  classical
-  have hK : ∀ c : ℕ, c.Prime → c ∣ z ^ e → c ∈ ({z} : Finset ℕ) := fun c hc hcd =>
-    Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hcd))
-  obtain ⟨-, -, F3, -, -, -, -, -⟩ := facts hP hK E
-  have h3z : (3 : ℕ) ∉ ({z} : Finset ℕ) := by
-    rw [Finset.mem_singleton]
-    omega
-  obtain ⟨β, hβ3, hβ7, hβ31, hβ⟩ : ∃ β : ℕ → ℚ, β 3 = 4 / 3 * (258 / 256) ∧ β 7 = b7 ∧
-      β 31 = b31 ∧ ∀ x : ℕ, x ≠ 3 → x ≠ 7 → x ≠ 31 → β x = ((x : ℚ) + 1) / ((x : ℚ) - 1) :=
-    ⟨fun x => if x = 3 then 4 / 3 * (258 / 256) else if x = 7 then b7 else if x = 31 then b31
-      else ((x : ℚ) + 1) / ((x : ℚ) - 1), by simp, by simp, by simp,
-      fun x h1 h2 h3 => by simp [h1, h2, h3]⟩
-  have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ β p ∧ β p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) := by
-    intro p hp
-    by_cases h1 : p = 3
-    · subst h1
-      rw [hβ3]
-      norm_num
-    by_cases h2 : p = 7
-    · subst h2
-      obtain ⟨hlo, hhi, -⟩ := h7.2 hp
-      rw [hβ7]
-      exact ⟨le_trans (by norm_num) hlo, le_trans hhi (by norm_num)⟩
-    by_cases h3 : p = 31
-    · subst h3
-      obtain ⟨hlo, hhi, -⟩ := h31.2 hp
-      rw [hβ31]
-      exact ⟨le_trans (by norm_num) hlo, le_trans hhi (by norm_num)⟩
-    rw [hβ p h1 h2 h3]
-    exact ⟨one_add_le_B (hP p hp).1.two_le, le_refl _⟩
-  have hsp : ∀ c : ℕ, β c ≠ ((c : ℚ) + 1) / ((c : ℚ) - 1) → c = 3 ∨ c = 7 ∨ c = 31 := by
-    intro c hc
-    by_contra hcon
-    push Not at hcon
-    exact hc (hβ c hcon.1 hcon.2.1 hcon.2.2)
-  have h4 : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
-      (∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({z} : Finset ℕ) → c' ∣ p + 1 → c ≤ c') →
-      β c ≠ ((c : ℚ) + 1) / ((c : ℚ) - 1) → (1 + 1 / (c : ℚ)) * β p ≤ β c := by
-    intro p hp c hc hd hl hne
-    rcases hsp c hne with rfl | rfl | rfl
-    · have hpq : p = q := F3 3 Nat.prime_three (by norm_num) h3z p hp q hqP hd h3q
-      rw [hpq, hβ q (by omega) (by omega) (by omega), hβ3]
-      have hB := B_anti (a := 257) (b := q) (by norm_num) hq
-      have e1 : (((257 : ℕ) : ℚ) + 1) / (((257 : ℕ) : ℚ) - 1) = 258 / 256 := by norm_num
-      have e2 : (1 + 1 / ((3 : ℕ) : ℚ)) = 4 / 3 := by norm_num
-      rw [e1] at hB
-      rw [e2]
-      exact mul_le_mul_of_nonneg_left hB (by norm_num)
-    · have hne' : b7 ≠ 4 / 3 := by
-        intro hb
-        apply hne
-        rw [hβ7, hb]
-        norm_num
-      exact absurd hd ((h7.2 hc).2.2 hne' p hp)
-    · have hne' : b31 ≠ 16 / 15 := by
-        intro hb
-        apply hne
-        rw [hβ31, hb]
-        norm_num
-      exact absurd hd ((h31.2 hc).2.2 hne' p hp)
-  obtain ⟨L, hLP, hLleaf, hmain⟩ := master_gen hP hK (by positivity) E β hBd h4
-  have hleaf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = z := fun x hx c hc h2 hd =>
-    Finset.mem_singleton.mp (hLleaf x hx c hc h2 hd)
-  refine ⟨L, hLP, hleaf, ?_⟩
-  have hpos : ∀ x ∈ L, 0 < β x := fun x hx =>
-    lt_of_lt_of_le (by positivity) (hBd x (hLP hx)).1
-  have hBq : ∀ x ∈ L, β x ≤ ((x : ℚ) + 1) / ((x : ℚ) - 1) := fun x hx => (hBd x (hLP hx)).2
-  have hd127 := hβ 127 (by norm_num) (by norm_num) (by norm_num)
-  have e127 : (((127 : ℕ) : ℚ) + 1) / (((127 : ℕ) : ℚ) - 1) = 64 / 63 := by norm_num
-  rw [e127] at hd127
-  have hM : ∏ x ∈ L.filter (fun x => ¬ z ∣ x + 1), β x ≤
-      (β 3 * β 7 * β 31 * β 127) * (2048 / 2047) := by
-    apply mersenne_bound
-    · intro x hx
-      exact (hP x (hLP (Finset.mem_filter.mp hx).1)).1
-    · intro x hx
-      obtain ⟨hxL, hxz⟩ := Finset.mem_filter.mp hx
-      exact two_pow_of_no_odd_prime (fun c hc h2 hd => hxz (hleaf x hxL c hc h2 hd ▸ hd))
-    · intro x hx
-      have hxL := (Finset.mem_filter.mp hx).1
-      exact ⟨hpos x hxL, hBq x hxL⟩
-    · rw [hβ3, hβ7, hβ31, hd127]
-      exact ⟨by norm_num, h7.1, h31.1, by norm_num⟩
-  rw [hβ3, hβ7, hβ31, hd127] at hM
-  have hZ : ∏ x ∈ L.filter (fun x => z ∣ x + 1), β x ≤
-      ∏ x ∈ L.filter (fun x => z ∣ x + 1), (((x : ℚ) + 1) / ((x : ℚ) - 1)) :=
-    Finset.prod_le_prod (fun x hx => (hpos x (Finset.mem_filter.mp hx).1).le)
-      (fun x hx => hBq x (Finset.mem_filter.mp hx).1)
-  have hM0 : (0 : ℚ) ≤ ∏ x ∈ L.filter (fun x => ¬ z ∣ x + 1), β x :=
-    Finset.prod_nonneg fun x hx => (hpos x (Finset.mem_filter.mp hx).1).le
-  have hZ0 : (0 : ℚ) ≤ ∏ x ∈ L.filter (fun x => z ∣ x + 1), (((x : ℚ) + 1) / ((x : ℚ) - 1)) :=
-    Finset.prod_nonneg fun x hx =>
-      B_nonneg (hP x (hLP (Finset.mem_filter.mp hx).1)).1.one_lt.le
-  have hX : ∏ x ∈ L, β x ≤ (4 / 3 * (258 / 256) * b7 * b31 * (64 / 63) * (2048 / 2047)) *
-      ∏ x ∈ L.filter (fun x => z ∣ x + 1), (((x : ℚ) + 1) / ((x : ℚ) - 1)) := by
-    rw [← Finset.prod_filter_mul_prod_filter_not L (fun x => z ∣ x + 1) β, mul_comm]
-    exact mul_le_mul hM hZ (Finset.prod_nonneg fun x hx => (hpos x (Finset.mem_filter.mp hx).1).le)
-      (by
-        have := h7.1
-        have := h31.1
-        positivity)
-  exact hmain.trans (mul_le_mul_of_nonneg_left hX (by positivity))
 
-/-- If `m = 2 ^ k * t` with `t` odd and `m = 8 (mod 16)`, then `k = 3`. -/
-theorem v2_eq_three {m k t : ℕ} (ht : Odd t) (hm : m = 2 ^ k * t) (h16 : m % 16 = 8) : k = 3 := by
-  obtain ⟨s, rfl⟩ := ht
-  have key := two_pow_mul_odd_mod k s
-  rw [← hm] at key
-  by_contra hk
-  rcases Nat.lt_or_ge k 3 with hlt | hge
-  · interval_cases k
-    · have h2 : m % 2 = 1 := by simpa using key
-      omega
-    · have h2 : m % 4 = 2 := by simpa using key
-      omega
-    · have h2 : m % 8 = 4 := by simpa using key
-      omega
-  · have h4 : 2 ^ 4 ∣ m := by
-      rw [hm]
-      exact Dvd.dvd.mul_right (pow_dvd_pow 2 (by omega : 4 ≤ k)) _
-    norm_num at h4
-    omega
 
-/-- `z = 43` and `a = 8 (mod 16)`: no solution. The Fermat prime is `257`, a simple prime with `3 ∣ 258`, so `3`
-weighs `(4/3)(258/256)`; the leaves `2 ^ k * 43 - 1` start at `k = 7`. Total at most `1.95563`. -/
-theorem z43_dead {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
-    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 43) (h16 : padicValNat 2 n % 16 = 8) : False := by
-  classical
-  have hz : Nat.Prime 43 := by norm_num
-  obtain ⟨hzn, hs⟩ := simple_of_unique_repeated h.2.ne' hS
-  have hzpf : 43 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨hz, hzn, h.2.ne'⟩
-  obtain ⟨hP, E⟩ := kernel_balance_one h hzpf (by norm_num) hs
-  rw [Nat.factorization_def n Nat.prime_two] at E
-  have he2 : 2 ≤ n.factorization 43 :=
-    (hz.pow_dvd_iff_le_factorization h.2.ne').mp ((hS 43).mpr rfl).2.2
-  have hm0 : padicValNat 2 n ≠ 0 := by omega
-  have hme : Even (padicValNat 2 n) := Nat.even_iff.mpr (by omega)
-  obtain ⟨c, k, t, hc, hc2, hc3, hcm, hk, hcF, ht, hmt⟩ := exists_fermat_prime hm0 hme
-  have hk3 : k = 3 := v2_eq_three ht hmt h16
-  subst hk3
-  have hc257 : c = 257 := (Nat.prime_dvd_prime_iff_eq hc (by norm_num)).mp (by simpa using hcF)
-  subst hc257
-  have hK : ∀ c : ℕ, c.Prime → c ∣ 43 ^ n.factorization 43 → c ∈ ({43} : Finset ℕ) := fun c hc hcd =>
-    Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hcd))
-  obtain ⟨-, F2, -, -, -, -, -, -⟩ := facts hP hK E
-  have hcP := F2 257 hc (by norm_num) (by simp) hcm
-  have hm8 : 8 ≤ padicValNat 2 n := by omega
-  obtain ⟨L, hLP, hleaf, hmain⟩ := pinned_master257 hP hz (by norm_num) E hcP (by norm_num)
-    (le_refl 257) (4 / 3) (16 / 15)
-    ⟨by norm_num, fun _ => ⟨by norm_num, le_refl _, fun h => absurd rfl h⟩⟩
-    ⟨by norm_num, fun _ => ⟨by norm_num, le_refl _, fun h => absurd rfl h⟩⟩
-  have hZ := zleaves_skip (s := 6) hz (by norm_num)
-    (fun k h1 h2 => by interval_cases k <;> norm_num) (fun x hx => hP x (hLP hx)) hleaf
-  refine table_close hm8 hmain (by positivity)
-    (kk_le (a := 43) (b := 2) (by norm_num) (le_refl _) he2) (by norm_num)
-    (Finset.prod_nonneg fun x hx =>
-      B_nonneg (hP x (hLP (Finset.mem_filter.mp hx).1)).1.one_lt.le) hZ ?_
-  norm_num
 
--- Lucas certificates for the primes on the four chains (and for the large prime factors of p - 1).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 theorem prime_61414943 : Nat.Prime 61414943 := by
   refine lucas_primality 61414943 (5 : ZMod 61414943) ?_ (fun q hq hd => ?_)

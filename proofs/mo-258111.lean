@@ -15,13 +15,9 @@ open Matrix
 theorem OMA.solution : type_of% @OMA.S_mo_258111.main := by
   intro n hn A N Q _ _ hQ
   rintro ⟨X, hX, hEq⟩
-  have hne : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
-  have h1 : (X * A - A * X).trace = 0 := by
-    rw [Matrix.trace_sub, Matrix.trace_mul_comm X A, sub_self]
-  have h2 : 0 ≤ (Nᵀ * X * N).trace := by
-    have h := (hX.posSemidef.conjTranspose_mul_mul_same N).trace_nonneg
-    rwa [Matrix.conjTranspose_eq_transpose_of_trivial] at h
-  have h3 : 0 < Q.trace := hQ.trace_pos
-  have h4 := congrArg Matrix.trace hEq
-  rw [Matrix.trace_add, Matrix.trace_add, Matrix.trace_zero] at h4
-  linarith
+  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  have hnonneg := (hX.posSemidef.conjTranspose_mul_mul_same N).trace_nonneg
+  rw [conjTranspose_eq_transpose_of_trivial] at hnonneg
+  have htrace := congrArg trace hEq
+  simp only [trace_add, trace_sub, trace_mul_comm X A, sub_self, zero_add, trace_zero] at htrace
+  exact (add_pos_of_nonneg_of_pos hnonneg hQ.trace_pos).ne' htrace

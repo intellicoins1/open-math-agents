@@ -216,28 +216,19 @@ theorem binet (n : ℕ) (hn : 1 ≤ n) : (a n : ℝ) = S n := by
     rcases Nat.lt_or_ge n 3 with h | h
     · interval_cases n <;> first | (rw [S1]; exact_mod_cast a1) | (rw [S2]; exact_mod_cast a2)
     · obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
-      have hr := a_rec (m + 1)
-      have hr' : (a (m + 3) : ℝ) = (9 : ℝ) * (a (m + 2) : ℝ) + (-2 : ℝ) * (a (m + 1) : ℝ) := by
-        have := congrArg (fun z : ℤ => (z : ℝ)) hr
-        simp only [show m + 1 + 2 = m + 3 by omega, show m + 1 + 1 = m + 2 by omega, show m + 1 + 0 = m + 1 by omega] at this
-        push_cast at this
-        linarith
+      have hr' : ((a (m + 1 + 2) : ℤ) : ℝ) = ((9 * a (m + 1 + 1) + -2 * a (m + 1 + 0) : ℤ) : ℝ) :=
+        congrArg _ (a_rec (m + 1))
+      push_cast at hr'
       rw [hr', show m + 3 = (m + 1) + 2 by omega, S_rec]
       rw [ih (m + 2) (by omega) (by omega), ih (m + 1) (by omega) (by omega)]
-      try simp only [show m + 1 + 1 = m + 2 by omega, show m + 1 + 0 = m + 1 by omega]
 
 open PowerSeries in
-theorem full :
-    (∀ n > 2, (a n : ℤ) = 9 * a (n - 1) - 2 * a (n - 2)) ∧
-    (PowerSeries.mk (fun n => (a (n + 1) : ℚ)) * (1 - 9 * X + 2 * X ^ 2) = 9 * (25 - 6 * X)) ∧
-    (∀ n ≥ 1, (a n : ℝ) = 9 * (2 : ℝ) ^ (-1 - (n : ℤ)) * ((9 - √73) ^ n * (-23 + 3 * √73) +
-      (9 + √73) ^ n * (23 + 3 * √73)) / √73) := by
+theorem full : type_of% @OMA.S_oeis_a203829.main := by
   refine ⟨fun n hn => ?_, ?_, fun n hn => binet n hn⟩
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
-    have hr := a_rec (m + 1)
-    simp only [show m + 1 + 2 = m + 3 by omega, show m + 1 + 1 = m + 2 by omega, show m + 1 + 0 = m + 1 by omega] at hr
-    simp only [show m + 3 - 1 = m + 2 by omega, show m + 3 - 2 = m + 1 by omega]
-    rw [hr]; ring
+    have := a_rec (m + 1)
+    simp at this ⊢
+    linarith
   · have hX : (PowerSeries.mk fun n => (a (n + 1) : ℚ)) * (1 - 9 * X + 2 * X ^ 2) =
         PowerSeries.mk (fun n => (a (n + 1) : ℚ)) + C (-9 : ℚ) * (PowerSeries.mk (fun n => (a (n + 1) : ℚ)) * X ^ 1) + C (2 : ℚ) * (PowerSeries.mk (fun n => (a (n + 1) : ℚ)) * X ^ 2) := by
       simp only [map_neg, map_ofNat, map_one, neg_mul, one_mul]; ring
@@ -246,15 +237,13 @@ theorem full :
     ext c
     simp only [map_add, coeff_C_mul, coeff_mul_X_pow', coeff_mk, coeff_C_mul_X_pow]
     rcases Nat.lt_or_ge c 2 with h | h
-    · have e : ∀ t : ℕ, t ≤ 2 → True := fun _ _ => trivial
-      interval_cases c <;> simp [show (a 1 : ℚ) = 225 by exact_mod_cast a1, show (a 2 : ℚ) = 1971 by exact_mod_cast a2] <;> norm_num
+    · interval_cases c <;> simp [show (a 1 : ℚ) = 225 by exact_mod_cast a1, show (a 2 : ℚ) = 1971 by exact_mod_cast a2] <;> norm_num
     · obtain ⟨m, rfl⟩ : ∃ m, c = m + 2 := ⟨c - 2, by omega⟩
-      simp only [show m + 2 - 1 = m + 1 by omega, show m + 2 - 2 = m + 0 by omega, show 1 ≤ m + 2 by omega, show 2 ≤ m + 2 by omega, if_true, show m + 2 ≠ 0 by omega, show m + 2 ≠ 1 by omega, if_false, coeff_C]
-      have hr := a_rec (m + 1)
-      simp only [show m + 1 + 2 = m + 2 + 1 by omega, show m + 1 + 1 = m + 1 + 1 by omega, show m + 1 + 0 = m + 0 + 1 by omega] at hr
-      have hq := congrArg (fun z : ℤ => (z : ℚ)) hr
+      have hq : ((a (m + 1 + 2) : ℤ) : ℚ) = ((9 * a (m + 1 + 1) + -2 * a (m + 1 + 0) : ℤ) : ℚ) :=
+        congrArg _ (a_rec (m + 1))
       push_cast at hq
-      first | (simp; linarith) | linarith | (push_cast; linarith)
+      simp [coeff_C]
+      linarith
 
 end OMA.P_oeis_a203829
 

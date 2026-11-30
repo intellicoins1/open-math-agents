@@ -19,7 +19,7 @@ namespace OMA.S_mo_216263
 open Polynomial Finset Filter
 open scoped Topology
 
-private theorem all_interpolants {M : ℕ} (x v : Fin M → ℝ) (hx : Function.Injective x)
+theorem all_interpolants {M : ℕ} (x v : Fin M → ℝ) (hx : Function.Injective x)
     (p : ℝ[X]) : (∀ i, p.eval (x i) = v i) ↔
     ∃ q, p = Lagrange.interpolate univ x v + Lagrange.nodal univ x*q := by
   let L := Lagrange.interpolate univ x v
@@ -29,10 +29,10 @@ private theorem all_interpolants {M : ℕ} (x v : Fin M → ℝ) (hx : Function.
     have hd : Lagrange.nodal univ x ∣ p-L := by
       unfold Lagrange.nodal
       apply Finset.prod_dvd_of_coprime
-      · exact fun i _ j _ hij => Polynomial.pairwise_coprime_X_sub_C hx hij
+      · exact fun i _ j _ hij => pairwise_coprime_X_sub_C hx hij
       · intro i _
-        apply Polynomial.dvd_iff_isRoot.mpr
-        simp [Polynomial.IsRoot, hp i, he i]
+        apply dvd_iff_isRoot.mpr
+        simp [IsRoot, hp i, he i]
     obtain ⟨q,hq⟩ := hd
     refine ⟨q,?_⟩
     change p = L + _
@@ -42,21 +42,21 @@ private theorem all_interpolants {M : ℕ} (x v : Fin M → ℝ) (hx : Function.
     rw [eval_add,eval_mul,Lagrange.eval_nodal_at_node (mem_univ i),zero_mul,add_zero]
     exact he i
 
-private lemma trunc_coeff (c : ℕ → ℝ) (N j : ℕ) :
+lemma trunc_coeff (c : ℕ → ℝ) (N j : ℕ) :
     (truncation c N).coeff j = if j<N then c j else 0 := by
-  simp [truncation, Polynomial.finsetSum_coeff, coeff_monomial]
+  simp [truncation, finsetSum_coeff, coeff_monomial]
 
-private lemma trunc_eval (c : ℕ → ℝ) (N : ℕ) (x : ℝ) :
+lemma trunc_eval (c : ℕ → ℝ) (N : ℕ) (x : ℝ) :
     (truncation c N).eval x = ∑ j ∈ range N, c j*x^j := by
-  simp [truncation,Polynomial.eval_finsetSum]
+  simp [truncation,eval_finsetSum]
 
-private lemma trunc_degree (c : ℕ → ℝ) (N : ℕ) :
+lemma trunc_degree (c : ℕ → ℝ) (N : ℕ) :
     (truncation c N).degree < (N : WithBot ℕ) := by
-  rw [Polynomial.degree_lt_iff_coeff_zero]
+  rw [degree_lt_iff_coeff_zero]
   intro j hj
   simp [trunc_coeff,not_lt.mpr hj]
 
-private theorem eventual_fit {M : ℕ} (x v : Fin M → ℝ) (hx : Function.Injective x)
+theorem eventual_fit {M : ℕ} (x v : Fin M → ℝ) (hx : Function.Injective x)
     (c : ℕ → ℝ) (hc : ∀ j, 0 ≤ c j) (hpos : ∀ j < M, 0 < c j)
     (hs : ∀ i, HasSum (fun j => c j*(x i)^j) (v i)) :
     ∀ᶠ N in atTop, Feasible x v N (corrected x v c N) := by
@@ -70,7 +70,7 @@ private theorem eventual_fit {M : ℕ} (x v : Fin M → ℝ) (hx : Function.Inje
   have hl (j : ℕ) : Tendsto (fun N => (L N).coeff j) atTop (𝓝 0) := by
     have h := tendsto_finsetSum univ fun i (_ : i ∈ (univ : Finset (Fin M))) =>
       (hr i).mul_const ((Lagrange.basis univ x i).coeff j)
-    simpa [L,Lagrange.interpolate_apply,Polynomial.finsetSum_coeff] using h
+    simpa [L,Lagrange.interpolate_apply,finsetSum_coeff] using h
   have hp (j : Fin M) : ∀ᶠ N in atTop, 0 < c j + (L N).coeff j := by
     apply Filter.Tendsto.eventually_const_lt (hpos j j.isLt)
     simpa using (tendsto_const_nhds (x := c j)).add (hl j)
@@ -93,12 +93,8 @@ private theorem eventual_fit {M : ℕ} (x v : Fin M → ℝ) (hx : Function.Inje
       Lagrange.eval_interpolate_at_node _ hx.injOn (mem_univ i)]
     simp [r]
 
-end OMA.S_mo_216263
-namespace OMA.S_mo_216263
 
-open Polynomial Finset Filter
-
-private lemma grid_inj (M : ℕ) (hM : 0<M) : Function.Injective (nodes M) := by
+lemma grid_inj (M : ℕ) (hM : 0<M) : Function.Injective (nodes M) := by
   intro i j h
   have hm : (M:ℝ) ≠ 0 := by positivity
   simp only [nodes, sub_right_inj] at h
@@ -106,7 +102,7 @@ private lemma grid_inj (M : ℕ) (hM : 0<M) : Function.Injective (nodes M) := by
   apply Fin.ext
   exact_mod_cast add_right_cancel hval
 
-private lemma grid_series (M : ℕ) (hM : 0<M) (i : Fin M) :
+lemma grid_series (M : ℕ) (hM : 0<M) (i : Fin M) :
     HasSum (fun j : ℕ => (((j:ℝ)+1)/M)*(nodes M i)^j) (values M i) := by
   have hm : (0:ℝ) < M := by exact_mod_cast hM
   have hix : (i.val:ℝ)+1 ≤ M := by exact_mod_cast i.isLt
@@ -128,9 +124,9 @@ private lemma grid_series (M : ℕ) (hM : 0<M) (i : Fin M) :
 
 end OMA.S_mo_216263
 
+open OMA.S_mo_216263 in
 theorem OMA.solution : type_of% @OMA.S_mo_216263.main := by
-  refine ⟨fun x v hx => ⟨OMA.S_mo_216263.all_interpolants x v hx,
-    OMA.S_mo_216263.eventual_fit x v hx⟩,?_⟩
-  intro M hM
-  exact OMA.S_mo_216263.eventual_fit _ _ (OMA.S_mo_216263.grid_inj M hM)
-    _ (fun j => by positivity) (fun j _ => by positivity) (OMA.S_mo_216263.grid_series M hM)
+  refine ⟨fun x v hx => ⟨all_interpolants x v hx, eventual_fit x v hx⟩,
+    ?_⟩
+  exact fun M hM => eventual_fit _ _ (grid_inj M hM)
+    _ (fun j => by positivity) (fun j _ => by positivity) (grid_series M hM)

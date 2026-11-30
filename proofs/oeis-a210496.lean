@@ -11,8 +11,6 @@ import Mathlib
 -- conjectured recurrence is an explicit linear combination, with polynomial coefficients in n, of
 -- shifted instances of rel1 and rel2 (the certificate was found by exact linear algebra).
 
-namespace OMA.P_oeis_a210496
-
 open OMA.S_oeis_a210496 PowerSeries
 
 theorem hR1 : HasSubst (R - 1) := HasSubst.of_constantCoeff_zero' (by simp [R])
@@ -93,10 +91,7 @@ theorem rel1 (m : ℕ) : (2 : ℚ) * coeff (m + 6) F + (-10 : ℚ) * coeff (m + 
   rw [show m + 6 - 1 = m + 5 from by omega, show m + 6 - 2 = m + 4 from by omega, show m + 6 - 3 = m + 3 from by omega, show m + 6 - 4 = m + 2 from by omega] at h
   linear_combination h
 
-theorem main' : ∀ n : ℕ, 8 ≤ n → ((n : ℚ) + 2) * a n + (-6 * (n : ℚ) - 8) * a (n - 1) + (8 * (n : ℚ) + 12) * a (n - 2)
-      + (13 * (n : ℚ) - 40) * a (n - 3) + (-35 * (n : ℚ) + 90) * a (n - 4)
-      + (12 * (n : ℚ) - 6) * a (n - 5) + (22 * (n : ℚ) - 154) * a (n - 6)
-      + (-19 * (n : ℚ) + 134) * a (n - 7) + (4 * (n : ℚ) - 30) * a (n - 8) = 0 := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a210496.main := by
   intro n hn
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 8 := ⟨n - 8, by omega⟩
   rw [show k + 8 - 1 = k + 7 from by omega, show k + 8 - 2 = k + 6 from by omega, show k + 8 - 3 = k + 5 from by omega, show k + 8 - 4 = k + 4 from by omega, show k + 8 - 5 = k + 3 from by omega, show k + 8 - 6 = k + 2 from by omega, show k + 8 - 7 = k + 1 from by omega, show k + 8 - 8 = k from by omega]
@@ -116,6 +111,3 @@ theorem main' : ∀ n : ℕ, 8 ≤ n → ((n : ℚ) + 2) * a n + (-6 * (n : ℚ)
   push_cast at r1_46 r1_47 r1_48 r1_49 r1_50 r2_44 r2_45 r2_46 r2_47 r2_48 r2_49 ⊢
   linear_combination ((-15 : ℚ) + (2 : ℚ) * ((k : ℚ) + 8) ^ 1) * r1_46 + ((-8 : ℚ) + (1 / 2 : ℚ) * ((k : ℚ) + 8) ^ 1) * r1_47 + ((3 : ℚ) + (-5 / 2 : ℚ) * ((k : ℚ) + 8) ^ 1) * r1_48 + ((1 : ℚ) + (-1 / 2 : ℚ) * ((k : ℚ) + 8) ^ 1) * r1_49 + ((1 : ℚ) + (1 / 2 : ℚ) * ((k : ℚ) + 8) ^ 1) * r1_50 + ((-1 / 4 : ℚ)) * r2_44 + ((1 / 4 : ℚ)) * r2_45 + ((1 / 2 : ℚ)) * r2_46 + ((-1 / 2 : ℚ)) * r2_47 + ((-1 / 4 : ℚ)) * r2_48 + ((1 / 4 : ℚ)) * r2_49
 
-end OMA.P_oeis_a210496
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a210496.main := OMA.P_oeis_a210496.main'

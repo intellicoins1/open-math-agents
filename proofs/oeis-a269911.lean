@@ -186,17 +186,6 @@ theorem per (k : ℕ) : cell 3 (2 + 2 * k) = pic false L2 ∧
     rw [cell_succ, h0]
     exact fwd
 
-theorem cE (m : ℕ) (hm : 1 ≤ m) :
-    (onCount 3 (2 * m) : ℚ) = 1 := by
-  obtain ⟨k, rfl⟩ : ∃ k, m = 1 + k := ⟨m - 1, by omega⟩
-  have h := (per k).1
-  rw [show 2 + 2 * k = 2 * (1 + k) by ring] at h
-  have := count_false 3 _ L2 (by decide) (inR_mono (R := 1) (by decide) (by omega)) h
-  have h2 : ((onCount 3 (2 * (1 + k)) : ℤ) : ℚ) = 1 := by
-    rw [this]
-    simp [L2]
-    try ring
-  exact_mod_cast h2
 
 theorem cO (m : ℕ) (hm : 1 ≤ m) :
     (onCount 3 (2 * m + 1) : ℚ) = (2 * (2 * (m : ℚ) + 1) + 1) ^ 2 - 4 := by
@@ -224,19 +213,7 @@ theorem cV1 : (onCount 3 1 : ℚ) = 5 := by
     norm_num [L1]
   exact_mod_cast h2
 
-theorem cV2 : (onCount 3 2 : ℚ) = 1 := by
-  have := count_false 3 2 L2 (by decide) (by decide) lay2
-  have h2 : ((onCount 3 2 : ℤ) : ℚ) = 1 := by
-    rw [this]
-    norm_num [L2]
-  exact_mod_cast h2
 
-theorem cV3 : (onCount 3 3 : ℚ) = 45 := by
-  have := count_true 3 3 L3 (by decide) (by decide) lay3
-  have h2 : ((onCount 3 3 : ℤ) : ℚ) = 45 := by
-    rw [this]
-    norm_num [L3]
-  exact_mod_cast h2
 
 def G (n : ℕ) : ℚ := 4 * (4 : ℚ) ^ n - 4 * (2 : ℚ) ^ n + (-3 : ℚ)
 

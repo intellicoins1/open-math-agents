@@ -127,12 +127,8 @@ private theorem generating : mk (fun n => (a n : ℚ)) * (1 - 7 * X - 3 * X ^ 2 
   · obtain ⟨m,rfl⟩ : ∃ m, n = m+6 := ⟨n-6, by omega⟩
     have h : (1) * (a (m+6) : ℚ) + (-7) * (a (m+5) : ℚ) + (-3) * (a (m+4) : ℚ) + (6) * (a (m+3) : ℚ) + (1) * (a (m+2) : ℚ) + (-1) * (a (m+1) : ℚ) = 0 := by exact_mod_cast shifted m
     simp only [Nat.sub_zero, Nat.zero_le, if_true, if_false,
-      show 1 ≤ m+6 by omega, show 2 ≤ m+6 by omega, show 3 ≤ m+6 by omega,
-      show 4 ≤ m+6 by omega, show 5 ≤ m+6 by omega, show m+6 ≠ 0 by omega,
       show m+6 ≠ 1 by omega, show m+6 ≠ 2 by omega, show m+6 ≠ 3 by omega,
-      show m+6 ≠ 4 by omega, show m+6 ≠ 5 by omega, show m+6-1=m+5 by omega,
-      show m+6-2=m+4 by omega, show m+6-3=m+3 by omega, show m+6-4=m+2 by omega,
-      show m+6-5=m+1 by omega]
+      show m+6 ≠ 4 by omega, show m+6 ≠ 5 by omega, Nat.reduceLeDiff, Nat.reduceEqDiff, Nat.reduceSubDiff]
     linear_combination h
 
 end OMA.DigitWalks
@@ -143,5 +139,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a126505.main := by
   intro n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m+6 := ⟨n-6, by omega⟩
   have h := OMA.DigitWalks.shifted m
-  simp only [show m+6-1=m+5 by omega, show m+6-2=m+4 by omega, show m+6-3=m+3 by omega, show m+6-4=m+2 by omega, show m+6-5=m+1 by omega]
+  simp only [Nat.reduceSubDiff]
   linear_combination h

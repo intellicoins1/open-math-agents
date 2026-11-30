@@ -1,38 +1,26 @@
 import OMAStatements.S_oeis_a272566
+import Mathlib
 
-open OMA.S_oeis_a272566 PowerSeries
+/-!
+# A272566: the conjectured package is inconsistent
 
-lemma coefficient_contradiction (a : ℕ → ℤ)
-    (hr : a 11 = a (11 - 1) + 3 * a (11 - 2) - 3 * a (11 - 3) - 3 * a (11 - 4) + 3 * a (11 - 5) + a (11 - 6) - a (11 - 7))
-    (hg : PowerSeries.mk a * ((1 - X) ^ 4 * (1 + X) ^ 3) =
-      (1 + 8 * X + 2 * X ^ 2 + 20 * X ^ 3 + X ^ 4 + 4 * X ^ 5 - 4 * X ^ 7 - 4 * X ^ 8 + 8 * X ^ 9
-       - 4 * X ^ 11 : PowerSeries ℤ)) : False := by
-  have hs :
-      (1 : ℤ) • (PowerSeries.mk a * (X ^ 0 : PowerSeries ℤ)) +
-        (-1 : ℤ) • (PowerSeries.mk a * (X ^ 1 : PowerSeries ℤ)) +
-        (-3 : ℤ) • (PowerSeries.mk a * (X ^ 2 : PowerSeries ℤ)) +
-        (3 : ℤ) • (PowerSeries.mk a * (X ^ 3 : PowerSeries ℤ)) +
-        (3 : ℤ) • (PowerSeries.mk a * (X ^ 4 : PowerSeries ℤ)) +
-        (-3 : ℤ) • (PowerSeries.mk a * (X ^ 5 : PowerSeries ℤ)) +
-        (-1 : ℤ) • (PowerSeries.mk a * (X ^ 6 : PowerSeries ℤ)) +
-        (1 : ℤ) • (PowerSeries.mk a * (X ^ 7 : PowerSeries ℤ)) =
-      (1 : ℤ) • (X ^ 0 : PowerSeries ℤ) +
-        (8 : ℤ) • (X ^ 1 : PowerSeries ℤ) +
-        (2 : ℤ) • (X ^ 2 : PowerSeries ℤ) +
-        (20 : ℤ) • (X ^ 3 : PowerSeries ℤ) +
-        (1 : ℤ) • (X ^ 4 : PowerSeries ℤ) +
-        (4 : ℤ) • (X ^ 5 : PowerSeries ℤ) +
-        (-4 : ℤ) • (X ^ 7 : PowerSeries ℤ) +
-        (-4 : ℤ) • (X ^ 8 : PowerSeries ℤ) +
-        (8 : ℤ) • (X ^ 9 : PowerSeries ℤ) +
-        (-4 : ℤ) • (X ^ 11 : PowerSeries ℤ) := by
-    simp only [zsmul_eq_mul]
-    linear_combination hg
-  have hc := congrArg (PowerSeries.coeff (R := ℤ) 11) hs
-  simp only [map_add, map_zsmul, coeff_mul_X_pow', coeff_X_pow, coeff_mk] at hc
-  norm_num [zsmul_eq_mul] at hc hr
-  omega
+The denominator of the generating function expands to
+`1 - X^1 - 3*X^2 + 3*X^3 + 3*X^4 - 3*X^5 - X^6 + X^7`,
+which is the characteristic polynomial of the claimed recurrence.
+So the coefficient of `X ^ 11` of the generating-function identity says that
+`a 11 - a 10 - 3 a 9 + 3 a 8 + 3 a 7 - 3 a 6 - a 5 + a 4 = -4`,
+while the recurrence at `n = 11` says that the same expression is `0`.
+No value of the sequence has to be computed.
+-/
 
+open OMA.S_oeis_a272566 PowerSeries in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a272566.main) := by
-  intro h
-  exact coefficient_contradiction a (h.2.2.2.1 11 (by decide)) h.2.2.2.2
+  rintro ⟨-, -, -, r, h⟩
+  generalize a = f at h r
+  have h := congrArg (coeff 11) h
+  have r := r 11 (by norm_num)
+  simp [
+    show (1 - X) ^ 4 * (1 + X) ^ 3 = (1 - X^1 - 3*X^2 + 3*X^3 + 3*X^4 - 3*X^5 - X^6 + X^7 : ℤ⟦X⟧) by ring,
+    mul_add, mul_sub, ← mul_assoc, coeff_mul_X_pow', coeff_mul_C, ← map_ofNat (C : ℤ →+* _),
+    -eq_intCast] at h r
+  linarith

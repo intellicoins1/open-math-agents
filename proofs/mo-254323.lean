@@ -56,8 +56,6 @@ private theorem prime_307 : Nat.Prime 307 := by norm_num
 
 private theorem prime_463 : Nat.Prime 463 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem prime_1451 : Nat.Prime 1451 := by
   apply lucas_primality 1451 2
   · change (2 : ZMod 1451) ^ 1450 = 1
@@ -83,8 +81,6 @@ private theorem prime_1451 : Nat.Prime 1451 := by
       reduce_mod_char
       decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem prime_1861 : Nat.Prime 1861 := by
   apply lucas_primality 1861 2
   · change (2 : ZMod 1861) ^ 1860 = 1
@@ -115,8 +111,6 @@ private theorem prime_1861 : Nat.Prime 1861 := by
       reduce_mod_char
       decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem prime_13463 : Nat.Prime 13463 := by
   apply lucas_primality 13463 5
   · change (5 : ZMod 13463) ^ 13462 = 1
@@ -142,8 +136,6 @@ private theorem prime_13463 : Nat.Prime 13463 := by
       reduce_mod_char
       decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem prime_17863 : Nat.Prime 17863 := by
   apply lucas_primality 17863 6
   · change (6 : ZMod 17863) ^ 17862 = 1
@@ -174,8 +166,6 @@ private theorem prime_17863 : Nat.Prime 17863 := by
       reduce_mod_char
       decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem prime_29021 : Nat.Prime 29021 := by
   apply lucas_primality 29021 2
   · change (2 : ZMod 29021) ^ 29020 = 1
@@ -201,8 +191,6 @@ private theorem prime_29021 : Nat.Prime 29021 := by
       reduce_mod_char
       decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem prime_58043 : Nat.Prime 58043 := by
   apply lucas_primality 58043 2
   · change (2 : ZMod 58043) ^ 58042 = 1
@@ -223,8 +211,6 @@ private theorem prime_58043 : Nat.Prime 58043 := by
       reduce_mod_char
       decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem prime_61813 : Nat.Prime 61813 := by
   apply lucas_primality 61813 2
   · change (2 : ZMod 61813) ^ 61812 = 1
@@ -255,8 +241,6 @@ private theorem prime_61813 : Nat.Prime 61813 := by
       reduce_mod_char
       decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem prime_71453 : Nat.Prime 71453 := by
   apply lucas_primality 71453 2
   · change (2 : ZMod 71453) ^ 71452 = 1
@@ -277,8 +261,6 @@ private theorem prime_71453 : Nat.Prime 71453 := by
       reduce_mod_char
       decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem prime_142907 : Nat.Prime 142907 := by
   apply lucas_primality 142907 2
   · change (2 : ZMod 142907) ^ 142906 = 1
@@ -299,8 +281,6 @@ private theorem prime_142907 : Nat.Prime 142907 := by
       reduce_mod_char
       decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem prime_178481 : Nat.Prime 178481 := by
   apply lucas_primality 178481 3
   · change (3 : ZMod 178481) ^ 178480 = 1
@@ -331,8 +311,6 @@ private theorem prime_178481 : Nat.Prime 178481 := by
       reduce_mod_char
       decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem prime_370879 : Nat.Prime 370879 := by
   apply lucas_primality 370879 6
   · change (6 : ZMod 370879) ^ 370878 = 1
@@ -358,8 +336,6 @@ private theorem prime_370879 : Nat.Prime 370879 := by
       reduce_mod_char
       decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem prime_5337349 : Nat.Prime 5337349 := by
   apply lucas_primality 5337349 2
   · change (2 : ZMod 5337349) ^ 5337348 = 1
@@ -390,8 +366,6 @@ private theorem prime_5337349 : Nat.Prime 5337349 := by
       reduce_mod_char
       decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem prime_14216929 : Nat.Prime 14216929 := by
   apply lucas_primality 14216929 7
   · change (7 : ZMod 14216929) ^ 14216928 = 1
@@ -422,8 +396,6 @@ private theorem prime_14216929 : Nat.Prime 14216929 := by
       reduce_mod_char
       decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem prime_148125737 : Nat.Prime 148125737 := by
   apply lucas_primality 148125737 3
   · change (3 : ZMod 148125737) ^ 148125736 = 1
@@ -454,8 +426,6 @@ private theorem prime_148125737 : Nat.Prime 148125737 := by
       reduce_mod_char
       decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem prime_1042649473 : Nat.Prime 1042649473 := by
   apply lucas_primality 1042649473 5
   · change (5 : ZMod 1042649473) ^ 1042649472 = 1
@@ -486,8 +456,6 @@ private theorem prime_1042649473 : Nat.Prime 1042649473 := by
       reduce_mod_char
       decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem prime_4103188409 : Nat.Prime 4103188409 := by
   apply lucas_primality 4103188409 3
   · change (3 : ZMod 4103188409) ^ 4103188408 = 1
@@ -528,8 +496,6 @@ private theorem prime_4103188409 : Nat.Prime 4103188409 := by
       reduce_mod_char
       decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem prime_187810636613 : Nat.Prime 187810636613 := by
   apply lucas_primality 187810636613 2
   · change (2 : ZMod 187810636613) ^ 187810636612 = 1
@@ -560,8 +526,6 @@ private theorem prime_187810636613 : Nat.Prime 187810636613 := by
       reduce_mod_char
       decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem prime_199957736328435366769577 : Nat.Prime 199957736328435366769577 := by
   apply lucas_primality 199957736328435366769577 3
   · change (3 : ZMod 199957736328435366769577) ^ 199957736328435366769576 = 1
@@ -602,8 +566,6 @@ private theorem prime_199957736328435366769577 : Nat.Prime 199957736328435366769
       reduce_mod_char
       decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem prime_44667711762797798403039426178361 : Nat.Prime 44667711762797798403039426178361 := by
   apply lucas_primality 44667711762797798403039426178361 21
   · change (21 : ZMod 44667711762797798403039426178361) ^ 44667711762797798403039426178360 = 1

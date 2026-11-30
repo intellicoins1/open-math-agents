@@ -15,53 +15,23 @@ open Finset Filter Asymptotics Nat Chebyshev
 
 lemma t_two_prime {p : ℕ} (hp : p.Prime) : Erdos394.t 2 p = p - 1 := by
   have hlt : 1 < p := hp.one_lt
-  refine Erdos394.t_eq_of (Nat.sub_pos_of_lt hlt) ?_ ?_
-  · have hprod : ∏ i ∈ range 2, ((p - 1) + i) = (p - 1) * p := by
-      rw [prod_range_succ, prod_range_succ, prod_range_zero, one_mul, add_zero,
-        Nat.sub_add_cancel hlt.le]
-    rw [hprod]
+  refine Erdos394.t_eq_of (by omega) ?_ fun m hm hm0 => ?_ <;>
+    simp only [prod_range_succ, prod_range_zero, one_mul, add_zero]
+  · rw [Nat.sub_add_cancel hlt.le]
     exact dvd_mul_left _ _
-  · intro m hm hm0
-    have hm' : m < p - 1 := mem_range.mp hm
-    rw [prod_range_succ, prod_range_succ, prod_range_zero, one_mul, add_zero]
-    have h1 : m + 1 < p := by omega
-    have h0 : m < p := by omega
-    exact hp.not_dvd_mul (not_dvd_of_pos_of_lt hm0 h0) (not_dvd_of_pos_of_lt (Nat.succ_pos _) h1)
+  · have := mem_range.mp hm
+    exact hp.not_dvd_mul (not_dvd_of_pos_of_lt hm0 (by omega)) (not_dvd_of_pos_of_lt (by omega) (by omega))
 
 lemma sum_t_ge_primes (n : ℕ) :
     ∑ p ∈ primesLE n, ((p : ℝ) - 1) ≤ ∑ k ∈ Icc 1 n, (Erdos394.t 2 k : ℝ) := by
-  have hsub : primesLE n ⊆ Icc 1 n := by
-    intro p hp
-    have hmem := mem_primesLE.mp hp
-    refine mem_Icc.mpr ⟨?_, hmem.1⟩
-    have := hmem.2.two_le
-    omega
   calc
-    ∑ p ∈ primesLE n, ((p : ℝ) - 1) = ∑ p ∈ primesLE n, (Erdos394.t 2 p : ℝ) := by
-      refine sum_congr rfl fun p hp => ?_
-      have hmem := mem_primesLE.mp hp
-      rw [t_two_prime hmem.2]
-      simpa [Nat.cast_one] using
-        (Nat.cast_sub hmem.2.one_lt.le : ((p - 1 : ℕ) : ℝ) = (p : ℝ) - (1 : ℕ)).symm
-    _ ≤ ∑ k ∈ Icc 1 n, (Erdos394.t 2 k : ℝ) := by
-      refine sum_le_sum_of_subset_of_nonneg hsub ?_
-      intro k _ _
-      exact Nat.cast_nonneg _
-
-lemma log_add_two_eventually :
-    ∀ᶠ n : ℕ in atTop, Real.log ((n : ℝ) + 2) ≤ Real.log 2 / 16 * ((n : ℝ) + 2) := by
-  have hε : 0 < Real.log 2 / 16 := by
-    have hlog : 0 < Real.log 2 := Real.log_pos one_lt_two
-    positivity
-  have hten : Tendsto (fun n : ℕ => (n : ℝ) + 2) atTop atTop :=
-    tendsto_atTop_add_const_right atTop (2 : ℝ) tendsto_natCast_atTop_atTop
-  have hbnd : ∀ᶠ x : ℝ in atTop, ‖Real.log x‖ ≤ Real.log 2 / 16 * ‖x‖ := by
-    simpa [id_eq] using Real.isLittleO_log_id_atTop.bound hε
-  filter_upwards [hten.eventually hbnd] with n hn
-  have hxpos : 0 < (n : ℝ) + 2 := by positivity
-  have hlogpos : 0 < Real.log ((n : ℝ) + 2) := Real.log_pos (by linarith)
-  rw [Real.norm_eq_abs, abs_of_pos hlogpos, Real.norm_eq_abs, abs_of_pos hxpos] at hn
-  exact hn
+    ∑ p ∈ primesLE n, ((p : ℝ) - 1) = ∑ p ∈ primesLE n, (Erdos394.t 2 p : ℝ) :=
+      sum_congr rfl fun p hp => by
+        rw [t_two_prime (mem_primesLE.mp hp).2, Nat.cast_sub (mem_primesLE.mp hp).2.one_lt.le, Nat.cast_one]
+    _ ≤ _ := sum_le_sum_of_subset_of_nonneg (fun p hp => by
+        have hmem := mem_primesLE.mp hp
+        have := hmem.2.two_le
+        exact mem_Icc.mpr ⟨by omega, hmem.1⟩) fun _ _ _ => Nat.cast_nonneg _
 
 lemma log_sqrt_eventually :
     ∀ᶠ n : ℕ in atTop,
@@ -83,7 +53,6 @@ lemma log_sqrt_eventually :
 
 set_option maxHeartbeats 2000000 in
 lemma sum_ge_of_bounds {n : ℕ} (hn : 16 ≤ n)
-    (hlog1 : Real.log ((n : ℝ) + 2) ≤ Real.log 2 / 16 * ((n : ℝ) + 2))
     (hlog2 : Real.log (n : ℝ) ≤ Real.log 2 / 16 * Real.sqrt (n : ℝ)) :
     Real.log 2 / 64 * ((n : ℝ) ^ 2 / Real.log (n : ℝ)) ≤
       ∑ k ∈ Icc 1 n, (Erdos394.t 2 k : ℝ) := by
@@ -93,12 +62,14 @@ lemma sum_ge_of_bounds {n : ℕ} (hn : 16 ≤ n)
   have hA : Real.log 2 ≤ Real.log 2 / 8 * (n : ℝ) := by
     have hn8 : (8 : ℝ) ≤ n := by exact_mod_cast (show 8 ≤ n by omega)
     nlinarith
+  -- `log (n + 2) ≤ log 2 + log n`, and both terms are small against `n`.
   have hB : Real.log ((n : ℝ) + 2) ≤ Real.log 2 / 8 * (n : ℝ) := by
     have hn16 : (16 : ℝ) ≤ n := by exact_mod_cast hn
-    calc
-      Real.log ((n : ℝ) + 2) ≤ Real.log 2 / 16 * ((n : ℝ) + 2) := hlog1
-      _ = Real.log 2 / 16 * (n : ℝ) + Real.log 2 / 8 := by ring
-      _ ≤ Real.log 2 / 8 * (n : ℝ) := by nlinarith
+    have h1 : Real.log ((n : ℝ) + 2) ≤ Real.log 2 + Real.log n := by
+      rw [← Real.log_mul two_ne_zero (by positivity)]
+      exact Real.log_le_log (by positivity) (by linarith)
+    have h2 := mul_le_mul_of_nonneg_left (Real.sqrt_le_self_iff.2 (Or.inr hn1)) (by positivity : 0 ≤ Real.log 2 / 16)
+    nlinarith
   have hC : 2 * Real.sqrt (n : ℝ) * Real.log (n : ℝ) ≤ Real.log 2 / 8 * (n : ℝ) := by
     have hsq : Real.sqrt (n : ℝ) * Real.sqrt (n : ℝ) = n :=
       Real.mul_self_sqrt (Nat.cast_nonneg n)
@@ -127,51 +98,32 @@ lemma sum_ge_of_bounds {n : ℕ} (hn : 16 ≤ n)
   have hgap : Real.log 2 / 2 * (n : ℝ) ≤ theta (n : ℝ) - theta ((n : ℝ) / 16) := by
     linarith
   let large := (primesLE n).filter (fun p => n < p * 16)
-  have hsmall_set : (primesLE n).filter (fun p => p * 16 ≤ n) = primesLE (n / 16) := by
+  have hsmall_set : (primesLE n).filter (fun p => ¬ n < p * 16) = primesLE (n / 16) := by
     ext p
-    simp only [mem_filter, mem_primesLE]
-    constructor
-    · intro h
-      obtain ⟨⟨_, hp⟩, hmul⟩ := h
-      exact ⟨(Nat.le_div_iff_mul_le (by norm_num : 0 < 16)).2 hmul, hp⟩
-    · intro h
-      obtain ⟨hdiv, hp⟩ := h
-      have hmul : p * 16 ≤ n := (Nat.le_div_iff_mul_le (by norm_num : 0 < 16)).1 hdiv
-      exact ⟨⟨le_trans hdiv (Nat.div_le_self n 16), hp⟩, hmul⟩
+    simp only [mem_filter, mem_primesLE, not_lt, Nat.le_div_iff_mul_le (by norm_num : 0 < 16)]
+    exact ⟨fun h => ⟨h.2, h.1.2⟩, fun h => ⟨⟨by omega, h.2⟩, h.1⟩⟩
   have hlogeq : ∑ p ∈ large, Real.log (p : ℝ) =
       theta (n : ℝ) - theta ((n : ℝ) / 16) := by
     have hadd := sum_filter_add_sum_filter_not (primesLE n) (fun p => n < p * 16)
       (fun p => Real.log (p : ℝ))
-    have hnot : (primesLE n).filter (fun p => ¬ n < p * 16) =
-        (primesLE n).filter (fun p => p * 16 ≤ n) := by
-      ext p
-      simp [not_lt]
     have hfloor : ⌊(n : ℝ) / 16⌋₊ = n / 16 := Nat.floor_div_eq_div n 16
     have hsmall : ∑ p ∈ primesLE (n / 16), Real.log (p : ℝ) = theta ((n : ℝ) / 16) := by
       simpa [hfloor] using (theta_eq_sum_primesLE ((n : ℝ) / 16)).symm
     have hall : ∑ p ∈ primesLE n, Real.log (p : ℝ) = theta (n : ℝ) :=
       (theta_eq_sum_primesLE_log n).symm
-    rw [hnot, hsmall_set, hsmall, hall] at hadd
+    rw [hsmall_set, hsmall, hall] at hadd
     linarith
   have hcard : theta (n : ℝ) - theta ((n : ℝ) / 16) ≤ (large.card : ℝ) * Real.log (n : ℝ) := by
-    rw [← hlogeq]
-    have hpoint : ∑ p ∈ large, Real.log (p : ℝ) ≤ ∑ p ∈ large, Real.log (n : ℝ) := by
-      refine sum_le_sum fun p hp => ?_
-      have hmem := mem_primesLE.mp (mem_filter.mp hp).1
-      have hp_pos : 0 < (p : ℝ) := by exact_mod_cast hmem.2.pos
-      exact Real.log_le_log hp_pos (by exact_mod_cast hmem.1)
-    have hconst : ∑ p ∈ large, Real.log (n : ℝ) = (large.card : ℝ) * Real.log (n : ℝ) := by
-      rw [sum_const, nsmul_eq_mul]
-    linarith
+    rw [← hlogeq, ← nsmul_eq_mul]
+    refine sum_le_card_nsmul _ _ _ fun p hp => ?_
+    have hmem := mem_primesLE.mp (mem_filter.mp hp).1
+    exact Real.log_le_log (by exact_mod_cast hmem.2.pos) (by exact_mod_cast hmem.1)
   have hcard' : (theta (n : ℝ) - theta ((n : ℝ) / 16)) / Real.log (n : ℝ) ≤ large.card :=
     (div_le_iff₀ hlogn).2 (by simpa [mul_comm] using hcard)
-  have hsum_const : ∑ p ∈ large, (n : ℝ) / 16 = (n : ℝ) / 16 * (large.card : ℝ) := by
-    rw [sum_const, nsmul_eq_mul, mul_comm]
   have hsump : (n : ℝ) / 16 * (large.card : ℝ) ≤ ∑ p ∈ large, (p : ℝ) := by
-    rw [← hsum_const]
-    refine sum_le_sum fun p hp => ?_
-    have hlt : n < p * 16 := (mem_filter.mp hp).2
-    have : (n : ℝ) ≤ (p : ℝ) * 16 := by exact_mod_cast hlt.le
+    rw [mul_comm, ← nsmul_eq_mul]
+    refine card_nsmul_le_sum _ _ _ fun p hp => ?_
+    have : (n : ℝ) ≤ (p : ℝ) * 16 := by exact_mod_cast (mem_filter.mp hp).2.le
     rwa [div_le_iff₀ (by norm_num : (0 : ℝ) < 16)]
   have hhalf_pt : ∀ p ∈ large, (p : ℝ) / 2 ≤ (p : ℝ) - 1 := by
     intro p hp
@@ -179,10 +131,7 @@ lemma sum_ge_of_bounds {n : ℕ} (hn : 16 ≤ n)
     have : (2 : ℝ) ≤ p := by exact_mod_cast hp2
     linarith
   have hhalf : (∑ p ∈ large, (p : ℝ)) / 2 ≤ ∑ p ∈ large, ((p : ℝ) - 1) := by
-    have hdiv : ∑ p ∈ large, (p : ℝ) / 2 = (∑ p ∈ large, (p : ℝ)) / 2 := by
-      simp_rw [div_eq_mul_inv]
-      exact (sum_mul large (fun p => (p : ℝ)) (2 : ℝ)⁻¹).symm
-    rw [← hdiv]
+    rw [sum_div]
     exact sum_le_sum hhalf_pt
   have hsublarge : ∑ p ∈ large, ((p : ℝ) - 1) ≤ ∑ p ∈ primesLE n, ((p : ℝ) - 1) := by
     refine sum_le_sum_of_subset_of_nonneg (filter_subset _ _) ?_
@@ -219,10 +168,9 @@ lemma eventually_sum_ge :
     ∀ᶠ n : ℕ in atTop,
       Real.log 2 / 64 * ((n : ℝ) ^ 2 / Real.log (n : ℝ)) ≤
         ∑ k ∈ Icc 1 ⌊(n : ℝ)⌋₊, (Erdos394.t 2 k : ℝ) := by
-  filter_upwards [log_add_two_eventually, log_sqrt_eventually, eventually_ge_atTop 16]
-    with n h1 h2 hn
+  filter_upwards [log_sqrt_eventually, eventually_ge_atTop 16] with n h2 hn
   rw [Nat.floor_natCast]
-  exact sum_ge_of_bounds hn h1 h2
+  exact sum_ge_of_bounds hn h2
 
 theorem OMA.solution : type_of% @Erdos394.erdos_394.variants.lower_bound := by
   refine IsBigO.of_bound (64 / Real.log 2) ?_

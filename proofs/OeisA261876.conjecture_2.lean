@@ -2430,273 +2430,95 @@ private def pairOK (x y : Nat) : Bool :=
   else true
 
 private def row (x : Nat) := (List.range 264).all (pairOK x)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows0 : (List.range 3).all (fun j => row (0+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows3 : (List.range 3).all (fun j => row (3+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows6 : (List.range 3).all (fun j => row (6+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows9 : (List.range 3).all (fun j => row (9+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows12 : (List.range 3).all (fun j => row (12+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows15 : (List.range 3).all (fun j => row (15+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows18 : (List.range 3).all (fun j => row (18+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows21 : (List.range 3).all (fun j => row (21+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows24 : (List.range 3).all (fun j => row (24+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows27 : (List.range 3).all (fun j => row (27+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows30 : (List.range 3).all (fun j => row (30+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows33 : (List.range 3).all (fun j => row (33+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows36 : (List.range 3).all (fun j => row (36+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows39 : (List.range 3).all (fun j => row (39+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows42 : (List.range 3).all (fun j => row (42+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows45 : (List.range 3).all (fun j => row (45+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows48 : (List.range 3).all (fun j => row (48+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows51 : (List.range 3).all (fun j => row (51+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows54 : (List.range 3).all (fun j => row (54+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows57 : (List.range 3).all (fun j => row (57+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows60 : (List.range 3).all (fun j => row (60+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows63 : (List.range 3).all (fun j => row (63+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows66 : (List.range 3).all (fun j => row (66+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows69 : (List.range 3).all (fun j => row (69+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows72 : (List.range 3).all (fun j => row (72+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows75 : (List.range 3).all (fun j => row (75+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows78 : (List.range 3).all (fun j => row (78+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows81 : (List.range 3).all (fun j => row (81+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows84 : (List.range 3).all (fun j => row (84+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows87 : (List.range 3).all (fun j => row (87+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows90 : (List.range 3).all (fun j => row (90+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows93 : (List.range 3).all (fun j => row (93+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows96 : (List.range 3).all (fun j => row (96+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows99 : (List.range 3).all (fun j => row (99+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows102 : (List.range 3).all (fun j => row (102+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows105 : (List.range 3).all (fun j => row (105+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows108 : (List.range 3).all (fun j => row (108+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows111 : (List.range 3).all (fun j => row (111+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows114 : (List.range 3).all (fun j => row (114+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows117 : (List.range 3).all (fun j => row (117+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows120 : (List.range 3).all (fun j => row (120+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows123 : (List.range 3).all (fun j => row (123+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows126 : (List.range 3).all (fun j => row (126+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows129 : (List.range 3).all (fun j => row (129+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows132 : (List.range 3).all (fun j => row (132+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows135 : (List.range 3).all (fun j => row (135+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows138 : (List.range 3).all (fun j => row (138+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows141 : (List.range 3).all (fun j => row (141+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows144 : (List.range 3).all (fun j => row (144+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows147 : (List.range 3).all (fun j => row (147+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows150 : (List.range 3).all (fun j => row (150+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows153 : (List.range 3).all (fun j => row (153+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows156 : (List.range 3).all (fun j => row (156+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows159 : (List.range 3).all (fun j => row (159+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows162 : (List.range 3).all (fun j => row (162+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows165 : (List.range 3).all (fun j => row (165+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows168 : (List.range 3).all (fun j => row (168+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows171 : (List.range 3).all (fun j => row (171+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows174 : (List.range 3).all (fun j => row (174+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows177 : (List.range 3).all (fun j => row (177+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows180 : (List.range 3).all (fun j => row (180+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows183 : (List.range 3).all (fun j => row (183+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows186 : (List.range 3).all (fun j => row (186+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows189 : (List.range 3).all (fun j => row (189+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows192 : (List.range 3).all (fun j => row (192+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows195 : (List.range 3).all (fun j => row (195+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows198 : (List.range 3).all (fun j => row (198+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows201 : (List.range 3).all (fun j => row (201+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows204 : (List.range 3).all (fun j => row (204+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows207 : (List.range 3).all (fun j => row (207+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows210 : (List.range 3).all (fun j => row (210+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows213 : (List.range 3).all (fun j => row (213+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows216 : (List.range 3).all (fun j => row (216+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows219 : (List.range 3).all (fun j => row (219+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows222 : (List.range 3).all (fun j => row (222+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows225 : (List.range 3).all (fun j => row (225+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows228 : (List.range 3).all (fun j => row (228+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows231 : (List.range 3).all (fun j => row (231+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows234 : (List.range 3).all (fun j => row (234+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows237 : (List.range 3).all (fun j => row (237+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows240 : (List.range 3).all (fun j => row (240+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows243 : (List.range 3).all (fun j => row (243+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows246 : (List.range 3).all (fun j => row (246+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows249 : (List.range 3).all (fun j => row (249+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows252 : (List.range 3).all (fun j => row (252+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows255 : (List.range 3).all (fun j => row (255+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows258 : (List.range 3).all (fun j => row (258+j)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows261 : (List.range 3).all (fun j => row (261+j)) = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
 private lemma pairChecked {x y : Nat} (hx : x < 264) (hy : y < 264) : pairOK x y = true := by
   have pick {a len : Nat} (lo : a ≤ x) (hi : x < a+len)
       (h : (List.range len).all (fun j => row (a+j)) = true) : row x = true := by

@@ -5,93 +5,29 @@ open OMA.S_oeis_a285650 PowerSeries
 
 namespace P285650
 
-def N0 (x y : ℤ) : Prop := x = 0 ∧ y = 0
-
-def N1 (x y : ℤ) : Prop :=
-  (x = 0 ∧ y = 0) ∨ (x = 1 ∧ y = 0) ∨ (x = -1 ∧ y = 0) ∨ (x = 0 ∧ y = 1) ∨ (x = 0 ∧ y = -1)
-
-def N3 (x y : ℤ) : Prop :=
-  (x = 0 ∧ y = 0) ∨ (x = 2 ∧ y = 0) ∨ (x = -2 ∧ y = 0) ∨ (x = 0 ∧ y = 2) ∨ (x = 0 ∧ y = -2) ∨
-  (x = 1 ∧ y = 1) ∨ (x = 1 ∧ y = -1) ∨ (x = -1 ∧ y = 1) ∨ (x = -1 ∧ y = -1)
-
-instance (x y : ℤ) : Decidable (N0 x y) := by unfold N0; infer_instance
-instance (x y : ℤ) : Decidable (N1 x y) := by unfold N1; infer_instance
-instance (x y : ℤ) : Decidable (N3 x y) := by unfold N3; infer_instance
-
 theorem step (t : ℕ) (x y : ℤ) : state 73 (t + 1) x y = Nat.testBit 73
     ((state 73 t x y).toNat + 2 * ((state 73 t (x - 1) y).toNat + (state 73 t (x + 1) y).toNat +
       (state 73 t x (y - 1)).toNat + (state 73 t x (y + 1)).toNat)) := rfl
 
-theorem s0 (x y : ℤ) : state 73 0 x y = if N0 x y then true else false := by
+theorem s0 (x y : ℤ) : state 73 0 x y = if x.natAbs + y.natAbs = 0 then true else false := by
   show decide (x = 0 ∧ y = 0) = _
-  unfold N0
-  split_ifs with h <;> simp [h]
+  split_ifs <;> simp_all
 
-theorem s1 (x y : ℤ) : state 73 1 x y = if N1 x y then false else true := by
+theorem s1 (x y : ℤ) : state 73 1 x y = if x.natAbs + y.natAbs ≤ 1 then false else true := by
   rw [step, s0, s0, s0, s0, s0]
-  by_cases hf : x ≤ -4 ∨ 4 ≤ x ∨ y ≤ -4 ∨ 4 ≤ y
-  · have g0 : ¬ N0 x y := by unfold N0; omega
-    have g1 : ¬ N0 (x - 1) y := by unfold N0; omega
-    have g2 : ¬ N0 (x + 1) y := by unfold N0; omega
-    have g3 : ¬ N0 x (y - 1) := by unfold N0; omega
-    have g4 : ¬ N0 x (y + 1) := by unfold N0; omega
-    have g5 : ¬ N1 x y := by unfold N1; omega
-    simp only [g0, g1, g2, g3, g4, g5, if_false]
-    decide
-  · have hx1 : -3 ≤ x := by omega
-    have hx2 : x ≤ 3 := by omega
-    have hy1 : -3 ≤ y := by omega
-    have hy2 : y ≤ 3 := by omega
-    interval_cases x <;> interval_cases y <;> decide
+  split_ifs <;> first | omega | decide
 
-theorem s2 (x y : ℤ) : state 73 2 x y = if N1 x y then true else false := by
+theorem s2 (x y : ℤ) : state 73 2 x y = if x.natAbs + y.natAbs ≤ 1 then true else false := by
   rw [step, s1, s1, s1, s1, s1]
-  by_cases hf : x ≤ -4 ∨ 4 ≤ x ∨ y ≤ -4 ∨ 4 ≤ y
-  · have g0 : ¬ N1 x y := by unfold N1; omega
-    have g1 : ¬ N1 (x - 1) y := by unfold N1; omega
-    have g2 : ¬ N1 (x + 1) y := by unfold N1; omega
-    have g3 : ¬ N1 x (y - 1) := by unfold N1; omega
-    have g4 : ¬ N1 x (y + 1) := by unfold N1; omega
-    simp only [g0, g1, g2, g3, g4, if_false]
-    decide
-  · have hx1 : -3 ≤ x := by omega
-    have hx2 : x ≤ 3 := by omega
-    have hy1 : -3 ≤ y := by omega
-    have hy2 : y ≤ 3 := by omega
-    interval_cases x <;> interval_cases y <;> decide
+  split_ifs <;> first | omega | decide
 
-theorem s3 (x y : ℤ) : state 73 3 x y = if N3 x y then false else true := by
+theorem s3 (x y : ℤ) : state 73 3 x y = if x.natAbs + y.natAbs = 0 ∨ x.natAbs + y.natAbs = 2 then false else true := by
   rw [step, s2, s2, s2, s2, s2]
-  by_cases hf : x ≤ -4 ∨ 4 ≤ x ∨ y ≤ -4 ∨ 4 ≤ y
-  · have g0 : ¬ N1 x y := by unfold N1; omega
-    have g1 : ¬ N1 (x - 1) y := by unfold N1; omega
-    have g2 : ¬ N1 (x + 1) y := by unfold N1; omega
-    have g3 : ¬ N1 x (y - 1) := by unfold N1; omega
-    have g4 : ¬ N1 x (y + 1) := by unfold N1; omega
-    have g5 : ¬ N3 x y := by unfold N3; omega
-    simp only [g0, g1, g2, g3, g4, g5, if_false]
-    decide
-  · have hx1 : -3 ≤ x := by omega
-    have hx2 : x ≤ 3 := by omega
-    have hy1 : -3 ≤ y := by omega
-    have hy2 : y ≤ 3 := by omega
-    interval_cases x <;> interval_cases y <;> decide
+  split_ifs <;> first | omega | decide
 
 theorem s4 (x y : ℤ) : state 73 4 x y = false := by
   rw [step, s3, s3, s3, s3, s3]
-  by_cases hf : x ≤ -4 ∨ 4 ≤ x ∨ y ≤ -4 ∨ 4 ≤ y
-  · have g0 : ¬ N3 x y := by unfold N3; omega
-    have g1 : ¬ N3 (x - 1) y := by unfold N3; omega
-    have g2 : ¬ N3 (x + 1) y := by unfold N3; omega
-    have g3 : ¬ N3 x (y - 1) := by unfold N3; omega
-    have g4 : ¬ N3 x (y + 1) := by unfold N3; omega
-    simp only [g0, g1, g2, g3, g4, if_false]
-    decide
-  · have hx1 : -3 ≤ x := by omega
-    have hx2 : x ≤ 3 := by omega
-    have hy1 : -3 ≤ y := by omega
-    have hy2 : y ≤ 3 := by omega
-    interval_cases x <;> interval_cases y <;> decide
+  split_ifs <;> first | omega | decide
 
 theorem sk (k : ℕ) : (∀ x y, state 73 (4 + 2 * k) x y = false) ∧
     (∀ x y, state 73 (4 + 2 * k + 1) x y = true) := by

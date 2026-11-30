@@ -1,618 +1,118 @@
 import OMAStatements.S_oeis_a079279
 import Mathlib
 
-/-!
-# A079279: the conjectured recurrence a(n) = a(n-1) + a(n-14) - a(n-15) fails at n = 97
-
-The statement is false, so this file proves its negation with an explicit counterexample.
-
-The definition of the sequence uses an infimum, so it is not computed directly. The lemma
-`next_eq` says that next x y z = m as soon as z < m, the number m shares a common factor with
-1 or 2 of x, y, z, and no k strictly between z and m does. With it the first 97 terms are
-proved one by one from the definition, each step being a finite check.
-
-The values found are a(82) = 172, a(83) = 176, a(96) = 202 and a(97) = 203.
-The recurrence at n = 97 would give a(97) = a(96) + a(83) - a(82) = 202 + 176 - 172 = 206,
-but the true value is 203, because 203 = 7 * 29 shares the factor 7 with a(94) = 196 and
-no factor with a(95) = 201 or a(96) = 202. This agrees with the comment in the entry that
-the sequence contains all numbers congruent to 203 mod 210.
--/
-
-namespace OMA.P079279
-
-open OMA.S_oeis_a079279
-
-/-- A candidate m is the value of next x y z when it satisfies the rule and nothing between
-z and m does. -/
-theorem next_eq {x y z m : ℕ} (h1 : z < m) (h2 : shared m x y z = 1 ∨ shared m x y z = 2)
-    (h3 : ∀ k, z < k → k < m → ¬ (shared k x y z = 1 ∨ shared k x y z = 2)) :
-    next x y z = m := by
-  unfold next
-  apply le_antisymm
-  · exact Nat.sInf_le ⟨h1, h2⟩
-  · refine le_csInf (s := {m : ℕ | z < m ∧ (shared m x y z = 1 ∨ shared m x y z = 2)})
-      ⟨m, h1, h2⟩ ?_
-    rintro b ⟨hb1, hb2⟩
-    by_contra hlt
-    exact h3 b hb1 (by omega) hb2
-
-/-- The defining step of the sequence, as an equation. -/
-theorem step (n : ℕ) : a (n + 4) = next (a (n + 1)) (a (n + 2)) (a (n + 3)) := by rw [a]
-
-theorem t1 : a 1 = 1 := by simp [a]
-
-theorem t2 : a 2 = 2 := by simp [a]
-
-theorem t3 : a 3 = 3 := by simp [a]
-
-theorem t4 : a 4 = 4 := by
-  rw [step 0, t1, t2, t3]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t5 : a 5 = 8 := by
-  rw [step 1, t2, t3, t4]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t6 : a 6 = 9 := by
-  rw [step 2, t3, t4, t5]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t7 : a 7 = 10 := by
-  rw [step 3, t4, t5, t6]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t8 : a 8 = 14 := by
-  rw [step 4, t5, t6, t7]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t9 : a 9 = 15 := by
-  rw [step 5, t6, t7, t8]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t10 : a 10 = 16 := by
-  rw [step 6, t7, t8, t9]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t11 : a 11 = 21 := by
-  rw [step 7, t8, t9, t10]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t12 : a 12 = 22 := by
-  rw [step 8, t9, t10, t11]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t13 : a 13 = 26 := by
-  rw [step 9, t10, t11, t12]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t14 : a 14 = 27 := by
-  rw [step 10, t11, t12, t13]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t15 : a 15 = 28 := by
-  rw [step 11, t12, t13, t14]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t16 : a 16 = 32 := by
-  rw [step 12, t13, t14, t15]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t17 : a 17 = 33 := by
-  rw [step 13, t14, t15, t16]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t18 : a 18 = 34 := by
-  rw [step 14, t15, t16, t17]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t19 : a 19 = 38 := by
-  rw [step 15, t16, t17, t18]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t20 : a 20 = 39 := by
-  rw [step 16, t17, t18, t19]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t21 : a 21 = 40 := by
-  rw [step 17, t18, t19, t20]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t22 : a 22 = 44 := by
-  rw [step 18, t19, t20, t21]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t23 : a 23 = 45 := by
-  rw [step 19, t20, t21, t22]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t24 : a 24 = 46 := by
-  rw [step 20, t21, t22, t23]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t25 : a 25 = 51 := by
-  rw [step 21, t22, t23, t24]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t26 : a 26 = 52 := by
-  rw [step 22, t23, t24, t25]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t27 : a 27 = 56 := by
-  rw [step 23, t24, t25, t26]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t28 : a 28 = 57 := by
-  rw [step 24, t25, t26, t27]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t29 : a 29 = 58 := by
-  rw [step 25, t26, t27, t28]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t30 : a 30 = 62 := by
-  rw [step 26, t27, t28, t29]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t31 : a 31 = 63 := by
-  rw [step 27, t28, t29, t30]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t32 : a 32 = 64 := by
-  rw [step 28, t29, t30, t31]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t33 : a 33 = 68 := by
-  rw [step 29, t30, t31, t32]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t34 : a 34 = 69 := by
-  rw [step 30, t31, t32, t33]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t35 : a 35 = 70 := by
-  rw [step 31, t32, t33, t34]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t36 : a 36 = 74 := by
-  rw [step 32, t33, t34, t35]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t37 : a 37 = 75 := by
-  rw [step 33, t34, t35, t36]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t38 : a 38 = 76 := by
-  rw [step 34, t35, t36, t37]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t39 : a 39 = 81 := by
-  rw [step 35, t36, t37, t38]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t40 : a 40 = 82 := by
-  rw [step 36, t37, t38, t39]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t41 : a 41 = 86 := by
-  rw [step 37, t38, t39, t40]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t42 : a 42 = 87 := by
-  rw [step 38, t39, t40, t41]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t43 : a 43 = 88 := by
-  rw [step 39, t40, t41, t42]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t44 : a 44 = 92 := by
-  rw [step 40, t41, t42, t43]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t45 : a 45 = 93 := by
-  rw [step 41, t42, t43, t44]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t46 : a 46 = 94 := by
-  rw [step 42, t43, t44, t45]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t47 : a 47 = 98 := by
-  rw [step 43, t44, t45, t46]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t48 : a 48 = 99 := by
-  rw [step 44, t45, t46, t47]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t49 : a 49 = 100 := by
-  rw [step 45, t46, t47, t48]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t50 : a 50 = 104 := by
-  rw [step 46, t47, t48, t49]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t51 : a 51 = 105 := by
-  rw [step 47, t48, t49, t50]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t52 : a 52 = 106 := by
-  rw [step 48, t49, t50, t51]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t53 : a 53 = 111 := by
-  rw [step 49, t50, t51, t52]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t54 : a 54 = 112 := by
-  rw [step 50, t51, t52, t53]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t55 : a 55 = 116 := by
-  rw [step 51, t52, t53, t54]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t56 : a 56 = 117 := by
-  rw [step 52, t53, t54, t55]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t57 : a 57 = 118 := by
-  rw [step 53, t54, t55, t56]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t58 : a 58 = 122 := by
-  rw [step 54, t55, t56, t57]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t59 : a 59 = 123 := by
-  rw [step 55, t56, t57, t58]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t60 : a 60 = 124 := by
-  rw [step 56, t57, t58, t59]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t61 : a 61 = 128 := by
-  rw [step 57, t58, t59, t60]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t62 : a 62 = 129 := by
-  rw [step 58, t59, t60, t61]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t63 : a 63 = 130 := by
-  rw [step 59, t60, t61, t62]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t64 : a 64 = 134 := by
-  rw [step 60, t61, t62, t63]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t65 : a 65 = 135 := by
-  rw [step 61, t62, t63, t64]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t66 : a 66 = 136 := by
-  rw [step 62, t63, t64, t65]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t67 : a 67 = 141 := by
-  rw [step 63, t64, t65, t66]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t68 : a 68 = 142 := by
-  rw [step 64, t65, t66, t67]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t69 : a 69 = 146 := by
-  rw [step 65, t66, t67, t68]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t70 : a 70 = 147 := by
-  rw [step 66, t67, t68, t69]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t71 : a 71 = 148 := by
-  rw [step 67, t68, t69, t70]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t72 : a 72 = 152 := by
-  rw [step 68, t69, t70, t71]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t73 : a 73 = 153 := by
-  rw [step 69, t70, t71, t72]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t74 : a 74 = 154 := by
-  rw [step 70, t71, t72, t73]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t75 : a 75 = 158 := by
-  rw [step 71, t72, t73, t74]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t76 : a 76 = 159 := by
-  rw [step 72, t73, t74, t75]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t77 : a 77 = 160 := by
-  rw [step 73, t74, t75, t76]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t78 : a 78 = 164 := by
-  rw [step 74, t75, t76, t77]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t79 : a 79 = 165 := by
-  rw [step 75, t76, t77, t78]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t80 : a 80 = 166 := by
-  rw [step 76, t77, t78, t79]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t81 : a 81 = 171 := by
-  rw [step 77, t78, t79, t80]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t82 : a 82 = 172 := by
-  rw [step 78, t79, t80, t81]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t83 : a 83 = 176 := by
-  rw [step 79, t80, t81, t82]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t84 : a 84 = 177 := by
-  rw [step 80, t81, t82, t83]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t85 : a 85 = 178 := by
-  rw [step 81, t82, t83, t84]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t86 : a 86 = 182 := by
-  rw [step 82, t83, t84, t85]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t87 : a 87 = 183 := by
-  rw [step 83, t84, t85, t86]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t88 : a 88 = 184 := by
-  rw [step 84, t85, t86, t87]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t89 : a 89 = 188 := by
-  rw [step 85, t86, t87, t88]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t90 : a 90 = 189 := by
-  rw [step 86, t87, t88, t89]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t91 : a 91 = 190 := by
-  rw [step 87, t88, t89, t90]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t92 : a 92 = 194 := by
-  rw [step 88, t89, t90, t91]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t93 : a 93 = 195 := by
-  rw [step 89, t90, t91, t92]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t94 : a 94 = 196 := by
-  rw [step 90, t91, t92, t93]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t95 : a 95 = 201 := by
-  rw [step 91, t92, t93, t94]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  interval_cases k <;> decide
-
-theorem t96 : a 96 = 202 := by
-  rw [step 92, t93, t94, t95]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-theorem t97 : a 97 = 203 := by
-  rw [step 93, t94, t95, t96]
-  refine next_eq (by decide) (by decide) ?_
-  intro k hk1 hk2
-  omega
-
-end OMA.P079279
-
-/-- The recurrence fails at n = 97: a(97) = 203, while a(96) + a(83) - a(82) = 206. -/
+open OMA.S_oeis_a079279 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a079279.main) := by
   intro h
-  have h97 := h 97 (by norm_num)
-  norm_num [OMA.P079279.t97, OMA.P079279.t96, OMA.P079279.t83, OMA.P079279.t82] at h97
+  have H : ∀ j g {x y z}, a (j + 1) = x → a (j + 2) = y → a (j + 3) = z →
+      (shared (z + g + 1) x y z = 1 ∨ shared (z + g + 1) x y z = 2) ∧
+        (∀ d, d < g → ¬ (shared (z + 1 + d) x y z = 1 ∨ shared (z + 1 + d) x y z = 2)) →
+      a (j + 4) = z + g + 1 := by
+    intro j g x y z hx hy hz ⟨h2, h3⟩
+    rw [show a (j + 4) = next x y z by subst hx hy hz; rfl]
+    apply le_antisymm
+    · exact Nat.sInf_le ⟨by omega, h2⟩
+    · refine le_csInf ⟨_, by omega, h2⟩ ?_
+      rintro m ⟨hm, hg⟩
+      by_contra hlt
+      exact h3 (m - z - 1) (by omega) (by rwa [show z + 1 + (m - z - 1) = m by omega])
+  have h1 : a 1 = 1 := rfl
+  have h2 : a 2 = 2 := rfl
+  have h3 : a 3 = 3 := rfl
+  have h4 : a 4 = 4 := H 0 0 h1 h2 h3 (by decide)
+  have h5 : a 5 = 8 := H 1 3 h2 h3 h4 (by decide)
+  have h6 : a 6 = 9 := H 2 0 h3 h4 h5 (by decide)
+  have h7 : a 7 = 10 := H 3 0 h4 h5 h6 (by decide)
+  have h8 : a 8 = 14 := H 4 3 h5 h6 h7 (by decide)
+  have h9 : a 9 = 15 := H 5 0 h6 h7 h8 (by decide)
+  have h10 : a 10 = 16 := H 6 0 h7 h8 h9 (by decide)
+  have h11 : a 11 = 21 := H 7 4 h8 h9 h10 (by decide)
+  have h12 : a 12 = 22 := H 8 0 h9 h10 h11 (by decide)
+  have h13 : a 13 = 26 := H 9 3 h10 h11 h12 (by decide)
+  have h14 : a 14 = 27 := H 10 0 h11 h12 h13 (by decide)
+  have h15 : a 15 = 28 := H 11 0 h12 h13 h14 (by decide)
+  have h16 : a 16 = 32 := H 12 3 h13 h14 h15 (by decide)
+  have h17 : a 17 = 33 := H 13 0 h14 h15 h16 (by decide)
+  have h18 : a 18 = 34 := H 14 0 h15 h16 h17 (by decide)
+  have h19 : a 19 = 38 := H 15 3 h16 h17 h18 (by decide)
+  have h20 : a 20 = 39 := H 16 0 h17 h18 h19 (by decide)
+  have h21 : a 21 = 40 := H 17 0 h18 h19 h20 (by decide)
+  have h22 : a 22 = 44 := H 18 3 h19 h20 h21 (by decide)
+  have h23 : a 23 = 45 := H 19 0 h20 h21 h22 (by decide)
+  have h24 : a 24 = 46 := H 20 0 h21 h22 h23 (by decide)
+  have h25 : a 25 = 51 := H 21 4 h22 h23 h24 (by decide)
+  have h26 : a 26 = 52 := H 22 0 h23 h24 h25 (by decide)
+  have h27 : a 27 = 56 := H 23 3 h24 h25 h26 (by decide)
+  have h28 : a 28 = 57 := H 24 0 h25 h26 h27 (by decide)
+  have h29 : a 29 = 58 := H 25 0 h26 h27 h28 (by decide)
+  have h30 : a 30 = 62 := H 26 3 h27 h28 h29 (by decide)
+  have h31 : a 31 = 63 := H 27 0 h28 h29 h30 (by decide)
+  have h32 : a 32 = 64 := H 28 0 h29 h30 h31 (by decide)
+  have h33 : a 33 = 68 := H 29 3 h30 h31 h32 (by decide)
+  have h34 : a 34 = 69 := H 30 0 h31 h32 h33 (by decide)
+  have h35 : a 35 = 70 := H 31 0 h32 h33 h34 (by decide)
+  have h36 : a 36 = 74 := H 32 3 h33 h34 h35 (by decide)
+  have h37 : a 37 = 75 := H 33 0 h34 h35 h36 (by decide)
+  have h38 : a 38 = 76 := H 34 0 h35 h36 h37 (by decide)
+  have h39 : a 39 = 81 := H 35 4 h36 h37 h38 (by decide)
+  have h40 : a 40 = 82 := H 36 0 h37 h38 h39 (by decide)
+  have h41 : a 41 = 86 := H 37 3 h38 h39 h40 (by decide)
+  have h42 : a 42 = 87 := H 38 0 h39 h40 h41 (by decide)
+  have h43 : a 43 = 88 := H 39 0 h40 h41 h42 (by decide)
+  have h44 : a 44 = 92 := H 40 3 h41 h42 h43 (by decide)
+  have h45 : a 45 = 93 := H 41 0 h42 h43 h44 (by decide)
+  have h46 : a 46 = 94 := H 42 0 h43 h44 h45 (by decide)
+  have h47 : a 47 = 98 := H 43 3 h44 h45 h46 (by decide)
+  have h48 : a 48 = 99 := H 44 0 h45 h46 h47 (by decide)
+  have h49 : a 49 = 100 := H 45 0 h46 h47 h48 (by decide)
+  have h50 : a 50 = 104 := H 46 3 h47 h48 h49 (by decide)
+  have h51 : a 51 = 105 := H 47 0 h48 h49 h50 (by decide)
+  have h52 : a 52 = 106 := H 48 0 h49 h50 h51 (by decide)
+  have h53 : a 53 = 111 := H 49 4 h50 h51 h52 (by decide)
+  have h54 : a 54 = 112 := H 50 0 h51 h52 h53 (by decide)
+  have h55 : a 55 = 116 := H 51 3 h52 h53 h54 (by decide)
+  have h56 : a 56 = 117 := H 52 0 h53 h54 h55 (by decide)
+  have h57 : a 57 = 118 := H 53 0 h54 h55 h56 (by decide)
+  have h58 : a 58 = 122 := H 54 3 h55 h56 h57 (by decide)
+  have h59 : a 59 = 123 := H 55 0 h56 h57 h58 (by decide)
+  have h60 : a 60 = 124 := H 56 0 h57 h58 h59 (by decide)
+  have h61 : a 61 = 128 := H 57 3 h58 h59 h60 (by decide)
+  have h62 : a 62 = 129 := H 58 0 h59 h60 h61 (by decide)
+  have h63 : a 63 = 130 := H 59 0 h60 h61 h62 (by decide)
+  have h64 : a 64 = 134 := H 60 3 h61 h62 h63 (by decide)
+  have h65 : a 65 = 135 := H 61 0 h62 h63 h64 (by decide)
+  have h66 : a 66 = 136 := H 62 0 h63 h64 h65 (by decide)
+  have h67 : a 67 = 141 := H 63 4 h64 h65 h66 (by decide)
+  have h68 : a 68 = 142 := H 64 0 h65 h66 h67 (by decide)
+  have h69 : a 69 = 146 := H 65 3 h66 h67 h68 (by decide)
+  have h70 : a 70 = 147 := H 66 0 h67 h68 h69 (by decide)
+  have h71 : a 71 = 148 := H 67 0 h68 h69 h70 (by decide)
+  have h72 : a 72 = 152 := H 68 3 h69 h70 h71 (by decide)
+  have h73 : a 73 = 153 := H 69 0 h70 h71 h72 (by decide)
+  have h74 : a 74 = 154 := H 70 0 h71 h72 h73 (by decide)
+  have h75 : a 75 = 158 := H 71 3 h72 h73 h74 (by decide)
+  have h76 : a 76 = 159 := H 72 0 h73 h74 h75 (by decide)
+  have h77 : a 77 = 160 := H 73 0 h74 h75 h76 (by decide)
+  have h78 : a 78 = 164 := H 74 3 h75 h76 h77 (by decide)
+  have h79 : a 79 = 165 := H 75 0 h76 h77 h78 (by decide)
+  have h80 : a 80 = 166 := H 76 0 h77 h78 h79 (by decide)
+  have h81 : a 81 = 171 := H 77 4 h78 h79 h80 (by decide)
+  have h82 : a 82 = 172 := H 78 0 h79 h80 h81 (by decide)
+  have h83 : a 83 = 176 := H 79 3 h80 h81 h82 (by decide)
+  have h84 : a 84 = 177 := H 80 0 h81 h82 h83 (by decide)
+  have h85 : a 85 = 178 := H 81 0 h82 h83 h84 (by decide)
+  have h86 : a 86 = 182 := H 82 3 h83 h84 h85 (by decide)
+  have h87 : a 87 = 183 := H 83 0 h84 h85 h86 (by decide)
+  have h88 : a 88 = 184 := H 84 0 h85 h86 h87 (by decide)
+  have h89 : a 89 = 188 := H 85 3 h86 h87 h88 (by decide)
+  have h90 : a 90 = 189 := H 86 0 h87 h88 h89 (by decide)
+  have h91 : a 91 = 190 := H 87 0 h88 h89 h90 (by decide)
+  have h92 : a 92 = 194 := H 88 3 h89 h90 h91 (by decide)
+  have h93 : a 93 = 195 := H 89 0 h90 h91 h92 (by decide)
+  have h94 : a 94 = 196 := H 90 0 h91 h92 h93 (by decide)
+  have h95 : a 95 = 201 := H 91 4 h92 h93 h94 (by decide)
+  have h96 : a 96 = 202 := H 92 0 h93 h94 h95 (by decide)
+  have h97 : a 97 = 203 := H 93 0 h94 h95 h96 (by decide)
+  have key := h 97 (by norm_num)
+  rw [show 97 - 1 = 96 from rfl, show 97 - 14 = 83 from rfl, show 97 - 15 = 82 from rfl, h97, h96, h83, h82] at key
+  norm_num at key

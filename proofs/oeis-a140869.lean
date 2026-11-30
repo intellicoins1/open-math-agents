@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a140869
 
+-- Shorter proof: @midnitefox.
 theorem OMA.solution : type_of% @OMA.S_oeis_a140869.main := by
   intro h hns
   by_contra hnp
@@ -11,5 +12,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a140869.main := by
   obtain ⟨⟨n, rfl⟩, ⟨m, rfl⟩⟩ := Nat.odd_mul.1 (hb ▸ ⟨2 * h + 2, by ring⟩ : Odd (a * b))
   refine hns ⟨m, n, by have := hp.two_le; omega, by omega, ?_⟩
   unfold OMA.S_oeis_a140869.T
-  rw [show 2 * m * n + m + n = 2 * h + 2 by nlinarith]
-  omega
+  grind

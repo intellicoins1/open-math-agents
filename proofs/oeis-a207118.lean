@@ -58,8 +58,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a207118.main := by
   · intro n
     rcases Nat.lt_or_ge n 13 with h | h
     · interval_cases n <;> decide +kernel
-    · obtain ⟨q, rfl | rfl⟩ : ∃ q, n = 2 * q + 13 ∨ n = 2 * q + 14 := ⟨(n - 13) / 2, by omega⟩
-      · have e0 : 2 * q + 13 - 0 = 2 * (q + 6) + 1 := by omega
+    · have hz : numerator n = 0 := by
+        unfold numerator
+        simp (disch := omega) only [if_false, if_pos, if_neg]
+      rw [hz]
+      have key : 9 * denTimesSeries n = 0 := by
+        obtain ⟨q, rfl | rfl⟩ : ∃ q, n = 2 * q + 13 ∨ n = 2 * q + 14 := ⟨(n - 13) / 2, by omega⟩
+        have e0 : 2 * q + 13 - 0 = 2 * (q + 6) + 1 := by omega
         have a0 := A_odd (q + 6)
         have e1 : 2 * q + 13 - 1 = 2 * (q + 6) := by omega
         have a1 := A_even (q + 6) (by omega)
@@ -83,18 +88,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a207118.main := by
         have a11 := A_even (q + 1) (by omega)
         have e12 : 2 * q + 13 - 12 = 2 * (q + 0) + 1 := by omega
         have a12 := A_odd (q + 0)
-        have hz : numerator (2 * q + 13) = 0 := by
-          unfold numerator
-          simp only [show 2 * q + 13 ≠ 1 by omega, show 2 * q + 13 ≠ 2 by omega, show 2 * q + 13 ≠ 3 by omega, show 2 * q + 13 ≠ 4 by omega, show 2 * q + 13 ≠ 5 by omega, show 2 * q + 13 ≠ 6 by omega, show 2 * q + 13 ≠ 7 by omega, show 2 * q + 13 ≠ 8 by omega, show 2 * q + 13 ≠ 9 by omega, show 2 * q + 13 ≠ 10 by omega, show 2 * q + 13 ≠ 11 by omega, show 2 * q + 13 ≠ 12 by omega, if_false]
-        rw [hz]
-        have key : 9 * denTimesSeries (2 * q + 13) = 0 := by
-          unfold denTimesSeries delayed
-          simp only [show 0 ≤ 2 * q + 13 by omega, show 1 ≤ 2 * q + 13 by omega, show 2 ≤ 2 * q + 13 by omega, show 3 ≤ 2 * q + 13 by omega, show 4 ≤ 2 * q + 13 by omega, show 5 ≤ 2 * q + 13 by omega, show 7 ≤ 2 * q + 13 by omega, show 8 ≤ 2 * q + 13 by omega, show 9 ≤ 2 * q + 13 by omega, show 10 ≤ 2 * q + 13 by omega, show 11 ≤ 2 * q + 13 by omega, show 12 ≤ 2 * q + 13 by omega, if_true, e0, e1, e2, e3, e4, e5, e7, e8, e9, e10, e11, e12]
-          simp only [Q] at *
-          push_cast at *
-          linear_combination (1) * a0 + (-2) * a1 + (-4) * a2 + (10) * a3 + (5) * a4 + (-20) * a5 + (20) * a7 + (-5) * a8 + (-10) * a9 + (4) * a10 + (2) * a11 + (-1) * a12
-        linarith
-      · have e0 : 2 * q + 14 - 0 = 2 * (q + 7) := by omega
+        rotate_left
+        have e0 : 2 * q + 14 - 0 = 2 * (q + 7) := by omega
         have a0 := A_even (q + 7) (by omega)
         have e1 : 2 * q + 14 - 1 = 2 * (q + 6) + 1 := by omega
         have a1 := A_odd (q + 6)
@@ -118,14 +113,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a207118.main := by
         have a11 := A_odd (q + 1)
         have e12 : 2 * q + 14 - 12 = 2 * (q + 1) := by omega
         have a12 := A_even (q + 1) (by omega)
-        have hz : numerator (2 * q + 14) = 0 := by
-          unfold numerator
-          simp only [show 2 * q + 14 ≠ 1 by omega, show 2 * q + 14 ≠ 2 by omega, show 2 * q + 14 ≠ 3 by omega, show 2 * q + 14 ≠ 4 by omega, show 2 * q + 14 ≠ 5 by omega, show 2 * q + 14 ≠ 6 by omega, show 2 * q + 14 ≠ 7 by omega, show 2 * q + 14 ≠ 8 by omega, show 2 * q + 14 ≠ 9 by omega, show 2 * q + 14 ≠ 10 by omega, show 2 * q + 14 ≠ 11 by omega, show 2 * q + 14 ≠ 12 by omega, if_false]
-        rw [hz]
-        have key : 9 * denTimesSeries (2 * q + 14) = 0 := by
+        all_goals
           unfold denTimesSeries delayed
-          simp only [show 0 ≤ 2 * q + 14 by omega, show 1 ≤ 2 * q + 14 by omega, show 2 ≤ 2 * q + 14 by omega, show 3 ≤ 2 * q + 14 by omega, show 4 ≤ 2 * q + 14 by omega, show 5 ≤ 2 * q + 14 by omega, show 7 ≤ 2 * q + 14 by omega, show 8 ≤ 2 * q + 14 by omega, show 9 ≤ 2 * q + 14 by omega, show 10 ≤ 2 * q + 14 by omega, show 11 ≤ 2 * q + 14 by omega, show 12 ≤ 2 * q + 14 by omega, if_true, e0, e1, e2, e3, e4, e5, e7, e8, e9, e10, e11, e12]
+          simp (disch := omega) only [e0, e1, e2, e3, e4, e5, e7, e8, e9, e10, e11, e12, if_pos]
           simp only [Q] at *
           push_cast at *
           linear_combination (1) * a0 + (-2) * a1 + (-4) * a2 + (10) * a3 + (5) * a4 + (-20) * a5 + (20) * a7 + (-5) * a8 + (-10) * a9 + (4) * a10 + (2) * a11 + (-1) * a12
-        linarith
+      linarith

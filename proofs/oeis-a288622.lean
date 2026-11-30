@@ -42,11 +42,6 @@ private def step : List (Fin 3) → List (Fin 3)
   | [] => []
   | b :: bs => stepBlock b ++ step bs
 
-private lemma encode_append (a b : List (Fin 3)) :
-    encode (a ++ b) = encode a ++ encode b := by
-  induction a with
-  | nil => rfl
-  | cons x xs ih => simp [encode, ih, List.append_assoc]
 
 private lemma scan_encode (bs : List (Fin 3)) :
     scan (encode bs ++ [false]) = encode (step bs) ++ [false] := by
@@ -74,9 +69,9 @@ private lemma word_succ (n : ℕ) :
     change scan (word (n + 1)) = encode (step (seq n)) ++ [false]
     rw [ih, scan_encode]
 
-private def c1 (bs : List (Fin 3)) : ℕ := bs.count (0 : Fin 3)
-private def c2 (bs : List (Fin 3)) : ℕ := bs.count (1 : Fin 3)
-private def c3 (bs : List (Fin 3)) : ℕ := bs.count (2 : Fin 3)
+private def c1 (bs : List (Fin 3)) : ℕ := bs.count 0
+private def c2 (bs : List (Fin 3)) : ℕ := bs.count 1
+private def c3 (bs : List (Fin 3)) : ℕ := bs.count 2
 
 private lemma encode_length (bs : List (Fin 3)) :
     (encode bs).length = c1 bs + 2 * c2 bs + 3 * c3 bs := by

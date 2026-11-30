@@ -31,8 +31,7 @@ theorem solution_main :
   refine ⟨?_, ?_⟩
   · intro n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
-    rw [show m + 4 - 1 = m + 3 by omega, show m + 4 - 2 = m + 2 by omega,
-      show m + 4 - 3 = m + 1 by omega]
+    simp only [Nat.reduceSubDiff]
     exact a_rec m
   · ext k
     have hd : denominator * generating =
@@ -48,8 +47,7 @@ theorem solution_main :
     | 2 => simp [a0, a1, a2]
     | 3 => simp [a0, a1, a2, a3]
     | m + 4 =>
-      simp only [show m + 4 - 3 = m + 1 by omega, show m + 4 - 2 = m + 2 by omega,
-        show m + 4 - 1 = m + 3 by omega]
+      simp only [Nat.reduceSubDiff]
       rw [a_rec m]
       simp
       ring

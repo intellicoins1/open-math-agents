@@ -7,36 +7,36 @@ namespace FibonacciCollatz
 
 open OMA.S_oeis_a181717
 
-private def b (x : ℕ) := 5*x+1
+def b (x : ℕ) := 5*x+1
 
-private lemma big (x y : ℕ) (h : (x+y)%2 ≠ 0) :
-    b (OMA.S_oeis_a181717.next x y) = 3*(b x+b y) := by
-  simp [OMA.S_oeis_a181717.next, h, b]
+lemma big (x y : ℕ) (h : (x+y)%2 ≠ 0) :
+    b (next x y) = 3*(b x+b y) := by
+  simp [next, h, b]
   omega
 
-private lemma preserve (k x y : ℕ) (hx : 3^k ∣ b x) (hy : 3^k ∣ b y) :
-    3^k ∣ b (OMA.S_oeis_a181717.next x y) := by
+lemma preserve (k x y : ℕ) (hx : 3^k ∣ b x) (hy : 3^k ∣ b y) :
+    3^k ∣ b (next x y) := by
   by_cases h : (x+y)%2=0
   · have hc : (3^k).Coprime 2 := (by decide : Nat.Coprime 3 2).pow_left k
     apply hc.dvd_of_dvd_mul_left
-    have he : 2*b (OMA.S_oeis_a181717.next x y) = b x+b y := by
-      simp [OMA.S_oeis_a181717.next, h, b]
+    have he : 2*b (next x y) = b x+b y := by
+      simp [next, h, b]
       omega
     rw [he]
     exact dvd_add hx hy
   · rw [big x y h]
     exact dvd_mul_of_dvd_right (dvd_add hx hy) _
 
-private lemma gain (k x y : ℕ) (h : (x+y)%2 ≠ 0)
-    (hx : 3^k ∣ b x) (hy : 3^k ∣ b y) : 3^(k+1) ∣ b (OMA.S_oeis_a181717.next x y) := by
+lemma gain (k x y : ℕ) (h : (x+y)%2 ≠ 0)
+    (hx : 3^k ∣ b x) (hy : 3^k ∣ b y) : 3^(k+1) ∣ b (next x y) := by
   rw [big x y h, pow_succ']
   exact Nat.mul_dvd_mul_left 3 (dvd_add hx hy)
 
 def u (s : ℕ × ℕ) (n : ℕ) := (orbit s n).1
 
-private lemma rec (s : ℕ × ℕ) (n : ℕ) : u s (n+2) = OMA.S_oeis_a181717.next (u s n) (u s (n+1)) := rfl
+lemma rec (s : ℕ × ℕ) (n : ℕ) : u s (n+2) = next (u s n) (u s (n+1)) := rfl
 
-private lemma tail_div (s : ℕ × ℕ) (k t : ℕ) (h₀ : 3^k ∣ b (u s t))
+lemma tail_div (s : ℕ × ℕ) (k t : ℕ) (h₀ : 3^k ∣ b (u s t))
     (h₁ : 3^k ∣ b (u s (t+1))) : ∀ n, t ≤ n → 3^k ∣ b (u s n) := by
   have H (j : ℕ) : 3^k ∣ b (u s (t+j)) ∧ 3^k ∣ b (u s (t+j+1)) := by
     induction j with
@@ -50,7 +50,7 @@ private lemma tail_div (s : ℕ × ℕ) (k t : ℕ) (h₀ : 3^k ∣ b (u s t))
   obtain ⟨j,rfl⟩ := Nat.exists_eq_add_of_le hn
   exact (H j).1
 
-private lemma many (s : ℕ × ℕ)
+lemma many (s : ℕ × ℕ)
     (hs : ∀ t, ∃ n, t ≤ n ∧ u s n % 2 = 0 ∧ u s (n+1) % 2 = 1) :
     ∀ k : ℕ, ∃ t, ∀ n, t ≤ n → 3^k ∣ b (u s n) := by
   intro k
@@ -60,7 +60,7 @@ private lemma many (s : ℕ × ℕ)
     obtain ⟨t,ht⟩ := ih
     obtain ⟨j,hj,he,ho⟩ := hs t
     have h : (u s j+u s (j+1))%2 ≠ 0 := by omega
-    have hz : u s (j+2)%2=0 := by rw [rec s j]; simp [OMA.S_oeis_a181717.next, h]; omega
+    have hz : u s (j+2)%2=0 := by rw [rec s j]; simp [next, h]; omega
     refine ⟨j+2, tail_div s (k+1) (j+2) ?_ ?_⟩
     · rw [rec s j]
       exact gain k _ _ h (ht j hj) (ht _ (by omega))
@@ -68,7 +68,7 @@ private lemma many (s : ℕ × ℕ)
       have hz' : u s (j+1+1)%2 = 0 := hz
       exact gain k _ _ (by omega) (ht _ (by omega)) (ht _ (by omega))
 
-private lemma fixed (s : ℕ × ℕ) (t : ℕ) (h : u s t = u s (t+1)) :
+lemma fixed (s : ℕ × ℕ) (t : ℕ) (h : u s t = u s (t+1)) :
     ∀ n, t ≤ n → u s n = u s t := by
   have H (j : ℕ) : u s (t+j) = u s t ∧ u s (t+j+1) = u s t := by
     induction j with
@@ -77,12 +77,12 @@ private lemma fixed (s : ℕ × ℕ) (t : ℕ) (h : u s t = u s (t+1)) :
       refine ⟨ih.2, ?_⟩
       change u s ((t+j)+2) = u s t
       rw [rec s (t+j), ih.1, ih.2]
-      simp [OMA.S_oeis_a181717.next, ← two_mul]
+      simp [next, ← two_mul]
   intro n hn
   obtain ⟨j,rfl⟩ := Nat.exists_eq_add_of_le hn
   exact (H j).1
 
-private lemma few (s : ℕ × ℕ)
+lemma few (s : ℕ × ℕ)
     (hs : ¬ ∀ t, ∃ n, t ≤ n ∧ u s n % 2 = 0 ∧ u s (n+1) % 2 = 1) :
     ∃ t, ∀ n, t ≤ n → u s n = u s t := by
   push Not at hs
@@ -112,7 +112,7 @@ private lemma few (s : ℕ × ℕ)
     let D (n : ℕ) := Nat.dist (u s n) (u s (n+1))
     have dec (n : ℕ) (hn : T ≤ n) : D (n+1) < D n := by
       dsimp only [D]
-      rw [rec s n, OMA.S_oeis_a181717.next, if_pos (hT n hn)]
+      rw [rec s n, next, if_pos (hT n hn)]
       have H := h n hn
       have hpar := hT n hn
       unfold Nat.dist
@@ -138,7 +138,7 @@ theorem centered_limit (s : ℕ × ℕ) (hs : s.1 ≠ s.2) (k : ℕ) :
     | zero => exact hs
     | succ n ih =>
       change u s (n+1) ≠ u s (n+2)
-      rw [rec s n, OMA.S_oeis_a181717.next]
+      rw [rec s n, next]
       split_ifs <;> omega
   exact distinct t (ht (t+1) (by omega)).symm
 

@@ -359,63 +359,6 @@ private lemma hasUnique_iff_table {n : ℕ} (hn34 : n ≤ 34) :
       rw [hmL, List.mem_singleton] at hk_in
       exact hk_in
 
-/-- The set `HasUniqueCotPreimage` is infinite (every integer `n ≥ 1`? No — we only need at
-least 15 elements, in fact infinitely many, since `cot(π/(2(m+1))) - cot(π/(2m)) < 1` for all
-`m ≥ 1` gives at least one `m` per integer and eventually spacing `2/π ≈ 0.6366 < 1` hits
-unique-preimage integers infinitely often; even simpler: `Nat.nth_count` works for ANY
-element `x` as long as `Nat.nth_count` only needs `HasUniqueCotPreimage x` when `Set.Infinite`,
-OR `Nat.nth` on a set with ≥ 15 elements agrees with the sorted list! Wait: let's prove
-`Nat.nth_eq_of_lt_card` or directly prove `Set.Infinite {n | HasUniqueCotPreimage n}`!). -/
-private lemma cotVal_step_gt_half {m : ℕ} (hm : 2 ≤ m) :
-    (1 : ℝ) / 2 < cotVal (m + 1) - cotVal m := by
-  -- cot(π/(2(m+1))) - cot(π/(2m)) = sin(π/(2m(m+1))) / (sin(π/(2m)) * sin(π/(2(m+1))))
-  -- Using sin u < u for u > 0 and sin v > v - v^3/6 for v > 0:
-  -- sin(π/(2m(m+1))) > π/(2m(m+1)) * (1 - (π/(2m(m+1)))^2 / 6)
-  -- sin(π/(2m)) * sin(π/(2(m+1))) < π^2 / (4m(m+1))
-  -- Ratio > (2/π) * (1 - π^2 / (24 * 36)) > 0.636 * 0.988 > 0.5!
-  unfold cotVal
-  set a : ℝ := Real.pi / (2 * ((m + 1 : ℕ) : ℝ))
-  set b : ℝ := Real.pi / (2 * (m : ℝ))
-  have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-  have hpi3 : (3 : ℝ) < Real.pi := Real.pi_gt_three
-  have hpi4 : Real.pi < (3.2 : ℝ) := by linarith [Real.pi_lt_d2]
-  have ha0 : 0 < a := by positivity
-  have hb0 : 0 < b := by positivity
-  have hba : b - a = Real.pi / (2 * (m : ℝ) * ((m : ℝ) + 1)) := by
-    simp only [a, b]; push_cast; field_simp; ring
-  have hba_pos : 0 < b - a := by rw [hba]; positivity
-  have hsa : 0 < Real.sin a := Real.sin_pos_of_pos_of_lt_pi ha0 (by
-    simp only [a]; push_cast
-    have : Real.pi / (2 * ((m : ℝ) + 1)) < Real.pi / 1 := div_lt_div_of_pos_left Real.pi_pos (by norm_num) (by linarith)
-    linarith)
-  have hsb : 0 < Real.sin b := Real.sin_pos_of_pos_of_lt_pi hb0 (by
-    simp only [b]
-    have : Real.pi / (2 * (m : ℝ)) < Real.pi / 1 := div_lt_div_of_pos_left Real.pi_pos (by norm_num) (by linarith)
-    linarith)
-  have hdiff : Real.cos a / Real.sin a - Real.cos b / Real.sin b =
-      Real.sin (b - a) / (Real.sin a * Real.sin b) := by
-    rw [div_sub_div _ _ hsa.ne' hsb.ne', Real.sin_sub]
-    ring
-  rw [hdiff, lt_div_iff₀ (mul_pos hsa hsb)]
-  have hsa_lt : Real.sin a < a := Real.sin_lt ha0
-  have hsb_lt : Real.sin b < b := Real.sin_lt hb0
-  have hab_prod : Real.sin a * Real.sin b < a * b :=
-    mul_lt_mul'' hsa_lt hsb_lt hsa.le hsb.le
-  have hsin_ba : (b - a) - (b - a) ^ 3 / 6 ≤ Real.sin (b - a) := sin_ge_sub_cube hba_pos.le
-  have hba_le : b - a ≤ 1 := by
-    rw [hba]
-    rw [div_le_one (by positivity)]
-    nlinarith
-  have hsin_ba_ge : (5 / 6 : ℝ) * (b - a) ≤ Real.sin (b - a) := by
-    have : (b - a) ^ 3 ≤ b - a := by nlinarith [sq_nonneg (b - a)]
-    linarith
-  have hab_eq : a * b = Real.pi * (b - a) / 2 := by
-    rw [hba]; simp only [a, b]; push_cast; field_simp
-  have h1 : (1 / 2 : ℝ) * (a * b) < (5 / 6 : ℝ) * (b - a) := by
-    rw [hab_eq]
-    nlinarith
-  nlinarith
-
 /-- For every `m ≥ 2`, at least one of `⌊cotVal m⌋` and `⌊cotVal (m + 1)⌋`? Wait: since
 `cotVal (m + 1) - cotVal m > 1 / 2` for all `m ≥ 2`, AT MOST TWO values of `m ≥ 2` can share the
 same floor! Wait — we want UNIQUE preimage! Even better: for `cotVal (m + 1) - cotVal m > 1 / 2`
@@ -433,46 +376,6 @@ is hit!), let `u` = # of floors with 1 preimage and `d` = # of floors with 2 pre
 - `u + 2 * d = M - 1` (total `m`'s)
 => `u = 2 * F - (M - 1) ≥ 1.2 * M - M = 0.2 * M → ∞`!!
 OH!! WHAT A GENIUS 10-LINE PIGEONHOLE PROOF OF INFINITUDE!! -/
-private lemma cotVal_step_lt_one {m : ℕ} (hm : 2 ≤ m) :
-    cotVal (m + 1) - cotVal m < 1 := by
-  unfold cotVal
-  set a : ℝ := Real.pi / (2 * ((m + 1 : ℕ) : ℝ))
-  set b : ℝ := Real.pi / (2 * (m : ℝ))
-  have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-  have hpi3 : (3 : ℝ) < Real.pi := Real.pi_gt_three
-  have hpi4 : Real.pi < (3.2 : ℝ) := by linarith [Real.pi_lt_d2]
-  have ha0 : 0 < a := by positivity
-  have hb0 : 0 < b := by positivity
-  have hba : b - a = Real.pi / (2 * (m : ℝ) * ((m : ℝ) + 1)) := by
-    simp only [a, b]; push_cast; field_simp; ring
-  have hba_pos : 0 < b - a := by rw [hba]; positivity
-  have ha_le : a ≤ 1 := by
-    simp only [a]; push_cast; rw [div_le_one (by positivity)]; linarith
-  have hb_le : b ≤ 1 := by
-    simp only [b]; rw [div_le_one (by positivity)]; linarith
-  have hsa : 0 < Real.sin a := Real.sin_pos_of_pos_of_lt_pi ha0 (by linarith)
-  have hsb : 0 < Real.sin b := Real.sin_pos_of_pos_of_lt_pi hb0 (by linarith)
-  have hdiff : Real.cos a / Real.sin a - Real.cos b / Real.sin b =
-      Real.sin (b - a) / (Real.sin a * Real.sin b) := by
-    rw [div_sub_div _ _ hsa.ne' hsb.ne', Real.sin_sub]; ring
-  rw [hdiff, div_lt_one (mul_pos hsa hsb)]
-  have hsa_ge : (5 / 6 : ℝ) * a ≤ Real.sin a := by
-    have h1 := sin_ge_sub_cube ha0.le
-    have : a ^ 3 ≤ a := by nlinarith [sq_nonneg a]
-    linarith
-  have hsb_ge : (5 / 6 : ℝ) * b ≤ Real.sin b := by
-    have h1 := sin_ge_sub_cube hb0.le
-    have : b ^ 3 ≤ b := by nlinarith [sq_nonneg b]
-    linarith
-  have hsin_lt : Real.sin (b - a) < b - a := Real.sin_lt hba_pos
-  have hab_eq : a * b = Real.pi * (b - a) / 2 := by
-    rw [hba]; simp only [a, b]; push_cast; field_simp
-  have hprod : (25 / 36 : ℝ) * (a * b) ≤ Real.sin a * Real.sin b := by
-    have := mul_le_mul hsa_ge hsb_ge (by positivity) hsa.le
-    linarith
-  rw [hab_eq] at hprod
-  nlinarith
-
 private lemma a024812_eq_of_count {k val : ℕ} (_hk : 1 ≤ k) (hval : val ≤ 34)
     (hu : isUniqueTable val = true)
     (hcnt : ((List.range val).filter isUniqueTable).length = k - 1) :

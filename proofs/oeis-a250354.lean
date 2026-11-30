@@ -46,16 +46,11 @@ private abbrev Outside {r : ℕ} (s : Block r) := {i : Fin 5 // i ∉ s.val}
 private def encode {n r : ℕ} (h : 0 < r) (s : Block r)
     (w : {w : ArrayChoice n // uniform w s.val}) :
     Fin (n + 1 - (gap h s).val) × (Outside s → Fin (n + 1)) :=
-  (⟨value w.val (lower h s) - (upper h s).val, by
+  (⟨(w.val (upper h s)).val, by
     have e := w.property _ (lower_mem h s) _ (upper_mem h s)
-    have hp := (w.val (lower h s)).isLt
-    have hl := (bounds h s (upper_mem h s)).1
-    unfold value at e
-    change value w.val (lower h s) - (upper h s).val <
-      n + 1 - ((upper h s).val - (lower h s).val)
-    unfold value
+    have hl := (w.val (lower h s)).isLt
+    simp only [value, gap] at e ⊢
     omega⟩, fun i => w.val i.val)
-
 private def decode {n r : ℕ} (h : 0 < r) (s : Block r)
     (b : Fin (n + 1 - (gap h s).val) × (Outside s → Fin (n + 1))) :
     {w : ArrayChoice n // uniform w s.val} :=
@@ -64,7 +59,7 @@ private def decode {n r : ℕ} (h : 0 < r) (s : Block r)
       have hb := b.1.isLt
       have hl := (bounds h s hi).1
       have hlu := (bounds h s (upper_mem h s)).1
-      change b.1.val < n + 1 - ((upper h s).val - (lower h s).val) at hb
+      simp only [gap] at hb
       omega⟩ else b.2 ⟨i, hi⟩, by
     intro i hi j hj
     have hi' := (bounds h s hi).2
@@ -82,28 +77,23 @@ private def uniformEquiv {n r : ℕ} (h : 0 < r) (s : Block r) :
     funext i
     by_cases hi : i ∈ s.val
     · apply Fin.ext
-      have e0 := w.property _ (lower_mem h s) _ (upper_mem h s)
-      have e1 := w.property _ (lower_mem h s) _ hi
+      have e := w.property _ (upper_mem h s) _ hi
       simp only [encode, decode, dif_pos hi, value] at *
       omega
     · simp [encode, decode, hi]
   right_inv b := by
     apply Prod.ext
     · apply Fin.ext
-      have h₀ := (bounds h s (lower_mem h s)).2
-      simp only [encode, decode, dif_pos (lower_mem h s), value]
-      omega
+      simp [encode, decode, upper_mem]
     · funext i
       have hi := i.property
       simp [encode, decode, hi]
 
 private theorem outside_card {r : ℕ} (s : Block r) :
     Fintype.card (Outside s) = 5 - r := by
-  have hc : Fintype.card {i : Fin 5 // i ∈ s.val} = r := by
-    rw [Fintype.card_subtype]
-    simpa using s.property
-  change Fintype.card {i : Fin 5 // ¬i ∈ s.val} = _
-  rw [Fintype.card_subtype_compl, Fintype.card_fin, hc]
+  unfold Outside
+  rw [Fintype.card_subtype_compl, Fintype.card_fin, Fintype.card_subtype]
+  simpa using congrArg (5 - ·) s.property
 
 private theorem uniform_card (n : ℕ) {r : ℕ} (h : 0 < r) (s : Block r) :
     Fintype.card {w : ArrayChoice n // uniform w s.val} =
@@ -115,23 +105,11 @@ private def gapCount {r : ℕ} (h : 0 < r) (d : Fin 5) : ℕ :=
   (Finset.univ.filter fun s : Block r => gap h s = d).card
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem gap_three : ∀ d : Fin 5, gapCount (r := 3) (by decide) d =
-    if d.val = 2 then 3 else if d.val = 3 then 4 else if d.val = 4 then 3 else 0 := by
+set_option maxHeartbeats 8000000 in
+private theorem gap_counts : ∀ (r : Fin 3) (d : Fin 5),
+    gapCount (r := r.val + 3) (by omega) d =
+      (5 - d.val) * Nat.choose (d.val - 1) (r.val + 1) := by
   decide
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem gap_four : ∀ d : Fin 5, gapCount (r := 4) (by decide) d =
-    if d.val = 3 then 2 else if d.val = 4 then 3 else 0 := by
-  decide
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem gap_five : ∀ d : Fin 5, gapCount (r := 5) (by decide) d =
-    if d.val = 4 then 1 else 0 := by
-  decide
-
 private noncomputable def totalBlocks (n r : ℕ) : ℕ :=
   ∑ s : Block r, Fintype.card {w : ArrayChoice n // uniform w s.val}
 
@@ -143,24 +121,27 @@ private theorem total_by_gap (n : ℕ) {r : ℕ} (h : 0 < r) :
     (Finset.sum_fiberwise' Finset.univ (gap h)
       (fun d => (n + 1 - d.val) * (n + 1)^(5 - r))).symm
 
+private theorem gap_sub (n : ℕ) :
+    n + 1 - 2 = n - 1 ∧ 1 + n - 2 = n - 1 ∧
+    n + 1 - 3 = n - 2 ∧ 1 + n - 3 = n - 2 ∧
+    n + 1 - 4 = n - 3 ∧ 1 + n - 4 = n - 3 := by
+  omega
+
 private theorem total_three (n : ℕ) :
     totalBlocks n 3 = (n + 1)^2 * (3 * (n - 1) + 4 * (n - 2) + 3 * (n - 3)) := by
   rw [total_by_gap n (by decide : 0 < 3)]
-  norm_num [gap_three, Fin.sum_univ_succ]
-  try simp only [show n + 1 - 2 = n - 1 by omega, show n + 1 - 3 = n - 2 by omega,
-    show n + 1 - 4 = n - 3 by omega]
-  ring
+  norm_num [gap_counts (0 : Fin 3), Nat.choose, Fin.sum_univ_succ]
+  ring_nf <;> simp only [gap_sub n] <;> ring
 
 private theorem total_four (n : ℕ) :
     totalBlocks n 4 = (n + 1) * (2 * (n - 2) + 3 * (n - 3)) := by
   rw [total_by_gap n (by decide : 0 < 4)]
-  norm_num [gap_four, Fin.sum_univ_succ]
-  try simp only [show n + 1 - 3 = n - 2 by omega, show n + 1 - 4 = n - 3 by omega]
-  ring
+  norm_num [gap_counts (1 : Fin 3), Nat.choose, Fin.sum_univ_succ]
+  ring_nf <;> simp only [gap_sub n] <;> ring
 
 private theorem total_five (n : ℕ) : totalBlocks n 5 = n - 3 := by
   rw [total_by_gap n (by decide : 0 < 5)]
-  norm_num [gap_five, Fin.sum_univ_succ] <;> omega
+  norm_num [gap_counts (2 : Fin 3), Nat.choose, Fin.sum_univ_succ] <;> omega
 
 private theorem pos_mem {n : ℕ} {w : ArrayChoice n} {t : ℕ} {i : Fin 5} :
     i ∈ positions w t ↔ value w i = t := by simp [positions]
@@ -226,13 +207,13 @@ private theorem witness_total {n : ℕ} (w : ArrayChoice n) :
   by_cases hb : bad w
   · obtain ⟨t, ht⟩ := hb
     have hb' : bad w := ⟨t, ht⟩
-    rw [witness_card (by decide : 3 ≤ 3) w t ht, witness_card (by decide : 3 ≤ 5) w t ht,
-      witness_card (by decide : 3 ≤ 4) w t ht, if_pos hb']
+    have h (r) (hr : 3 ≤ r) := witness_card hr w t ht
+    simp (disch := decide) only [h, if_pos hb']
     have hu := positions_small w t
     generalize hm : (positions w t).card = m at *
     interval_cases m <;> decide
-  · rw [witness_empty (by decide : 3 ≤ 3) w hb, witness_empty (by decide : 3 ≤ 5) w hb,
-      witness_empty (by decide : 3 ≤ 4) w hb, if_neg hb]
+  · have h (r) (hr : 3 ≤ r) := witness_empty hr w hb
+    simp (disch := decide) only [h, if_neg hb, mul_zero, add_zero]
 
 private def swap (n r : ℕ) :
     (Σ s : Block r, {w : ArrayChoice n // uniform w s.val}) ≃
@@ -254,9 +235,7 @@ private theorem indicator {α : Type*} [Fintype α] (p : α → Prop)
 private theorem bad_equation (n : ℕ) :
     totalBlocks n 3 + 6 * totalBlocks n 5 =
       3 * totalBlocks n 4 + Fintype.card {w : ArrayChoice n // bad w} := by
-  simp only [total_as_witnesses]
-  rw [Finset.mul_sum, ← Finset.sum_add_distrib, Finset.mul_sum, ← indicator bad,
-    ← Finset.sum_add_distrib]
+  simp only [total_as_witnesses, Finset.mul_sum, ← indicator bad, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun w _ => witness_total w
 
 private theorem count_with_bad (n : ℕ) (hn : 0 < n) :
@@ -266,26 +245,28 @@ private theorem count_with_bad (n : ℕ) (hn : 0 < n) :
   rw [if_neg (by omega), Nat.card_eq_fintype_card, Fintype.card_subtype_compl]
   rw [Nat.sub_add_cancel h, Fintype.card_pi_const, Fintype.card_fin]
 
+private def excluded (n : ℕ) : ℕ :=
+  (n + 1)^2 * (3 * (n - 1) + 4 * (n - 2) + 3 * (n - 3)) + 6 * (n - 3)
+
+private def possible (n : ℕ) : ℕ :=
+  (n + 1)^5 + 3 * ((n + 1) * (2 * (n - 2) + 3 * (n - 3)))
+
 private theorem count_eq (n : ℕ) (hn : 0 < n) :
-    a n + (n + 1)^2 * (3 * (n - 1) + 4 * (n - 2) + 3 * (n - 3)) + 6 * (n - 3) =
-      (n + 1)^5 + 3 * ((n + 1) * (2 * (n - 2) + 3 * (n - 3))) := by
+    a n + excluded n = possible n := by
   have h0 := bad_equation n
   have h1 := count_with_bad n hn
   rw [total_three, total_four, total_five] at h0
+  unfold excluded possible
   omega
 
-private theorem count (n : ℕ) (hn : 0 < n) :
-    a n = (n + 1)^5 + 3 * ((n + 1) * (2 * (n - 2) + 3 * (n - 3))) -
-      ((n + 1)^2 * (3 * (n - 1) + 4 * (n - 2) + 3 * (n - 3)) + 6 * (n - 3)) := by
-  have h := count_eq n hn
-  omega
-
+private theorem count (n : ℕ) (hn : 0 < n) : a n = possible n - excluded n :=
+  Nat.eq_sub_of_add_eq (count_eq n hn)
 private theorem polynomial (n : ℕ) (hn : 3 ≤ n) :
     (a n : ℤ) = (n : ℤ)^5 + 5 * n^4 + 25 * n^2 + 5 * n := by
   have h := congrArg (fun t : ℕ => (t : ℤ)) (count_eq n (by omega))
+  unfold excluded possible at h
   push_cast at h
-  rw [Int.ofNat_sub (show 1 ≤ n by omega), Int.ofNat_sub (show 2 ≤ n by omega),
-    Int.ofNat_sub hn] at h
+  simp (disch := omega) only [Int.ofNat_sub] at h
   norm_num at h
   linear_combination h
 
@@ -319,7 +300,7 @@ private theorem series :
     PowerSeries.coeff_X_pow]
   by_cases hn : n < 9
   · have h0 : a 0 = 0 := by simp [a]
-    interval_cases n <;> norm_num [h0, count]
+    interval_cases n <;> norm_num [h0, count, excluded, possible]
   simp (disch := omega) only [if_pos, if_neg, mul_zero, add_zero, sub_zero]
   exact recurrence n (by omega)
 

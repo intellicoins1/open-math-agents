@@ -4,43 +4,44 @@ import Mathlib
 namespace A236754
 
 open OMA.S_oeis_a236754
+open OMA.S_oeis_a236754 renaming traverse → tr
 
-private theorem traverse_append (xs ys : List ℕ) (x : ℤ) :
-    OMA.S_oeis_a236754.traverse (xs ++ ys) x = OMA.S_oeis_a236754.traverse ys (OMA.S_oeis_a236754.traverse xs x) := by
+theorem traverse_append (xs ys : List ℕ) (x : ℤ) :
+    tr (xs ++ ys) x = tr ys (tr xs x) := by
   induction xs generalizing x with
   | nil => rfl
   | cons c cs ih => exact ih _
 
-private theorem affine (cs : List ℕ) :
-    ∃ b : ℤ, ∀ x, OMA.S_oeis_a236754.traverse cs x = if cs.length % 2 = 0 then x + b else b - x := by
+theorem affine (cs : List ℕ) :
+    ∃ b : ℤ, ∀ x, tr cs x = if cs.length % 2 = 0 then x + b else b - x := by
   induction cs with
-  | nil => exact ⟨0, by simp [OMA.S_oeis_a236754.traverse]⟩
+  | nil => exact ⟨0, by simp [tr]⟩
   | cons c cs ih =>
       obtain ⟨b, hb⟩ := ih
       by_cases he : cs.length % 2 = 0
       · have ho : (c :: cs).length % 2 ≠ 0 := by simp only [List.length_cons]; omega
         refine ⟨2 * (c : ℤ) + b, fun x => ?_⟩
-        rw [OMA.S_oeis_a236754.traverse, hb, if_pos he, if_neg ho]
+        rw [tr, hb, if_pos he, if_neg ho]
         ring
       · have ho : (c :: cs).length % 2 = 0 := by simp only [List.length_cons]; omega
         refine ⟨b - 2 * (c : ℤ), fun x => ?_⟩
-        rw [OMA.S_oeis_a236754.traverse, hb, if_neg he, if_pos ho]
+        rw [tr, hb, if_neg he, if_pos ho]
         ring
 
-private theorem odd_loop (cs : List ℕ) (h : cs.length % 2 = 1) : IsLoop cs := by
+theorem odd_loop (cs : List ℕ) (h : cs.length % 2 = 1) : IsLoop cs := by
   obtain ⟨b, hb⟩ := affine cs
-  have ht (x) : OMA.S_oeis_a236754.traverse cs x = b - x := by
+  have ht (x) : tr cs x = b - x := by
     rw [hb]
     simp [h]
   refine ⟨2, by decide, by omega, ?_⟩
   simp only [afterLaps, ht]
   ring
 
-private def balanced : ℕ → List ℕ
+def balanced : ℕ → List ℕ
   | 0 => []
   | k + 1 => balanced k ++ [4 * k, 4 * k + 1, 4 * k + 3, 4 * k + 2]
 
-private theorem balanced_perm (k : ℕ) : (balanced k).Perm (List.range (4 * k)) := by
+theorem balanced_perm (k : ℕ) : (balanced k).Perm (List.range (4 * k)) := by
   induction k with
   | zero => exact List.Perm.nil
   | succ k ih =>
@@ -52,18 +53,18 @@ private theorem balanced_perm (k : ℕ) : (balanced k).Perm (List.range (4 * k))
       rw [balanced, he]
       exact ih.append (List.Perm.cons _ (List.Perm.cons _ (List.Perm.swap _ _ [])))
 
-private theorem traverse_balanced (k : ℕ) (x : ℤ) : OMA.S_oeis_a236754.traverse (balanced k) x = x := by
+theorem traverse_balanced (k : ℕ) (x : ℤ) : tr (balanced k) x = x := by
   induction k with
   | zero => rfl
   | succ k ih =>
       rw [balanced, traverse_append, ih]
-      simp only [OMA.S_oeis_a236754.traverse, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
+      simp only [tr, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
       ring
 
-private theorem traverse_range (k : ℕ) (x : ℤ) :
-    OMA.S_oeis_a236754.traverse (List.range (2 * k)) x = x + 2 * (k : ℤ) := by
+theorem traverse_range (k : ℕ) (x : ℤ) :
+    tr (List.range (2 * k)) x = x + 2 * (k : ℤ) := by
   induction k with
-  | zero => simp [OMA.S_oeis_a236754.traverse]
+  | zero => simp [tr]
   | succ k ih =>
       have he : List.range (2 * (k + 1)) =
           List.range (2 * k) ++ [2 * k, 2 * k + 1] := by
@@ -71,12 +72,12 @@ private theorem traverse_range (k : ℕ) (x : ℤ) :
         simp only [List.range_succ, List.append_assoc]
         rfl
       rw [he, traverse_append, ih]
-      simp only [OMA.S_oeis_a236754.traverse, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one]
+      simp only [tr, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one]
       ring
 
-private theorem range_expands (n : ℕ) (hn : 0 < n) (he : 2 ∣ n) : IsExpanded (List.range n) := by
+theorem range_expands (n : ℕ) (hn : 0 < n) (he : 2 ∣ n) : IsExpanded (List.range n) := by
   obtain ⟨k, rfl⟩ := he
-  have ht (x) : OMA.S_oeis_a236754.traverse (List.range (2 * k)) x = x + (2 * k : ℕ) := by
+  have ht (x) : tr (List.range (2 * k)) x = x + (2 * k : ℕ) := by
     simp only [Nat.cast_mul, Nat.cast_ofNat]
     exact traverse_range k x
   have hL (a : ℕ) :

@@ -1,9 +1,11 @@
 import OMAStatements.S_oeis_a309878
 import Mathlib
 
+-- Retains the induction and recurrence argument from PR 39320.
+-- The closed-form step uses the conjugation identity from PR 22033.
 open OMA.S_oeis_a309878 Complex in
 theorem OMA.solution : type_of% @OMA.S_oeis_a309878.main := by
-  have h (n : ℕ) : b n = -2*I*(1+I)^n + (I-1)*n + 2*I := by
+  have h (n : ℕ) : b n = -2*I*(1+I)^n + (-1+I)*n + 2*I := by
     induction n with
     | zero => simp [b]
     | succ n ih =>
@@ -16,10 +18,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a309878.main := by
     simp [a, h, pow_succ]
     ring
   · intro n
-    have c : (1 - I)^n = starRingEnd ℂ ((1+I)^n) := by simp [sub_eq_add_neg]
-    have c1 := congrArg re c
-    have c2 := congrArg im c
-    rw [conj_re] at c1
-    rw [conj_im] at c2
-    rw [a, h]
-    apply Complex.ext <;> simp <;> linarith
+    rw [a, re_eq_add_conj, h]
+    simp [sub_eq_add_neg, conj_ofNat]
+    linear_combination (-(n : ℂ)) * I_sq

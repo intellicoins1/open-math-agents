@@ -285,96 +285,95 @@ lemma a_eq (n : ℕ) : a n = W n 0 0 := by
   · intro g _
     rfl
 
+def m := ![false, false, false, false]
+def n := ![false, false, false, true]
+def o := ![true, false, false, false]
+def p := ![true, false, false, true]
+
 /-- The reachable states, by A 0, ..., A 1, D 1, ..., D 1 (D 0 = 0). -/
 def reach : Fin 4 → Fin 4 → Fin 4 → Bool :=
-  ![![![true, false, false, false],
-      ![false, false, false, false],
-      ![true, false, false, false],
-      ![true, false, false, false]],
-    ![![false, false, false, false],
-      ![false, false, false, false],
-      ![false, false, false, false],
-      ![false, false, false, false]],
-    ![![true, false, false, true],
-      ![false, false, false, true],
-      ![true, false, false, true],
-      ![true, false, false, true]],
-    ![![false, false, false, true],
-      ![false, false, false, true],
-      ![false, false, false, true],
-      ![false, false, false, true]]]
+  ![![o,
+      m,
+      o,
+      o],
+    ![m,
+      m,
+      m,
+      m],
+    ![p,
+      n,
+      p,
+      p],
+    ![n,
+      n,
+      n,
+      n]]
+
+def z := ![0, 0, 0, 0]
+def zz := ![z, z, z, z]
+def j (x : ℕ) := ![x, 0, 0, 0]
+def k (x y : ℕ) := ![x, 0, 0, y]
+def l (x : ℕ) := ![0, 0, 0, x]
 
 def T1 : Fin 4 → Fin 4 → Fin 4 → ℕ :=
-  ![![![5, 0, 0, 0],
-      ![0, 0, 0, 0],
-      ![3, 0, 0, 0],
-      ![3, 0, 0, 0]],
-    ![![0, 0, 0, 0],
-      ![0, 0, 0, 0],
-      ![0, 0, 0, 0],
-      ![0, 0, 0, 0]],
-    ![![2, 0, 0, 1],
-      ![0, 0, 0, 2],
-      ![1, 0, 0, 1],
-      ![1, 0, 0, 2]],
-    ![![0, 0, 0, 2],
-      ![0, 0, 0, 1],
-      ![0, 0, 0, 1],
-      ![0, 0, 0, 2]]]
+  ![![j 5,
+      z,
+      j 3,
+      j 3],
+    zz,
+    ![k 2 1,
+      l 2,
+      k 1 1,
+      k 1 2],
+    ![l 2,
+      l 1,
+      l 1,
+      l 2]]
 
 def T2 : Fin 4 → Fin 4 → Fin 4 → ℕ :=
-  ![![![13, 0, 0, 0],
-      ![0, 0, 0, 0],
-      ![6, 0, 0, 0],
-      ![5, 0, 0, 0]],
-    ![![0, 0, 0, 0],
-      ![0, 0, 0, 0],
-      ![0, 0, 0, 0],
-      ![0, 0, 0, 0]],
-    ![![3, 0, 0, 1],
-      ![0, 0, 0, 3],
-      ![1, 0, 0, 1],
-      ![1, 0, 0, 3]],
-    ![![0, 0, 0, 3],
-      ![0, 0, 0, 1],
-      ![0, 0, 0, 1],
-      ![0, 0, 0, 3]]]
+  ![![j 13,
+      z,
+      j 6,
+      j 5],
+    zz,
+    ![k 3 1,
+      l 3,
+      k 1 1,
+      k 1 3],
+    ![l 3,
+      l 1,
+      l 1,
+      l 3]]
 
 def T3 : Fin 4 → Fin 4 → Fin 4 → ℕ :=
-  ![![![25, 0, 0, 0],
-      ![0, 0, 0, 0],
-      ![10, 0, 0, 0],
-      ![8, 0, 0, 0]],
-    ![![0, 0, 0, 0],
-      ![0, 0, 0, 0],
-      ![0, 0, 0, 0],
-      ![0, 0, 0, 0]],
-    ![![4, 0, 0, 1],
-      ![0, 0, 0, 4],
-      ![1, 0, 0, 1],
-      ![1, 0, 0, 4]],
-    ![![0, 0, 0, 4],
-      ![0, 0, 0, 1],
-      ![0, 0, 0, 1],
-      ![0, 0, 0, 4]]]
+  ![![j 25,
+      z,
+      j 10,
+      j 8],
+    zz,
+    ![k 4 1,
+      l 4,
+      k 1 1,
+      k 1 4],
+    ![l 4,
+      l 1,
+      l 1,
+      l 4]]
 
 def T4 : Fin 4 → Fin 4 → Fin 4 → ℕ :=
-  ![![![42, 0, 0, 0],
-      ![0, 0, 0, 0],
-      ![15, 0, 0, 0],
-      ![12, 0, 0, 0]],
-    ![![0, 0, 0, 0],
-      ![0, 0, 0, 0],
-      ![0, 0, 0, 0],
-      ![0, 0, 0, 0]],
-    ![![5, 0, 0, 1],
-      ![0, 0, 0, 5],
-      ![1, 0, 0, 1],
-      ![1, 0, 0, 5]],
-    ![![0, 0, 0, 5],
-      ![0, 0, 0, 1],
-      ![0, 0, 0, 1],
-      ![0, 0, 0, 5]]]
+  ![![j 42,
+      z,
+      j 15,
+      j 12],
+    zz,
+    ![k 5 1,
+      l 5,
+      k 1 1,
+      k 1 5],
+    ![l 5,
+      l 1,
+      l 1,
+      l 5]]
 
 set_option maxHeartbeats 4000000 in
 lemma closure : ∀ a0 a1 d1 : Fin 4, reach a0 a1 d1 = true →

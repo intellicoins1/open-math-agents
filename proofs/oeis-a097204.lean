@@ -30,7 +30,5 @@ open OMA.P_oeis_a097204 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a097204.main := by
   intro n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
-  simp only [show m + 4 - 1 = m + 3 by omega, show m + 4 - 2 = m + 2 by omega,
-    show m + 4 - 3 = m + 1 by omega, Nat.add_sub_cancel, a_eq, v_succ,
-    Nat.cast_add, Nat.cast_ofNat]
+  simp only [Nat.add_sub_cancel, a_eq, v_succ, Nat.cast_add, Nat.cast_ofNat, Nat.reduceSubDiff]
   ring

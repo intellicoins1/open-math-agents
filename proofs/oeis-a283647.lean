@@ -1,36 +1,23 @@
 import OMAStatements.S_oeis_a283647
+import Mathlib
 
-open OMA.S_oeis_a283647 PowerSeries
+/-!
+# A283647: the conjectured package is inconsistent
 
-lemma coefficient_contradiction (a : ℕ → ℤ)
-    (hg : PowerSeries.mk a * ((1 - X) * (1 + X) * (1 - 2 * X) * (1 + 2 * X) * (1 + X ^ 2) * (1 + X ^ 4)) =
-      1 + 3 * X + X ^ 2 - X ^ 3 + X ^ 4 - X ^ 5 + 9 * X ^ 6 + 7 * X ^ 7 - 4 * X ^ 9 + 8 * X ^ 10 + 8 * X
-      ^ 11 + 128 * X ^ 15)
-    (hrule : ∀ n : ℕ, 11 < n → a n = 4 * a (n - 2) + a (n - 8) - 4 * a (n - 10)) : False := by
-  have hp : (1 : ℤ) • (mk a * X ^ 0)
-      + (-4 : ℤ) • (mk a * X ^ 2)
-      + (-1 : ℤ) • (mk a * X ^ 8)
-      + (4 : ℤ) • (mk a * X ^ 10) =
-      (1 : ℤ) • (X ^ 0 : PowerSeries ℤ)
-      + (3 : ℤ) • (X ^ 1 : PowerSeries ℤ)
-      + (1 : ℤ) • (X ^ 2 : PowerSeries ℤ)
-      + (-1 : ℤ) • (X ^ 3 : PowerSeries ℤ)
-      + (1 : ℤ) • (X ^ 4 : PowerSeries ℤ)
-      + (-1 : ℤ) • (X ^ 5 : PowerSeries ℤ)
-      + (9 : ℤ) • (X ^ 6 : PowerSeries ℤ)
-      + (7 : ℤ) • (X ^ 7 : PowerSeries ℤ)
-      + (-4 : ℤ) • (X ^ 9 : PowerSeries ℤ)
-      + (8 : ℤ) • (X ^ 10 : PowerSeries ℤ)
-      + (8 : ℤ) • (X ^ 11 : PowerSeries ℤ)
-      + (128 : ℤ) • (X ^ 15 : PowerSeries ℤ) := by
-    convert hg using 1 <;> simp only [zsmul_eq_mul] <;> push_cast <;> ring
-  have hc := congrArg (coeff (R := ℤ) 15) hp
-  simp only [map_add, map_zsmul, coeff_mul_X_pow', coeff_X_pow, coeff_mk] at hc
-  norm_num [zsmul_eq_mul] at hc
-  have hr := hrule 15 (by decide)
-  norm_num only [Nat.reduceSub, Nat.reduceMod, Nat.cast_ofNat] at hr
-  linarith
+The denominator of the generating function expands to
+`1 - 4*X^2 - X^8 + 4*X^10`,
+which is the characteristic polynomial of the claimed recurrence.
+So the coefficient of `X ^ 15` of the generating-function identity says that
+`a 15 - 4 a 13 - a 7 + 4 a 5 = 128`,
+while the recurrence at `n = 15` says that the same expression is `0`.
+No value of the sequence has to be computed.
+-/
 
+open OMA.S_oeis_a283647 PowerSeries in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a283647.main) := by
-  intro h
-  exact coefficient_contradiction a h.1 h.2
+  rintro ⟨h, r⟩
+  generalize a = f at h r
+  have h := congrArg (coeff 15) h
+  simp [mul_add, mul_sub, ← mul_assoc, coeff_mul_X_pow', coeff_mul_C,
+    ← map_ofNat (C : ℤ →+* _), -eq_intCast] at h
+  linarith [r 15 (by norm_num)]

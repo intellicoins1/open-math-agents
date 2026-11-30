@@ -25,93 +25,67 @@ abbrev compat (r s : R) : Prop := ∀ j j' : Fin 2, (r j : ℕ) + s j' ≠ 3
 abbrev Walk {n : ℕ} (x : Fin (n + 1) → R) : Prop :=
   (∀ i, ok (x i)) ∧ ∀ i : Fin n, compat (x i.castSucc) (x i.succ)
 
-theorem good_iff (n : ℕ) (x : Fin (n + 1) → R) : Good x ↔ Walk x ∧ x 0 0 = 0 := by
+lemma good_iff (n : ℕ) (x : Fin (n + 1) → R) : Good x ↔ Walk x ∧ x 0 0 = 0 := by
   constructor
   · rintro ⟨h1, h2⟩
     refine ⟨⟨fun i => ?_, fun i j j' => ?_⟩, ?_⟩
     · have h := h1 (i, 0) (i, 1) ⟨by simp, by simp, by simp, by simp, by simp⟩
-      have b0 := (x i 0).isLt
-      have b1 := (x i 1).isLt
       simp only at h
       omega
-    · have hj := j.isLt
-      have hj' := j'.isLt
-      have h := h1 (i.castSucc, j) (i.succ, j')
+    · have h := h1 (i.castSucc, j) (i.succ, j')
         ⟨by simp [Prod.ext_iff, Fin.ext_iff], by simp only [Fin.val_castSucc, Fin.val_succ]; omega,
           by simp only [Fin.val_castSucc, Fin.val_succ]; omega, by omega, by omega⟩
-      have b0 := (x i.castSucc j).isLt
-      have b1 := (x i.succ j').isLt
       simp only at h
       omega
     · exact h2 (Nat.succ_pos n)
   · rintro ⟨⟨hok, hc⟩, h0⟩
-    refine ⟨fun p q hpq => ?_, fun h => ?_⟩
-    · obtain ⟨⟨pi, pj⟩, ⟨qi, qj⟩⟩ := (⟨p, q⟩ : (Fin (n + 1) × Fin 2) × (Fin (n + 1) × Fin 2))
-      obtain ⟨hne, h1, h2, -, -⟩ := hpq
-      have bp := (x p.1 p.2).isLt
-      have bq := (x q.1 q.2).isLt
-      suffices hs : (x p.1 p.2 : ℕ) + x q.1 q.2 ≠ 3 by omega
-      rcases lt_trichotomy (p.1 : ℕ) q.1 with hl | he | hg
-      · have hlt : (p.1 : ℕ) < n := by have := q.1.isLt; omega
-        have e1 : (⟨p.1, hlt⟩ : Fin n).castSucc = p.1 := Fin.ext rfl
-        have e2 : (⟨p.1, hlt⟩ : Fin n).succ = q.1 := Fin.ext (by simp; omega)
-        have := hc ⟨p.1, hlt⟩ p.2 q.2
-        rw [e1, e2] at this
-        exact this
-      · have hi : p.1 = q.1 := Fin.ext he
-        have hj : p.2 ≠ q.2 := fun h => hne (Prod.ext hi h)
-        have hv : (p.2 : ℕ) ≠ q.2 := fun h => hj (Fin.ext h)
-        have hp2 := p.2.isLt
-        have hq2 := q.2.isLt
-        have hk := hok p.1
-        have b0 := (x p.1 0).isLt
-        have b1 := (x p.1 1).isLt
-        rw [← hi]
-        rcases (show ((p.2 : ℕ) = 0 ∧ (q.2 : ℕ) = 1) ∨ ((p.2 : ℕ) = 1 ∧ (q.2 : ℕ) = 0) by omega) with
-          ⟨h3, h4⟩ | ⟨h3, h4⟩
-        · rw [show p.2 = 0 from Fin.ext h3, show q.2 = 1 from Fin.ext h4]
-          exact hk
-        · rw [show p.2 = 1 from Fin.ext h3, show q.2 = 0 from Fin.ext h4]
-          omega
-      · have hlt : (q.1 : ℕ) < n := by have := p.1.isLt; omega
-        have e1 : (⟨q.1, hlt⟩ : Fin n).castSucc = q.1 := Fin.ext rfl
-        have e2 : (⟨q.1, hlt⟩ : Fin n).succ = p.1 := Fin.ext (by simp; omega)
-        have := hc ⟨q.1, hlt⟩ q.2 p.2
-        rw [e1, e2] at this
+    have near (i k : Fin (n + 1)) (h : i.val + 1 = k.val) : compat (x i) (x k) := by
+      let j : Fin n := ⟨i.val, by omega⟩
+      simpa only [show j.castSucc = i from Fin.ext rfl, show j.succ = k from Fin.ext h] using hc j
+    refine ⟨?_, fun h => ?_⟩
+    · rintro ⟨i, j⟩ ⟨k, l⟩ ⟨hne, h1, h2, -, -⟩
+      change i.val ≤ k.val + 1 at h1
+      change k.val ≤ i.val + 1 at h2
+      change (x k l : ℕ) ≠ 3 - (x i j : ℕ)
+      suffices h : (x i j : ℕ) + x k l ≠ 3 by omega
+      rcases lt_trichotomy i.val k.val with hl | he | hg
+      · exact near i k (by omega) j l
+      · have hi : i = k := Fin.ext he
+        subst k
+        have hj : j ≠ l := fun e => hne (Prod.ext rfl e)
+        have hr : (x i 0 : ℕ) + x i 1 ≠ 3 := hok i
+        have columns : ∀ j l : Fin 2, j ≠ l → (j = 0 ∧ l = 1) ∨ (j = 1 ∧ l = 0) := by decide
+        rcases columns j l hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simpa [add_comm] using hr
+      · have h := near k i (by omega) l j
         omega
-    · have e : (⟨0, h⟩ : Fin (n + 1)) = 0 := Fin.ext rfl
-      rw [e]
-      exact h0
+    · exact h0
 
-theorem walk_cons (n : ℕ) (r : R) (y : Fin (n + 1) → R) :
+lemma walk_cons (n : ℕ) (r : R) (y : Fin (n + 1) → R) :
     Walk (Fin.cons r y : Fin (n + 2) → R) ↔ ok r ∧ compat r (y 0) ∧ Walk y := by
   simp only [Walk, Fin.forall_fin_succ, Fin.cons_zero, Fin.cons_succ, Fin.castSucc_zero,
     Fin.succ_zero_eq_one, ← Fin.succ_castSucc]
   constructor
   · rintro ⟨⟨h1, h2⟩, h3, h4⟩
-    refine ⟨h1, ?_, h2, h4⟩
-    simpa using h3
+    exact ⟨h1, by simpa using h3, h2, h4⟩
   · rintro ⟨h1, h3, h2, h4⟩
-    refine ⟨⟨h1, h2⟩, ?_, h4⟩
-    simpa using h3
+    exact ⟨⟨h1, h2⟩, by simpa using h3, h4⟩
 
 /-- F(n, s): the number of row sequences of length n+1 satisfying the conditions, starting at s. -/
 def F (n : ℕ) (s : R) : ℕ := ∑ y : Fin (n + 1) → R, if Walk y ∧ y 0 = s then 1 else 0
 
-theorem F_zero (s : R) : F 0 s = if ok s then 1 else 0 := by
+lemma sum_fixed_row (s : R) (p : R → Prop) [DecidablePred p] :
+    (∑ r : R, if p r ∧ r = s then (1 : ℕ) else 0) = if p s then 1 else 0 := by
+  have h (r : R) : (if p r ∧ r = s then (1 : ℕ) else 0) =
+      if r = s then (if p r then 1 else 0) else 0 := by
+    by_cases hr : r = s <;> simp [hr]
+  simp [h]
+
+lemma F_zero (s : R) : F 0 s = if ok s then 1 else 0 := by
   unfold F
   rw [← (Equiv.funUnique (Fin 1) R).symm.sum_comp]
-  have h : ∀ r : R, (if Walk ((Equiv.funUnique (Fin 1) R).symm r) ∧
-      (Equiv.funUnique (Fin 1) R).symm r 0 = s then 1 else 0) = if r = s then (if ok s then 1 else 0) else 0 := by
-    intro r
-    simp only [Equiv.funUnique_symm_apply, Walk, IsEmpty.forall_iff, and_true]
-    by_cases hr : r = s
-    · subst hr; simp
-    · simp [hr]
-  rw [Finset.sum_congr rfl (fun r _ => h r), Finset.sum_ite_eq']
-  simp
+  simpa [Equiv.funUnique_symm_apply, Walk] using sum_fixed_row s ok
 
-private theorem sum_by_state {U S : Type*} [Fintype U] [Fintype S] [DecidableEq S]
+lemma sum_by_state {U S : Type*} [Fintype U] [Fintype S] [DecidableEq S]
     (state : U → S) (valid : U → Prop) [DecidablePred valid]
     (allowed : S → Prop) [DecidablePred allowed] :
     (∑ y : U, if allowed (state y) ∧ valid y then (1 : ℕ) else 0) =
@@ -121,17 +95,11 @@ private theorem sum_by_state {U S : Type*} [Fintype U] [Fintype S] [DecidableEq 
   apply Finset.sum_congr rfl
   intro t _
   rw [Finset.sum_filter]
-  by_cases ht : allowed t
-  · rw [if_pos ht]
-    apply Finset.sum_congr rfl
-    intro y _
-    by_cases hy : state y = t <;> simp [hy, ht]
-  · rw [if_neg ht]
-    apply Finset.sum_eq_zero
-    intro y _
-    by_cases hy : state y = t <;> simp [hy, ht]
+  by_cases ht : allowed t <;> simp only [ht, if_true, if_false]
+  · exact Finset.sum_congr rfl fun y _ => by by_cases hy : state y = t <;> simp [hy, ht]
+  · exact Finset.sum_eq_zero fun y _ => by by_cases hy : state y = t <;> simp [hy, ht]
 
-theorem F_succ (n : ℕ) (s : R) :
+lemma F_succ (n : ℕ) (s : R) :
     F (n + 1) s = ∑ t : R, if ok s ∧ compat s t then F n t else 0 := by
   have lhs : F (n + 1) s = ∑ y : Fin (n + 1) → R, if ok s ∧ compat s (y 0) ∧ Walk y then 1 else 0 := by
     unfold F
@@ -166,22 +134,22 @@ where
 /-- The value of F by row type: constant rows give α, two-valued rows give β, bad rows 0. -/
 def V (n : ℕ) (s : R) : ℕ := if ok s then (if s 0 = s 1 then α n else α.β n) else 0
 
-theorem cA : ∀ s : R, (Finset.univ.filter (fun t : R => ok s ∧ compat s t ∧ ok t ∧ t 0 = t 1)).card =
+lemma cA : ∀ s : R, (Finset.univ.filter (fun t : R => ok s ∧ compat s t ∧ ok t ∧ t 0 = t 1)).card =
     if ok s then (if s 0 = s 1 then 3 else 2) else 0 := by decide
 
-theorem cB : ∀ s : R, (Finset.univ.filter (fun t : R => ok s ∧ compat s t ∧ ok t ∧ ¬ t 0 = t 1)).card =
+lemma cB : ∀ s : R, (Finset.univ.filter (fun t : R => ok s ∧ compat s t ∧ ok t ∧ ¬ t 0 = t 1)).card =
     if ok s then (if s 0 = s 1 then 4 else 2) else 0 := by decide
 
-theorem c0A : (Finset.univ.filter (fun t : R => t 0 = 0 ∧ ok t ∧ t 0 = t 1)).card = 1 := by decide
+lemma c0A : (Finset.univ.filter (fun t : R => t 0 = 0 ∧ ok t ∧ t 0 = t 1)).card = 1 := by decide
 
-theorem c0B : (Finset.univ.filter (fun t : R => t 0 = 0 ∧ ok t ∧ ¬ t 0 = t 1)).card = 2 := by decide
+lemma c0B : (Finset.univ.filter (fun t : R => t 0 = 0 ∧ ok t ∧ ¬ t 0 = t 1)).card = 2 := by decide
 
-theorem split_V (n : ℕ) (P : Prop) [Decidable P] (t : R) :
+lemma split_V (n : ℕ) (P : Prop) [Decidable P] (t : R) :
     (if P then V n t else 0) = (if P ∧ ok t ∧ t 0 = t 1 then α n else 0) +
       (if P ∧ ok t ∧ ¬ t 0 = t 1 then α.β n else 0) := by
   by_cases hp : P <;> by_cases ho : ok t <;> by_cases he : t 0 = t 1 <;> simp [V, hp, ho, he]
 
-theorem F_eq (n : ℕ) : ∀ s : R, F n s = V n s := by
+lemma F_eq (n : ℕ) : ∀ s : R, F n s = V n s := by
   induction n with
   | zero =>
     intro s
@@ -196,15 +164,15 @@ theorem F_eq (n : ℕ) : ∀ s : R, F n s = V n s := by
     simp only [ih]
     rw [Finset.sum_congr rfl (fun t _ => split_V n (ok s ∧ compat s t) t), Finset.sum_add_distrib,
       Finset.sum_ite, Finset.sum_ite]
-    simp only [Finset.sum_const, Finset.sum_const_zero, smul_eq_mul, add_zero]
+    simp only [Finset.sum_const, smul_eq_mul]
     have hA := cA s
     have hB := cB s
     simp only [and_assoc] at hA hB ⊢
     rw [hA, hB]
     unfold V
-    split_ifs <;> simp [α, α.β] <;> ring
+    split_ifs <;> simp [α, α.β]
 
-theorem a_succ (n : ℕ) : a (n + 1) = α n + 2 * α.β n := by
+lemma a_succ (n : ℕ) : a (n + 1) = α n + 2 * α.β n := by
   unfold a
   rw [Nat.card_congr (Equiv.subtypeEquivRight (good_iff n)), Nat.card_eq_fintype_card,
     Fintype.card_subtype, Finset.card_filter]
@@ -216,29 +184,28 @@ theorem a_succ (n : ℕ) : a (n + 1) = α n + 2 * α.β n := by
   simp only [F_eq]
   rw [Finset.sum_congr rfl (fun t _ => split_V n (t 0 = 0) t), Finset.sum_add_distrib,
     Finset.sum_ite, Finset.sum_ite]
-  simp only [Finset.sum_const, Finset.sum_const_zero, smul_eq_mul, add_zero]
+  simp only [Finset.sum_const, smul_eq_mul]
   rw [c0A, c0B]
   ring
 
-theorem a_rec (n : ℕ) : a (n + 3) = 5 * a (n + 2) + 2 * a (n + 1) := by
+lemma a_rec (n : ℕ) : a (n + 3) = 5 * a (n + 2) + 2 * a (n + 1) := by
   rw [a_succ, a_succ, a_succ]
   simp only [α, α.β]
   ring
 
-theorem a_one : a 1 = 3 := by rw [a_succ]; simp [α, α.β]
+lemma a_one : a 1 = 3 := by simp [a_succ, α, α.β]
 
-theorem a_two : a 2 = 15 := by rw [a_succ]; simp [α, α.β]
+lemma a_two : a 2 = 15 := by simp [a_succ, α, α.β]
 
-theorem ab (k : ℕ) : a (k + 1) = 3 * b (k + 1) ∧ a (k + 2) = 3 * b (k + 2) := by
+lemma ab (k : ℕ) : a (k + 1) = 3 * b (k + 1) ∧ a (k + 2) = 3 * b (k + 2) := by
   induction k with
   | zero => exact ⟨by rw [a_one]; rfl, by rw [a_two]; rfl⟩
   | succ k ih =>
     refine ⟨ih.2, ?_⟩
     rw [show k + 1 + 2 = k + 3 from rfl, a_rec, ih.1, ih.2]
-    show 5 * (3 * b (k + 2)) + 2 * (3 * b (k + 1)) = 3 * (5 * b (k + 2) + 2 * b (k + 1))
-    ring
+    simp only [b]; ring
 
-theorem binet (n : ℕ) : (b n : ℝ) * Real.sqrt 33 =
+lemma binet (n : ℕ) : (b n : ℝ) * Real.sqrt 33 =
     ((5 + Real.sqrt 33) / 2) ^ n - ((5 - Real.sqrt 33) / 2) ^ n := by
   have hs : Real.sqrt 33 * Real.sqrt 33 = 33 := Real.mul_self_sqrt (by norm_num)
   have h1 : ((5 + Real.sqrt 33) / 2) ^ 2 = 5 * ((5 + Real.sqrt 33) / 2) + 2 := by
@@ -284,11 +251,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a233020.main := by
     by_cases hn : n ≤ 2
     · interval_cases n <;> norm_num [a_one, a_two]
     · obtain ⟨j, rfl⟩ : ∃ j, n = j + 3 := ⟨n - 3, by omega⟩
-      have h := a_rec j
-      have q : ((a (j + 3) : ℕ) : ℚ) = ((5 * a (j + 2) + 2 * a (j + 1) : ℕ) : ℚ) := by rw [h]
-      push_cast at q
-      simp
-      linear_combination q
+      simp [a_rec j]
   · obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
     have h3 : (a (k + 1) : ℝ) = 3 * (b (k + 1) : ℝ) := by exact_mod_cast (ab k).1
     have hb := binet (k + 1)

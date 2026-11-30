@@ -93,51 +93,8 @@ theorem append_four (n : ℕ) : a (n + 2) = 10000 * a n + corr n := by
     show 2 * (n + 2) - (2 * n + 1 + 1 + 1) = 1 by omega,
     show 2 * (n + 2) - (2 * n + 1 + 1 + 1 + 1) = 0 by omega,
     show 2 * n - 2 * n = 0 by omega]
-  rcases Nat.mod_two_eq_zero_or_one n with hn | hn
-  · have d0 : digit (n + 2) (2 * n) := by
-      unfold digit
-      omega
-    have d1 : ¬ digit (n + 2) (2 * n + 1) := by
-      unfold digit
-      omega
-    have d2 : digit (n + 2) (2 * n + 1 + 1) := by
-      unfold digit
-      omega
-    have d3 : digit (n + 2) (2 * n + 1 + 1 + 1) := by
-      unfold digit
-      omega
-    have d4 : digit (n + 2) (2 * n + 1 + 1 + 1 + 1) := by
-      unfold digit
-      omega
-    have e0 : digit n (2 * n) := by
-      unfold digit
-      omega
-    rw [if_pos d0, if_neg d1, if_pos d2, if_pos d3, if_pos d4, if_pos e0]
-    unfold corr
-    rw [if_pos hn]
-    ring
-  · have d0 : ¬ digit (n + 2) (2 * n) := by
-      unfold digit
-      omega
-    have d1 : ¬ digit (n + 2) (2 * n + 1) := by
-      unfold digit
-      omega
-    have d2 : digit (n + 2) (2 * n + 1 + 1) := by
-      unfold digit
-      omega
-    have d3 : digit (n + 2) (2 * n + 1 + 1 + 1) := by
-      unfold digit
-      omega
-    have d4 : digit (n + 2) (2 * n + 1 + 1 + 1 + 1) := by
-      unfold digit
-      omega
-    have e0 : digit n (2 * n) := by
-      unfold digit
-      omega
-    rw [if_neg d0, if_neg d1, if_pos d2, if_pos d3, if_pos d4, if_pos e0]
-    unfold corr
-    rw [if_neg (by omega)]
-    ring
+  rcases Nat.mod_two_eq_zero_or_one n with hn | hn <;>
+    simp (disch := (first | omega | (unfold digit; omega))) only [if_pos, if_neg, corr] <;> ring
 
 theorem corr_period (n : ℕ) : corr (n + 2) = corr n := by
   unfold corr

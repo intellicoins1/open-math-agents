@@ -79,25 +79,15 @@ private lemma checkChunk_sound (lo len : ℕ) (h : checkChunk lo len = true) :
     · exact h.1
     · exact ih (lo + 1) h.2 m (by omega) (by omega)
 
-set_option maxHeartbeats 800000 in
 private lemma chk0 : checkChunk 2 2499 = true := by decide +kernel
-set_option maxHeartbeats 800000 in
 private lemma chk1 : checkChunk 2501 2500 = true := by decide +kernel
-set_option maxHeartbeats 800000 in
 private lemma chk2 : checkChunk 5001 2500 = true := by decide +kernel
-set_option maxHeartbeats 800000 in
 private lemma chk3 : checkChunk 7501 2500 = true := by decide +kernel
-set_option maxHeartbeats 800000 in
 private lemma chk4 : checkChunk 10001 2500 = true := by decide +kernel
-set_option maxHeartbeats 800000 in
 private lemma chk5 : checkChunk 12501 2500 = true := by decide +kernel
-set_option maxHeartbeats 800000 in
 private lemma chk6 : checkChunk 15001 2500 = true := by decide +kernel
-set_option maxHeartbeats 800000 in
 private lemma chk7 : checkChunk 17501 2500 = true := by decide +kernel
-set_option maxHeartbeats 800000 in
 private lemma chk8 : checkChunk 20001 2500 = true := by decide +kernel
-set_option maxHeartbeats 800000 in
 private lemma chk9 : checkChunk 22501 2500 = true := by decide +kernel
 
 theorem OMA.solution : OMA.R_GoldbachConjecture_goldbach_R2.H1 := by

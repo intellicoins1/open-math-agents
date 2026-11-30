@@ -181,9 +181,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a135051.main := by
         + PowerSeries.X ^ 3 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 98
         + PowerSeries.X ^ 4 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 72
         + PowerSeries.X ^ 5 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 7 := by
-    rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 7,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 72,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 98]
+    simp only [map_ofNat]
     ring
   rw [e, e2]
   ext m
@@ -191,17 +189,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a135051.main := by
     PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk, PowerSeries.coeff_X_pow]
   rcases Nat.lt_or_ge m 6 with hm | hm
   · interval_cases m <;> norm_num [a0, a1, a2, a3, a4, a5]
-  · obtain ⟨k, rfl⟩ : ∃ k, m = k + 6 := ⟨m - 6, by omega⟩
-    rw [if_pos (show 1 ≤ k + 6 by omega), if_pos (show 2 ≤ k + 6 by omega),
-      if_pos (show 3 ≤ k + 6 by omega), if_pos (show 4 ≤ k + 6 by omega),
-      if_pos (show 5 ≤ k + 6 by omega),
-      if_neg (show ¬ (k + 6 = 1) by omega), if_neg (show ¬ (k + 6 = 2) by omega),
-      if_neg (show ¬ (k + 6 = 3) by omega), if_neg (show ¬ (k + 6 = 4) by omega),
-      if_neg (show ¬ (k + 6 = 5) by omega),
-      show k + 6 - 1 = k + 5 by omega, show k + 6 - 2 = k + 4 by omega,
-      show k + 6 - 3 = k + 3 by omega, show k + 6 - 4 = k + 2 by omega,
-      show k + 6 - 5 = k + 1 by omega,
-      hcq (k + 6) (by omega), hcq (k + 5) (by omega), hcq (k + 4) (by omega),
-      hcq (k + 3) (by omega), hcq (k + 2) (by omega), hcq (k + 1) (by omega)]
+  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 6 ≤ m)
+    simp (disch := omega) only [if_pos, if_neg, hcq (k + 6) (by omega), hcq (k + 5) (by omega), hcq (k + 4) (by omega), hcq (k + 3) (by omega), hcq (k + 2) (by omega), hcq (k + 1) (by omega), Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
     push_cast
     ring

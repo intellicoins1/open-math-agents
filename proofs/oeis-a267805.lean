@@ -38,7 +38,7 @@ def w (n j : ℕ) : ℤ :=
 open OMA.S_oeis_a267805 in
 lemma a_w (n : ℕ) : a n = ∑ j ∈ Finset.range (2 * n + 1), w n j := rfl
 
-lemma main_even (n : ℕ) (hn : 0 ≤ n) (h : n % 2 = 0) :
+lemma main_sum (n : ℕ) :
     ∑ j ∈ Finset.range (2 * n), w (n + 2) j = 16 * ∑ j ∈ Finset.range (2 * n), w n j := by
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl (fun j hj => ?_)
@@ -53,25 +53,16 @@ lemma main_even (n : ℕ) (hn : 0 ≤ n) (h : n % 2 = 0) :
   rw [e, show 2 * (n + 2) - j = (2 * n - j) + 4 by omega, pow_add]
   split_ifs <;> ring
 
-lemma tail2_even (n : ℕ) (hn : 0 ≤ n) (h : n % 2 = 0) :
-    ∑ x ∈ Finset.range 5, w (n + 2) (2 * n + x) = 23 := by
-  have hv : ∀ x ∈ Finset.range 5, w (n + 2) (2 * n + x) =
-      (if x ≠ 1 then (2 : ℤ) ^ (4 - x) else 0) := by
-    intro x hx
-    have hx' := Finset.mem_range.mp hx
-    unfold w
-    rw [cellP]
-    have e : p (n + 2) (((2 * n + x : ℕ) : ℤ) - ((n + 2 : ℕ) : ℤ)) = decide (x ≠ 1) := by
-      unfold p
-      apply decide_eq_decide.mpr
-      push_cast
-      constructor <;> intro h' <;> omega
-    rw [e, show 2 * (n + 2) - (2 * n + x) = 4 - x by omega]
-    by_cases hT : x ≠ 1 <;> simp [hT]
-  rw [Finset.sum_congr rfl hv]
-  decide
+lemma tail2 (n : ℕ) (f : ℕ → Prop) [DecidablePred f]
+    (hf : ∀ x < 5, p (n + 2) (((2 * n + x : ℕ) : ℤ) - ((n + 2 : ℕ) : ℤ)) = decide (f x)) :
+    ∑ x ∈ Finset.range 5, w (n + 2) (2 * n + x) = ∑ x ∈ Finset.range 5, if f x then (2 : ℤ) ^ (4 - x) else 0 := by
+  refine Finset.sum_congr rfl (fun x hx => ?_)
+  have hx' := Finset.mem_range.mp hx
+  unfold w
+  rw [cellP, hf x hx', show 2 * (n + 2) - (2 * n + x) = 4 - x by omega]
+  by_cases hT : f x <;> simp [hT]
 
-lemma tail0_even (n : ℕ) (hn : 0 ≤ n) (h : n % 2 = 0) :
+lemma tail0 (n : ℕ) :
     ∑ x ∈ Finset.range 1, w n (2 * n + x) = 1 := by
   have hv : ∀ x ∈ Finset.range 1, w n (2 * n + x) =
       (if x = 0 then (2 : ℤ) ^ (0 - x) else 0) := by
@@ -90,82 +81,36 @@ lemma tail0_even (n : ℕ) (hn : 0 ≤ n) (h : n % 2 = 0) :
   decide
 
 open OMA.S_oeis_a267805 in
-lemma a_step_even (n : ℕ) (hn : 0 ≤ n) (h : n % 2 = 0) : a (n + 2) = 16 * a n + (7) := by
+lemma a_step (n : ℕ) (c : ℤ) (f : ℕ → Prop) [DecidablePred f]
+    (hf : ∀ x < 5, p (n + 2) (((2 * n + x : ℕ) : ℤ) - ((n + 2 : ℕ) : ℤ)) = decide (f x))
+    (hc : ∑ x ∈ Finset.range 5, (if f x then (2 : ℤ) ^ (4 - x) else 0) = c + 16) :
+    a (n + 2) = 16 * a n + c := by
   rw [a_w, a_w, show 2 * (n + 2) + 1 = 2 * n + 5 by ring, Finset.sum_range_add,
-    show 2 * n + 1 = 2 * n + 1 by ring, Finset.sum_range_add, main_even n hn h,
-    tail2_even n hn h, tail0_even n hn h]
+    Finset.sum_range_add, main_sum, tail2 n f hf, hc, tail0]
   ring
-
-lemma main_odd (n : ℕ) (hn : 0 ≤ n) (h : n % 2 = 1) :
-    ∑ j ∈ Finset.range (2 * n), w (n + 2) j = 16 * ∑ j ∈ Finset.range (2 * n), w n j := by
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl (fun j hj => ?_)
-  have hj' := Finset.mem_range.mp hj
-  unfold w
-  rw [cellP, cellP]
-  have e : p (n + 2) ((j : ℤ) - ((n + 2 : ℕ) : ℤ)) = p n ((j : ℤ) - (n : ℤ)) := by
-    unfold p
-    apply decide_eq_decide.mpr
-    push_cast
-    constructor <;> intro h' <;> omega
-  rw [e, show 2 * (n + 2) - j = (2 * n - j) + 4 by omega, pow_add]
-  split_ifs <;> ring
-
-lemma tail2_odd (n : ℕ) (hn : 0 ≤ n) (h : n % 2 = 1) :
-    ∑ x ∈ Finset.range 5, w (n + 2) (2 * n + x) = 7 := by
-  have hv : ∀ x ∈ Finset.range 5, w (n + 2) (2 * n + x) =
-      (if 2 ≤ x then (2 : ℤ) ^ (4 - x) else 0) := by
-    intro x hx
-    have hx' := Finset.mem_range.mp hx
-    unfold w
-    rw [cellP]
-    have e : p (n + 2) (((2 * n + x : ℕ) : ℤ) - ((n + 2 : ℕ) : ℤ)) = decide (2 ≤ x) := by
-      unfold p
-      apply decide_eq_decide.mpr
-      push_cast
-      constructor <;> intro h' <;> omega
-    rw [e, show 2 * (n + 2) - (2 * n + x) = 4 - x by omega]
-    by_cases hT : 2 ≤ x <;> simp [hT]
-  rw [Finset.sum_congr rfl hv]
-  decide
-
-lemma tail0_odd (n : ℕ) (hn : 0 ≤ n) (h : n % 2 = 1) :
-    ∑ x ∈ Finset.range 1, w n (2 * n + x) = 1 := by
-  have hv : ∀ x ∈ Finset.range 1, w n (2 * n + x) =
-      (if x = 0 then (2 : ℤ) ^ (0 - x) else 0) := by
-    intro x hx
-    have hx' := Finset.mem_range.mp hx
-    unfold w
-    rw [cellP]
-    have e : p n (((2 * n + x : ℕ) : ℤ) - (n : ℤ)) = decide (x = 0) := by
-      unfold p
-      apply decide_eq_decide.mpr
-      push_cast
-      constructor <;> intro h' <;> omega
-    rw [e, show 2 * n - (2 * n + x) = 0 - x by omega]
-    by_cases hT : x = 0 <;> simp [hT]
-  rw [Finset.sum_congr rfl hv]
-  decide
 
 open OMA.S_oeis_a267805 in
-lemma a_step_odd (n : ℕ) (hn : 0 ≤ n) (h : n % 2 = 1) : a (n + 2) = 16 * a n + (-9) := by
-  rw [a_w, a_w, show 2 * (n + 2) + 1 = 2 * n + 5 by ring, Finset.sum_range_add,
-    show 2 * n + 1 = 2 * n + 1 by ring, Finset.sum_range_add, main_odd n hn h,
-    tail2_odd n hn h, tail0_odd n hn h]
-  ring
+lemma a_step_even (n : ℕ) (h : n % 2 = 0) : a (n + 2) = 16 * a n + 7 :=
+  a_step n 7 (· ≠ 1) (fun x hx => by
+    unfold p; apply decide_eq_decide.mpr; push_cast; constructor <;> intro h' <;> omega) (by decide)
+
+open OMA.S_oeis_a267805 in
+lemma a_step_odd (n : ℕ) (h : n % 2 = 1) : a (n + 2) = 16 * a n + (-9) :=
+  a_step n (-9) (2 ≤ ·) (fun x hx => by
+    unfold p; apply decide_eq_decide.mpr; push_cast; constructor <;> intro h' <;> omega) (by decide)
 
 open OMA.S_oeis_a267805 in
 lemma recQ (m : ℕ) : (a (m + 4) : ℚ) = 17 * a (m + 2) - 16 * a (m) := by
   rcases Nat.mod_two_eq_zero_or_one m with h | h
-  · have h1 := a_step_even (m + 2) (by omega) (by omega)
-    have h2 := a_step_even (m) (by omega) (by omega)
+  · have h1 := a_step_even (m + 2) (by omega)
+    have h2 := a_step_even (m) (by omega)
     rw [show m + 2 + 2 = m + 4 by ring] at h1
     
     rw [h1, h2]
     push_cast
     ring
-  · have h1 := a_step_odd (m + 2) (by omega) (by omega)
-    have h2 := a_step_odd (m) (by omega) (by omega)
+  · have h1 := a_step_odd (m + 2) (by omega)
+    have h2 := a_step_odd (m) (by omega)
     rw [show m + 2 + 2 = m + 4 by ring] at h1
     
     rw [h1, h2]
@@ -184,14 +129,14 @@ lemma e1 : (a 1 : ℚ) = 7 := by
 
 open OMA.S_oeis_a267805 in
 lemma e2 : (a 2 : ℚ) = 23 := by
-  rw [a_step_even 0 (by norm_num) (by norm_num)]
+  rw [a_step_even 0 rfl]
   push_cast
   rw [e0]
   norm_num
 
 open OMA.S_oeis_a267805 in
 lemma e3 : (a 3 : ℚ) = 103 := by
-  rw [a_step_odd 1 (by norm_num) (by norm_num)]
+  rw [a_step_odd 1 rfl]
   push_cast
   rw [e1]
   norm_num

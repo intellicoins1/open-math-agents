@@ -22,9 +22,9 @@ private theorem sum_two {α : Type} [Fintype α] [DecidableEq α] (p q : α) (h 
   have hq : q ∈ Finset.univ.erase p := Finset.mem_erase.2 ⟨h, Finset.mem_univ _⟩
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ p), if_pos rfl,
     ← Finset.add_sum_erase _ _ hq, if_neg h, if_pos rfl,
-    Finset.sum_congr rfl (fun c hc => by
-      rw [if_neg (Finset.ne_of_mem_erase (Finset.mem_of_mem_erase hc)),
-        if_neg (Finset.ne_of_mem_erase hc)]),
+    Finset.sum_congr rfl (g := fun _ => C) (fun _ h => by
+      simp only [Finset.mem_erase, Finset.mem_univ, and_true] at h
+      simp [h.1, h.2]),
     Finset.sum_const, Finset.card_erase_of_mem hq,
     Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, smul_eq_mul,
     Nat.sub_sub, add_assoc]
@@ -50,47 +50,38 @@ private theorem F_eq {α : Type} [Fintype α] [DecidableEq α] (n : ℕ) :
     intro r p
     cases r with
     | none => simp [F, ok, cls, cnt]
-    | some q => by_cases h : q = p <;> simp [F, ok, cls, cnt, h]
+    | some q => simp [F, ok, cls, cnt]
   | succ n ih =>
     intro r p
     have key : ∀ c : α, (Finset.univ.filter fun x : Fin n → α =>
         ok r p (c :: List.ofFn x) = true).card =
         if c = p then (if r = some c then 0 else F (some c) c n) else F r c n := by
       intro c
-      by_cases hc : c = p
-      · subst hc
-        by_cases hr : r = some c <;> simp [ok, hr, F]
-      · simp [ok, hc, F]
+      by_cases hc : c = p <;> by_cases hr : r = some c <;> simp_all [ok, F]
     rw [F, card_cons, Finset.sum_congr rfl (fun c _ => key c)]
     simp only [ih]
+    set V := cnt (Fintype.card α) n
     cases r with
-    | none =>
-      rw [Finset.sum_congr rfl (g := fun c => if c = p then (cnt (Fintype.card α) n).2.1
-          else (cnt (Fintype.card α) n).1) (by intro c _; by_cases hc : c = p <;> simp [hc, cls]),
-        sum_one]
-      simp only [cls, cnt]
-      ring
+    | none => simp [cls, cnt, sum_one, add_comm]
     | some q =>
       by_cases hq : q = p
-      · subst hq
-        rw [Finset.sum_congr rfl (g := fun c => if c = q then 0
-            else (cnt (Fintype.card α) n).2.2)
-            (by
-              intro c _
-              by_cases hc : c = q
-              · simp [hc]
-              · simp [hc, cls, Ne.symm hc]), sum_one]
-        simp [cls, cnt]
-      · rw [Finset.sum_congr rfl (g := fun c => if c = p then (cnt (Fintype.card α) n).2.1
-            else if c = q then (cnt (Fintype.card α) n).2.1 else (cnt (Fintype.card α) n).2.2)
-            (by
-              intro c _
-              by_cases hc : c = p
-              · subst hc; simp [cls, hq]
-              · by_cases hcq : c = q
-                · subst hcq; simp [cls, hc]
-                · simp [hc, hcq, cls, Ne.symm hcq]), sum_two p q hq]
-        simp only [cls, if_neg hq, cnt]
+      · subst q
+        rw [Finset.sum_congr rfl (g := fun c => if c = p then 0 else V.2.2)
+          (fun c _ => by
+            by_cases h : c = p
+            · subst c; simp
+            · simp [h, Ne.symm h, cls, V]), sum_one]
+        simp [cls, cnt, V]
+      · rw [Finset.sum_congr rfl
+          (g := fun c => if c = p then V.2.1 else if c = q then V.2.1 else V.2.2)
+          (fun c _ => by
+            by_cases h : c = p
+            · subst c; simp [hq, cls, V]
+            · by_cases h' : q = c
+              · subst c; simp [h, cls, V]
+              · simp [h, h', Ne.symm h', cls, V]),
+          sum_two p q hq]
+        simp only [cls, if_neg hq, cnt, V]
         ring
 
 private theorem a_succ (n : ℕ) : a (n + 1) = 6 * (cnt 6 n).1 := by
@@ -155,8 +146,7 @@ private theorem S_rec (j : ℕ) : S (j + 4) = 9 * S (j + 3) - 10 * S (j + 2) - 5
   have h1 := root_step (2 - Real.sqrt 14) (by linear_combination hs) (j + 1)
   have h2 := root_step (2 + Real.sqrt 14) (by linear_combination hs) (j + 1)
   unfold S
-  rw [show j + 4 = j + 1 + 3 by ring, show j + 3 = j + 1 + 2 by ring,
-    show j + 2 = j + 1 + 1 by ring, h1, h2]
+  rw [h1, h2]
   ring
 
 private theorem closed (m : ℕ) :
@@ -175,8 +165,7 @@ private theorem closed (m : ℕ) :
     have hr : ((a (m + 4) : ℕ) : ℝ) + 10 * (a (m + 2) : ℝ) + 50 * (a (m + 1) : ℝ) =
         9 * (a (m + 3) : ℝ) := by
       exact_mod_cast a_rec m
-    rw [show m + 1 + 3 = m + 4 by ring, S_rec, ← h1, ← h2, ← h3]
-    rw [show m + 1 + 2 = m + 3 by ring, show m + 1 + 1 = m + 2 by ring]
+    rw [S_rec, ← h1, ← h2, ← h3]
     linear_combination (350 : ℝ) * hr
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a269464.main := by

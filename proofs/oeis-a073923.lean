@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a073923
 import Mathlib
 
+open OMA.S_oeis_a073923
+
 namespace OMA.S_oeis_a073923
 
 lemma next_one : next [1] = 2 := by
@@ -41,11 +43,11 @@ end OMA.S_oeis_a073923
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a073923.main) := by
   intro h
   have := h 2 le_rfl
-  have hb2 : OMA.S_oeis_a073923.b 2 = 3 := by
-    show OMA.S_oeis_a073923.flipStep (OMA.S_oeis_a073923.b 1) = 3
-    exact OMA.S_oeis_a073923.flip_two
-  have hb1 : OMA.S_oeis_a073923.b 1 = 2 := rfl
-  rw [OMA.S_oeis_a073923.a_two] at this
+  have hb2 : b 2 = 3 := by
+    show flipStep (b 1) = 3
+    exact flip_two
+  have hb1 : b 1 = 2 := rfl
+  rw [a_two] at this
   simp only [Nat.reduceSub] at this
   rw [hb2, hb1] at this
   norm_num at this

@@ -10,8 +10,6 @@ import Mathlib
 -- x = n + t m with n in [1, m] gives beta(x, k) = beta(n, k), and the condition becomes
 -- t < beta(n, k). So the table has exactly sum over n in [1, m] of beta(n, k) entries.
 
-namespace MSE886041
-
 open OMA.S_mse_886041
 
 lemma beta_le (n k : ℕ) : beta n k ≤ k := Nat.findGreatest_le k
@@ -126,15 +124,10 @@ theorem general (k m : ℕ) (hk : 1 ≤ k) (hm : ∀ d, 1 ≤ d → d ≤ k → 
     · simp only
       omega
 
-theorem main_proof : ∀ (k : ℕ), 0 < k →
-    divisorSum k k.factorial = (table k k.factorial).card ∧
-    divisorSum k (period k) = (table k (period k)).card := by
+theorem OMA.solution : type_of% @OMA.S_mse_886041.main := by
   intro k hk
   refine ⟨general k _ hk fun d hd1 hdk => Nat.dvd_factorial hd1 hdk,
     general k _ hk fun d hd1 hdk => ?_⟩
   unfold period
   exact Finset.dvd_lcm (f := id) (Finset.mem_Icc.mpr ⟨hd1, hdk⟩)
 
-end MSE886041
-
-theorem OMA.solution : type_of% @OMA.S_mse_886041.main := MSE886041.main_proof

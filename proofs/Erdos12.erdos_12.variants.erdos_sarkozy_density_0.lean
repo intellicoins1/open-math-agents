@@ -21,21 +21,15 @@ lemma encode {S R : Finset ℕ} (q m : ℕ) (hq : 0<q)
       exact mem_product.mpr ⟨(hs x hx).1,mem_range.mpr ((Nat.div_lt_iff_lt_mul hq).mpr (hs x hx).2)⟩
     · intro x _ y _ he
       obtain ⟨h₁,h₂⟩ := Prod.mk.inj he
-      calc
-        x = _ := (Nat.mod_add_div x q).symm
-        _ = y%q+q*(y/q) := by rw [h₁,h₂]
-        _ = y := Nat.mod_add_div y q
+      rw [← Nat.mod_add_div x q, ← Nat.mod_add_div y q, h₁, h₂]
   simpa using h
 
 lemma halve {A : Set ℕ} (ha : IsGood A) (q : ℕ) (hq : 0<q) :
     ∃ m : ℕ, 0 < m ∧ 2*(occupied A (m*q)).card ≤ (occupied A q).card*m := by
   let R := occupied A q
-  have choose_r (r : ℕ) : ∃ a : ℕ, r ∈ R → 0<a ∧ a∈A ∧ a ≡ r [MOD q] := by
-    by_cases h : r ∈ R
-    · obtain ⟨a,ha',hA',hr⟩ := (mem_filter.mp h).2 0
-      exact ⟨a,fun _ => ⟨ha',hA',hr⟩⟩
-    · exact ⟨1,fun h' => (h h').elim⟩
-  choose a hA using choose_r
+  have choose_r : ∀ r ∈ R, ∃ a : ℕ, 0 < a ∧ a ∈ A ∧ a ≡ r [MOD q] :=
+    fun r h => (mem_filter.mp h).2 0
+  choose! a hA using choose_r
   let m := (R.sup a).factorial
   let L := m*q
   have hm : 0 < m := Nat.factorial_pos _
@@ -43,7 +37,8 @@ lemma halve {A : Set ℕ} (ha : IsGood A) (q : ℕ) (hq : 0<q) :
   let _ : NeZero L := ⟨hl.ne'⟩
   have dq : q ∣ L := dvd_mul_left _ _
   let S := occupied A L
-  have prop {x} (h : x ∈ S) : x < L ∧ Live A L x := ⟨mem_range.mp (mem_filter.mp h).1,(mem_filter.mp h).2⟩
+  have prop {x} (h : x ∈ S) : x < L ∧ Live A L x := by
+    simpa only [S, occupied, mem_filter, mem_range] using h
   have down {x} (h : x ∈ S) : x%q ∈ R := mem_filter.mpr ⟨mem_range.mpr (Nat.mod_lt _ hq),lower_live dq (prop h).2⟩
   let mirror (x : ℕ) := ((2*(a (x%q):ZMod L) - x).val)
   have reflect (x : ℕ) : x+mirror x ≡ a (x%q)+a (x%q) [MOD L] := by
@@ -68,8 +63,7 @@ lemma halve {A : Set ℕ} (ha : IsGood A) (q : ℕ) (hq : 0<q) :
     have hd : t ∣ L := (Nat.dvd_factorial ht (le_sup (down hx))).trans (dvd_mul_right m q)
     obtain ⟨b,hb,hbA,hbx⟩ := (prop hx).2 t
     obtain ⟨c,hc,hcA,hcy⟩ := (prop hy).2 b
-    have hsum := (hbx.add hcy).trans (reflect x)
-    have hd' : t ∣ b+c := (hsum.dvd_iff hd).mpr (dvd_add dvd_rfl dvd_rfl)
+    have hd' : t ∣ b+c := (((hbx.add hcy).trans (reflect x)).dvd_iff hd).mpr (dvd_add dvd_rfl dvd_rfl)
     exact hc.ne' (ha.2 t htA b hbA c hcA hd' hb (hb.trans hc)).symm
   have bound := encode (S := S ∪ S.image mirror) (R:=R) q m hq (by
     intro x hx
@@ -90,10 +84,10 @@ lemma small_period {A : Set ℕ} (ha : IsGood A) (k : ℕ) :
     obtain ⟨q,hq,hh⟩ := ih
     obtain ⟨m,hm,h⟩ := halve ha q hq
     refine ⟨m*q,Nat.mul_pos hm hq,?_⟩
-    calc
-      _ = 2^k*(2*(occupied A (m*q)).card) := by rw [pow_succ]; ring
-      _ ≤ 2^k*((occupied A q).card*m) := Nat.mul_le_mul_left _ h
-      _ ≤ m*q := by rw [← mul_assoc,Nat.mul_comm m]; exact Nat.mul_le_mul_right _ hh
+    rw [pow_succ, mul_assoc]
+    exact (Nat.mul_le_mul_left _ h).trans (by
+      rw [← mul_assoc, Nat.mul_comm m]
+      exact Nat.mul_le_mul_right _ hh)
 
 lemma count_bound (A : Set ℕ) (q : ℕ) (hq : 0<q) :
     ∃ M : ℕ, ∀ n : ℕ, ((range n).filter (· ∈ A)).card ≤ M+(occupied A q).card*(n/q+1) := by
@@ -105,8 +99,7 @@ lemma count_bound (A : Set ℕ) (q : ℕ) (hq : 0<q) :
     · unfold Live at h
       push Not at h
       obtain ⟨M,hM⟩ := h
-      filter_upwards [eventually_ge_atTop (M+1)] with x hx hxA hxr
-      exact (hM x (by omega) hxA hxr).elim
+      exact eventually_atTop.mpr ⟨M+1, fun x hx hxA hxr => (hM x (by omega) hxA hxr).elim⟩
   obtain ⟨M,hM⟩ := eventually_atTop.mp he
   refine ⟨M,fun n => ?_⟩
   let S := (range n).filter fun x => x%q ∈ occupied A q
@@ -120,8 +113,7 @@ lemma count_bound (A : Set ℕ) (q : ℕ) (hq : 0<q) :
   have hS := encode (S:=S) (R:=occupied A q) q (n/q+1) hq (by
     intro x hx
     obtain ⟨hx,hr⟩ := mem_filter.mp hx
-    refine ⟨hr,(mem_range.mp hx).trans ?_⟩
-    exact (Nat.div_lt_iff_lt_mul hq).mp (Nat.lt_succ_self _))
+    exact ⟨hr,(mem_range.mp hx).trans ((Nat.div_lt_iff_lt_mul hq).mp (Nat.lt_succ_self _))⟩)
   have h := (card_le_card hsub).trans (card_union_le _ _)
   rw [card_range] at h
   omega
@@ -145,18 +137,15 @@ theorem OMA.solution : type_of% @Erdos12.erdos_12.variants.erdos_sarkozy_density
   obtain ⟨n₀,h₀⟩ := exists_nat_gt (((M:ℝ)+R)/(ε/2))
   filter_upwards [eventually_ge_atTop n₀,eventually_ge_atTop 1] with n hn hn'
   have hn0 : 0<(n:ℝ) := by exact_mod_cast hn'
-  have hq0 : 0<(q:ℝ) := by exact_mod_cast hq
   have h₁ := (div_lt_iff₀ (by positivity : 0<ε/2)).mp (h₀.trans_le (show (n₀:ℝ)≤n by exact_mod_cast hn))
   let T := (range n).filter (· ∈ A)
   have h₂ : (T.card:ℝ) ≤ M+R*((n/q:ℕ)+1) := by exact_mod_cast hM n
   have h₃ : ((n/q:ℕ):ℝ)*q ≤ n := by exact_mod_cast Nat.div_mul_le_self n q
-  have h₄ : (R:ℝ)*((n/q:ℕ):ℝ) ≤ ε/2*n := calc
-    _ ≤ (ε/2*q)*((n/q:ℕ):ℝ) := mul_le_mul_of_nonneg_right hR (by positivity)
-    _ = ε/2*(((n/q:ℕ):ℝ)*q) := by ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left h₃ (by positivity)
+  have h₄ := mul_le_mul_of_nonneg_right hR (Nat.cast_nonneg (n / q) : (0 : ℝ) ≤ _)
+  have h₅ := mul_le_mul_of_nonneg_left h₃ (show 0 ≤ ε/2 by positivity)
   have heq : A ∩ Set.Iio n = (T:Set ℕ) := by ext x; simp [T,and_comm]
   change dist (A.partialDensity Set.univ n) 0 < ε
   simp only [Set.partialDensity,Set.inter_univ,Set.univ_inter,heq,Set.ncard_coe_finset,Nat.ncard_Iio,
     Real.dist_eq,sub_zero,abs_of_nonneg (div_nonneg (Nat.cast_nonneg _) hn0.le)]
   apply (div_lt_iff₀ hn0).mpr
-  nlinarith only [h₁,h₂,h₄]
+  nlinarith only [h₁,h₂,h₄,h₅]

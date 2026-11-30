@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a007392
 
+-- Original Lean proof by @rexmhall09.
+
 open PowerSeries OMA.S_oeis_a007392
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a007392.main := by
@@ -14,9 +16,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a007392.main := by
     have g1 : b (m + 13) = 2 * b (m + 11) - b (m + 9) := hb _ (by omega)
     have g2 : b (m + 11) = 2 * b (m + 9) - b (m + 7) := hb _ (by omega)
     have g3 : b (m + 8) = 2 * b (m + 6) - b (m + 4) := hb _ (by omega)
-    show e (m + 13) - b (m + 13) = 3 * (e (m + 11) - b (m + 11)) - 3 * (e (m + 9) - b (m + 9)) +
-      (e (m + 8) - b (m + 8)) + (e (m + 7) - b (m + 7)) - 2 * (e (m + 6) - b (m + 6)) + (e (m + 4) - b (m + 4))
-    linarith
+    unfold a
+    linear_combination h1 - 2 * h2 + h3 - g1 + g2 + g3
   refine ⟨fun n hn => ?_, ?_⟩
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 13 := ⟨n - 13, by omega⟩
     exact hr m

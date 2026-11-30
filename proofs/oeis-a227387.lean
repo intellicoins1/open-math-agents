@@ -3,8 +3,6 @@ import OMAStatements.S_oeis_a227387
 open scoped ArithmeticFunction.sigma
 open ArithmeticFunction Finset
 
-namespace NeighborDivisors
-
 private def powers : Finset (ℕ × ℕ) :=
   {(2,6), (3,4), (5,3), (7,3), (11,2), (13,2), (17,2), (19,2),
    (23,1), (29,1), (31,1), (37,1), (41,1), (43,1), (47,1)}
@@ -39,7 +37,7 @@ private theorem sigma_multiple {m t : ℕ} (hmt : m*t ≠ 0) :
       intro d hd
       exact Nat.mem_divisors.2 ⟨(Nat.dvd_of_mem_divisors hd).trans (dvd_mul_right m t), hmt⟩
 
-theorem result : type_of% @OMA.S_oeis_a227387.main := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a227387.main := by
   apply Set.infinite_iff_exists_gt.mpr
   intro N
   have hm : M ≠ 0 := by decide +kernel
@@ -67,6 +65,3 @@ theorem result : type_of% @OMA.S_oeis_a227387.main := by
   rw [hsig]
   exact ⟨hp.two_le, by omega⟩
 
-end NeighborDivisors
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a227387.main := NeighborDivisors.result

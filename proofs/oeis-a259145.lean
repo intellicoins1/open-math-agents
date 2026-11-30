@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a259145
 
+-- Shorter proof: @midnitefox.
 theorem OMA.solution : type_of% @OMA.S_oeis_a259145.main := by
   intro k hp
   by_contra hc
@@ -10,5 +11,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a259145.main := by
   have := (Nat.prime_dvd_prime_iff_eq pp hp).1 (Nat.dvd_sub (dvd_pow h1 two_ne_zero) h2)
   have := Nat.totient_lt (k+1+1) (by omega)
   have := Nat.le_of_dvd (by omega) h1
-  have : 2 * (k+1+1) ≤ (k+1+1) ^ 2 := by nlinarith
-  omega
+  grind

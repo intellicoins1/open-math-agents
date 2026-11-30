@@ -1,44 +1,30 @@
 import OMAStatements.S_oeis_a144751
 
-namespace OddPrimeFactorCounterexample
+namespace OMA.A144751G
 
 open OMA.S_oeis_a144751
 
-private def fast : ℕ → ℕ
+def f : ℕ → ℕ
   | 0 => 3
-  | n + 1 => let x := fast n; 1 + x + x.minFac
+  | n + 1 => 1 + f n + (f n).minFac
 
-private lemma odd_fast (n : ℕ) : Odd (fast n) := by
+lemma e (n : ℕ) : Odd (f n) ∧ f n = b n := by
   induction n with
-  | zero => exact ⟨1, by decide⟩
+  | zero => exact ⟨⟨1, rfl⟩, rfl⟩
   | succ n ih =>
-    have hf : Odd (fast n).minFac := Odd.of_dvd_nat ih (Nat.minFac_dvd _)
-    rw [Nat.odd_iff] at ih hf ⊢
-    simp only [fast]
-    omega
+    obtain ⟨o, q⟩ := ih
+    have := o.of_dvd_nat (Nat.minFac_dvd _)
+    refine ⟨?_, ?_⟩
+    · rw [Nat.odd_iff] at o this ⊢; simp only [f]; omega
+    · simp only [f, b, lopf, ← q, Nat.factorization_eq_zero_of_not_dvd o.not_two_dvd_nat, pow_zero,
+        Nat.div_one]
 
-private lemma fast_eq (n : ℕ) : fast n = b n := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    have hodd := odd_fast n
-    rw [ih] at hodd
-    have hnot : ¬ 2 ∣ b n := fun h ↦
-      (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 h)
-    simp only [fast, b, lopf, ih, Nat.factorization_eq_zero_of_not_dvd hnot, pow_zero,
-      Nat.div_one]
+end OMA.A144751G
 
-private lemma witness :
-    (fast 42 : ℤ) ≠ 5 * (fast 36 : ℤ) - 4 * (fast 30 : ℤ) := by
+open OMA.S_oeis_a144751 OMA.A144751G in
+theorem OMA.solution : type_of% @OMA.S_oeis_a144751.main := fun h => by
+  have := h 43 (by omega)
+  change (b 42 : ℤ) = 5 * (b 36 : ℤ) - 4 * (b 30 : ℤ) at this
+  rw [← (e 42).2, ← (e 36).2, ← (e 30).2] at this
+  revert this
   decide +kernel
-
-theorem proof : type_of% @OMA.S_oeis_a144751.main := by
-  intro h
-  have h43 := h 43 (by decide)
-  change (b 42 : ℤ) = 5 * (b 36 : ℤ) - 4 * (b 30 : ℤ) at h43
-  rw [← fast_eq 42, ← fast_eq 36, ← fast_eq 30] at h43
-  exact witness h43
-
-end OddPrimeFactorCounterexample
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a144751.main := OddPrimeFactorCounterexample.proof

@@ -26,10 +26,7 @@ private theorem common_indep {n : ℕ} {G : SimpleGraph (Fin n)} (hG : G.CliqueF
   exact hG _ (tri.insert (a:=a) (by
     intro v hv
     simp only [mem_insert,mem_singleton] at hv
-    rcases hv with rfl | rfl | rfl
-    · exact hab
-    · exact hx.1
-    · exact hy.1))
+    rcases hv with rfl | rfl | rfl <;> first | exact hab | exact hx.1 | exact hy.1))
 
 theorem half_cut (n : ℕ) (G : SimpleGraph (Fin n)) (hG : G.CliqueFree 4)
     (X Y : Finset (Fin n)) :
@@ -39,8 +36,8 @@ theorem half_cut (n : ℕ) (G : SimpleGraph (Fin n)) (hG : G.CliqueFree 4)
   let heavy := X.filter (fun x => Y.card+G.indepNum < 2*(N x).card)
   have hheavy : G.IsIndepSet (heavy : Set (Fin n)) := by
     intro x hx y hy _ hxy
-    have hcx : Y.card+G.indepNum < 2*(N x).card := (mem_filter.mp hx).2
-    have hcy : Y.card+G.indepNum < 2*(N y).card := (mem_filter.mp hy).2
+    have hcx := (mem_filter.mp hx).2
+    have hcy := (mem_filter.mp hy).2
     have sub : ↑(N x ∩ N y) ⊆ G.commonNeighbors x y := by
       intro v hv
       exact ⟨(mem_filter.mp (mem_inter.mp hv).1).2,(mem_filter.mp (mem_inter.mp hv).2).2⟩
@@ -130,18 +127,18 @@ private theorem block_free {n : ℕ} {J : SimpleGraph (Fin n)}
   obtain ⟨U,V,⟨hu,hv,huv,ruv,duv⟩,hx,hy⟩ := hxy
   obtain ⟨U',W,⟨hu',hw,huw,ruw,duw⟩,hx',hz⟩ := hxz
   obtain ⟨V',W',⟨hv',hw',hvw,rvw,dvw⟩,hy',hz'⟩ := hyz
-  obtain rfl : U = U' := P.disjoint.elim hu hu' (not_disjoint_iff.mpr ⟨x,hx,hx'⟩)
-  obtain rfl : V = V' := P.disjoint.elim hv hv' (not_disjoint_iff.mpr ⟨y,hy,hy'⟩)
-  obtain rfl : W = W' := P.disjoint.elim hw hw' (not_disjoint_iff.mpr ⟨z,hz,hz'⟩)
+  obtain rfl := P.eq_of_mem_parts hu hu' hx hx'
+  obtain rfl := P.eq_of_mem_parts hv hv' hy hy'
+  obtain rfl := P.eq_of_mem_parts hw hw' hz hz'
   have e : 2*(θ/8)=θ/4 := by ring
   have hc := J.triangle_counting (e ▸ duv) ruv (P.disjoint hu hv huv)
     (e ▸ duw) ruw (P.disjoint hu hw huw) (e ▸ dvw) rvw (P.disjoint hv hw hvw)
   have zero : J.cliqueFinset 3 = ∅ := eq_empty_iff_forall_notMem.mpr
     (fun s hs => hJ s (mem_cliqueFinset_iff.mp hs))
   rw [zero,card_empty,Nat.cast_zero] at hc
-  have hu0 := card_pos.mpr (show U.Nonempty from ⟨x,hx⟩)
-  have hv0 := card_pos.mpr (show V.Nonempty from ⟨y,hy⟩)
-  have hw0 := card_pos.mpr (show W.Nonempty from ⟨z,hz⟩)
+  have hu0 : 0 < U.card := card_pos.mpr ⟨x,hx⟩
+  have hv0 : 0 < V.card := card_pos.mpr ⟨y,hy⟩
+  have hw0 : 0 < W.card := card_pos.mpr ⟨z,hz⟩
   have ha : 0 < 1-2*(θ/8) := by linarith
   exact (not_lt_of_ge hc) (by positivity)
 
@@ -173,8 +170,8 @@ theorem rectangle_cover (η : ℝ) (hη : 0 < η) :
   let B := blockGraph J P θ
   let S := (P.parts ×ˢ P.parts).filter (fun z => block J P θ z.1 z.2)
   let rect := fun z : Finset (Fin n) × Finset (Fin n) => z.1 ×ˢ z.2
-  have memS (z : Finset (Fin n) × Finset (Fin n)) : z ∈ S ↔ block J P θ z.1 z.2 := by
-    exact ⟨fun h => (mem_filter.mp h).2,fun h => mem_filter.mpr ⟨mem_product.mpr ⟨h.1,h.2.1⟩,h⟩⟩
+  have memS z : z ∈ S ↔ block J P θ z.1 z.2 :=
+    mem_filter.trans ⟨And.right, fun h => ⟨mem_product.mpr ⟨h.1,h.2.1⟩,h⟩⟩
   have rk : S.card ≤ k^2 := by
     calc
       _ ≤ _ := card_le_card (filter_subset _ _)
@@ -189,16 +186,11 @@ theorem rectangle_cover (η : ℝ) (hη : 0 < η) :
     have h₁ := (memS _).mp ha
     have h₂ := (memS _).mp hb
     apply hne
-    exact Prod.ext (P.disjoint.elim h₁.1 h₂.1 (not_disjoint_iff.mpr ⟨x,hx,hx'⟩))
-      (P.disjoint.elim h₁.2.1 h₂.2.1 (not_disjoint_iff.mpr ⟨y,hy,hy'⟩))
+    exact Prod.ext (P.eq_of_mem_parts h₁.1 h₂.1 hx hx')
+      (P.eq_of_mem_parts h₁.2.1 h₂.2.1 hy hy')
   have hunion : S.biUnion rect = (univ : Finset (Fin n × Fin n)).filter (fun z => B.Adj z.1 z.2) := by
     ext ⟨x,y⟩
-    simp only [mem_biUnion,mem_filter,mem_univ,true_and]
-    constructor
-    · rintro ⟨z,hz,hxy⟩
-      exact ⟨z.1,z.2,(memS z).mp hz,(mem_product.mp hxy).1,(mem_product.mp hxy).2⟩
-    · rintro ⟨U,V,h,hx,hy⟩
-      exact ⟨(U,V),(memS _).mpr h,mem_product.mpr ⟨hx,hy⟩⟩
+    simp [rect, B, blockGraph, memS, Prod.exists]
   have area : ∑ z ∈ S, z.1.card*z.2.card = 2*B.edgeFinset.card := by
     rw [B.two_mul_card_edgeFinset,← hunion,card_biUnion disj]
     simp [rect]
@@ -259,10 +251,8 @@ theorem OMA.solution : type_of% @Erdos22.erdos_22.variants.szemeredi_upper := by
   have pairs (z : Finset (Fin n) × Finset (Fin n)) :
       2*((J.interedges z.1 z.2).card : ℝ) ≤
         (z.1.card:ℝ)*z.2.card + 3*G.indepNum*n := by
-    have sub : J.interedges z.1 z.2 ⊆ G.interedges z.1 z.2 := by
-      intro p hp
-      obtain ⟨hx,hy,he⟩ := (J.mem_interedges_iff).mp hp
-      exact (G.mem_interedges_iff).mpr ⟨hx,hy,hJG he⟩
+    have sub : J.interedges z.1 z.2 ⊆ G.interedges z.1 z.2 :=
+      monotone_filter_right _ fun _ _ h => hJG h
     exact_mod_cast (Nat.mul_le_mul_left 2 (card_le_card sub)).trans (Szemeredi22.half_cut n G hG _ _)
   have total := sum_le_sum (s:=S) (fun z _ => pairs z)
   rw [← mul_sum,sum_add_distrib] at total
@@ -279,4 +269,3 @@ theorem OMA.solution : type_of% @Erdos22.erdos_22.variants.szemeredi_upper := by
       _ ≤ _ := by nlinarith [mul_le_mul_of_nonneg_right hKδ (show 0 ≤ 3*(n:ℝ)^2 by positivity)]
   dsimp [η] at hloss' hj
   nlinarith only [hloss',hj,total,ha,herror,show 0 ≤ ε*(n:ℝ)^2 by positivity]
-

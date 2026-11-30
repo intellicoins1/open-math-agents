@@ -21,17 +21,19 @@ namespace Erdos107H1
 
 open Finset
 
-private lemma xor4_swap12 (a b c d : Bool) :
-    (((!a).xor (!b)).xor d).xor c = (((a.xor b).xor c).xor d) := by
-  cases a <;> cases b <;> cases c <;> cases d <;> decide
+/-! The determinant-product approach is adapted from the independent
+heprob normalization. The geometric chart and signotope proof follow the
+existing Left to Solve proof. -/
 
-private lemma xor4_swap23 (a b c d : Bool) :
-    (((!a).xor c).xor b).xor (!d) = (((a.xor b).xor c).xor d) := by
-  cases a <;> cases b <;> cases c <;> cases d <;> decide
-
-private lemma xor4_swap34 (a b c d : Bool) :
-    ((b.xor a).xor (!c)).xor (!d) = (((a.xor b).xor c).xor d) := by
-  cases a <;> cases b <;> cases c <;> cases d <;> decide
+private lemma parity_iff_product_pos (a b c d : ℤ)
+    (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0) (hd : d ≠ 0) :
+    (((decide (0 < a)).xor (decide (0 < b))).xor (decide (0 < c))).xor
+        (decide (0 < d)) = false ↔ 0 < a * b * c * d := by
+  rcases lt_or_gt_of_ne ha with ha' | ha' <;>
+    rcases lt_or_gt_of_ne hb with hb' | hb' <;>
+    rcases lt_or_gt_of_ne hc with hc' | hc' <;>
+    rcases lt_or_gt_of_ne hd with hd' | hd' <;>
+    simp_all [mul_pos_iff, mul_neg_iff, lt_asymm]
 
 private lemma packet_of_signotope {A B C D : Prop} [Decidable A] [Decidable B]
     [Decidable C] [Decidable D]
@@ -41,46 +43,41 @@ private lemma packet_of_signotope {A B C D : Prop} [Decidable A] [Decidable B]
     (decide B = decide C ∧ decide C = decide D) := by
   by_cases hA : A <;> by_cases hB : B <;> by_cases hC : C <;> by_cases hD : D <;> simp_all
 
-/-- Sorting a 4-tuple of distinct elements using only adjacent swaps. -/
 private lemma prop_of_sorted4 {α : Type*} [LinearOrder α] (S : Finset α)
     (P : α → α → α → α → Prop)
-    (h12 : ∀ u v w z, u ≠ v → u ≠ w → u ≠ z → v ≠ w → v ≠ z → w ≠ z → (P v u w z ↔ P u v w z))
-    (h23 : ∀ u v w z, u ≠ v → u ≠ w → u ≠ z → v ≠ w → v ≠ z → w ≠ z → (P u w v z ↔ P u v w z))
-    (h34 : ∀ u v w z, u ≠ v → u ≠ w → u ≠ z → v ≠ w → v ≠ z → w ≠ z → (P u v z w ↔ P u v w z))
-    (hs : ∀ u ∈ S, ∀ v ∈ S, ∀ w ∈ S, ∀ z ∈ S, u < v → v < w → w < z → P u v w z) :
-    ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S, ∀ d ∈ S,
-      a ≠ b → a ≠ c → a ≠ d → b ≠ c → b ≠ d → c ≠ d → P a b c d := by
-  -- Helper 1: assume a < b < c, place d
-  have hplace_d : ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S, ∀ d ∈ S,
-      a < b → b < c → a ≠ d → b ≠ d → c ≠ d → P a b c d := by
-    intro a ha b hb c hc d hd hab hbc had hbd hcd
-    rcases lt_or_gt_of_ne hcd with hcd' | hdc
-    · exact hs a ha b hb c hc d hd hab hbc hcd'
-    · rw [← h34 a b c d hab.ne (hab.trans hbc).ne had hbc.ne hbd hcd]
-      rcases lt_or_gt_of_ne hbd with hbd' | hdb
-      · exact hs a ha b hb d hd c hc hab hbd' hdc
-      · rw [← h23 a b d c hab.ne had (hab.trans hbc).ne hbd hbc.ne hcd.symm]
-        rcases lt_or_gt_of_ne had with had' | hda
-        · exact hs a ha d hd b hb c hc had' hdb hbc
-        · rw [← h12 a d b c had hab.ne (hab.trans hbc).ne hbd.symm hcd.symm hbc.ne]
-          exact hs d hd a ha b hb c hc hda hab hbc
-  -- Helper 2: assume a < b, sort (a, b, c) and place d
-  have hplace_c : ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S, ∀ d ∈ S,
-      a < b → a ≠ c → a ≠ d → b ≠ c → b ≠ d → c ≠ d → P a b c d := by
-    intro a ha b hb c hc d hd hab hac had hbc hbd hcd
-    rcases lt_or_gt_of_ne hbc with hbc' | hcb
-    · exact hplace_d a ha b hb c hc d hd hab hbc' had hbd hcd
-    · rw [← h23 a b c d hab.ne hac had hbc hbd hcd]
-      rcases lt_or_gt_of_ne hac with hac' | hca
-      · exact hplace_d a ha c hc b hb d hd hac' hcb had hcd hbd
-      · rw [← h12 a c b d hac hab.ne had hbc.symm hcd hbd]
-        exact hplace_d c hc a ha b hb d hd hca hab hcd had hbd
-  -- Full case: order (a, b) first
-  intro a ha b hb c hc d hd hab hac had hbc hbd hcd
-  rcases lt_or_gt_of_ne hab with hab' | hba
-  · exact hplace_c a ha b hb c hc d hd hab' hac had hbc hbd hcd
-  · rw [← h12 a b c d hab hac had hbc hbd hcd]
-    exact hplace_c b hb a ha c hc d hd hba hbc hbd hac had hcd
+    (h12 : ∀ a b c d, P b a c d ↔ P a b c d)
+    (h23 : ∀ a b c d, P a c b d ↔ P a b c d)
+    (h34 : ∀ a b c d, P a b d c ↔ P a b c d)
+    (hs : ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S, ∀ d ∈ S, a < b → b < c → c < d → P a b c d)
+    (a b c d : α) (ha : a ∈ S) (hb : b ∈ S) (hc : c ∈ S) (hd : d ∈ S)
+    (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d)
+    (hcd : c ≠ d) : P a b c d := by
+  have last (a b c : α) (ha : a ∈ S) (hb : b ∈ S) (hc : c ∈ S)
+      (ab : a < b) (bc : b < c) (ad : a ≠ d) (bd : b ≠ d) (cd : c ≠ d) :
+      P a b c d := by
+    rcases lt_or_gt_of_ne cd with cd | dc
+    · exact hs a ha b hb c hc d hd ab bc cd
+    rw [← h34]
+    rcases lt_or_gt_of_ne bd with bd | db
+    · exact hs a ha b hb d hd c hc ab bd dc
+    rw [← h23]
+    rcases lt_or_gt_of_ne ad with ad | da
+    · exact hs a ha d hd b hb c hc ad db bc
+    rw [← h12]
+    exact hs d hd a ha b hb c hc da ab bc
+  have third (a b : α) (ha : a ∈ S) (hb : b ∈ S) (ab : a < b)
+      (ac : a ≠ c) (ad : a ≠ d) (bc : b ≠ c) (bd : b ≠ d) : P a b c d := by
+    rcases lt_or_gt_of_ne bc with bc | cb
+    · exact last a b c ha hb hc ab bc ad bd hcd
+    rw [← h23]
+    rcases lt_or_gt_of_ne ac with ac | ca
+    · exact last a c b ha hc hb ac cb ad hcd bd
+    rw [← h12]
+    exact last c a b hc ha hb ca ab hcd ad bd
+  rcases lt_or_gt_of_ne hab with ab | ba
+  · exact third a b ha hb ab hac had hbc hbd
+  rw [← h12]
+  exact third b a hb ha ba hbc hbd hac had
 
 theorem main_H1 : OMA.R_Erdos107_erdos_107_R1_H1_R1_H2_R1.H1 := by
   intro o hreal
@@ -108,26 +105,6 @@ theorem main_H1 : OMA.R_Erdos107_erdos_107_R1_H1_R1_H2_R1.H1 := by
           exact (hdet b c a hbc' hca).1
         · rw [hD_swap12, hD_swap23, neg_neg, hD_swap12]
           exact neg_ne_zero.mpr (hdet c b a hcb hba).1
-  have hori_swap12 : ∀ a b c, a ≠ b → a ≠ c → b ≠ c → ori b a c = !(ori a b c) := by
-    intro a b c hab hac hbc
-    have hne := hD_ne a b c hab hac hbc
-    dsimp [ori]
-    rw [hD_swap12]
-    by_cases hpos : 0 < D a b c
-    · simp [hpos]
-      omega
-    · simp [hpos]
-      omega
-  have hori_swap23 : ∀ a b c, a ≠ b → a ≠ c → b ≠ c → ori a c b = !(ori a b c) := by
-    intro a b c hab hac hbc
-    have hne := hD_ne a b c hab hac hbc
-    dsimp [ori]
-    rw [hD_swap23]
-    by_cases hpos : 0 < D a b c
-    · simp [hpos]
-      omega
-    · simp [hpos]
-      omega
   have hori_eq_o : ∀ a b c, a < b → b < c → o a b c = ori a b c := fun a b c hab hbc =>
     (hdet a b c hab hbc).2
   -- Step 1: Sort {1, ..., 16} by slope from vertex 0
@@ -289,39 +266,42 @@ theorem main_H1 : OMA.R_Erdos107_erdos_107_R1_H1_R1_H2_R1.H1 := by
       (o (π a') (π c') (π d'))).xor (o (π b') (π c') (π d')) = false
     rw [hori_eq_o _ _ _ hab hbc, hori_eq_o _ _ _ hab (hbc.trans hcd),
       hori_eq_o _ _ _ (hab.trans hbc) hcd, hori_eq_o _ _ _ hbc hcd]
-    let P : Fin 17 → Fin 17 → Fin 17 → Fin 17 → Prop := fun u v w z =>
-      (((ori (π u) (π v) (π w)).xor (ori (π u) (π v) (π z))).xor
-        (ori (π u) (π w) (π z))).xor (ori (π v) (π w) (π z)) = false
-    have hP12 : ∀ u v w z, u ≠ v → u ≠ w → u ≠ z → v ≠ w → v ≠ z → w ≠ z →
-        (P v u w z ↔ P u v w z) := by
-      intro u v w z huv huw huz hvw hvz hwz
-      dsimp only [P]
-      rw [hori_swap12 (π u) (π v) (π w) (π.injective.ne huv) (π.injective.ne huw) (π.injective.ne hvw),
-        hori_swap12 (π u) (π v) (π z) (π.injective.ne huv) (π.injective.ne huz) (π.injective.ne hvz),
-        xor4_swap12]
-    have hP23 : ∀ u v w z, u ≠ v → u ≠ w → u ≠ z → v ≠ w → v ≠ z → w ≠ z →
-        (P u w v z ↔ P u v w z) := by
-      intro u v w z huv huw huz hvw hvz hwz
-      dsimp only [P]
-      rw [hori_swap23 (π u) (π v) (π w) (π.injective.ne huv) (π.injective.ne huw) (π.injective.ne hvw),
-        hori_swap12 (π v) (π w) (π z) (π.injective.ne hvw) (π.injective.ne hvz) (π.injective.ne hwz),
-        xor4_swap23]
-    have hP34 : ∀ u v w z, u ≠ v → u ≠ w → u ≠ z → v ≠ w → v ≠ z → w ≠ z →
-        (P u v z w ↔ P u v w z) := by
-      intro u v w z huv huw huz hvw hvz hwz
-      dsimp only [P]
-      rw [hori_swap23 (π u) (π w) (π z) (π.injective.ne huw) (π.injective.ne huz) (π.injective.ne hwz),
-        hori_swap23 (π v) (π w) (π z) (π.injective.ne hvw) (π.injective.ne hvz) (π.injective.ne hwz),
-        xor4_swap34]
-    exact prop_of_sorted4 S P hP12 hP23 hP34 hS a' ha' b' hb' c' hc' d' hd'
-      (fun h => hab.ne (congrArg π h))
-      (fun h => (hab.trans hbc).ne (congrArg π h))
-      (fun h => ((hab.trans hbc).trans hcd).ne (congrArg π h))
-      (fun h => hbc.ne (congrArg π h))
-      (fun h => (hbc.trans hcd).ne (congrArg π h))
-      (fun h => hcd.ne (congrArg π h))
+    let P (a b c d : Fin 17) : Prop :=
+      0 < D (π a) (π b) (π c) * D (π a) (π b) (π d) *
+        D (π a) (π c) (π d) * D (π b) (π c) (π d)
+    have hp12 (a b c d) : P b a c d ↔ P a b c d := by
+      dsimp [P]
+      rw [hD_swap12 (π a) (π b) (π c), hD_swap12 (π a) (π b) (π d)]
+      ring_nf
+    have hp23 (a b c d) : P a c b d ↔ P a b c d := by
+      dsimp [P]
+      rw [hD_swap23 (π a) (π b) (π c), hD_swap12 (π b) (π c) (π d)]
+      ring_nf
+    have hp34 (a b c d) : P a b d c ↔ P a b c d := by
+      dsimp [P]
+      rw [hD_swap23 (π a) (π c) (π d), hD_swap23 (π b) (π c) (π d)]
+      ring_nf
+    have hp (a b c d : Fin 17) (ab : a ≠ b) (ac : a ≠ c) (ad : a ≠ d)
+        (bc : b ≠ c) (bd : b ≠ d) (cd : c ≠ d) :
+        (((g a b c).xor (g a b d)).xor (g a c d)).xor (g b c d) = false ↔ P a b c d := by
+      apply parity_iff_product_pos
+      all_goals apply hD_ne <;> exact π.injective.ne (by assumption)
+    have hsorted : ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S, ∀ d ∈ S,
+        a < b → b < c → c < d → P a b c d := by
+      intro a ha b hb c hc d hd ab bc cd
+      exact (hp a b c d ab.ne (ab.trans bc).ne (ab.trans (bc.trans cd)).ne bc.ne
+        (bc.trans cd).ne cd.ne).mp (hS a ha b hb c hc d hd ab bc cd)
+    have ab := mt (congrArg π) hab.ne
+    have ac := mt (congrArg π) (hab.trans hbc).ne
+    have ad := mt (congrArg π) (hab.trans (hbc.trans hcd)).ne
+    have bc := mt (congrArg π) hbc.ne
+    have bd := mt (congrArg π) (hbc.trans hcd).ne
+    have cd := mt (congrArg π) hcd.ne
+    exact (hp a' b' c' d' ab ac ad bc bd cd).mpr
+      (prop_of_sorted4 S P hp12 hp23 hp34 hsorted a' b' c' d' ha' hb' hc' hd' ab ac ad bc bd cd)
 
 end Erdos107H1
 
 theorem OMA.solution : OMA.R_Erdos107_erdos_107_R1_H1_R1_H2_R1.H1 := by
   exact Erdos107H1.main_H1
+

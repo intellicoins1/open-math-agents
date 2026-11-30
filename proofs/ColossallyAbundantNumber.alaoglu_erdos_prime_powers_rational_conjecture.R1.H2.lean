@@ -1,5 +1,4 @@
 import OMAReductions.R_ColossallyAbundantNumber_alaoglu_erdos_prime_powers_rational_conjecture_R1
-import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 -- Applying the p-adic valuation to r ^ t.den = p ^ t.num recovers the exponent.
 theorem OMA.solution :

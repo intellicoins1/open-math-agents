@@ -15,12 +15,12 @@ https://oeis.org/A393866/internal
 open PowerSeries
 open OMA.S_oeis_a393867 (primeAt)
 
-private theorem lt_primeAt {n : ℕ} (hn : 0 < n) : n < primeAt n := by
+theorem lt_primeAt {n : ℕ} (hn : 0 < n) : n < primeAt n := by
   have h := Nat.add_two_le_nth_prime (n - 1)
   unfold primeAt
   omega
 
-private theorem coeff_prime_pow {p : ℕ} (hp : Nat.Prime p)
+theorem coeff_prime_pow {p : ℕ} (hp : Nat.Prime p)
     (B : PowerSeries (ZMod p)) {i : ℕ} (hi : ¬ p ∣ i) :
     coeff i (B ^ p) = 0 := by
   letI : Fact (Nat.Prime p) := ⟨hp⟩
@@ -29,12 +29,12 @@ private theorem coeff_prime_pow {p : ℕ} (hp : Nat.Prime p)
     MvPowerSeries.map_frobenius_expand p hp.ne_zero (f := B)
   rw [← h, coeff_map, coeff_expand_of_not_dvd p hp.ne_zero B hi, map_zero]
 
-private theorem coeff_one_add_X_mul {R : Type*} [Semiring R]
+theorem coeff_one_add_X_mul {R : Type*} [Semiring R]
     (B : PowerSeries R) (i : ℕ) :
     coeff (i + 1) ((1 + X) * B) = coeff (i + 1) B + coeff i B := by
   rw [add_mul, one_mul, map_add, coeff_succ_X_mul]
 
-private theorem derivative_map_int (m : ℕ) (F : PowerSeries ℤ) :
+theorem derivative_map_int (m : ℕ) (F : PowerSeries ℤ) :
     PowerSeries.map (Int.castRingHom (ZMod m)) (derivative ℤ F) =
       derivative (ZMod m) (PowerSeries.map (Int.castRingHom (ZMod m)) F) := by
   apply PowerSeries.ext
@@ -50,8 +50,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a393867.main := by
     have hp : Nat.Prime p := Nat.prime_nth_prime (n - 1)
     have hpstep : p - 1 + 1 = p := by have := hp.pos; omega
     have hnstep : n - 1 + 1 = n := by omega
-    have hpow : F ^ (p - 1) * F = F ^ p := by
-      rw [← pow_succ, hpstep]
+    have hpow : F ^ (p - 1) * F = F ^ p := by grind
     have hseries :
         X * derivative ℤ (F ^ p) = (p : PowerSeries ℤ) * (F ^ p * G) := by
       calc
@@ -59,9 +58,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a393867.main := by
             (p : PowerSeries ℤ) * F ^ (p - 1) * (X * derivative ℤ F) := by
           rw [derivative_pow]
           ac_rfl
-        _ = (p : PowerSeries ℤ) * (F ^ p * G) := by
-          rw [← hFG, ← hpow]
-          ac_rfl
+        _ = (p : PowerSeries ℤ) * (F ^ p * G) := by grind
     have hC : C (p : ℤ) = (p : PowerSeries ℤ) := map_natCast C p
     rw [← hC] at hseries
     have hcoeff := congrArg (fun B : PowerSeries ℤ => coeff n B) hseries
@@ -72,8 +69,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a393867.main := by
         _ = coeff (n - 1) (derivative ℤ (F ^ p)) := by
           simpa only [hnstep] using coeff_succ_X_mul (n - 1) (derivative ℤ (F ^ p))
         _ = _ := by
-          have hcast : ((n - 1 : ℕ) : ℤ) + 1 = (n : ℤ) := by
-            exact_mod_cast hnstep
+          have hcast : ((n - 1 : ℕ) : ℤ) + 1 = (n : ℤ) := by omega
           simp only [coeff_derivative, hnstep, hcast]
     have hr : coeff n (F ^ p) = (p : ℤ) * coeff (n - 1) (F ^ p) :=
       hrec n (by omega)
@@ -95,16 +91,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a393867.main := by
           · rintro ⟨i, j⟩ hij hne
             have hij' : i + j = n :=
               (Finset.HasAntidiagonal.mem_antidiagonal (n := n) (a := (i, j))).mp hij
-            have hi : 0 < i := by
-              by_contra h
-              have hi0 : i = 0 := by omega
-              have hj : j = n := by omega
-              exact hne (by subst i; subst j; rfl)
+            have hi : 0 < i := by grind
             change coeff i ((red F) ^ p) * coeff j (red G) = 0
             rw [hs i hi (by omega), zero_mul]
-          · intro h
-            exact (h ((Finset.HasAntidiagonal.mem_antidiagonal (n := n) (a := (0, n))).mpr
-              (Nat.zero_add n))).elim
+          · simp
         _ = _ := by rw [hc, one_mul]
     have heq' := congrArg (Int.castRingHom (ZMod p)) heq
     change Int.castRingHom (ZMod p) (coeff (n - 1) (F ^ p) * (n : ℤ)) =
@@ -127,9 +117,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a393867.main := by
     let A := PowerSeries.map r F
     let B := PowerSeries.map r G
     let H : PowerSeries (ZMod 2) := (1 + X) * A
-    have hA : coeff 0 A = 1 := by
-      change coeff 0 (PowerSeries.map r F) = 1
-      rw [coeff_map, coeff_zero_eq_constantCoeff_apply, hF, map_one]
+    have hA : coeff 0 A = 1 := by aesop
     have hF1 : coeff 1 F = 1 := by
       have hr := hrec 1 (by omega)
       change coeff 1 (F ^ primeAt 1) =
@@ -138,9 +126,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a393867.main := by
       rw [hp1, coeff_one_pow, coeff_zero_eq_constantCoeff_apply, map_pow, hF] at hr
       norm_num at hr
       omega
-    have hA1 : coeff 1 A = 1 := by
-      change coeff 1 (PowerSeries.map r F) = 1
-      rw [coeff_map, hF1, map_one]
+    have hA1 : coeff 1 A = 1 := by aesop
     have hH : ∀ n : ℕ, Odd n → coeff n H = 0 := by
       intro n
       induction n using Nat.strongRecOn with
@@ -168,9 +154,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a393867.main := by
           calc
             _ = coeff n (A ^ p) + coeff (n - 1) (A ^ p) := by
               simpa only [hnstep] using coeff_one_add_X_mul (A ^ p) (n - 1)
-            _ = 0 := by
-              rw [← eq_neg_iff_add_eq_zero, ZMod.neg_eq_self_mod_two]
-              exact hbar
+            _ = 0 := by grind
         let Q := (A ^ k) ^ 2
         have hfactor : (1 + X) * A ^ p = H * Q := by
           have hexp : p = 1 + k * 2 := by omega
@@ -188,20 +172,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a393867.main := by
               · rintro ⟨i, j⟩ hij hne
                 have hij' : i + j = n :=
                   (Finset.HasAntidiagonal.mem_antidiagonal (n := n) (a := (i, j))).mp hij
-                have hj : 0 < j := by
-                  by_contra h
-                  have hj0 : j = 0 := by omega
-                  have hi : i = n := by omega
-                  exact hne (by subst i; subst j; rfl)
+                have hj : 0 < j := by grind
                 change coeff i H * coeff j Q = 0
                 by_cases hj2 : 2 ∣ j
-                · obtain ⟨d, hd⟩ := hj2
-                  have hiodd : Odd i := Nat.odd_iff.mpr (by omega)
-                  rw [ih i (by omega) hiodd, zero_mul]
+                · grind
                 · exact mul_eq_zero_of_right _ (coeff_prime_pow Nat.prime_two (A ^ k) hj2)
-              · intro h
-                exact (h ((Finset.HasAntidiagonal.mem_antidiagonal (n := n) (a := (n, 0))).mpr
-                  (Nat.add_zero n))).elim
+              · simp
             _ = _ := by rw [hQ0, mul_one]
         rw [hfactor, hconv] at hzero
         exact hzero

@@ -1,143 +1,122 @@
 import OMAStatements.S_oeis_a289916
-import Mathlib
+import Mathlib.RingTheory.PowerSeries.Inverse
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+import Mathlib.Algebra.Order.Round
+import Mathlib.Data.Rat.Floor
 
+/-!
+# Strict growth of OEIS A289916
+
+Clark Kimberling's original sequence is the reciprocal of the series with coefficients
+`(-1)^n round(9(n+1)/7)`. This file proves the bridge to Colin Barker's rational
+generating function and derives strict increase. The floor expression below implements
+nearest-integer rounding exactly because a rational with odd denominator 7 cannot be a half-integer.
+Sources include https://oeis.org/A289916 and the prior proof of strict increase for Barker's
+rational form in the TrureTuring repository, commit 687878cf845802aba2692eeb304cb960d1306431.
+See D5/S1/Recurrence/Algebraic/OEISA289916StrictIncrease.lean in that repository.
+-/
+namespace A289916
 open PowerSeries
+open scoped PowerSeries
 
-namespace OMA.RoundedSeries
+def rounded (n : ℕ) : ℤ := (((18 * (n + 1) + 7) / 14 : ℕ) : ℤ)
+def signed (n : ℕ) : ℤ := (-1 : ℤ) ^ n * rounded n
+noncomputable def D : ℤ⟦X⟧ := mk signed
+noncomputable def A : ℤ⟦X⟧ := invOfUnit D 1
+noncomputable def a (n : ℕ) : ℤ := coeff n A
+noncomputable def N : ℤ⟦X⟧ := 1 + X ^ 1 + X ^ 7 + X ^ 8
+noncomputable def Q : ℤ⟦X⟧ := 1 - X ^ 1 - X ^ 1 + X ^ 2 - X ^ 3 + X ^ 4 - X ^ 5 - X ^ 5 + X ^ 6
 
-private def signed (n : ℕ) : ℤ :=
-  (-1)^n * round (9*((n : ℚ)+1)/7)
-
-private def F : ℤ⟦X⟧ := mk signed
-private noncomputable def B : ℤ⟦X⟧ := invOfUnit F 1
-private noncomputable def P : ℤ⟦X⟧ := 1 - C 2*X + X^2 - X^3 + X^4 - C 2*X^5 + X^6
-private noncomputable def numerator : ℤ⟦X⟧ := (1+X)^2*(1+X^7)
-private noncomputable def gap : ℤ⟦X⟧ := (1-X)*B
-
-private theorem signed_seven (n : ℕ) : signed (n+7) + signed n = -9*((-1 : ℤ)^n) := by
-  have h : 9*((↑(n+7) : ℚ)+1)/7 = 9*((n : ℚ)+1)/7 + (↑(9 : ℤ) : ℚ) := by
+theorem rounded_eq_round (n : ℕ) : rounded n = round (9 * ((n : ℚ) + 1) / 7) := by
+  rw [round_eq]
+  have e : 9 * ((n : ℚ) + 1) / 7 + 1 / 2 =
+      ((18 * (n + 1) + 7 : ℕ) : ℚ) / ((14 : ℕ) : ℚ) := by
     push_cast
     ring
-  unfold signed
-  rw [h, round_add_intCast, pow_add]
-  norm_num
+  rw [e, Rat.floor_natCast_div_natCast]
+  exact Int.natCast_ediv _ _
+
+theorem rounded_shift (n : ℕ) : rounded (n + 7) = rounded n + 9 := by
+  unfold rounded
+  omega
+
+theorem signed_shift (n : ℕ) : signed (n + 7) = -signed n - 9 * (-1 : ℤ) ^ n := by
+  simp only [signed, pow_add, rounded_shift]
   ring
 
-set_option maxRecDepth 6000 in
-private theorem rounded_identity : (1+X)*(1+X^7)*F = P := by
-  rw [show (1+X)*(1+X^7)*F = F+X^1*F+X^7*F+X^8*F by ring]
+theorem denominator_identity : D * N = Q := by
   ext n
-  simp only [map_add, map_sub, coeff_X_pow_mul', F, coeff_mk, P, coeff_one, coeff_C_mul, coeff_X, coeff_X_pow]
-  rcases lt_or_ge n 8 with h | h
-  · interval_cases n <;> decide +kernel
-  · have h₀ : n ≠ 0 := by omega
-    have h₁ : n ≠ 1 := by omega
-    have h₂ : n ≠ 2 := by omega
-    have h₃ : n ≠ 3 := by omega
-    have h₄ : n ≠ 4 := by omega
-    have h₅ : n ≠ 5 := by omega
-    have h₆ : n ≠ 6 := by omega
-    simp only [if_neg h₀, if_neg h₁, if_neg h₂, if_neg h₃, if_neg h₄, if_neg h₅, if_neg h₆,
-      if_pos (by omega : 1 ≤ n), if_pos (by omega : 7 ≤ n), if_pos h,
-      mul_zero, add_zero, sub_zero]
-    have hA := signed_seven (n-7)
-    have hD := signed_seven (n-8)
-    rw [show n-7+7=n by omega] at hA
-    rw [show n-8+7=n-1 by omega] at hD
-    calc
-      _ = (signed n + signed (n-7)) + (signed (n-1) + signed (n-8)) := by ring
-      _ = -9*((-1:ℤ)^(n-7)) + -9*((-1:ℤ)^(n-8)) := by rw [hA,hD]
-      _ = 0 := by rw [show n-7=n-8+1 by omega, pow_succ]; ring
+  simp only [D, N, Q, mul_add, mul_one, map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+    coeff_X_pow, coeff_one]
+  by_cases h : n < 8
+  · interval_cases n <;> decide
+  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 8 := ⟨n - 8, by omega⟩
+    have h0 := signed_shift m
+    have h1 := signed_shift (m + 1)
+    change signed (m + 8) = -signed (m + 1) - 9 * (-1 : ℤ) ^ (m+1) at h1
+    simp only [pow_succ] at h1
+    simp [show ¬m+8 = 1 by omega,
+      show ¬m+8 = 2 by omega, show ¬m+8 = 3 by omega, show ¬m+8 = 4 by omega,
+      show ¬m+8 = 5 by omega, show ¬m+8 = 6 by omega, h0, h1]
 
-private theorem reciprocal_identity : (1-X^6)*gap = numerator+(X^2+X^5)*B := by
-  have h0 : constantCoeff F = (1 : (ℤ)ˣ) := by
-    change signed 0 = 1
-    decide +kernel
-  have hinv : F*B = 1 := mul_invOfUnit F 1 h0
-  have hPB : P*B = (1+X)*(1+X^7) := by
-    rw [← rounded_identity, mul_assoc, hinv, mul_one]
-  have hPol : (1-X^6)*(1-X)-(X^2+X^5) = (1+X)*P := by
-    unfold P
-    rw [show C (2:ℤ) = (2 : ℤ⟦X⟧) by simp]
-    ring
-  have hB := congrArg (fun y : ℤ⟦X⟧ => y*B) hPol
-  rw [sub_mul, mul_assoc (1+X), hPB] at hB
-  unfold gap numerator
-  linear_combination hB
+theorem reciprocal_identity : A * D = 1 := by
+  apply invOfUnit_mul
+  rw [D, constantCoeff_mk]
+  decide
 
-private theorem gap_succ (n : ℕ) : coeff (n+1) gap = coeff (n+1) B - coeff n B := by
-  simp [gap, sub_mul, coeff_succ_X_mul]
+theorem rational_identity : A * Q = N := by
+  rw [← denominator_identity, ← mul_assoc, reciprocal_identity, one_mul]
 
-private theorem coefficient_step (n : ℕ) :
-    coeff n gap = (if 6 ≤ n then coeff (n-6) gap else 0) + coeff n numerator +
-      (if 2 ≤ n then coeff (n-2) B else 0) + (if 5 ≤ n then coeff (n-5) B else 0) := by
-  have h := congrArg (coeff (R := ℤ) n) reciprocal_identity
-  simp only [sub_mul, add_mul, one_mul, map_add, map_sub, coeff_X_pow_mul'] at h
-  linarith
+noncomputable def lag (n k : ℕ) : ℤ := if k ≤ n then a (n-k) else 0
 
-private theorem product_nonneg {P Q : ℤ⟦X⟧} (hP : ∀ n, 0 ≤ coeff n P)
-    (hQ : ∀ n, 0 ≤ coeff n Q) (n : ℕ) : 0 ≤ coeff n (P*Q) := by
-  rw [coeff_mul]
-  exact Finset.sum_nonneg fun i _ => mul_nonneg (hP i.1) (hQ i.2)
+def pulse (n : ℕ) : ℤ := (if n = 0 then 1 else 0) + (if n = 1 then 1 else 0) +
+  (if n = 7 then 1 else 0) + (if n = 8 then 1 else 0)
 
-private theorem numerator_nonneg (n : ℕ) : 0 ≤ coeff n numerator := by
-  have h₁ (m : ℕ) : 0 ≤ coeff m (1+X : ℤ⟦X⟧) := by
-    simp only [map_add, coeff_one, coeff_X]
-    split_ifs <;> omega
-  have h₇ (m : ℕ) : 0 ≤ coeff m (1+X^7 : ℤ⟦X⟧) := by
-    simp only [map_add, coeff_one, coeff_X_pow]
-    split_ifs <;> omega
-  unfold numerator
-  rw [pow_two]
-  exact product_nonneg (product_nonneg h₁ h₁) h₇ n
+theorem recurrence (n : ℕ) : a n - lag n 1 - lag n 1 + lag n 2 - lag n 3 + lag n 4 -
+    lag n 5 - lag n 5 + lag n 6 = pulse n := by
+  have h := congrArg (coeff n) rational_identity
+  simpa only [Q, N, a, lag, pulse, mul_add, mul_sub, mul_one, map_add, map_sub,
+    coeff_mul_X_pow', coeff_X_pow, coeff_one] using h
 
-private theorem numerator_one : coeff 1 numerator = 2 := by
-  rw [show numerator = 1 + C 2*X + X^2 + X^7 + C 2*X^8 + X^9 by
-    unfold numerator; rw [show C (2:ℤ) = (2 : ℤ⟦X⟧) by simp]; ring]
-  simp only [map_add, coeff_one, coeff_C_mul, coeff_X_pow, coeff_X]
-  decide +kernel
+theorem strict_growth : StrictMono a := by
+  have h0 := recurrence 0
+  have h1 := recurrence 1
+  have h2 := recurrence 2
+  have h3 := recurrence 3
+  have h4 := recurrence 4
+  have h5 := recurrence 5
+  norm_num [lag, pulse] at h0 h1 h2 h3 h4 h5
+  have hp : ∀ n, 0 < a n ∧ a n < a (n+1) := by
+    intro n
+    induction n using Nat.strong_induction_on with
+    | h n ih =>
+      by_cases hs : n < 5
+      · interval_cases n <;> norm_num <;> omega
+      · obtain ⟨m,rfl⟩ : ∃ m, n = m+5 := ⟨n-5, by omega⟩
+        have hr := recurrence (m+6)
+        have nonneg : 0 ≤ pulse (m+6) := by unfold pulse; split_ifs <;> omega
+        have g0 := ih m (by omega)
+        have g2 := ih (m+2) (by omega)
+        have g4 := ih (m+4) (by omega)
+        change 0 < a (m+2) ∧ a (m+2) < a (m+3) at g2
+        change 0 < a (m+4) ∧ a (m+4) < a (m+5) at g4
+        change 0 < a (m+5) ∧ a (m+5) < a (m+6)
+        simp [lag] at hr
+        omega
+  exact strictMono_nat_of_lt_succ fun n => (hp n).2
 
-private theorem positive (n : ℕ) : 0 < coeff n B ∧ 0 < coeff n gap := by
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    rcases n with _ | n
-    · have hb : coeff 0 B = 1 := by
-        rw [coeff_zero_eq_constantCoeff_apply]
-        simp [B]
-      constructor
-      · omega
-      · have hz : coeff 0 (X*B) = 0 := by simp [coeff_zero_eq_constantCoeff_apply]
-        rw [gap, sub_mul, one_mul, map_sub, hz, sub_zero, hb]
-        norm_num
-    have hs := coefficient_step (n+1)
-    have h₆ : 0 ≤ (if 6 ≤ n+1 then coeff (n+1-6) gap else 0) := by
-      split_ifs with h
-      · exact (ih _ (by omega)).2.le
-      · exact le_rfl
-    have h₅ : 0 ≤ (if 5 ≤ n+1 then coeff (n+1-5) B else 0) := by
-      split_ifs with h
-      · exact (ih _ (by omega)).1.le
-      · exact le_rfl
-    have hg : 0 < coeff (n+1) gap := by
-      by_cases hn : n = 0
-      · subst n
-        change 0 < coeff 1 gap
-        rw [coefficient_step 1, numerator_one]
-        norm_num
-      · have hp := (ih (n+1-2) (by omega)).1
-        rw [if_pos (by omega : 2 ≤ n+1)] at hs
-        linarith [numerator_nonneg (n+1)]
-    have he := gap_succ n
-    have hb := (ih n (by omega)).1
-    exact ⟨by linarith, hg⟩
+/-- The exact original reciprocal series has strictly increasing coefficients. -/
+theorem original_strict_growth : StrictMono (fun n : ℕ => coeff n (invOfUnit
+    (mk (fun k : ℕ => (-1 : ℤ)^k * round (9 * ((k : ℚ) + 1) / 7))) 1)) := by
+  have hs : signed = (fun k : ℕ => (-1 : ℤ)^k * round (9 * ((k : ℚ) + 1) / 7)) := by
+    funext k
+    simp only [signed, rounded_eq_round]
+  intro i j hij
+  simpa only [a, A, D, hs] using strict_growth hij
 
-end OMA.RoundedSeries
+end A289916
 
-open OMA.S_oeis_a289916 OMA.RoundedSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a289916.main := by
-  apply strictMono_nat_of_lt_succ
-  intro n
-  change coeff n B < coeff (n+1) B
-  have h := (positive (n+1)).2
-  rw [gap_succ] at h
-  linarith
+  exact A289916.original_strict_growth

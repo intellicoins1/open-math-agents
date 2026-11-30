@@ -1,6 +1,4 @@
 import OMAReductions.R_Erdos137_erdos_137_variants_perfect_power_R1
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Algebra.Order.Ring.Pow
 
 /-! The two-term case of the Erdős–Selfridge perfect-power theorem. -/
 

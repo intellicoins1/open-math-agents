@@ -281,7 +281,6 @@ theorem bits_valid (i : Small) : horiz (bits i)=true := by
   revert i
   decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem bits_injective : Function.Injective bits := by
   have h : ∀ i j : Small, bits i=bits j → i=j := by decide +kernel
   exact fun {i j} => h i j
@@ -434,213 +433,129 @@ private def outgoing : Array (List ℕ) := #[
 
 private def grouped (c : ℕ) : List ℕ := outgoing[c]?.getD []
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_0 : ∀ j : Small,
     (rowTags 0 j).insertionSort (· ≤ ·) = grouped (kind 0 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_1 : ∀ j : Small,
     (rowTags 1 j).insertionSort (· ≤ ·) = grouped (kind 1 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_2 : ∀ j : Small,
     (rowTags 2 j).insertionSort (· ≤ ·) = grouped (kind 2 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_3 : ∀ j : Small,
     (rowTags 3 j).insertionSort (· ≤ ·) = grouped (kind 3 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_4 : ∀ j : Small,
     (rowTags 4 j).insertionSort (· ≤ ·) = grouped (kind 4 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_5 : ∀ j : Small,
     (rowTags 5 j).insertionSort (· ≤ ·) = grouped (kind 5 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_6 : ∀ j : Small,
     (rowTags 6 j).insertionSort (· ≤ ·) = grouped (kind 6 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_7 : ∀ j : Small,
     (rowTags 7 j).insertionSort (· ≤ ·) = grouped (kind 7 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_8 : ∀ j : Small,
     (rowTags 8 j).insertionSort (· ≤ ·) = grouped (kind 8 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_9 : ∀ j : Small,
     (rowTags 9 j).insertionSort (· ≤ ·) = grouped (kind 9 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_10 : ∀ j : Small,
     (rowTags 10 j).insertionSort (· ≤ ·) = grouped (kind 10 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_11 : ∀ j : Small,
     (rowTags 11 j).insertionSort (· ≤ ·) = grouped (kind 11 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_12 : ∀ j : Small,
     (rowTags 12 j).insertionSort (· ≤ ·) = grouped (kind 12 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_13 : ∀ j : Small,
     (rowTags 13 j).insertionSort (· ≤ ·) = grouped (kind 13 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_14 : ∀ j : Small,
     (rowTags 14 j).insertionSort (· ≤ ·) = grouped (kind 14 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_15 : ∀ j : Small,
     (rowTags 15 j).insertionSort (· ≤ ·) = grouped (kind 15 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_16 : ∀ j : Small,
     (rowTags 16 j).insertionSort (· ≤ ·) = grouped (kind 16 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_17 : ∀ j : Small,
     (rowTags 17 j).insertionSort (· ≤ ·) = grouped (kind 17 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_18 : ∀ j : Small,
     (rowTags 18 j).insertionSort (· ≤ ·) = grouped (kind 18 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_19 : ∀ j : Small,
     (rowTags 19 j).insertionSort (· ≤ ·) = grouped (kind 19 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_20 : ∀ j : Small,
     (rowTags 20 j).insertionSort (· ≤ ·) = grouped (kind 20 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_21 : ∀ j : Small,
     (rowTags 21 j).insertionSort (· ≤ ·) = grouped (kind 21 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_22 : ∀ j : Small,
     (rowTags 22 j).insertionSort (· ≤ ·) = grouped (kind 22 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_23 : ∀ j : Small,
     (rowTags 23 j).insertionSort (· ≤ ·) = grouped (kind 23 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_24 : ∀ j : Small,
     (rowTags 24 j).insertionSort (· ≤ ·) = grouped (kind 24 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_25 : ∀ j : Small,
     (rowTags 25 j).insertionSort (· ≤ ·) = grouped (kind 25 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_26 : ∀ j : Small,
     (rowTags 26 j).insertionSort (· ≤ ·) = grouped (kind 26 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_27 : ∀ j : Small,
     (rowTags 27 j).insertionSort (· ≤ ·) = grouped (kind 27 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_28 : ∀ j : Small,
     (rowTags 28 j).insertionSort (· ≤ ·) = grouped (kind 28 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_29 : ∀ j : Small,
     (rowTags 29 j).insertionSort (· ≤ ·) = grouped (kind 29 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_30 : ∀ j : Small,
     (rowTags 30 j).insertionSort (· ≤ ·) = grouped (kind 30 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_31 : ∀ j : Small,
     (rowTags 31 j).insertionSort (· ≤ ·) = grouped (kind 31 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_32 : ∀ j : Small,
     (rowTags 32 j).insertionSort (· ≤ ·) = grouped (kind 32 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_33 : ∀ j : Small,
     (rowTags 33 j).insertionSort (· ≤ ·) = grouped (kind 33 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_34 : ∀ j : Small,
     (rowTags 34 j).insertionSort (· ≤ ·) = grouped (kind 34 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_35 : ∀ j : Small,
     (rowTags 35 j).insertionSort (· ≤ ·) = grouped (kind 35 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_36 : ∀ j : Small,
     (rowTags 36 j).insertionSort (· ≤ ·) = grouped (kind 36 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_37 : ∀ j : Small,
     (rowTags 37 j).insertionSort (· ≤ ·) = grouped (kind 37 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_38 : ∀ j : Small,
     (rowTags 38 j).insertionSort (· ≤ ·) = grouped (kind 38 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_39 : ∀ j : Small,
     (rowTags 39 j).insertionSort (· ≤ ·) = grouped (kind 39 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_40 : ∀ j : Small,
     (rowTags 40 j).insertionSort (· ≤ ·) = grouped (kind 40 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_41 : ∀ j : Small,
     (rowTags 41 j).insertionSort (· ≤ ·) = grouped (kind 41 j) := by decide +kernel
 
@@ -823,64 +738,9 @@ theorem finish (a : ℕ → ℤ)
   · simp (disch := omega) only [if_pos,if_neg]
     linarith [hq n (by omega)]
 
-theorem closed_form (a : ℕ → ℤ)
-    (h1 : a 1=42) (h2 : a 2=1764) (h3 : a 3=14946) (h4 : a 4=70216)
-    (h5 : a 5=239490) (h6 : a 6=665892) (h7 : a 7=1604862) (h8 : a 8=3478160)
-    (rec : ∀ n : ℕ, 9≤n → a n = 8*a (n-1)-28*a (n-2)+56*a (n-3)-70*a (n-4)+56*a (n-5)-28*a (n-6)+8*a (n-7)-a (n-8))
-    (n : ℕ) (hn : 1≤n) : 180*a n = 61*(n:ℤ)^7+1089*(n:ℤ)^6+5785*(n:ℤ)^5+6375*(n:ℤ)^4-5846*(n:ℤ)^3-264*(n:ℤ)^2+360*(n:ℤ) := by
-  let P (x : ℤ) := 61*x^7+1089*x^6+5785*x^5+6375*x^4-5846*x^3-264*x^2+360*x
-  change 180*a n=P n
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    by_cases hs : n<9
-    · interval_cases n <;> norm_num [P,h1,h2,h3,h4,h5,h6,h7,h8]
-    have step (d : ℕ) (lo : 1≤d) (hi : d≤8) : 180*a (n-d) = P ((n:ℤ)-d) := by
-      rw [← Nat.cast_sub (by omega : d≤n)]
-      exact ih (n-d) (by omega) (by omega)
-    calc
-      180*a n = 8*(180*a (n-1))-28*(180*a (n-2))+56*(180*a (n-3))-70*(180*a (n-4))+56*(180*a (n-5))-28*(180*a (n-6))+8*(180*a (n-7))-(180*a (n-8)) := by
-        rw [rec n (by omega)]; ring
-      _ = P n := by
-        rw [step 1 (by decide) (by decide),
-            step 2 (by decide) (by decide),
-            step 3 (by decide) (by decide),
-            step 4 (by decide) (by decide),
-            step 5 (by decide) (by decide),
-            step 6 (by decide) (by decide),
-            step 7 (by decide) (by decide),
-            step 8 (by decide) (by decide)]
-        dsimp [P]; ring
-
 end Rows286
 
 namespace Rows286
-
-theorem binomial_formula (a : ℕ → ℤ)
-    (h1 : a 1=42) (h2 : a 2=1764) (h3 : a 3=14946) (h4 : a 4=70216)
-    (h5 : a 5=239490) (h6 : a 6=665892) (h7 : a 7=1604862) (h8 : a 8=3478160)
-    (rec : ∀ n : ℕ, 9≤n → a n = 8*a (n-1)-28*a (n-2)+56*a (n-3)-70*a (n-4)+56*a (n-5)-28*a (n-6)+8*a (n-7)-a (n-8))
-    (n : ℕ) (hn : 1≤n) : a n =
-       42+1722*((n-1).choose 1 : ℤ)+
-       11460*((n-1).choose 2 : ℤ)+
-       30628*((n-1).choose 3 : ℤ)+
-       41288*((n-1).choose 4 : ℤ)+
-       29920*((n-1).choose 5 : ℤ)+
-       11188*((n-1).choose 6 : ℤ)+
-       1708*((n-1).choose 7 : ℤ) := by
-  have H := closed_form a h1 h2 h3 h4 h5 h6 h7 h8 rec n hn
-  have hq : (180:ℚ)*(a n:ℚ) = 61*(n:ℚ)^7+1089*(n:ℚ)^6+5785*(n:ℚ)^5+6375*(n:ℚ)^4-5846*(n:ℚ)^3-264*(n:ℚ)^2+360*(n:ℚ) := by exact_mod_cast H
-  have target : (a n:ℚ) = 42+1722*((n-1).choose 1 : ℚ)+
-       11460*((n-1).choose 2 : ℚ)+
-       30628*((n-1).choose 3 : ℚ)+
-       41288*((n-1).choose 4 : ℚ)+
-       29920*((n-1).choose 5 : ℚ)+
-       11188*((n-1).choose 6 : ℚ)+
-       1708*((n-1).choose 7 : ℚ) := by
-    simp only [Nat.cast_choose_eq_descPochhammer_div,descPochhammer_eval_eq_prod_range,
-      Nat.cast_sub hn]
-    norm_num [Finset.prod_range_succ,Nat.factorial]
-    linear_combination (1/180:ℚ)*hq
-  exact_mod_cast target
 
 end Rows286
 
@@ -915,19 +775,6 @@ theorem count_recurrence (n : ℕ) (hn : 9≤n) :
     show t+10-5=t+3+2 by omega,show t+10-6=t+2+2 by omega,
     show t+10-7=t+1+2 by omega,show t+10-8=t+2 by omega]
   exact tr
-
-theorem row_array_polynomial (n : ℕ) (hn : 1≤n) :
-    180*a n=61*(n:ℤ)^7+1089*(n:ℤ)^6+5785*(n:ℤ)^5+6375*(n:ℤ)^4-
-      5846*(n:ℤ)^3-264*(n:ℤ)^2+360*(n:ℤ) := by
-  obtain ⟨h1,h2,h3,h4,h5,h6,h7,h8,_⟩ := count_initial
-  exact closed_form a h1 h2 h3 h4 h5 h6 h7 h8 count_recurrence n hn
-
-theorem row_array_binomial (n : ℕ) (hn : 1≤n) :
-    a n=42+1722*((n-1).choose 1:ℤ)+11460*((n-1).choose 2:ℤ)+30628*((n-1).choose 3:ℤ)+
-      41288*((n-1).choose 4:ℤ)+29920*((n-1).choose 5:ℤ)+11188*((n-1).choose 6:ℤ)+
-      1708*((n-1).choose 7:ℤ) := by
-  obtain ⟨h1,h2,h3,h4,h5,h6,h7,h8,_⟩ := count_initial
-  exact binomial_formula a h1 h2 h3 h4 h5 h6 h7 h8 count_recurrence n hn
 
 end Rows286
 

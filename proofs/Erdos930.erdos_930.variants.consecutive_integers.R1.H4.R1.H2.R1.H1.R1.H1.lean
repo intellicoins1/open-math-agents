@@ -228,113 +228,32 @@ def EP : List (ℕ × ℕ) := [(2, 0), (4, 2), (60337, 6087), (62071, 6239), (65
 
 abbrev P (i : ℕ) := run (EP.getD i (0, 0)).1 (EP.getD i (0, 0)).2 (dec 32 (C.getD i 0)) = EP.getD (i + 1) (0, 0)
 
-theorem k0 : P 0 := by decide +kernel
-theorem k1 : P 1 := by decide +kernel
-theorem k2 : P 2 := by decide +kernel
-theorem k3 : P 3 := by decide +kernel
-theorem k4 : P 4 := by decide +kernel
-theorem k5 : P 5 := by decide +kernel
-theorem k6 : P 6 := by decide +kernel
-theorem k7 : P 7 := by decide +kernel
-theorem k8 : P 8 := by decide +kernel
-theorem k9 : P 9 := by decide +kernel
-theorem k10 : P 10 := by decide +kernel
-theorem k11 : P 11 := by decide +kernel
-theorem k12 : P 12 := by decide +kernel
-theorem k13 : P 13 := by decide +kernel
-theorem k14 : P 14 := by decide +kernel
-theorem k15 : P 15 := by decide +kernel
-theorem k16 : P 16 := by decide +kernel
-theorem k17 : P 17 := by decide +kernel
-theorem k18 : P 18 := by decide +kernel
-theorem k19 : P 19 := by decide +kernel
-theorem k20 : P 20 := by decide +kernel
-theorem k21 : P 21 := by decide +kernel
-theorem k22 : P 22 := by decide +kernel
-theorem k23 : P 23 := by decide +kernel
-theorem k24 : P 24 := by decide +kernel
-theorem k25 : P 25 := by decide +kernel
-theorem k26 : P 26 := by decide +kernel
-theorem k27 : P 27 := by decide +kernel
-theorem k28 : P 28 := by decide +kernel
-theorem k29 : P 29 := by decide +kernel
-theorem k30 : P 30 := by decide +kernel
-theorem k31 : P 31 := by decide +kernel
-theorem k32 : P 32 := by decide +kernel
-theorem k33 : P 33 := by decide +kernel
-theorem k34 : P 34 := by decide +kernel
-theorem k35 : P 35 := by decide +kernel
-theorem k36 : P 36 := by decide +kernel
-theorem k37 : P 37 := by decide +kernel
-theorem k38 : P 38 := by decide +kernel
-theorem k39 : P 39 := by decide +kernel
-theorem k40 : P 40 := by decide +kernel
-theorem k41 : P 41 := by decide +kernel
-theorem k42 : P 42 := by decide +kernel
-theorem k43 : P 43 := by decide +kernel
-theorem k44 : P 44 := by decide +kernel
-theorem k45 : P 45 := by decide +kernel
-theorem k46 : P 46 := by decide +kernel
-theorem k47 : P 47 := by decide +kernel
-theorem k48 : P 48 := by decide +kernel
-theorem k49 : P 49 := by decide +kernel
-theorem k50 : P 50 := by decide +kernel
-theorem k51 : P 51 := by decide +kernel
-theorem k52 : P 52 := by decide +kernel
-theorem k53 : P 53 := by decide +kernel
-theorem k54 : P 54 := by decide +kernel
-theorem k55 : P 55 := by decide +kernel
-theorem k56 : P 56 := by decide +kernel
-theorem k57 : P 57 := by decide +kernel
-theorem k58 : P 58 := by decide +kernel
-theorem k59 : P 59 := by decide +kernel
-theorem k60 : P 60 := by decide +kernel
-theorem k61 : P 61 := by decide +kernel
-theorem k62 : P 62 := by decide +kernel
-theorem k63 : P 63 := by decide +kernel
-theorem k64 : P 64 := by decide +kernel
-theorem k65 : P 65 := by decide +kernel
-theorem k66 : P 66 := by decide +kernel
-theorem k67 : P 67 := by decide +kernel
-theorem k68 : P 68 := by decide +kernel
-theorem k69 : P 69 := by decide +kernel
-theorem k70 : P 70 := by decide +kernel
-theorem k71 : P 71 := by decide +kernel
-theorem k72 : P 72 := by decide +kernel
-theorem k73 : P 73 := by decide +kernel
-theorem k74 : P 74 := by decide +kernel
-theorem k75 : P 75 := by decide +kernel
-theorem k76 : P 76 := by decide +kernel
-theorem k77 : P 77 := by decide +kernel
-theorem k78 : P 78 := by decide +kernel
-theorem k79 : P 79 := by decide +kernel
-theorem k80 : P 80 := by decide +kernel
-theorem k81 : P 81 := by decide +kernel
-theorem k82 : P 82 := by decide +kernel
-theorem k83 : P 83 := by decide +kernel
-theorem k84 : P 84 := by decide +kernel
-theorem k85 : P 85 := by decide +kernel
-theorem k86 : P 86 := by decide +kernel
-theorem k87 : P 87 := by decide +kernel
-theorem k88 : P 88 := by decide +kernel
-theorem k89 : P 89 := by decide +kernel
-theorem k90 : P 90 := by decide +kernel
-theorem k91 : P 91 := by decide +kernel
-theorem k92 : P 92 := by decide +kernel
-theorem k93 : P 93 := by decide +kernel
-theorem k94 : P 94 := by decide +kernel
-theorem k95 : P 95 := by decide +kernel
-theorem k96 : P 96 := by decide +kernel
-theorem k97 : P 97 := by decide +kernel
-theorem k98 : P 98 := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem kLo (i : Fin 33) : P i.val := by
+  fin_cases i <;> decide +kernel
+
+set_option maxHeartbeats 0 in
+theorem kMid (i : Fin 33) : P (33 + i.val) := by
+  fin_cases i <;> decide +kernel
+
+set_option maxHeartbeats 0 in
+theorem kHi (i : Fin 33) : P (66 + i.val) := by
+  fin_cases i <;> decide +kernel
 
 theorem SE : ∀ i ≤ 99, S (EP.getD i (0, 0)).1 (EP.getD i (0, 0)).2
   | 0, _ => base
   | i + 1, h => by
     have : P i := by
-      have : i < 99 := by omega
-      interval_cases i
-      exacts [k0, k1, k2, k3, k4, k5, k6, k7, k8, k9, k10, k11, k12, k13, k14, k15, k16, k17, k18, k19, k20, k21, k22, k23, k24, k25, k26, k27, k28, k29, k30, k31, k32, k33, k34, k35, k36, k37, k38, k39, k40, k41, k42, k43, k44, k45, k46, k47, k48, k49, k50, k51, k52, k53, k54, k55, k56, k57, k58, k59, k60, k61, k62, k63, k64, k65, k66, k67, k68, k69, k70, k71, k72, k73, k74, k75, k76, k77, k78, k79, k80, k81, k82, k83, k84, k85, k86, k87, k88, k89, k90, k91, k92, k93, k94, k95, k96, k97, k98]
+      have h1 : i < 99 := by omega
+      by_cases h33 : i < 33
+      · exact kLo ⟨i, h33⟩
+      by_cases h66 : i < 66
+      · have e : 33 + (i - 33) = i := by omega
+        rw [← e]
+        exact kMid ⟨i - 33, by omega⟩
+      · have e : 66 + (i - 66) = i := by omega
+        rw [← e]
+        exact kHi ⟨i - 66, by omega⟩
     rw [← show _ = EP.getD (i + 1) (0, 0) from this]
     exact rS _ _ _ (SE i (by omega))
 

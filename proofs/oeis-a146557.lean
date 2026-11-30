@@ -1,39 +1,30 @@
 import OMAStatements.S_oeis_a146557
 import Mathlib
 
-namespace OMA.A146557
+-- Translations act freely on valid triples when 3 ∤ n, so n^2 divides their number.
 
 open OMA.S_oeis_a146557
 
-theorem valid_image {n : ℕ} (t : Point n) {s : Finset (Point n)} (h : valid s) :
-    valid (s.image (fun x => t + x)) := by
-  refine ⟨?_, ?_, ?_⟩
-  · rw [Finset.card_image_of_injective _ (add_right_injective t)]; exact h.1
-  · simp only [Finset.mem_image]
-    rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ hne
-    have := h.2.1 x hx y hy (by rintro rfl; exact hne rfl)
-    simpa using this
-  · simp only [Finset.mem_image]
-    rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ _ ⟨z, hz, rfl⟩
-    have := h.2.2 x hx y hy z hz
-    simp only [Prod.fst_add, Prod.snd_add, add_sub_add_left_eq_sub]
-    exact this
+theorem V {n : ℕ} (t : Point n) {s : Finset (Point n)} (h : valid s) : valid (s.image (t + ·)) := by
+  refine ⟨(Finset.card_image_of_injective s (add_right_injective t)).trans h.1, ?_, ?_⟩ <;>
+    simp only [Finset.mem_image]
+  · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ hne
+    simpa using h.2.1 x hx y hy (by rintro rfl; exact hne rfl)
+  · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ _ ⟨z, hz, rfl⟩
+    simpa using h.2.2 x hx y hy z hz
 
-noncomputable instance act (n : ℕ) : AddAction (Point n) {s : Finset (Point n) // valid s} where
-  vadd t s := ⟨s.1.image (fun x => t + x), valid_image t s.2⟩
-  zero_vadd s := Subtype.ext (by
-    show s.1.image (fun x => 0 + x) = s.1
-    simp)
+noncomputable instance (n : ℕ) : AddAction (Point n) {s : Finset (Point n) // valid s} where
+  vadd t s := ⟨s.1.image (t + ·), V t s.2⟩
+  zero_vadd s := Subtype.ext (by show s.1.image (0 + ·) = s.1; simp)
   add_vadd t u s := Subtype.ext (by
-    show s.1.image (fun x => t + u + x) = (s.1.image (fun x => u + x)).image (fun x => t + x)
+    show s.1.image (t + u + ·) = (s.1.image (u + ·)).image (t + ·)
     rw [Finset.image_image]
-    refine Finset.image_congr (fun x _ => ?_)
-    simp [add_assoc])
+    exact Finset.image_congr fun x _ => by simp [add_assoc])
 
-theorem free {n : ℕ} (h3 : ¬ 3 ∣ n) (t : Point n) (s : {s : Finset (Point n) // valid s})
+theorem F {n : ℕ} (h3 : ¬ 3 ∣ n) (t : Point n) (s : {s : Finset (Point n) // valid s})
     (h : t +ᵥ s = s) : t = 0 := by
-  have h1 : s.1.image (fun x => t + x) = s.1 := congrArg Subtype.val h
-  have h2 : ∑ x ∈ s.1.image (fun x => t + x), x = ∑ x ∈ s.1, x := by rw [h1]
+  have h2 : ∑ x ∈ s.1.image (t + ·), x = ∑ x ∈ s.1, x := by
+    rw [show s.1.image (t + ·) = s.1 from congrArg Subtype.val h]
   rw [Finset.sum_image (fun x _ y _ hxy => add_right_injective t hxy), Finset.sum_add_distrib,
     Finset.sum_const, s.2.1] at h2
   have h4 : (3 : ℕ) • t = 0 := by simpa using h2
@@ -44,20 +35,15 @@ theorem free {n : ℕ} (h3 : ¬ 3 ∣ n) (t : Point n) (s : {s : Finset (Point n
   simp only [Prod.fst_zero, Prod.snd_zero, nsmul_eq_mul] at h5 h6
   exact Prod.ext (hu.mul_right_eq_zero.1 h5) (hu.mul_right_eq_zero.1 h6)
 
-end OMA.A146557
-
-open OMA.S_oeis_a146557 OMA.A146557 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a146557.main := by
   intro n hn h3
   have : NeZero n := ⟨hn.ne'⟩
-  have e : {s : Finset (Point n) // valid s} ≃
-      Σ g : Point n, AddAction.fixedBy {s : Finset (Point n) // valid s} g :=
-    Equiv.ofBijective (fun x => ⟨0, x, zero_vadd _ x⟩)
-      ⟨fun x y hxy => congrArg (fun p => (p.2 : {s : Finset (Point n) // valid s})) hxy, by
-        rintro ⟨g, x, hx⟩
-        obtain rfl := free h3 g x hx
-        exact ⟨x, rfl⟩⟩
   unfold a
-  rw [Nat.card_congr (e.trans (AddAction.sigmaFixedByEquivOrbitsProdAddGroup (Point n) _)),
+  rw [Nat.card_congr ((Equiv.ofBijective (fun x => (⟨0, x, zero_vadd _ x⟩ :
+      Σ g : Point n, AddAction.fixedBy {s : Finset (Point n) // valid s} g))
+      ⟨fun x y h => congrArg (fun p => (p.2 : {s : Finset (Point n) // valid s})) h, by
+        rintro ⟨g, x, hx⟩
+        obtain rfl := F h3 g x hx
+        exact ⟨x, rfl⟩⟩).trans (AddAction.sigmaFixedByEquivOrbitsProdAddGroup (Point n) _)),
     Nat.card_prod, Nat.card_prod, Nat.card_zmod, ← sq]
   exact dvd_mul_left _ _

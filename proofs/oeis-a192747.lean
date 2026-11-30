@@ -126,13 +126,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a192747.main := by
       · norm_num [s0, s1, s2]
       · norm_num [s0, s1, s2, s3]
     · obtain ⟨k, rfl⟩ : ∃ k, m = k + 5 := ⟨m - 5, by omega⟩
-      rw [if_pos (show 5 ≤ k + 5 by omega), if_pos (show 4 ≤ k + 5 by omega),
-        if_pos (show 3 ≤ k + 5 by omega), if_pos (show 2 ≤ k + 5 by omega),
-        if_pos (show 1 ≤ k + 5 by omega), if_neg (show ¬ (k + 5 = 2) by omega),
-        if_neg (show ¬ (k + 5 = 3) by omega), if_neg (show ¬ (k + 5 = 4) by omega),
-        show k + 5 - 5 = k by omega, show k + 5 - 4 = k + 1 by omega,
-        show k + 5 - 3 = k + 2 by omega, show k + 5 - 2 = k + 3 by omega,
-        show k + 5 - 1 = k + 4 by omega, srec k]
+      simp (disch := omega) only [if_pos, if_neg, srec k, Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
       ring
   · intro n
     have h1 : a (n + 2) = (uv (n + 1)).2 := a_eq (n + 1)

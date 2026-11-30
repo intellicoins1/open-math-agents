@@ -8,49 +8,37 @@ open OMA.S_mo_345339 Matrix Polynomial Finset
 private abbrev dim (m : ℕ) := 4*m+7
 private def r (m : ℕ) : ℚ := (m : ℚ)+2
 @[simp] private theorem idx_0_1 (m : ℕ) : (0 : Fin (dim m)) ≠ 1 := by
-  intro h
-  have he := congrArg Fin.val h
-  norm_num [Fin.val_ofNat, Nat.mod_eq_of_lt (show 0 < dim m by change 0 < 4*m+7; omega), Nat.mod_eq_of_lt (show 1 < dim m by change 1 < 4*m+7; omega)] at he
+  simp (disch := omega) [dim, Fin.ext_iff, Nat.mod_eq_of_lt]
 
 @[simp] private theorem idx_1_0 (m : ℕ) : (1 : Fin (dim m)) ≠ 0 :=
   (idx_0_1 m).symm
 
 @[simp] private theorem idx_0_2 (m : ℕ) : (0 : Fin (dim m)) ≠ 2 := by
-  intro h
-  have he := congrArg Fin.val h
-  norm_num [Fin.val_ofNat, Nat.mod_eq_of_lt (show 0 < dim m by change 0 < 4*m+7; omega), Nat.mod_eq_of_lt (show 2 < dim m by change 2 < 4*m+7; omega)] at he
+  simp (disch := omega) [dim, Fin.ext_iff, Nat.mod_eq_of_lt]
 
 @[simp] private theorem idx_2_0 (m : ℕ) : (2 : Fin (dim m)) ≠ 0 :=
   (idx_0_2 m).symm
 
 @[simp] private theorem idx_0_3 (m : ℕ) : (0 : Fin (dim m)) ≠ 3 := by
-  intro h
-  have he := congrArg Fin.val h
-  norm_num [Fin.val_ofNat, Nat.mod_eq_of_lt (show 0 < dim m by change 0 < 4*m+7; omega), Nat.mod_eq_of_lt (show 3 < dim m by change 3 < 4*m+7; omega)] at he
+  simp (disch := omega) [dim, Fin.ext_iff, Nat.mod_eq_of_lt]
 
 @[simp] private theorem idx_3_0 (m : ℕ) : (3 : Fin (dim m)) ≠ 0 :=
   (idx_0_3 m).symm
 
 @[simp] private theorem idx_1_2 (m : ℕ) : (1 : Fin (dim m)) ≠ 2 := by
-  intro h
-  have he := congrArg Fin.val h
-  norm_num [Fin.val_ofNat, Nat.mod_eq_of_lt (show 1 < dim m by change 1 < 4*m+7; omega), Nat.mod_eq_of_lt (show 2 < dim m by change 2 < 4*m+7; omega)] at he
+  simp (disch := omega) [dim, Fin.ext_iff, Nat.mod_eq_of_lt]
 
 @[simp] private theorem idx_2_1 (m : ℕ) : (2 : Fin (dim m)) ≠ 1 :=
   (idx_1_2 m).symm
 
 @[simp] private theorem idx_1_3 (m : ℕ) : (1 : Fin (dim m)) ≠ 3 := by
-  intro h
-  have he := congrArg Fin.val h
-  norm_num [Fin.val_ofNat, Nat.mod_eq_of_lt (show 1 < dim m by change 1 < 4*m+7; omega), Nat.mod_eq_of_lt (show 3 < dim m by change 3 < 4*m+7; omega)] at he
+  simp (disch := omega) [dim, Fin.ext_iff, Nat.mod_eq_of_lt]
 
 @[simp] private theorem idx_3_1 (m : ℕ) : (3 : Fin (dim m)) ≠ 1 :=
   (idx_1_3 m).symm
 
 @[simp] private theorem idx_2_3 (m : ℕ) : (2 : Fin (dim m)) ≠ 3 := by
-  intro h
-  have he := congrArg Fin.val h
-  norm_num [Fin.val_ofNat, Nat.mod_eq_of_lt (show 2 < dim m by change 2 < 4*m+7; omega), Nat.mod_eq_of_lt (show 3 < dim m by change 3 < 4*m+7; omega)] at he
+  simp (disch := omega) [dim, Fin.ext_iff, Nat.mod_eq_of_lt]
 
 @[simp] private theorem idx_3_2 (m : ℕ) : (3 : Fin (dim m)) ≠ 2 :=
   (idx_2_3 m).symm

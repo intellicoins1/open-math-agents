@@ -20,27 +20,10 @@ lemma paw_isContained {V : Type} {G : SimpleGraph V} {a b c d : V} (hab : G.Adj 
     (hac : G.Adj a c) (hbc : G.Adj b c) (had : G.Adj a d) (hdb : d ≠ b) (hdc : d ≠ c) :
     paw ⊑ G := by
   rw [isContained_iff_exists_le_comap]
-  have h1 := hab.ne
-  have h2 := hac.ne
-  have h3 := hbc.ne
-  have h4 := had.ne
-  have h1' := h1.symm
-  have h2' := h2.symm
-  have h3' := h3.symm
-  have h4' := h4.symm
-  have h5' := hdb.symm
-  have h6' := hdc.symm
-  refine ⟨⟨![a, b, c, d], ?_⟩, ?_⟩
-  · intro i j h
-    fin_cases i <;> fin_cases j <;> simp_all
-  · intro i j hij
-    rw [SimpleGraph.comap_adj]
-    have hba := hab.symm
-    have hca := hac.symm
-    have hcb := hbc.symm
-    have hda := had.symm
-    change G.Adj (![a, b, c, d] i) (![a, b, c, d] j)
-    fin_cases i <;> fin_cases j <;> simp_all [paw]
+  have := hab.ne; have := hac.ne; have := hbc.ne; have := had.ne
+  refine ⟨⟨![a, b, c, d], fun i j h => ?_⟩,
+    fun i j h => show G.Adj (![a, b, c, d] i) (![a, b, c, d] j) from ?_⟩ <;> fin_cases i <;> fin_cases j <;>
+    simp_all [paw, eq_comm, G.adj_comm]
 
 lemma nbr_mem {V : Type} [DecidableEq V] {G : SimpleGraph V} (hG : paw.Free G) {a b c : V}
     (hab : G.Adj a b) (hac : G.Adj a c) (hbc : G.Adj b c) {x y : V}
@@ -111,69 +94,30 @@ lemma edge_bound (n : ℕ) (ih : ∀ m, m + 1 = n → extremalNumber m paw ≤ g
       calc G.degree a = (G.neighborFinset a).card := (G.card_neighborFinset_eq_degree a).symm
         _ ≤ ({b, c} : Finset (Fin n)).card := Finset.card_le_card hsub
         _ ≤ 2 := Finset.card_le_two
-    rcases (by omega : n = 3 ∨ n = 4 ∨ 5 ≤ n) with h3 | h4 | h5
-    · have h := G.card_edgeFinset_le_card_choose_two
-      rw [Fintype.card_fin] at h
-      have hc : n.choose 2 = 3 := by rw [h3]; decide
-      rw [hc] at h
-      unfold g
-      rw [if_pos h3]
-      exact h
-    · obtain ⟨d, hd⟩ : ∃ d, d ∉ ({a, b, c} : Finset (Fin n)) := by
-        by_contra hall
-        simp only [not_exists, not_not] at hall
-        have hu : ({a, b, c} : Finset (Fin n)) = univ := Finset.eq_univ_iff_forall.mpr hall
-        rw [hu, Finset.card_univ, Fintype.card_fin] at hcard
-        omega
-      have huniv : insert d ({a, b, c} : Finset (Fin n)) = univ := by
-        apply Finset.eq_univ_of_card
-        rw [Finset.card_insert_of_notMem hd, hcard, Fintype.card_fin]
-        omega
-      have hdeg : G.degree d = 0 := by
-        rw [← G.card_neighborFinset_eq_degree d, Finset.card_eq_zero,
-          Finset.eq_empty_iff_forall_notMem]
-        intro y hy
+    rcases (by omega : n = 3 ∨ n = 4 ∨ 5 ≤ n) with rfl | rfl | h5
+    · simpa [g] using G.card_edgeFinset_le_card_choose_two
+    · obtain ⟨d, -, hd⟩ := exists_mem_notMem_of_card_lt_card (s := {a, b, c}) (t := univ)
+        (by simp [hcard])
+      have hs : G.neighborFinset d ⊆ (insert d {a, b, c})ᶜ := fun y hy => by
         rw [mem_neighborFinset] at hy
-        have hyu : y ∈ insert d ({a, b, c} : Finset (Fin n)) := by rw [huniv]; exact mem_univ y
-        rcases Finset.mem_insert.mp hyu with hyd | hyT
-        · rw [hyd] at hy
-          exact G.irrefl hy
-        · exact hd (nbr_mem hG hab hac hbc hyT hy.symm)
-      have h := hdel d
-      rw [hdeg] at h
-      have hg3 : g (n - 1) = 3 := by unfold g; rw [if_pos (by omega)]
-      have hg4 : g n = 4 := by unfold g; rw [if_neg (by omega), h4]; decide
-      rw [hg3] at ih'
-      rw [hg4]
+        simpa [hy.ne'] using fun h => hd (nbr_mem hG hab hac hbc h hy.symm)
+      have := card_le_card hs
+      rw [card_compl, card_insert_of_notMem hd, hcard, card_neighborFinset_eq_degree] at this
+      have := hdel d
+      simp [g] at *
       omega
-    · have h := hdel a
-      have hg1 : g (n - 1) = (n - 1) ^ 2 / 4 := by unfold g; rw [if_neg (by omega)]
-      have hg2 : g n = n ^ 2 / 4 := by unfold g; rw [if_neg (by omega)]
-      rw [hg1] at ih'
-      rw [hg2]
-      have key : (n - 1) ^ 2 / 4 + 2 ≤ n ^ 2 / 4 := by
-        obtain ⟨m, hm⟩ : ∃ m, n = m + 5 := ⟨n - 5, by omega⟩
-        have e1 : (n - 1) ^ 2 = m ^ 2 + 8 * m + 16 := by
-          have h' : n - 1 = m + 4 := by omega
-          rw [h']; ring
-        have e2 : n ^ 2 = m ^ 2 + 10 * m + 25 := by rw [hm]; ring
-        rw [e1, e2]
-        omega
+    · obtain ⟨m, rfl⟩ : ∃ m, n = m + 5 := ⟨n - 5, by omega⟩
+      have := hdel a
+      simp [g] at ih' this ⊢
+      rw [show (m + 5) ^ 2 = (m + 4) ^ 2 + 2 * m + 9 by ring]
       omega
 
 theorem upper (n : ℕ) : extremalNumber n paw ≤ g n := by
-  induction n with
-  | zero =>
-    have h := (extremalNumber_le_iff (V := Fin 0) paw (g 0)).mpr
-      (fun G _ hG => edge_bound 0 (fun m hm => absurd hm (by omega)) G hG)
-    rwa [Fintype.card_fin] at h
-  | succ k ih =>
-    have h := (extremalNumber_le_iff (V := Fin (k + 1)) paw (g (k + 1))).mpr
-      (fun G _ hG => edge_bound (k + 1)
-        (fun m hm => by
-          have hmk : m = k := by omega
-          rw [hmk]; exact ih) G hG)
-    rwa [Fintype.card_fin] at h
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    have := (extremalNumber_le_iff (V := Fin n) paw (g n)).mpr
+      fun G _ hG => edge_bound n (fun m hm => ih m (by omega)) G hG
+    rwa [Fintype.card_fin] at this
 
 theorem lower (n : ℕ) : n ^ 2 / 4 ≤ extremalNumber n paw := by
   have hK3 : (⊤ : SimpleGraph (Fin 3)) ⊑ paw := by
@@ -207,11 +151,7 @@ end Paw182531Proof
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a182531.main := by
   intro n _
-  apply le_antisymm
-  · have h := Paw182531Proof.upper n
-    unfold Paw182531Proof.g at h
-    exact h
-  · split_ifs with h3
-    · rw [h3]
-      exact Paw182531Proof.lower3
-    · exact Paw182531Proof.lower n
+  refine le_antisymm (Paw182531Proof.upper n) ?_
+  split_ifs with h3
+  · exact h3 ▸ Paw182531Proof.lower3
+  · exact Paw182531Proof.lower n

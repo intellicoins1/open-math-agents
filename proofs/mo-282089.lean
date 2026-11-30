@@ -1,42 +1,13 @@
 import OMAStatements.S_mo_282089
 
-open Finset Polynomial OMA.S_mo_282089
+open Finset OMA.S_mo_282089
 
-namespace ZeroSignSums
-
-theorem coefficient (n k : ℕ) :
-    (generating n).coeff k = ((range n).powerset.filter fun s => weight s = k).card := by
-  rw [generating, prod_one_add, finsetSum_coeff]
-  simp only [Finset.prod_pow_eq_pow_sum, Polynomial.coeff_X_pow]
-  simp [weight, eq_comm]
-
-theorem total (n : ℕ) : weight (range n) = n * (n + 1) / 2 := by
-  have h := sum_range_id (n + 1)
-  rw [Finset.sum_range_succ' ] at h
-  simpa [weight, Nat.mul_comm] using h
-
-theorem count (n : ℕ) :
-    ways n = if n * (n + 1) / 2 % 2 = 0
-             then (generating n).coeff (n * (n + 1) / 4) else 0 := by
-  have splitSum (s : Finset ℕ) (hs : s ∈ (range n).powerset) :
-      weight (range n \ s) + weight s = n * (n + 1) / 2 := by
-    rw [← total]
-    exact sum_sdiff (f := fun i => i + 1) (mem_powerset.mp hs)
-  unfold ways
-  split
-  · rename_i heven
-    rw [coefficient]
-    apply congrArg Finset.card
-    apply filter_congr
-    intro s hs
-    have := splitSum s hs
-    omega
-  · rename_i hodd
-    rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-    intro s hs
-    have := splitSum s hs
-    omega
-
-end ZeroSignSums
-
-theorem OMA.solution : type_of% @OMA.S_mo_282089.main := ZeroSignSums.count
+/- A balanced subset has exactly half the total weight n(n+1)/2. Expand the generating polynomial over
+subsets; in the odd case the filter is empty. -/
+theorem OMA.solution : type_of% @OMA.S_mo_282089.main := by
+  intro n
+  have e (s) (hs : s ∈ (range n).powerset) : ∑ i ∈ range n \ s, (i + 1) + ∑ i ∈ s, (i + 1) = n * (n + 1) / 2 := by
+    simpa [sum_sdiff (mem_powerset.1 hs), mul_comm, sum_range_succ'] using sum_range_id (n + 1)
+  split_ifs <;> simp [ways, weight, generating, prod_one_add, prod_pow_eq_pow_sum] <;>
+    [refine congrArg card (filter_congr fun s hs => ?_); refine filter_eq_empty_iff.2 fun s hs => ?_] <;>
+    have := e s hs <;> omega

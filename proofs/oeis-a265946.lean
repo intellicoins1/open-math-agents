@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a265946
-import Mathlib
 
 open OMA.S_oeis_a265946
 
@@ -20,9 +19,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a265946.main := by
     simp
   have split : ∀ i, max (diff n i) 0 + min (diff n i) 0 = diff n i := by
     intro i
-    rcases le_total (diff n i) 0 with h | h
-    · rw [max_eq_right h, min_eq_left h]; ring
-    · rw [max_eq_left h, min_eq_right h]; ring
+    simp only [max_def, min_def]
+    split_ifs <;> omega
   have hs : ∑ i ∈ Finset.range (stop n), max (diff n i) 0 + ∑ i ∈ Finset.range (stop n), min (diff n i) 0 =
       (1 : ℤ) - n := by
     rw [← Finset.sum_add_distrib, Finset.sum_congr rfl (fun i _ => split i), tele]

@@ -97,18 +97,6 @@ private lemma integral_equations :
     simp only [add_mul, one_mul, map_add, coeff_E, U, L, coeff_mk] at h ⊢
     linear_combination h
 
-/-- The logarithmic-derivative coefficients in OEIS formula (3), with
-denominators cleared over the integers. -/
-private lemma logarithmic_coeff (n : ℕ) (hn : 2 ≤ n) :
-    5 * (n : ℤ) * L.coeff n = (5 * (n : ℤ) ^ 2 - 1) * series.coeff n := by
-  have h := congrArg (fun p : ℤ × ℤ => 5 * (n : ℤ) * p.2 - (5 * (n : ℤ)^2 - 1) * p.1)
-    (pair_rule n)
-  rw [show series.coeff n = (terms n).1 by
-    simp [series, coeff_one, show n ≠ 0 by omega]]
-  rw [show L.coeff n = (terms n).2 by simp [L]]
-  simp only [if_neg (show n ≠ 1 by omega), zero_add] at h
-  linear_combination h
-
 private abbrev S := PowerSeries (ZMod 2)
 
 private lemma E_map (F : PowerSeries ℤ) : (E F).map (Int.castRingHom (ZMod 2)) =

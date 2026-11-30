@@ -958,18 +958,12 @@ deriving instance DecidableEq for Ball
 deriving instance DecidableEq for Triple
 
 def sample0 : Triple Ball := ⟨⟨2640552486,985633⟩,⟨-3192428828,1414548⟩,⟨2619919444,1417557⟩⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma calibration0 : VBox (Ball.integer 0) = sample0 := by decide +kernel
 
 def sample1 : Triple Ball := ⟨⟨-5217742482,739023⟩,⟨-8153703648,1175619⟩,⟨-15971151328,1901853⟩⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma calibration1 : VBox (Ball.integer 1) = sample1 := by decide +kernel
 
 def sample2 : Triple Ball := ⟨⟨-11103553612,959852⟩,⟨13308917263,2504551⟩,⟨-8270645801,1682784⟩⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma calibration2 : VBox (Ball.integer 2) = sample2 := by decide +kernel
 
 lemma calibrated : TH wc weights ∧ dc.Holds denominator := by
@@ -985,11 +979,7 @@ lemma calibrated : TH wc weights ∧ dc.Holds denominator := by
   rw [show DBox wc sample1 = dc by decide +kernel] at d
   exact ⟨w,d⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tail3 : tailBox 3 = ⟨2007242456,413046⟩ := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tail4 : tailBox 4 = ⟨4270064192,700085⟩ := by decide +kernel
 
 end OMA.FabiusSeries
@@ -1012,239 +1002,91 @@ lemma range_of_leaf {lo hi l r : ℤ} (hw : TH wc weights) (hd : dc.Holds denomi
   fun _ h0 h32 hl hr => leaf_sound hw hd h h0 h32 hl hr
 
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile0 : leaf (-1) 1 0 805306368 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile1 : leaf (-1) 1 805306368 1610612736 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile2 : leaf (-1) 1 1610612736 2013265920 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile3 : leaf (-1) 1 2013265920 2415919104 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile4 : leaf (-1) 1 2415919104 2617245696 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile5 : leaf (-1) 1 2617245696 2818572288 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile6 : leaf (-1) 1 2818572288 3019898880 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile7 : leaf (-1) 1 3019898880 3120562176 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile8 : leaf (-1) 1 3120562176 3221225472 = true := by decide +kernel
 
 lemma sector0 (hw : TH wc weights) (hd : dc.Holds denominator) : RangeOn (-1) 1 0 3221225472 :=
   (join_ranges (join_ranges (range_of_leaf hw hd tile0) (range_of_leaf hw hd tile1)) (join_ranges (join_ranges (range_of_leaf hw hd tile2) (range_of_leaf hw hd tile3)) (join_ranges (join_ranges (range_of_leaf hw hd tile4) (range_of_leaf hw hd tile5)) (join_ranges (range_of_leaf hw hd tile6) (join_ranges (range_of_leaf hw hd tile7) (range_of_leaf hw hd tile8))))))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile9 : leaf (-1) 1 5368709120 5497683968 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile10 : leaf (-1) 1 5497683968 5626658816 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile11 : leaf (-1) 1 5626658816 5884608512 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile12 : leaf (-1) 1 5884608512 6400507904 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile13 : leaf (-1) 1 6400507904 6916407296 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile14 : leaf (-1) 1 6916407296 7432306688 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile15 : leaf (-1) 1 7432306688 8464105472 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile16 : leaf (-1) 1 8464105472 9495904256 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile17 : leaf (-1) 1 9495904256 10527703040 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile18 : leaf (-1) 1 10527703040 11043602432 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile19 : leaf (-1) 1 11043602432 11301552128 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile20 : leaf (-1) 1 11301552128 11559501824 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile21 : leaf (-1) 1 11559501824 11817451520 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile22 : leaf (-1) 1 11817451520 12075401216 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile23 : leaf (-1) 1 12075401216 12333350912 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile24 : leaf (-1) 1 12333350912 12591300608 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile25 : leaf (-1) 1 12591300608 12849250304 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile26 : leaf (-1) 1 12849250304 13107200000 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile27 : leaf (-1) 1 13107200000 13623099392 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile28 : leaf (-1) 1 13623099392 14138998784 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile29 : leaf (-1) 1 14138998784 14654898176 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile30 : leaf (-1) 1 14654898176 15686696960 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile31 : leaf (-1) 1 15686696960 16718495744 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile32 : leaf (-1) 1 16718495744 17750294528 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile33 : leaf (-1) 1 17750294528 18782093312 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile34 : leaf (-1) 1 18782093312 19297992704 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile35 : leaf (-1) 1 19297992704 19813892096 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile36 : leaf (-1) 1 19813892096 20329791488 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile37 : leaf (-1) 1 20329791488 20845690880 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile38 : leaf (-1) 1 20845690880 21877489664 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile39 : leaf (-1) 1 21877489664 23941087232 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile40 : leaf (-1) 1 23941087232 26004684800 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile41 : leaf (-1) 1 26004684800 28068282368 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile42 : leaf (-1) 1 28068282368 30131879936 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile43 : leaf (-1) 1 30131879936 32195477504 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile44 : leaf (-1) 1 32195477504 34259075072 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile45 : leaf (-1) 1 34259075072 36322672640 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile46 : leaf (-1) 1 36322672640 38386270208 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile47 : leaf (-1) 1 38386270208 42513465344 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile48 : leaf (-1) 1 42513465344 44577062912 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile49 : leaf (-1) 1 44577062912 46640660480 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile50 : leaf (-1) 1 46640660480 50767855616 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile51 : leaf (-1) 1 50767855616 54895050752 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile52 : leaf (-1) 1 54895050752 63149441024 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile53 : leaf (-1) 1 63149441024 67276636160 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile54 : leaf (-1) 1 67276636160 71403831296 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile55 : leaf (-1) 1 71403831296 137438953472 = true := by decide +kernel
 
 lemma sector1 (hw : TH wc weights) (hd : dc.Holds denominator) : RangeOn (-1) 1 5368709120 137438953472 :=
   (join_ranges (join_ranges (join_ranges (join_ranges (join_ranges (join_ranges (join_ranges (join_ranges (join_ranges (join_ranges (range_of_leaf hw hd tile9) (range_of_leaf hw hd tile10)) (range_of_leaf hw hd tile11)) (range_of_leaf hw hd tile12)) (join_ranges (range_of_leaf hw hd tile13) (range_of_leaf hw hd tile14))) (join_ranges (range_of_leaf hw hd tile15) (range_of_leaf hw hd tile16))) (join_ranges (join_ranges (range_of_leaf hw hd tile17) (join_ranges (range_of_leaf hw hd tile18) (join_ranges (range_of_leaf hw hd tile19) (range_of_leaf hw hd tile20)))) (join_ranges (join_ranges (join_ranges (range_of_leaf hw hd tile21) (range_of_leaf hw hd tile22)) (join_ranges (range_of_leaf hw hd tile23) (range_of_leaf hw hd tile24))) (join_ranges (join_ranges (range_of_leaf hw hd tile25) (range_of_leaf hw hd tile26)) (range_of_leaf hw hd tile27))))) (join_ranges (join_ranges (join_ranges (join_ranges (range_of_leaf hw hd tile28) (range_of_leaf hw hd tile29)) (range_of_leaf hw hd tile30)) (join_ranges (range_of_leaf hw hd tile31) (range_of_leaf hw hd tile32))) (join_ranges (join_ranges (range_of_leaf hw hd tile33) (join_ranges (range_of_leaf hw hd tile34) (range_of_leaf hw hd tile35))) (join_ranges (join_ranges (range_of_leaf hw hd tile36) (range_of_leaf hw hd tile37)) (range_of_leaf hw hd tile38))))) (join_ranges (join_ranges (join_ranges (range_of_leaf hw hd tile39) (range_of_leaf hw hd tile40)) (join_ranges (range_of_leaf hw hd tile41) (range_of_leaf hw hd tile42))) (join_ranges (join_ranges (range_of_leaf hw hd tile43) (range_of_leaf hw hd tile44)) (join_ranges (range_of_leaf hw hd tile45) (range_of_leaf hw hd tile46))))) (join_ranges (join_ranges (join_ranges (range_of_leaf hw hd tile47) (join_ranges (range_of_leaf hw hd tile48) (range_of_leaf hw hd tile49))) (join_ranges (range_of_leaf hw hd tile50) (range_of_leaf hw hd tile51))) (join_ranges (range_of_leaf hw hd tile52) (join_ranges (range_of_leaf hw hd tile53) (range_of_leaf hw hd tile54))))) (range_of_leaf hw hd tile55))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile56 : leaf (-1) 4 3221225472 5368709120 = true := by decide +kernel
 
 lemma sector2 (hw : TH wc weights) (hd : dc.Holds denominator) : RangeOn (-1) 4 3221225472 5368709120 :=
   (range_of_leaf hw hd tile56)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile57 : leaf (-1) 0 12884901888 13153337344 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile58 : leaf (-1) 0 13153337344 13421772800 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile59 : leaf (-1) 0 13421772800 13958643712 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile60 : leaf (-1) 0 13958643712 14495514624 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile61 : leaf (-1) 0 14495514624 15032385536 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile62 : leaf (-1) 0 15032385536 15569256448 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile63 : leaf (-1) 0 15569256448 16106127360 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile64 : leaf (-1) 0 16106127360 16642998272 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile65 : leaf (-1) 0 16642998272 17179869184 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile66 : leaf (-1) 0 17179869184 17716740096 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile67 : leaf (-1) 0 17716740096 18253611008 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile68 : leaf (-1) 0 18253611008 18790481920 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile69 : leaf (-1) 0 18790481920 19327352832 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile70 : leaf (-1) 0 19327352832 19864223744 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile71 : leaf (-1) 0 19864223744 20401094656 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile72 : leaf (-1) 0 20401094656 20937965568 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 lemma tile73 : leaf (-1) 0 20937965568 21474836480 = true := by decide +kernel
 
 lemma sector3 (hw : TH wc weights) (hd : dc.Holds denominator) : RangeOn (-1) 0 12884901888 21474836480 :=

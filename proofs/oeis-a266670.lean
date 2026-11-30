@@ -43,7 +43,7 @@ theorem O (n : ℕ) (h : n % 2 = 1) : (a n : ℚ) = (10 ^ (2 * n + 1) - 1) / 9 -
   split_ifs <;> first | (exfalso; omega) | contradiction | simp
 
 theorem R (n : ℕ) (hn : 5 < n) : (a n : ℤ) = 11001 * a (n - 2) - 10011000 * a (n - 4) + 10000000 * a (n - 6) := by
-  obtain ⟨p, rfl⟩ : ∃ p, n = p + 6 := ⟨n - 6, by omega⟩
+  obtain ⟨p, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 6 ≤ n)
   have h : (a (p + 6) : ℚ) = 11001 * a (p + 4) - 10011000 * a (p + 2) + 10000000 * a p := by
     rcases Nat.even_or_odd p with ⟨q, hq⟩ | ⟨q, hq⟩ <;> subst hq
     · rw [E _ (by omega), E _ (by omega), E _ (by omega), E _ (by omega), show (q + q + 6) / 2 = q + 3 by omega,
@@ -56,19 +56,17 @@ theorem R (n : ℕ) (hn : 5 < n) : (a n : ℤ) = 11001 * a (n - 2) - 10011000 * 
   rw [show p + 6 - 2 = p + 4 by omega, show p + 6 - 4 = p + 2 by omega, show p + 6 - 6 = p by omega]
   exact_mod_cast h
 theorem G : (mk (fun n => (a n : ℤ))) * ((1 - X) * (1 + X) * (1 - 100 * X) * (1 + 100 * X) * (1 - 1000 * X ^ 2)) = 1 + 11 * X - 10001 * X ^ 2 + 890100 * X ^ 3 + 10000 * X ^ 4 - 2000000 * X ^ 5 := by
-  have k : (mk (fun n => (a n : ℤ))) * ((1 - X) * (1 + X) * (1 - 100 * X) * (1 + 100 * X) * (1 - 1000 * X ^ 2)) = 1 + 11 * X - 10001 * X ^ 2 + 890100 * X ^ 3 + 10000 * X ^ 4 - 2000000 * X ^ 5 := by
-    rw [show (mk (fun n => (a n : ℤ))) * ((1 - X) * (1 + X) * (1 - 100 * X) * (1 + 100 * X) * (1 - 1000 * X ^ 2)) = C (1 : ℤ) * (mk (fun n => (a n : ℤ))) + C (-11001 : ℤ) * ((mk (fun n => (a n : ℤ))) * X ^ 2) + C (10011000 : ℤ) * ((mk (fun n => (a n : ℤ))) * X ^ 4) + C (-10000000 : ℤ) * ((mk (fun n => (a n : ℤ))) * X ^ 6) by simp only [map_neg, map_ofNat, map_one]; ring,
-      show (1 + 11 * X - 10001 * X ^ 2 + 890100 * X ^ 3 + 10000 * X ^ 4 - 2000000 * X ^ 5 : ℤ⟦X⟧) = C (1 : ℤ) + C (11 : ℤ) * X ^ 1 + C (-10001 : ℤ) * X ^ 2 + C (890100 : ℤ) * X ^ 3 + C (10000 : ℤ) * X ^ 4 + C (-2000000 : ℤ) * X ^ 5 by simp only [map_neg, map_ofNat, map_one]; ring]
-    ext n
-    simp only [map_add, coeff_C_mul, coeff_mul_X_pow', coeff_mk, coeff_C]
-    rcases Nat.lt_or_ge n 6 with hn | hn
-    · interval_cases n <;> decide
-    · obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
-      simp only [show 1 ≤ m + 6 by omega, show 2 ≤ m + 6 by omega, show 3 ≤ m + 6 by omega, show 4 ≤ m + 6 by omega, show 5 ≤ m + 6 by omega, show 6 ≤ m + 6 by omega, show m + 6 ≠ 0 by omega, show m + 6 - 1 ≠ 0 by omega, show m + 4 ≠ 0 by omega, show m + 6 - 3 ≠ 0 by omega, show m + 2 ≠ 0 by omega, show m + 6 - 5 ≠ 0 by omega, show m + 6 - 2 = m + 4 by omega, show m + 6 - 4 = m + 2 by omega, show m + 6 - 6 = m + 0 by omega, ↓reduceIte]
-      have h := (R (m + 6) (by omega))
-      simp only [show m + 6 - 2 = m + 4 by omega, show m + 6 - 4 = m + 2 by omega, show m + 6 - 6 = m + 0 by omega] at h
-      linear_combination h
-  exact k
+  rw [show (mk (fun n => (a n : ℤ))) * ((1 - X) * (1 + X) * (1 - 100 * X) * (1 + 100 * X) * (1 - 1000 * X ^ 2)) = C (1 : ℤ) * (mk (fun n => (a n : ℤ))) + C (-11001 : ℤ) * ((mk (fun n => (a n : ℤ))) * X ^ 2) + C (10011000 : ℤ) * ((mk (fun n => (a n : ℤ))) * X ^ 4) + C (-10000000 : ℤ) * ((mk (fun n => (a n : ℤ))) * X ^ 6) by simp only [map_neg, map_ofNat, map_one]; ring,
+    show (1 + 11 * X - 10001 * X ^ 2 + 890100 * X ^ 3 + 10000 * X ^ 4 - 2000000 * X ^ 5 : ℤ⟦X⟧) = C (1 : ℤ) + C (11 : ℤ) * X ^ 1 + C (-10001 : ℤ) * X ^ 2 + C (890100 : ℤ) * X ^ 3 + C (10000 : ℤ) * X ^ 4 + C (-2000000 : ℤ) * X ^ 5 by simp only [map_neg, map_ofNat, map_one]; ring]
+  ext n
+  simp only [map_add, coeff_C_mul, coeff_mul_X_pow', coeff_mk, coeff_C]
+  rcases Nat.lt_or_ge n 6 with hn | hn
+  · interval_cases n <;> decide
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 6 ≤ n)
+    simp (disch := omega) only [show m + 6 - 2 = m + 4 by omega, show m + 6 - 4 = m + 2 by omega, show m + 6 - 6 = m + 0 by omega, ↓reduceIte, if_pos, if_neg]
+    have h := (R (m + 6) (by omega))
+    simp only [show m + 6 - 2 = m + 4 by omega, show m + 6 - 4 = m + 2 by omega, show m + 6 - 6 = m + 0 by omega] at h
+    linear_combination h
 
 end OMA.A266670Proof
 

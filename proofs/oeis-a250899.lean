@@ -7,6 +7,16 @@ namespace P250899
 
 abbrev Col := Fin 2 → Fin 3
 
+abbrev q : Col := ![0, 0]
+abbrev r : Col := ![0, 1]
+abbrev s : Col := ![0, 2]
+abbrev t : Col := ![1, 0]
+abbrev u : Col := ![1, 1]
+abbrev v : Col := ![1, 2]
+abbrev w : Col := ![2, 0]
+abbrev x : Col := ![2, 1]
+abbrev y : Col := ![2, 2]
+
 def ok (c d : Col) : Prop := CellOK ((c 0 : ℕ) : ℤ) ((d 0 : ℕ) : ℤ) ((c 1 : ℕ) : ℤ) ((d 1 : ℕ) : ℤ)
 
 instance (c d : Col) : Decidable (ok c d) := by unfold ok CellOK; infer_instance
@@ -60,7 +70,7 @@ theorem H0 (r : Col) : H 0 r = 1 := by
   intro i
   exact i.elim0
 
-theorem sumC (g : Col → ℕ) : ∑ s, g s = g ![0, 0] + g ![0, 1] + g ![0, 2] + g ![1, 0] + g ![1, 1] + g ![1, 2] + g ![2, 0] + g ![2, 1] + g ![2, 2] := by
+theorem sumC (g : Col → ℕ) : ∑ s, g s = g q + g r + g s + g t + g u + g v + g w + g x + g y := by
   have e : ∀ a b : Fin 3, (piFinTwoEquiv fun _ => Fin 3).symm (a, b) = ![a, b] := by
     intro a b; funext i; fin_cases i <;> rfl
   rw [← (piFinTwoEquiv fun _ => Fin 3).symm.sum_comp, Fintype.sum_prod_type]
@@ -68,109 +78,27 @@ theorem sumC (g : Col → ℕ) : ∑ s, g s = g ![0, 0] + g ![0, 1] + g ![0, 2] 
   ring
 
 theorem Hs (m : ℕ) :
-    H (m + 1) ![0, 0] = H m ![0, 0] + H m ![0, 1] + H m ![0, 2] + H m ![1, 1] + H m ![1, 2] + H m ![2, 2] ∧
-    H (m + 1) ![0, 1] = H m ![0, 1] + H m ![0, 2] + H m ![1, 2] ∧
-    H (m + 1) ![0, 2] = H m ![0, 2] ∧
-    H (m + 1) ![1, 0] = H m ![0, 1] + H m ![0, 2] + H m ![1, 0] + H m ![1, 2] + H m ![2, 1] ∧
-    H (m + 1) ![1, 1] = H m ![0, 0] + H m ![0, 1] + H m ![0, 2] + H m ![1, 1] + H m ![1, 2] + H m ![2, 2] ∧
-    H (m + 1) ![1, 2] = H m ![0, 1] + H m ![0, 2] + H m ![1, 2] ∧
-    H (m + 1) ![2, 0] = H m ![0, 2] + H m ![2, 0] ∧
-    H (m + 1) ![2, 1] = H m ![0, 1] + H m ![0, 2] + H m ![1, 0] + H m ![1, 2] + H m ![2, 1] ∧
-    H (m + 1) ![2, 2] = H m ![0, 0] + H m ![0, 1] + H m ![0, 2] + H m ![1, 1] + H m ![1, 2] + H m ![2, 2] := by
-  have k0 : ok ![0, 0] ![0, 0] := by decide
-  have k1 : ok ![0, 0] ![0, 1] := by decide
-  have k2 : ok ![0, 0] ![0, 2] := by decide
-  have k3 : ¬ ok ![0, 0] ![1, 0] := by decide
-  have k4 : ok ![0, 0] ![1, 1] := by decide
-  have k5 : ok ![0, 0] ![1, 2] := by decide
-  have k6 : ¬ ok ![0, 0] ![2, 0] := by decide
-  have k7 : ¬ ok ![0, 0] ![2, 1] := by decide
-  have k8 : ok ![0, 0] ![2, 2] := by decide
-  have k9 : ¬ ok ![0, 1] ![0, 0] := by decide
-  have k10 : ok ![0, 1] ![0, 1] := by decide
-  have k11 : ok ![0, 1] ![0, 2] := by decide
-  have k12 : ¬ ok ![0, 1] ![1, 0] := by decide
-  have k13 : ¬ ok ![0, 1] ![1, 1] := by decide
-  have k14 : ok ![0, 1] ![1, 2] := by decide
-  have k15 : ¬ ok ![0, 1] ![2, 0] := by decide
-  have k16 : ¬ ok ![0, 1] ![2, 1] := by decide
-  have k17 : ¬ ok ![0, 1] ![2, 2] := by decide
-  have k18 : ¬ ok ![0, 2] ![0, 0] := by decide
-  have k19 : ¬ ok ![0, 2] ![0, 1] := by decide
-  have k20 : ok ![0, 2] ![0, 2] := by decide
-  have k21 : ¬ ok ![0, 2] ![1, 0] := by decide
-  have k22 : ¬ ok ![0, 2] ![1, 1] := by decide
-  have k23 : ¬ ok ![0, 2] ![1, 2] := by decide
-  have k24 : ¬ ok ![0, 2] ![2, 0] := by decide
-  have k25 : ¬ ok ![0, 2] ![2, 1] := by decide
-  have k26 : ¬ ok ![0, 2] ![2, 2] := by decide
-  have k27 : ¬ ok ![1, 0] ![0, 0] := by decide
-  have k28 : ok ![1, 0] ![0, 1] := by decide
-  have k29 : ok ![1, 0] ![0, 2] := by decide
-  have k30 : ok ![1, 0] ![1, 0] := by decide
-  have k31 : ¬ ok ![1, 0] ![1, 1] := by decide
-  have k32 : ok ![1, 0] ![1, 2] := by decide
-  have k33 : ¬ ok ![1, 0] ![2, 0] := by decide
-  have k34 : ok ![1, 0] ![2, 1] := by decide
-  have k35 : ¬ ok ![1, 0] ![2, 2] := by decide
-  have k36 : ok ![1, 1] ![0, 0] := by decide
-  have k37 : ok ![1, 1] ![0, 1] := by decide
-  have k38 : ok ![1, 1] ![0, 2] := by decide
-  have k39 : ¬ ok ![1, 1] ![1, 0] := by decide
-  have k40 : ok ![1, 1] ![1, 1] := by decide
-  have k41 : ok ![1, 1] ![1, 2] := by decide
-  have k42 : ¬ ok ![1, 1] ![2, 0] := by decide
-  have k43 : ¬ ok ![1, 1] ![2, 1] := by decide
-  have k44 : ok ![1, 1] ![2, 2] := by decide
-  have k45 : ¬ ok ![1, 2] ![0, 0] := by decide
-  have k46 : ok ![1, 2] ![0, 1] := by decide
-  have k47 : ok ![1, 2] ![0, 2] := by decide
-  have k48 : ¬ ok ![1, 2] ![1, 0] := by decide
-  have k49 : ¬ ok ![1, 2] ![1, 1] := by decide
-  have k50 : ok ![1, 2] ![1, 2] := by decide
-  have k51 : ¬ ok ![1, 2] ![2, 0] := by decide
-  have k52 : ¬ ok ![1, 2] ![2, 1] := by decide
-  have k53 : ¬ ok ![1, 2] ![2, 2] := by decide
-  have k54 : ¬ ok ![2, 0] ![0, 0] := by decide
-  have k55 : ¬ ok ![2, 0] ![0, 1] := by decide
-  have k56 : ok ![2, 0] ![0, 2] := by decide
-  have k57 : ¬ ok ![2, 0] ![1, 0] := by decide
-  have k58 : ¬ ok ![2, 0] ![1, 1] := by decide
-  have k59 : ¬ ok ![2, 0] ![1, 2] := by decide
-  have k60 : ok ![2, 0] ![2, 0] := by decide
-  have k61 : ¬ ok ![2, 0] ![2, 1] := by decide
-  have k62 : ¬ ok ![2, 0] ![2, 2] := by decide
-  have k63 : ¬ ok ![2, 1] ![0, 0] := by decide
-  have k64 : ok ![2, 1] ![0, 1] := by decide
-  have k65 : ok ![2, 1] ![0, 2] := by decide
-  have k66 : ok ![2, 1] ![1, 0] := by decide
-  have k67 : ¬ ok ![2, 1] ![1, 1] := by decide
-  have k68 : ok ![2, 1] ![1, 2] := by decide
-  have k69 : ¬ ok ![2, 1] ![2, 0] := by decide
-  have k70 : ok ![2, 1] ![2, 1] := by decide
-  have k71 : ¬ ok ![2, 1] ![2, 2] := by decide
-  have k72 : ok ![2, 2] ![0, 0] := by decide
-  have k73 : ok ![2, 2] ![0, 1] := by decide
-  have k74 : ok ![2, 2] ![0, 2] := by decide
-  have k75 : ¬ ok ![2, 2] ![1, 0] := by decide
-  have k76 : ok ![2, 2] ![1, 1] := by decide
-  have k77 : ok ![2, 2] ![1, 2] := by decide
-  have k78 : ¬ ok ![2, 2] ![2, 0] := by decide
-  have k79 : ¬ ok ![2, 2] ![2, 1] := by decide
-  have k80 : ok ![2, 2] ![2, 2] := by decide
-  simp only [H_succ, sumC, k0, k1, k2, k3, k4, k5, k6, k7, k8, k9, k10, k11, k12, k13, k14, k15, k16, k17, k18, k19, k20, k21, k22, k23, k24, k25, k26, k27, k28, k29, k30, k31, k32, k33, k34, k35, k36, k37, k38, k39, k40, k41, k42, k43, k44, k45, k46, k47, k48, k49, k50, k51, k52, k53, k54, k55, k56, k57, k58, k59, k60, k61, k62, k63, k64, k65, k66, k67, k68, k69, k70, k71, k72, k73, k74, k75, k76, k77, k78, k79, k80, if_true, if_false, add_zero, zero_add]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> trivial
+    H (m + 1) q = H m q + H m r + H m s + H m u + H m v + H m y ∧
+    H (m + 1) r = H m r + H m s + H m v ∧
+    H (m + 1) s = H m s ∧
+    H (m + 1) t = H m r + H m s + H m t + H m v + H m x ∧
+    H (m + 1) u = H m q + H m r + H m s + H m u + H m v + H m y ∧
+    H (m + 1) v = H m r + H m s + H m v ∧
+    H (m + 1) w = H m s + H m w ∧
+    H (m + 1) x = H m r + H m s + H m t + H m v + H m x ∧
+    H (m + 1) y = H m q + H m r + H m s + H m u + H m v + H m y := by
+  simp [H_succ, sumC, ok, CellOK]
 
 theorem Hf (m : ℕ) :
-    (H m ![0, 0] : ℚ) = (1 / 2 : ℚ) + (-4 : ℚ) * (2 : ℚ) ^ m + (9 / 2 : ℚ) * (3 : ℚ) ^ m ∧
-    (H m ![0, 1] : ℚ) = (-1 : ℚ) + (2 : ℚ) * (2 : ℚ) ^ m ∧
-    (H m ![0, 2] : ℚ) = (1 : ℚ) ∧
-    (H m ![1, 0] : ℚ) = (1 : ℚ) + (2 : ℚ) * (m : ℚ) ^ 1 * (2 : ℚ) ^ m ∧
-    (H m ![1, 1] : ℚ) = (1 / 2 : ℚ) + (-4 : ℚ) * (2 : ℚ) ^ m + (9 / 2 : ℚ) * (3 : ℚ) ^ m ∧
-    (H m ![1, 2] : ℚ) = (-1 : ℚ) + (2 : ℚ) * (2 : ℚ) ^ m ∧
-    (H m ![2, 0] : ℚ) = (1 : ℚ) + (1 : ℚ) * (m : ℚ) ^ 1 ∧
-    (H m ![2, 1] : ℚ) = (1 : ℚ) + (2 : ℚ) * (m : ℚ) ^ 1 * (2 : ℚ) ^ m ∧
-    (H m ![2, 2] : ℚ) = (1 / 2 : ℚ) + (-4 : ℚ) * (2 : ℚ) ^ m + (9 / 2 : ℚ) * (3 : ℚ) ^ m := by
+    (H m q : ℚ) = (1 / 2 : ℚ) + (-4 : ℚ) * (2 : ℚ) ^ m + (9 / 2 : ℚ) * (3 : ℚ) ^ m ∧
+    (H m r : ℚ) = (-1 : ℚ) + (2 : ℚ) * (2 : ℚ) ^ m ∧
+    (H m s : ℚ) = (1 : ℚ) ∧
+    (H m t : ℚ) = (1 : ℚ) + (2 : ℚ) * (m : ℚ) ^ 1 * (2 : ℚ) ^ m ∧
+    (H m u : ℚ) = (1 / 2 : ℚ) + (-4 : ℚ) * (2 : ℚ) ^ m + (9 / 2 : ℚ) * (3 : ℚ) ^ m ∧
+    (H m v : ℚ) = (-1 : ℚ) + (2 : ℚ) * (2 : ℚ) ^ m ∧
+    (H m w : ℚ) = (1 : ℚ) + (1 : ℚ) * (m : ℚ) ^ 1 ∧
+    (H m x : ℚ) = (1 : ℚ) + (2 : ℚ) * (m : ℚ) ^ 1 * (2 : ℚ) ^ m ∧
+    (H m y : ℚ) = (1 / 2 : ℚ) + (-4 : ℚ) * (2 : ℚ) ^ m + (9 / 2 : ℚ) * (3 : ℚ) ^ m := by
   induction m with
   | zero => simp only [H0]; norm_num
   | succ m ih =>
@@ -181,7 +109,7 @@ theorem Hf (m : ℕ) :
     rw [h0, h1, h2, h3, h4, h5, h6, h7, h8]
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> ring
 
-theorem aS (n : ℕ) : a n = H n ![0, 0] + H n ![0, 1] + H n ![0, 2] + H n ![1, 0] + H n ![1, 1] + H n ![1, 2] + H n ![2, 0] + H n ![2, 1] + H n ![2, 2] := by
+theorem aS (n : ℕ) : a n = H n q + H n r + H n s + H n t + H n u + H n v + H n w + H n x + H n y := by
   rw [card_eq, sum_cons, sumC]
   rfl
 

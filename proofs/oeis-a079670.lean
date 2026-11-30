@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a079670
-import Mathlib
 
 namespace OMA.A079670Proof
 
@@ -38,11 +37,7 @@ theorem fib_frob {R : Type*} [CommRing R] (q : ℕ) [hq : Fact q.Prime] [CharP R
 /-- If `5` is not a square mod the odd prime `q` (`q ≠ 5`), then `q ∣ F(q + 1)`. -/
 theorem dvd_fib_succ (q : ℕ) [hq : Fact q.Prime] (hq2 : q ≠ 2) (hq5 : q ≠ 5)
     (h : ¬ IsSquare (5 : ZMod q)) : q ∣ Nat.fib (q + 1) := by
-  have h50 : (5 : ZMod q) ≠ 0 := by
-    intro h0
-    have h0' : ((5 : ℕ) : ZMod q) = 0 := by exact_mod_cast h0
-    rw [ZMod.natCast_eq_zero_iff] at h0'
-    exact hq5 ((Nat.prime_dvd_prime_iff_eq hq.out Nat.prime_five).mp h0')
+  have h50 : (5 : ZMod q) ≠ 0 := by aesop
   have h20 : (2 : ZMod q) ≠ 0 := by
     intro h0
     have h0' : ((2 : ℕ) : ZMod q) = 0 := by exact_mod_cast h0
@@ -57,8 +52,7 @@ theorem dvd_fib_succ (q : ℕ) [hq : Fact q.Prime] (hq2 : q ≠ 2) (hq5 : q ≠ 
   have hs : (⟨0, 1⟩ : QuadraticAlgebra (ZMod q) 5 0) ^ 2 = 5 := by
     ext <;> simp [sq, QuadraticAlgebra.re_ofNat, QuadraticAlgebra.im_ofNat]
   have h5' : (5 : QuadraticAlgebra (ZMod q) 5 0) ^ (q / 2) = -1 := by
-    have e5 : algebraMap (ZMod q) (QuadraticAlgebra (ZMod q) 5 0) 5 = 5 := by
-      ext <;> simp [QuadraticAlgebra.re_ofNat, QuadraticAlgebra.im_ofNat]
+    have e5 : algebraMap (ZMod q) (QuadraticAlgebra (ZMod q) 5 0) 5 = 5 := by tauto
     have h5m := congrArg (algebraMap (ZMod q) (QuadraticAlgebra (ZMod q) 5 0)) h5
     simpa [e5] using h5m
   have key := fib_frob (R := QuadraticAlgebra (ZMod q) 5 0) q hq2 ⟨0, 1⟩ hs h5'
@@ -72,10 +66,7 @@ theorem dvd_fib_succ (q : ℕ) [hq : Fact q.Prime] (hq2 : q ≠ 2) (hq5 : q ≠ 
     QuadraticAlgebra.algebraMap_injective
       (key2.trans (map_zero (algebraMap (ZMod q) (QuadraticAlgebra (ZMod q) 5 0))).symm)
   have hpow : (2 : ZMod q) ^ (q + 1) ≠ 0 := pow_ne_zero _ h20
-  have hF : (Nat.fib (q + 1) : ZMod q) = 0 := by
-    rcases mul_eq_zero.mp key3 with h1 | h1
-    · exact absurd h1 (mul_ne_zero hpow h50)
-    · exact h1
+  have hF : (Nat.fib (q + 1) : ZMod q) = 0 := by grind
   exact (ZMod.natCast_eq_zero_iff _ _).mp hF
 
 /-- Every prime factor `q` of `gcd(2^p - 1, F(p))`, `p` an odd prime, satisfies `8 p ∣ q - 1`. -/
@@ -98,10 +89,7 @@ theorem key (p q : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Prime)
     intro h0
     rw [h0, zero_pow hp.ne_zero] at h2p
     exact zero_ne_one h2p
-  have h21 : (2 : ZMod q) ≠ 1 := by
-    intro h
-    have h' : (1 : ZMod q) = 0 := by linear_combination h
-    exact one_ne_zero h'
+  have h21 : (2 : ZMod q) ≠ 1 := by grind
   have hpq : p ∣ q - 1 := by
     have h' := ZMod.orderOf_dvd_card_sub_one h20
     rwa [orderOf_eq_prime h2p h21] at h'
@@ -113,16 +101,12 @@ theorem key (p q : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Prime)
     exact h
   have hb : (Nat.fib m : ZMod q) ≠ 0 := by
     intro hb0
-    have ha0 : (Nat.fib (m + 1) : ZMod q) = 0 := by
-      rw [hb0] at hfib
-      simpa using hfib
+    have ha0 : (Nat.fib (m + 1) : ZMod q) = 0 := by grind
     rw [ZMod.natCast_eq_zero_iff] at hb0 ha0
     have hg := Nat.dvd_gcd hb0 ha0
     rw [(Nat.fib_coprime_fib_succ m).gcd_eq_one] at hg
     exact hq.not_dvd_one hg
-  have hneg : ((Nat.fib (m + 1) : ZMod q) / (Nat.fib m : ZMod q)) ^ 2 = -1 := by
-    rw [div_pow, div_eq_iff (pow_ne_zero 2 hb)]
-    linear_combination hfib
+  have hneg : ((Nat.fib (m + 1) : ZMod q) / (Nat.fib m : ZMod q)) ^ 2 = -1 := by grind
   have hq4 : q % 4 ≠ 3 := ZMod.mod_four_ne_three_of_sq_eq_neg_one hneg
   have h2sq : IsSquare (2 : ZMod q) := ⟨2 ^ (m + 1), by
     rw [← pow_add, show m + 1 + (m + 1) = p + 1 by omega, pow_succ, h2p, one_mul]⟩
@@ -158,9 +142,7 @@ theorem not_isSquare_two_three :
 theorem main_aux (p : ℕ) (hp : p.Prime) (hG : 1 < Nat.gcd (2 ^ p - 1) (Nat.fib p)) :
     8 * p ∣ Nat.gcd (2 ^ p - 1) (Nat.fib p) - 1 ∧
       (p % 10 ≠ 1 → 1 < (Nat.gcd (2 ^ p - 1) (Nat.fib p) - 1) / (8 * p)) := by
-  have hp2 : p ≠ 2 := by
-    rintro rfl
-    exact absurd hG (by decide)
+  have hp2 : p ≠ 2 := by aesop
   have hp5 : p ≠ 5 := by
     rintro rfl
     exact absurd hG (by decide)
@@ -182,10 +164,7 @@ theorem main_aux (p : ℕ) (hp : p.Prime) (hG : 1 < Nat.gcd (2 ^ p - 1) (Nat.fib
   have hp0 : 0 < 8 * p := by omega
   rw [hc, Nat.mul_div_cancel_left c hp0]
   by_contra hc1
-  have hc0 : c ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at hc
-    omega
+  have hc0 : c ≠ 0 := by grind
   have hc1' : c = 1 := by omega
   subst hc1'
   rw [mul_one] at hc
@@ -196,10 +175,7 @@ theorem main_aux (p : ℕ) (hp : p.Prime) (hG : 1 < Nat.gcd (2 ^ p - 1) (Nat.fib
   have hqle := Nat.minFac_le (show 0 < G by omega)
   have h8q := hfac _ hqprime hqdvd
   have hqge := Nat.le_of_dvd (by have := hqprime.two_le; omega) h8q
-  have hGprime : G.Prime := by
-    have hmin : G.minFac = G := by omega
-    rw [← hmin]
-    exact hqprime
+  have hGprime : G.Prime := by grind
   have := Fact.mk hGprime
   have hG2 : G ≠ 2 := by omega
   have hG5 : G % 5 ≠ 0 := by

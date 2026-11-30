@@ -47,23 +47,11 @@ theorem ode : (X - 5 * X ^ 2 + 4 * X ^ 3 + 4 * X ^ 4 - 4 * X ^ 5) * d⁄dX ℚ A
     rw [hSdef]; linear_combination (4 * (X * (1 - X ^ 2))) * quad
   have hA : 2 * (X * (1 - X ^ 2)) * A = -(-(1 + X)) + S := by rw [hSdef]; ring
   have hdD : d⁄dX ℚ ((-(1 + X)) ^ 2 - 4 * (X * (1 - X ^ 2)) * ((1 + X) ^ 2)) = -2 - 14 * X + 32 * X ^ 3 + 20 * X ^ 4 := by
-    simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-      add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one]
-    try simp only [map_ofNat]
-    try push_cast
-    try ring
+    simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
   have hda : d⁄dX ℚ (2 * (X * (1 - X ^ 2))) = 2 - 6 * X ^ 2 := by
-    simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-      add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one]
-    try simp only [map_ofNat]
-    try push_cast
-    try ring
+    simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
   have hdb : d⁄dX ℚ (-(1 + X)) = -1 := by
-    simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-      add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one]
-    try simp only [map_ofNat]
-    try push_cast
-    try ring
+    simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
   have h1 : 2 * S * d⁄dX ℚ S = -2 - 14 * X + 32 * X ^ 3 + 20 * X ^ 4 := by
     have := congrArg (d⁄dX ℚ) hS
     rw [derivative_pow, hdD] at this

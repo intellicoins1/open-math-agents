@@ -76,34 +76,19 @@ lemma ratio_tendsto (a p : ℕ → ℕ) (C : ℕ) (h0 : 1 ≤ a 0) (h1 : 2 ≤ a
     exact ⟨Real.neg_one_lt_goldenConj.le, (Real.goldenConj_neg.trans zero_lt_one).le⟩
   set E : ℝ := |d 0| + (C : ℝ) with hE
   have hE0 : 0 ≤ E := by positivity
+  have hEC : (C : ℝ) ≤ E := le_add_of_nonneg_left (abs_nonneg (d 0))
   have hdb : ∀ n : ℕ, |d n| ≤ E * ((n : ℝ) + 1) ^ 2 := by
     intro n
     induction n with
-    | zero =>
-      have : (0 : ℝ) ≤ (C : ℝ) := Nat.cast_nonneg _
-      simp only [Nat.cast_zero, zero_add, one_pow, mul_one, hE]
-      linarith
+    | zero => simp [hE, Nat.cast_nonneg C]
     | succ n ih =>
+      have hstep := abs_add_le (Real.goldenConj * d n) (p n : ℝ)
+      rw [← hdrec n, abs_mul, abs_of_nonneg (Nat.cast_nonneg (p n) : (0 : ℝ) ≤ (p n : ℝ))] at hstep
+      have hcontract := mul_le_mul_of_nonneg_right hconj (abs_nonneg (d n))
       have hpC : (p n : ℝ) ≤ (C : ℝ) * ((n : ℝ) + 1) := by exact_mod_cast hp n
-      have hpn : (0 : ℝ) ≤ (p n : ℝ) := Nat.cast_nonneg _
-      have hC0 : (0 : ℝ) ≤ (C : ℝ) := Nat.cast_nonneg _
-      have hn0 : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg _
-      have h4 : |d (n + 1)| ≤ |d n| + (p n : ℝ) := by
-        rw [hdrec n]
-        calc |Real.goldenConj * d n + (p n : ℝ)|
-            ≤ |Real.goldenConj * d n| + |(p n : ℝ)| := abs_add_le _ _
-          _ = |Real.goldenConj| * |d n| + (p n : ℝ) := by rw [abs_mul, abs_of_nonneg hpn]
-          _ ≤ 1 * |d n| + (p n : ℝ) := by
-              have := mul_le_mul_of_nonneg_right hconj (abs_nonneg (d n))
-              linarith
-          _ = |d n| + (p n : ℝ) := by ring
-      have hEC : (C : ℝ) ≤ E := by
-        have := abs_nonneg (d 0)
-        simp only [hE]
-        linarith
+      have hcap := mul_le_mul_of_nonneg_right hEC (by positivity : 0 ≤ (n : ℝ) + 1)
       push_cast
-      nlinarith [mul_nonneg hE0 hn0, mul_nonneg hC0 hn0, mul_le_mul_of_nonneg_right hEC
-        (show (0 : ℝ) ≤ (n : ℝ) + 1 by linarith)]
+      nlinarith [mul_nonneg hE0 (Nat.cast_nonneg n)]
   -- the ratio is `φ + d n / a n`
   have hratio : ∀ n : ℕ, (a (n + 1) : ℝ) / (a n : ℝ) = Real.goldenRatio + d n / (a n : ℝ) := by
     intro n
@@ -133,40 +118,29 @@ lemma ratio_tendsto (a p : ℕ → ℕ) (C : ℕ) (h0 : 1 ≤ a 0) (h1 : 2 ≤ a
 lemma compl_bound (a b : ℕ → ℕ) (ha : StrictMono a) (hb : StrictMono b)
     (hpart : ∀ m : ℕ, 0 < m → (m ∈ Set.range a ↔ m ∉ Set.range b))
     (hgap : ∀ k, a k + 2 ≤ a (k + 1)) (hb0 : b 0 = 2) : ∀ n, b n ≤ 2 * n + 2 := by
-  have hnot : ∀ m : ℕ, ¬ (m ∈ Set.range a ∧ m + 1 ∈ Set.range a) := by
-    rintro m ⟨⟨i, hi⟩, ⟨j, hj⟩⟩
-    have hij : i < j := by
-      rw [← ha.lt_iff_lt]
-      omega
-    have h1 : a (i + 1) ≤ a j := ha.monotone hij
-    have h2 := hgap i
+  have hnot (m : ℕ) : ¬ (m ∈ Set.range a ∧ m + 1 ∈ Set.range a) := by
+    rintro ⟨⟨i, hi⟩, ⟨j, hj⟩⟩
+    have hij : i < j := ha.lt_iff_lt.mp (by omega)
+    have := ha.monotone (show i + 1 ≤ j from hij)
+    have := hgap i
     omega
   intro n
   induction n with
   | zero => omega
   | succ n ih =>
-    have hstep : b (n + 1) ≤ b n + 2 := by
-      by_cases h1 : b n + 1 ∈ Set.range a
-      · have h2 : b n + 2 ∉ Set.range a := fun h2 => hnot (b n + 1) ⟨h1, h2⟩
-        have h3 : b n + 2 ∈ Set.range b := by
-          by_contra hcon
-          exact h2 ((hpart (b n + 2) (by omega)).mpr hcon)
-        obtain ⟨j, hj⟩ := h3
-        have hnj : n < j := by
-          rw [← hb.lt_iff_lt]
-          omega
-        have := hb.monotone (show n + 1 ≤ j from hnj)
-        omega
-      · have h3 : b n + 1 ∈ Set.range b := by
-          by_contra hcon
-          exact h1 ((hpart (b n + 1) (by omega)).mpr hcon)
-        obtain ⟨j, hj⟩ := h3
-        have hnj : n < j := by
-          rw [← hb.lt_iff_lt]
-          omega
-        have := hb.monotone (show n + 1 ≤ j from hnj)
-        omega
-    omega
+    have hs (m : ℕ) (hm : b n < m) (hna : m ∉ Set.range a) : b (n + 1) ≤ m := by
+      by_contra! hmb
+      obtain ⟨j, rfl⟩ : m ∈ Set.range b := by
+        by_contra hcontr
+        exact hna ((hpart m (by omega)).mpr hcontr)
+      have := hb.lt_iff_lt.mp hm
+      have := hb.lt_iff_lt.mp hmb
+      omega
+    by_cases h : b n + 1 ∈ Set.range a
+    · have := hs (b n + 2) (by omega) (fun h' => hnot (b n + 1) ⟨h, h'⟩)
+      omega
+    · have := hs (b n + 1) (by omega) h
+      omega
 
 theorem result (a b : ℕ → ℕ) (ha : StrictMono a) (hb : StrictMono b)
     (hpart : ∀ m : ℕ, 0 < m → (m ∈ Set.range a ↔ m ∉ Set.range b))

@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a155587
 
+-- Shorter proof: @midnitefox.
 open OMA.S_oeis_a155587 PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a155587.main := by
   intro n hn
@@ -14,5 +15,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a155587.main := by
     erw [mk_one_mul_one_sub_eq_one] at h
     simp [mul_sub, coeff_succ_mul_X] at h
     exact sub_eq_iff_eq_add'.1 (h.trans (coeff_mk _ _))
-  simp [d, add_assoc] at *
-  linear_combination r
+  grind

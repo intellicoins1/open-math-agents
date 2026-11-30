@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a383307
 
+-- Original proof by @nijv. Prior shortening by @seanm27lol.
 namespace DigitRange
 noncomputable section
 open Finset Filter
@@ -179,26 +180,20 @@ private def Good {n : ℕ} (w : Word n) : Prop :=
   (∀ d, ∃ i, w i = d) ∧ ∀ a b, a ≠ b → score a b w < -1 ∨ 1 < score a b w
 
 private lemma exceptions : Rare (fun _ w => ¬ Good w) := by
-  have pairs (d : Digit × Digit) : Rare (fun _ w => d.1 ≠ d.2 ∧
-      (score d.1 d.2 w = -1 ∨ score d.1 d.2 w = 0 ∨ score d.1 d.2 w = 1)) := by
-    by_cases h : d.1 = d.2
-    · have hh (n : ℕ) : prob (fun w : Word n => d.1 ≠ d.2 ∧
-          (score d.1 d.2 w = -1 ∨ score d.1 d.2 w = 0 ∨ score d.1 d.2 w = 1)) = 0 := by simp [h,prob]
-      unfold Rare; simp_rw [hh]; exact tendsto_const_nhds
-    · apply subRare (Q := fun _ w => score d.1 d.2 w = -1 ∨ score d.1 d.2 w = 0 ∨ score d.1 d.2 w = 1) _ (fun _ _ h => h.2)
-      exact orRare (P := fun _ w => score d.1 d.2 w = -1) (Q := fun _ w => score d.1 d.2 w = 0 ∨ score d.1 d.2 w = 1) (atomLimit d.1 d.2 h (-1))
-        (orRare (P := fun _ w => score d.1 d.2 w = 0) (Q := fun _ w => score d.1 d.2 w = 1) (atomLimit d.1 d.2 h 0) (atomLimit d.1 d.2 h 1))
-  apply subRare (orRare (unionRare _ missing) (unionRare _ pairs))
+  let near : {p : Digit × Digit // p.1 ≠ p.2} × Fin 3 → Event :=
+    fun ⟨p, i⟩ _ w => score p.val.1 p.val.2 w = (i.val : ℤ) - 1
+  apply subRare (orRare (unionRare _ missing)
+    (unionRare near fun ⟨p, _⟩ => atomLimit _ _ p.property _))
   intro n w h
   by_cases allDigits : ∀ d, ∃ i, w i = d
   · right
     have ng : ¬ ∀ a b, a ≠ b → score a b w < -1 ∨ 1 < score a b w :=
-      fun hs => h ⟨allDigits,hs⟩
+      fun hs => h ⟨allDigits, hs⟩
     push Not at ng
-    obtain ⟨a,b,hab,h1,h2⟩ := ng
-    exact ⟨(a,b),hab,by dsimp; omega⟩
+    obtain ⟨a,b,hab,h₁,h₂⟩ := ng
+    let i : Fin 3 := ⟨(score a b w + 1).toNat, by omega⟩
+    exact ⟨(⟨(a,b), hab⟩, i), by dsimp [near, i]; omega⟩
   · left; simpa using allDigits
-
 private def Wins {n : ℕ} (w : Word n) (d : Digit) := ∀ e, e ≠ d → freq w e < freq w d
 
 private lemma winnerExists {n : ℕ} {w : Word n} (hg : Good w) : ∃ d, Wins w d := by
@@ -230,20 +225,13 @@ private lemma winProb (n : ℕ) (d e : Digit) :
   have hf (w : Word n) (a : Digit) : freq (E w) (σ a) = freq w a := by
     simp [freq,E]
   have hw (w : Word n) : Wins (E w) (σ d) ↔ Wins w d := by
-    constructor
-    · intro h z hz
-      simpa only [hf] using h (σ z) (σ.injective.ne hz)
-    · intro h z hz
-      obtain ⟨u,rfl⟩ := σ.surjective z
-      simpa only [hf] using h u (fun he => hz (congrArg σ he))
-  have he : σ d = e := Equiv.swap_apply_left d e
-  rw [he] at hw
+    unfold Wins
+    rw [← σ.forall_congr_right]
+    simp only [hf, ne_eq, Equiv.apply_eq_iff_eq]
+  rw [Equiv.swap_apply_left] at hw
   unfold prob
   congr 1
-  calc
-    _ = ∑ w : Word n, if Wins (E w) e then (1:ℝ) else 0 := by simp_rw [hw]
-    _ = _ := E.sum_comp (fun w => if Wins w e then (1:ℝ) else 0)
-
+  exact Fintype.sum_equiv E _ _ fun w => by simp [hw]
 private lemma winLimit : Tendsto (fun n => prob (fun w : Word n => Wins w 9)) atTop (𝓝 (1/10:ℝ)) := by
   have hrare : Rare (fun _ w => ¬ ∃ d, Wins w d) :=
     subRare exceptions (fun _ _ h hg => h (winnerExists hg))
@@ -275,30 +263,26 @@ private lemma winLimit : Tendsto (fun n => prob (fun w : Word n => Wins w 9)) at
 private def tail {n : ℕ} (w : Word n) := List.ofFn fun i => (w i).val
 private def digits {n : ℕ} (h : Fin 9) (w : Word n) := (h.val+1) :: tail w
 
+private lemma digitsBound {n : ℕ} (h : Fin 9) (w : Word n) {i : ℕ} (hi : i ∈ digits h w) :
+    i < 10 := by
+  simp only [digits,List.mem_cons,tail,List.mem_ofFn] at hi
+  rcases hi with rfl | ⟨j,rfl⟩ <;> omega
+
 private lemma countTail {n : ℕ} (w : Word n) (d : Digit) : (tail w).count d.val = freq w d := by
   induction n with
-  | zero => simp [tail,freq,List.ofFn_zero]
+  | zero => simp [tail, freq]
   | succ n ih =>
-    rw [tail,List.ofFn_succ,List.count_cons, freq,Fin.sum_univ_succ]
-    have hh := ih (fun i => w i.succ)
+    rw [tail, List.ofFn_succ, List.count_cons, freq, Fin.sum_univ_succ]
     change (tail (fun i : Fin n => w i.succ)).count d.val + _ = _ + _
-    rw [hh]
-    unfold freq
-    by_cases h : w 0 = d
-    · simp [h,Nat.add_comm]
-    · have he : (w 0).val ≠ d.val := fun hh => h (Fin.ext hh)
-      simp [h,he,beq_iff_eq]
-
+    rw [ih]
+    simp [freq, beq_iff_eq, Fin.val_inj, Nat.add_comm]
 private lemma goodQualifies {n : ℕ} (h : Fin 9) (w : Word n) (hg : Good w) :
     (qualifies (digits h w) = true) ↔ Wins w 9 := by
   have hd (d : Digit) : d.val ∈ digits h w := by
     obtain ⟨i,hi⟩ := hg.1 d
     simp [digits,tail,List.mem_ofFn,← hi]
-  have bound (x : ℕ) (hx : x ∈ digits h w) : x ≤ 9 := by
-    simp only [digits,List.mem_cons,tail,List.mem_ofFn] at hx
-    rcases hx with rfl | ⟨i,rfl⟩ <;> omega
   have hm : (digits h w).max? = some 9 :=
-    List.max?_eq_some_iff.mpr ⟨hd 9, bound⟩
+    List.max?_eq_some_iff.mpr ⟨hd 9, fun d hmem => Nat.le_of_lt_succ (digitsBound h w hmem)⟩
   have hl : (digits h w).min? = some 0 :=
     List.min?_eq_some_iff.mpr ⟨hd 0,fun _ _ => Nat.zero_le _⟩
   have hc (d : Digit) : (digits h w).count d.val =
@@ -325,10 +309,6 @@ private lemma goodQualifies {n : ℕ} (h : Fin 9) (w : Word n) (hg : Good w) :
 private def code {n : ℕ} (x : Fin 9 × Word n) := Nat.ofDigits 10 (digits x.1 x.2).reverse
 private lemma lengthDigits {n : ℕ} (h : Fin 9) (w : Word n) :
     (digits h w).length = n+1 := by simp [digits,tail]
-private lemma digitsBound {n : ℕ} (h : Fin 9) (w : Word n) {i : ℕ} (hi : i ∈ digits h w) :
-    i < 10 := by
-  simp only [digits,List.mem_cons,tail,List.mem_ofFn] at hi
-  rcases hi with rfl | ⟨j,rfl⟩ <;> omega
 private lemma decode {n : ℕ} (x : Fin 9 × Word n) : digitWord (code x) = digits x.1 x.2 := by
   have hd := Nat.digits_ofDigits 10 (by decide) (digits x.1 x.2).reverse
     (fun _ hi => digitsBound _ _ (List.mem_reverse.mp hi))

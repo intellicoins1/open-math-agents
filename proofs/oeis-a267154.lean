@@ -75,7 +75,7 @@ lemma step_ok (t : ℕ) (s s' : Bool × ℕ) (ht : t + 1 ≤ W) (hs : ∀ i, cst
     rw [hcells j hj]
     show rule (cstate t ((j : ℤ) - W - 1)) (cstate t ((j : ℤ) - W)) (cstate t ((j : ℤ) - W + 1)) = _
     rw [hs, hs, hs]
-  · rw [light_cone (t + 1) i (by push_cast; omega)]
+  · rw [light_cone (t + 1) i (by omega)]
     unfold decode
     rw [if_neg hw, hbg, hb]
     rfl
@@ -170,166 +170,173 @@ lemma V_fl (t : ℕ) (ht : 15 ≤ t) (i : ℤ) (h1 : (12 : ℤ) < i + t) (h2 : (
   unfold V
   rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
 
+lemma phase_exists (t : ℕ) : ∃ q, q < 4 ∧ (t - 15) % 4 = q :=
+  ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
+
+lemma phase_succ (t q : ℕ) (ht : 15 ≤ t) (hqq : (t - 15) % 4 = q) :
+    (t + 1 - 15) % 4 = (q + 1) % 4 := by
+  omega
+
 
 set_option maxHeartbeats 4000000 in
 lemma stepV (t : ℕ) (ht : 15 ≤ t) (i : ℤ) :
     rule (V t (i - 1)) (V t i) (V t (i + 1)) = V (t + 1) i := by
   rcases (by omega : (i ≤ -(t : ℤ) - 3) ∨ (i = -(t : ℤ) - 2) ∨ (i + t + 1 = 0) ∨ (i + t + 1 = 1) ∨ (i + t + 1 = 2) ∨ (i + t + 1 = 3) ∨ (i + t + 1 = 4) ∨ (i + t + 1 = 5) ∨ (i + t + 1 = 6) ∨ (i + t + 1 = 7) ∨ (i + t + 1 = 8) ∨ (i + t + 1 = 9) ∨ (i + t + 1 = 10) ∨ (i + t + 1 = 11) ∨ (i + t + 1 = 12) ∨ (i + t + 1 = 13) ∨ (i + t + 1 = 14) ∨ (14 < i + t + 1 ∧ i < -0 - 1) ∨ (i = -1) ∨ (i = 0) ∨ (i = 1) ∨ (0 + 1 < i ∧ 14 < (t : ℤ) + 1 - i) ∨ ((t : ℤ) + 1 - i = 14) ∨ ((t : ℤ) + 1 - i = 13) ∨ ((t : ℤ) + 1 - i = 12) ∨ ((t : ℤ) + 1 - i = 11) ∨ ((t : ℤ) + 1 - i = 10) ∨ ((t : ℤ) + 1 - i = 9) ∨ ((t : ℤ) + 1 - i = 8) ∨ ((t : ℤ) + 1 - i = 7) ∨ ((t : ℤ) + 1 - i = 6) ∨ ((t : ℤ) + 1 - i = 5) ∨ ((t : ℤ) + 1 - i = 4) ∨ ((t : ℤ) + 1 - i = 3) ∨ ((t : ℤ) + 1 - i = 2) ∨ ((t : ℤ) + 1 - i = 1) ∨ ((t : ℤ) + 1 - i = 0) ∨ (i = (t : ℤ) + 2) ∨ ((t : ℤ) + 3 ≤ i)) with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
-  · rw [V_out t (i - 1) (by push_cast; omega), V_out t i (by push_cast; omega), V_out t (i + 1) (by push_cast; omega), V_out (t + 1) i (by push_cast; omega)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_out t (i - 1) (by omega), V_out t i (by omega), V_out t (i + 1) (by omega), V_out (t + 1) i (by omega)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_out t (i - 1) (by push_cast; omega), V_out t i (by push_cast; omega), V_out t (i + 1) (by push_cast; omega), V_out (t + 1) i (by push_cast; omega)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_out t (i - 1) (by omega), V_out t i (by omega), V_out t (i + 1) (by omega), V_out (t + 1) i (by omega)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_out t (i - 1) (by push_cast; omega), V_out t i (by push_cast; omega), V_el t ht (i + 1) 0 (by omega) (by norm_num), V_el (t + 1) (by omega) i 0 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_out t (i - 1) (by omega), V_out t i (by omega), V_el t ht (i + 1) 0 (by omega) (by norm_num), V_el (t + 1) (by omega) i 0 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_out t (i - 1) (by push_cast; omega), V_el t ht i 0 (by omega) (by norm_num), V_el t ht (i + 1) 1 (by omega) (by norm_num), V_el (t + 1) (by omega) i 1 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_out t (i - 1) (by omega), V_el t ht i 0 (by omega) (by norm_num), V_el t ht (i + 1) 1 (by omega) (by norm_num), V_el (t + 1) (by omega) i 1 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_el t ht (i - 1) 0 (by omega) (by norm_num), V_el t ht i 1 (by omega) (by norm_num), V_el t ht (i + 1) 2 (by omega) (by norm_num), V_el (t + 1) (by omega) i 2 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_el t ht (i - 1) 0 (by omega) (by norm_num), V_el t ht i 1 (by omega) (by norm_num), V_el t ht (i + 1) 2 (by omega) (by norm_num), V_el (t + 1) (by omega) i 2 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_el t ht (i - 1) 1 (by omega) (by norm_num), V_el t ht i 2 (by omega) (by norm_num), V_el t ht (i + 1) 3 (by omega) (by norm_num), V_el (t + 1) (by omega) i 3 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_el t ht (i - 1) 1 (by omega) (by norm_num), V_el t ht i 2 (by omega) (by norm_num), V_el t ht (i + 1) 3 (by omega) (by norm_num), V_el (t + 1) (by omega) i 3 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_el t ht (i - 1) 2 (by omega) (by norm_num), V_el t ht i 3 (by omega) (by norm_num), V_el t ht (i + 1) 4 (by omega) (by norm_num), V_el (t + 1) (by omega) i 4 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_el t ht (i - 1) 2 (by omega) (by norm_num), V_el t ht i 3 (by omega) (by norm_num), V_el t ht (i + 1) 4 (by omega) (by norm_num), V_el (t + 1) (by omega) i 4 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_el t ht (i - 1) 3 (by omega) (by norm_num), V_el t ht i 4 (by omega) (by norm_num), V_el t ht (i + 1) 5 (by omega) (by norm_num), V_el (t + 1) (by omega) i 5 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_el t ht (i - 1) 3 (by omega) (by norm_num), V_el t ht i 4 (by omega) (by norm_num), V_el t ht (i + 1) 5 (by omega) (by norm_num), V_el (t + 1) (by omega) i 5 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_el t ht (i - 1) 4 (by omega) (by norm_num), V_el t ht i 5 (by omega) (by norm_num), V_el t ht (i + 1) 6 (by omega) (by norm_num), V_el (t + 1) (by omega) i 6 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_el t ht (i - 1) 4 (by omega) (by norm_num), V_el t ht i 5 (by omega) (by norm_num), V_el t ht (i + 1) 6 (by omega) (by norm_num), V_el (t + 1) (by omega) i 6 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_el t ht (i - 1) 5 (by omega) (by norm_num), V_el t ht i 6 (by omega) (by norm_num), V_el t ht (i + 1) 7 (by omega) (by norm_num), V_el (t + 1) (by omega) i 7 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_el t ht (i - 1) 5 (by omega) (by norm_num), V_el t ht i 6 (by omega) (by norm_num), V_el t ht (i + 1) 7 (by omega) (by norm_num), V_el (t + 1) (by omega) i 7 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_el t ht (i - 1) 6 (by omega) (by norm_num), V_el t ht i 7 (by omega) (by norm_num), V_el t ht (i + 1) 8 (by omega) (by norm_num), V_el (t + 1) (by omega) i 8 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_el t ht (i - 1) 6 (by omega) (by norm_num), V_el t ht i 7 (by omega) (by norm_num), V_el t ht (i + 1) 8 (by omega) (by norm_num), V_el (t + 1) (by omega) i 8 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_el t ht (i - 1) 7 (by omega) (by norm_num), V_el t ht i 8 (by omega) (by norm_num), V_el t ht (i + 1) 9 (by omega) (by norm_num), V_el (t + 1) (by omega) i 9 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_el t ht (i - 1) 7 (by omega) (by norm_num), V_el t ht i 8 (by omega) (by norm_num), V_el t ht (i + 1) 9 (by omega) (by norm_num), V_el (t + 1) (by omega) i 9 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_el t ht (i - 1) 8 (by omega) (by norm_num), V_el t ht i 9 (by omega) (by norm_num), V_el t ht (i + 1) 10 (by omega) (by norm_num), V_el (t + 1) (by omega) i 10 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_el t ht (i - 1) 8 (by omega) (by norm_num), V_el t ht i 9 (by omega) (by norm_num), V_el t ht (i + 1) 10 (by omega) (by norm_num), V_el (t + 1) (by omega) i 10 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_el t ht (i - 1) 9 (by omega) (by norm_num), V_el t ht i 10 (by omega) (by norm_num), V_el t ht (i + 1) 11 (by omega) (by norm_num), V_el (t + 1) (by omega) i 11 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_el t ht (i - 1) 9 (by omega) (by norm_num), V_el t ht i 10 (by omega) (by norm_num), V_el t ht (i + 1) 11 (by omega) (by norm_num), V_el (t + 1) (by omega) i 11 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_el t ht (i - 1) 10 (by omega) (by norm_num), V_el t ht i 11 (by omega) (by norm_num), V_el t ht (i + 1) 12 (by omega) (by norm_num), V_el (t + 1) (by omega) i 12 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_el t ht (i - 1) 10 (by omega) (by norm_num), V_el t ht i 11 (by omega) (by norm_num), V_el t ht (i + 1) 12 (by omega) (by norm_num), V_el (t + 1) (by omega) i 12 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_el t ht (i - 1) 11 (by omega) (by norm_num), V_el t ht i 12 (by omega) (by norm_num), V_fl t ht (i + 1) (by omega) (by omega) (by omega), V_fl (t + 1) (by omega) i (by push_cast; omega) (by push_cast; omega) (by omega)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_el t ht (i - 1) 11 (by omega) (by norm_num), V_el t ht i 12 (by omega) (by norm_num), V_fl t ht (i + 1) (by omega) (by omega) (by omega), V_fl (t + 1) (by omega) i (by omega) (by omega) (by omega)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_el t ht (i - 1) 12 (by omega) (by norm_num), V_fl t ht i (by omega) (by omega) (by omega), V_fl t ht (i + 1) (by omega) (by omega) (by omega), V_fl (t + 1) (by omega) i (by push_cast; omega) (by push_cast; omega) (by omega)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_el t ht (i - 1) 12 (by omega) (by norm_num), V_fl t ht i (by omega) (by omega) (by omega), V_fl t ht (i + 1) (by omega) (by omega) (by omega), V_fl (t + 1) (by omega) i (by omega) (by omega) (by omega)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_fl t ht (i - 1) (by omega) (by omega) (by omega), V_fl t ht i (by omega) (by omega) (by omega), V_fl t ht (i + 1) (by omega) (by omega) (by omega), V_fl (t + 1) (by omega) i (by push_cast; omega) (by push_cast; omega) (by omega)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_fl t ht (i - 1) (by omega) (by omega) (by omega), V_fl t ht i (by omega) (by omega) (by omega), V_fl t ht (i + 1) (by omega) (by omega) (by omega), V_fl (t + 1) (by omega) i (by omega) (by omega) (by omega)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_fl t ht (i - 1) (by omega) (by omega) (by omega), V_fl t ht i (by omega) (by omega) (by omega), V_co t ht (i + 1) 0 (by omega) (by norm_num), V_fl (t + 1) (by omega) i (by push_cast; omega) (by push_cast; omega) (by omega)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_fl t ht (i - 1) (by omega) (by omega) (by omega), V_fl t ht i (by omega) (by omega) (by omega), V_co t ht (i + 1) 0 (by omega) (by norm_num), V_fl (t + 1) (by omega) i (by omega) (by omega) (by omega)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
   · rw [V_fl t ht (i - 1) (by omega) (by omega) (by omega), V_co t ht i 0 (by omega) (by norm_num), V_fl t ht (i + 1) (by omega) (by omega) (by omega), V_co (t + 1) (by omega) i 0 (by omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_co t ht (i - 1) 0 (by omega) (by norm_num), V_fl t ht i (by omega) (by omega) (by omega), V_fl t ht (i + 1) (by omega) (by omega) (by omega), V_fl (t + 1) (by omega) i (by push_cast; omega) (by push_cast; omega) (by omega)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_co t ht (i - 1) 0 (by omega) (by norm_num), V_fl t ht i (by omega) (by omega) (by omega), V_fl t ht (i + 1) (by omega) (by omega) (by omega), V_fl (t + 1) (by omega) i (by omega) (by omega) (by omega)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_fl t ht (i - 1) (by omega) (by omega) (by omega), V_fl t ht i (by omega) (by omega) (by omega), V_fl t ht (i + 1) (by omega) (by omega) (by omega), V_fl (t + 1) (by omega) i (by push_cast; omega) (by push_cast; omega) (by omega)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_fl t ht (i - 1) (by omega) (by omega) (by omega), V_fl t ht i (by omega) (by omega) (by omega), V_fl t ht (i + 1) (by omega) (by omega) (by omega), V_fl (t + 1) (by omega) i (by omega) (by omega) (by omega)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_fl t ht (i - 1) (by omega) (by omega) (by omega), V_fl t ht i (by omega) (by omega) (by omega), V_er t ht (i + 1) 12 (by omega) (by norm_num), V_fl (t + 1) (by omega) i (by push_cast; omega) (by push_cast; omega) (by omega)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_fl t ht (i - 1) (by omega) (by omega) (by omega), V_fl t ht i (by omega) (by omega) (by omega), V_er t ht (i + 1) 12 (by omega) (by norm_num), V_fl (t + 1) (by omega) i (by omega) (by omega) (by omega)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_fl t ht (i - 1) (by omega) (by omega) (by omega), V_er t ht i 12 (by omega) (by norm_num), V_er t ht (i + 1) 11 (by omega) (by norm_num), V_fl (t + 1) (by omega) i (by push_cast; omega) (by push_cast; omega) (by omega)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_fl t ht (i - 1) (by omega) (by omega) (by omega), V_er t ht i 12 (by omega) (by norm_num), V_er t ht (i + 1) 11 (by omega) (by norm_num), V_fl (t + 1) (by omega) i (by omega) (by omega) (by omega)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_er t ht (i - 1) 12 (by omega) (by norm_num), V_er t ht i 11 (by omega) (by norm_num), V_er t ht (i + 1) 10 (by omega) (by norm_num), V_er (t + 1) (by omega) i 12 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_er t ht (i - 1) 12 (by omega) (by norm_num), V_er t ht i 11 (by omega) (by norm_num), V_er t ht (i + 1) 10 (by omega) (by norm_num), V_er (t + 1) (by omega) i 12 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_er t ht (i - 1) 11 (by omega) (by norm_num), V_er t ht i 10 (by omega) (by norm_num), V_er t ht (i + 1) 9 (by omega) (by norm_num), V_er (t + 1) (by omega) i 11 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_er t ht (i - 1) 11 (by omega) (by norm_num), V_er t ht i 10 (by omega) (by norm_num), V_er t ht (i + 1) 9 (by omega) (by norm_num), V_er (t + 1) (by omega) i 11 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_er t ht (i - 1) 10 (by omega) (by norm_num), V_er t ht i 9 (by omega) (by norm_num), V_er t ht (i + 1) 8 (by omega) (by norm_num), V_er (t + 1) (by omega) i 10 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_er t ht (i - 1) 10 (by omega) (by norm_num), V_er t ht i 9 (by omega) (by norm_num), V_er t ht (i + 1) 8 (by omega) (by norm_num), V_er (t + 1) (by omega) i 10 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_er t ht (i - 1) 9 (by omega) (by norm_num), V_er t ht i 8 (by omega) (by norm_num), V_er t ht (i + 1) 7 (by omega) (by norm_num), V_er (t + 1) (by omega) i 9 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_er t ht (i - 1) 9 (by omega) (by norm_num), V_er t ht i 8 (by omega) (by norm_num), V_er t ht (i + 1) 7 (by omega) (by norm_num), V_er (t + 1) (by omega) i 9 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_er t ht (i - 1) 8 (by omega) (by norm_num), V_er t ht i 7 (by omega) (by norm_num), V_er t ht (i + 1) 6 (by omega) (by norm_num), V_er (t + 1) (by omega) i 8 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_er t ht (i - 1) 8 (by omega) (by norm_num), V_er t ht i 7 (by omega) (by norm_num), V_er t ht (i + 1) 6 (by omega) (by norm_num), V_er (t + 1) (by omega) i 8 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_er t ht (i - 1) 7 (by omega) (by norm_num), V_er t ht i 6 (by omega) (by norm_num), V_er t ht (i + 1) 5 (by omega) (by norm_num), V_er (t + 1) (by omega) i 7 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_er t ht (i - 1) 7 (by omega) (by norm_num), V_er t ht i 6 (by omega) (by norm_num), V_er t ht (i + 1) 5 (by omega) (by norm_num), V_er (t + 1) (by omega) i 7 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_er t ht (i - 1) 6 (by omega) (by norm_num), V_er t ht i 5 (by omega) (by norm_num), V_er t ht (i + 1) 4 (by omega) (by norm_num), V_er (t + 1) (by omega) i 6 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_er t ht (i - 1) 6 (by omega) (by norm_num), V_er t ht i 5 (by omega) (by norm_num), V_er t ht (i + 1) 4 (by omega) (by norm_num), V_er (t + 1) (by omega) i 6 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_er t ht (i - 1) 5 (by omega) (by norm_num), V_er t ht i 4 (by omega) (by norm_num), V_er t ht (i + 1) 3 (by omega) (by norm_num), V_er (t + 1) (by omega) i 5 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_er t ht (i - 1) 5 (by omega) (by norm_num), V_er t ht i 4 (by omega) (by norm_num), V_er t ht (i + 1) 3 (by omega) (by norm_num), V_er (t + 1) (by omega) i 5 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_er t ht (i - 1) 4 (by omega) (by norm_num), V_er t ht i 3 (by omega) (by norm_num), V_er t ht (i + 1) 2 (by omega) (by norm_num), V_er (t + 1) (by omega) i 4 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_er t ht (i - 1) 4 (by omega) (by norm_num), V_er t ht i 3 (by omega) (by norm_num), V_er t ht (i + 1) 2 (by omega) (by norm_num), V_er (t + 1) (by omega) i 4 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_er t ht (i - 1) 3 (by omega) (by norm_num), V_er t ht i 2 (by omega) (by norm_num), V_er t ht (i + 1) 1 (by omega) (by norm_num), V_er (t + 1) (by omega) i 3 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_er t ht (i - 1) 3 (by omega) (by norm_num), V_er t ht i 2 (by omega) (by norm_num), V_er t ht (i + 1) 1 (by omega) (by norm_num), V_er (t + 1) (by omega) i 3 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_er t ht (i - 1) 2 (by omega) (by norm_num), V_er t ht i 1 (by omega) (by norm_num), V_er t ht (i + 1) 0 (by omega) (by norm_num), V_er (t + 1) (by omega) i 2 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_er t ht (i - 1) 2 (by omega) (by norm_num), V_er t ht i 1 (by omega) (by norm_num), V_er t ht (i + 1) 0 (by omega) (by norm_num), V_er (t + 1) (by omega) i 2 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_er t ht (i - 1) 1 (by omega) (by norm_num), V_er t ht i 0 (by omega) (by norm_num), V_out t (i + 1) (by push_cast; omega), V_er (t + 1) (by omega) i 1 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_er t ht (i - 1) 1 (by omega) (by norm_num), V_er t ht i 0 (by omega) (by norm_num), V_out t (i + 1) (by omega), V_er (t + 1) (by omega) i 1 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_er t ht (i - 1) 0 (by omega) (by norm_num), V_out t i (by push_cast; omega), V_out t (i + 1) (by push_cast; omega), V_er (t + 1) (by omega) i 0 (by push_cast; omega) (by norm_num)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_er t ht (i - 1) 0 (by omega) (by norm_num), V_out t i (by omega), V_out t (i + 1) (by omega), V_er (t + 1) (by omega) i 0 (by omega) (by norm_num)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_out t (i - 1) (by push_cast; omega), V_out t i (by push_cast; omega), V_out t (i + 1) (by push_cast; omega), V_out (t + 1) i (by push_cast; omega)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_out t (i - 1) (by omega), V_out t i (by omega), V_out t (i + 1) (by omega), V_out (t + 1) i (by omega)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
-  · rw [V_out t (i - 1) (by push_cast; omega), V_out t i (by push_cast; omega), V_out t (i + 1) (by push_cast; omega), V_out (t + 1) i (by push_cast; omega)]
-    obtain ⟨q, hq, hqq⟩ : ∃ q, q < 4 ∧ (t - 15) % 4 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
-    rw [show (t + 1 - 15) % 4 = (q + 1) % 4 by omega, hqq]
+  · rw [V_out t (i - 1) (by omega), V_out t i (by omega), V_out t (i + 1) (by omega), V_out (t + 1) i (by omega)]
+    obtain ⟨q, hq, hqq⟩ := phase_exists t
+    rw [phase_succ t q ht hqq, hqq]
     interval_cases q <;> decide
 
 lemma base_ok : (∀ j < 2 * W + 1, decode (stages.getD 15 default) ((j : ℤ) - W) = V 15 ((j : ℤ) - W)) ∧
@@ -401,25 +408,6 @@ lemma v18 : ca 18 = 6939 := vals 18 (by norm_num)
 lemma v19 : ca 19 = 549755813630 := vals 19 (by norm_num)
 lemma v20 : ca 20 = 1799 := vals 20 (by norm_num)
 lemma v21 : ca 21 = 8796093020922 := vals 21 (by norm_num)
-lemma v22 : ca 22 = 6939 := vals 22 (by norm_num)
-lemma v23 : ca 23 = 140737488355070 := vals 23 (by norm_num)
-lemma v24 : ca 24 = 1799 := vals 24 (by norm_num)
-lemma v25 : ca 25 = 2251799813683962 := vals 25 (by norm_num)
-lemma v26 : ca 26 = 6939 := vals 26 (by norm_num)
-lemma v27 : ca 27 = 36028797018963710 := vals 27 (by norm_num)
-lemma v28 : ca 28 = 1799 := vals 28 (by norm_num)
-lemma v29 : ca 29 = 576460752303422202 := vals 29 (by norm_num)
-lemma v30 : ca 30 = 6939 := vals 30 (by norm_num)
-lemma v31 : ca 31 = 9223372036854775550 := vals 31 (by norm_num)
-lemma v32 : ca 32 = 1799 := vals 32 (by norm_num)
-lemma v33 : ca 33 = 147573952589676411642 := vals 33 (by norm_num)
-lemma v34 : ca 34 = 6939 := vals 34 (by norm_num)
-lemma v35 : ca 35 = 2361183241434822606590 := vals 35 (by norm_num)
-lemma v36 : ca 36 = 1799 := vals 36 (by norm_num)
-lemma v37 : ca 37 = 37778931862957161708282 := vals 37 (by norm_num)
-lemma v38 : ca 38 = 6939 := vals 38 (by norm_num)
-lemma v39 : ca 39 = 604462909807314587352830 := vals 39 (by norm_num)
-
 lemma geo (c L : ℕ) : ((2 : ℚ) - 1) * ∑ k ∈ Finset.range L, (2 : ℚ) ^ (c + k) =
     (2 : ℚ) ^ (c + L) - (2 : ℚ) ^ c := by
   induction L with
@@ -448,25 +436,25 @@ lemma row_split (n : ℕ) (hn : 15 ≤ n) :
         2 ^ (2 * n - (13 + k)) else 0) = if flT.getD ((n - 15) % 4) false then 2 ^ (2 * n - (13 + k)) else 0 := by
       intro k hk
       have hk' := Finset.mem_range.mp hk
-      rw [V_fl n hn _ (by push_cast; omega) (by push_cast; omega) (by push_cast; omega)]
+      rw [V_fl n hn _ (by omega) (by omega) (by omega)]
     rw [Finset.sum_congr rfl h]
     cases flT.getD ((n - 15) % 4) false <;> simp
   · refine Finset.sum_congr rfl fun m hm => ?_
     have hm' := Finset.mem_range.mp hm
-    rw [V_co n hn _ m (by push_cast; omega) (by omega),
+    rw [V_co n hn _ m (by omega) (by omega),
       show 2 * n - (13 + (n - 13) + m) = n + 0 - m by omega]
   · have h : ∀ k ∈ Finset.range (n - 13), (if V n (((13 + (n - 13) + 1 + k : ℕ) : ℤ) - n) then
         2 ^ (2 * n - (13 + (n - 13) + 1 + k)) else 0) =
         if flT.getD ((n - 15) % 4) false then 2 ^ (n - 0 - 1 - k) else 0 := by
       intro k hk
       have hk' := Finset.mem_range.mp hk
-      rw [V_fl n hn _ (by push_cast; omega) (by push_cast; omega) (by push_cast; omega),
+      rw [V_fl n hn _ (by omega) (by omega) (by omega),
         show 2 * n - (13 + (n - 13) + 1 + k) = n - 0 - 1 - k by omega]
     rw [Finset.sum_congr rfl h]
     cases flT.getD ((n - 15) % 4) false <;> simp
   · refine Finset.sum_congr rfl fun k hk => ?_
     have hk' := Finset.mem_range.mp hk
-    rw [V_er n hn _ (12 - k) (by push_cast; omega) (by omega),
+    rw [V_er n hn _ (12 - k) (by omega) (by omega),
       show 2 * n - (13 + (n - 13) + 1 + (n - 13) + k) = 12 - k by omega]
 
 def Esum (r : ℕ) : ℕ := ∑ k ∈ Finset.range 13, if (elT.getD r 0).testBit k then 2 ^ (12 - k) else 0
@@ -584,8 +572,7 @@ theorem recurrence0 (n : ℕ) (hn : 13 ≤ n) : (ca n : ℤ) = ((((16 : ℤ) * (
       have c4 := cfn0 (20 + 4 * q) (by omega) (by omega)
       rw [show 24 + 4 * q - 6 = 18 + 4 * q by omega]
       have c6 := cfn2 (18 + 4 * q) (by omega) (by omega)
-      try simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul, show ((-1 : ℚ)) ^ 4 = 1 by norm_num, show ((-1 : ℚ)) ^ 6 = 1 by norm_num, show ((-1 : ℚ)) ^ 12 = 1 by norm_num] at c0 c2 c4 c6 ⊢
-      push_cast at c0 c2 c4 c6 ⊢
+      try simp only [pow_add, pow_mul] at c0 c2 c4 c6 ⊢
       linear_combination (1 / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c0 + (-((16 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c2 + (-((1 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c4 + (-((-16 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c6
     · obtain ⟨q, rfl⟩ : ∃ q, n = 21 + 4 * q := ⟨(n - 21) / 4, by omega⟩
       have c0 := cfn1 (21 + 4 * q) (by omega) (by omega)
@@ -595,8 +582,7 @@ theorem recurrence0 (n : ℕ) (hn : 13 ≤ n) : (ca n : ℤ) = ((((16 : ℤ) * (
       have c4 := cfn1 (17 + 4 * q) (by omega) (by omega)
       rw [show 21 + 4 * q - 6 = 15 + 4 * q by omega]
       have c6 := cfn3 (15 + 4 * q) (by omega) (by omega)
-      try simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul, show ((-1 : ℚ)) ^ 4 = 1 by norm_num, show ((-1 : ℚ)) ^ 6 = 1 by norm_num, show ((-1 : ℚ)) ^ 12 = 1 by norm_num] at c0 c2 c4 c6 ⊢
-      push_cast at c0 c2 c4 c6 ⊢
+      try simp only [pow_add, pow_mul] at c0 c2 c4 c6 ⊢
       linear_combination (1 / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c0 + (-((16 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c2 + (-((1 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c4 + (-((-16 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c6
     · obtain ⟨q, rfl⟩ : ∃ q, n = 22 + 4 * q := ⟨(n - 22) / 4, by omega⟩
       have c0 := cfn2 (22 + 4 * q) (by omega) (by omega)
@@ -606,8 +592,7 @@ theorem recurrence0 (n : ℕ) (hn : 13 ≤ n) : (ca n : ℤ) = ((((16 : ℤ) * (
       have c4 := cfn2 (18 + 4 * q) (by omega) (by omega)
       rw [show 22 + 4 * q - 6 = 16 + 4 * q by omega]
       have c6 := cfn0 (16 + 4 * q) (by omega) (by omega)
-      try simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul, show ((-1 : ℚ)) ^ 4 = 1 by norm_num, show ((-1 : ℚ)) ^ 6 = 1 by norm_num, show ((-1 : ℚ)) ^ 12 = 1 by norm_num] at c0 c2 c4 c6 ⊢
-      push_cast at c0 c2 c4 c6 ⊢
+      try simp only [pow_add, pow_mul] at c0 c2 c4 c6 ⊢
       linear_combination (1 / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c0 + (-((16 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c2 + (-((1 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c4 + (-((-16 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c6
     · obtain ⟨q, rfl⟩ : ∃ q, n = 23 + 4 * q := ⟨(n - 23) / 4, by omega⟩
       have c0 := cfn3 (23 + 4 * q) (by omega) (by omega)
@@ -617,8 +602,7 @@ theorem recurrence0 (n : ℕ) (hn : 13 ≤ n) : (ca n : ℤ) = ((((16 : ℤ) * (
       have c4 := cfn3 (19 + 4 * q) (by omega) (by omega)
       rw [show 23 + 4 * q - 6 = 17 + 4 * q by omega]
       have c6 := cfn1 (17 + 4 * q) (by omega) (by omega)
-      try simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul, show ((-1 : ℚ)) ^ 4 = 1 by norm_num, show ((-1 : ℚ)) ^ 6 = 1 by norm_num, show ((-1 : ℚ)) ^ 12 = 1 by norm_num] at c0 c2 c4 c6 ⊢
-      push_cast at c0 c2 c4 c6 ⊢
+      try simp only [pow_add, pow_mul] at c0 c2 c4 c6 ⊢
       linear_combination (1 / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c0 + (-((16 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c2 + (-((1 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c4 + (-((-16 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c6
 
 
@@ -634,8 +618,7 @@ lemma gfrec1 (n : ℕ) (hn : 13 ≤ n) : (ca n : ℚ) = ((16 : ℚ)) * (ca (n - 
       have c4 := cfn0 (20 + 4 * q) (by omega) (by omega)
       rw [show 24 + 4 * q - 6 = 18 + 4 * q by omega]
       have c6 := cfn2 (18 + 4 * q) (by omega) (by omega)
-      try simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul, show ((-1 : ℚ)) ^ 4 = 1 by norm_num, show ((-1 : ℚ)) ^ 6 = 1 by norm_num, show ((-1 : ℚ)) ^ 12 = 1 by norm_num] at c0 c2 c4 c6 ⊢
-      push_cast at c0 c2 c4 c6 ⊢
+      try simp only [pow_add, pow_mul, one_mul] at c0 c2 c4 c6 ⊢
       linear_combination (1 / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c0 + (-((16 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c2 + (-((1 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c4 + (-((-16 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c6
     · obtain ⟨q, rfl⟩ : ∃ q, n = 21 + 4 * q := ⟨(n - 21) / 4, by omega⟩
       have c0 := cfn1 (21 + 4 * q) (by omega) (by omega)
@@ -645,8 +628,7 @@ lemma gfrec1 (n : ℕ) (hn : 13 ≤ n) : (ca n : ℚ) = ((16 : ℚ)) * (ca (n - 
       have c4 := cfn1 (17 + 4 * q) (by omega) (by omega)
       rw [show 21 + 4 * q - 6 = 15 + 4 * q by omega]
       have c6 := cfn3 (15 + 4 * q) (by omega) (by omega)
-      try simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul, show ((-1 : ℚ)) ^ 4 = 1 by norm_num, show ((-1 : ℚ)) ^ 6 = 1 by norm_num, show ((-1 : ℚ)) ^ 12 = 1 by norm_num] at c0 c2 c4 c6 ⊢
-      push_cast at c0 c2 c4 c6 ⊢
+      try simp only [pow_add, pow_mul, one_mul] at c0 c2 c4 c6 ⊢
       linear_combination (1 / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c0 + (-((16 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c2 + (-((1 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c4 + (-((-16 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c6
     · obtain ⟨q, rfl⟩ : ∃ q, n = 22 + 4 * q := ⟨(n - 22) / 4, by omega⟩
       have c0 := cfn2 (22 + 4 * q) (by omega) (by omega)
@@ -656,8 +638,7 @@ lemma gfrec1 (n : ℕ) (hn : 13 ≤ n) : (ca n : ℚ) = ((16 : ℚ)) * (ca (n - 
       have c4 := cfn2 (18 + 4 * q) (by omega) (by omega)
       rw [show 22 + 4 * q - 6 = 16 + 4 * q by omega]
       have c6 := cfn0 (16 + 4 * q) (by omega) (by omega)
-      try simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul, show ((-1 : ℚ)) ^ 4 = 1 by norm_num, show ((-1 : ℚ)) ^ 6 = 1 by norm_num, show ((-1 : ℚ)) ^ 12 = 1 by norm_num] at c0 c2 c4 c6 ⊢
-      push_cast at c0 c2 c4 c6 ⊢
+      try simp only [pow_add, pow_mul, one_mul] at c0 c2 c4 c6 ⊢
       linear_combination (1 / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c0 + (-((16 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c2 + (-((1 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c4 + (-((-16 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c6
     · obtain ⟨q, rfl⟩ : ∃ q, n = 23 + 4 * q := ⟨(n - 23) / 4, by omega⟩
       have c0 := cfn3 (23 + 4 * q) (by omega) (by omega)
@@ -667,8 +648,7 @@ lemma gfrec1 (n : ℕ) (hn : 13 ≤ n) : (ca n : ℚ) = ((16 : ℚ)) * (ca (n - 
       have c4 := cfn3 (19 + 4 * q) (by omega) (by omega)
       rw [show 23 + 4 * q - 6 = 17 + 4 * q by omega]
       have c6 := cfn1 (17 + 4 * q) (by omega) (by omega)
-      try simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul, show ((-1 : ℚ)) ^ 4 = 1 by norm_num, show ((-1 : ℚ)) ^ 6 = 1 by norm_num, show ((-1 : ℚ)) ^ 12 = 1 by norm_num] at c0 c2 c4 c6 ⊢
-      push_cast at c0 c2 c4 c6 ⊢
+      try simp only [pow_add, pow_mul, one_mul] at c0 c2 c4 c6 ⊢
       linear_combination (1 / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c0 + (-((16 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c2 + (-((1 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c4 + (-((-16 : ℚ)) / ((2 : ℚ) ^ 12 * ((2 : ℚ) - 1))) * c6
 
 open PowerSeries in
@@ -677,29 +657,22 @@ theorem gf1 : PowerSeries.mk (fun n => (ca n : ℚ)) = ((1+4*X-5*X ^ 2+46*X ^ 3-
   set G : ℚ⟦X⟧ := PowerSeries.mk (fun n => (ca n : ℚ))
   have hden : constantCoeff ((((1-X)*(1+X)*(1-4*X)*(1+4*X)*(1+X ^ 2))) : ℚ⟦X⟧) ≠ 0 := by simp
   have eQ : G * (((1-X)*(1+X)*(1-4*X)*(1+4*X)*(1+X ^ 2))) = C ((1 : ℚ)) * G + C ((-16 : ℚ)) * (G * X ^ 2) + C ((-1 : ℚ)) * (G * X ^ 4) + C ((16 : ℚ)) * (G * X ^ 6) := by
-    (try simp only [map_neg, map_ofNat, map_one, map_div₀, map_natCast]) <;> ring
+    (try simp only [map_neg, map_ofNat, map_one]) <;> ring
   have eP : (((1+4*X-5*X ^ 2+46*X ^ 3-58*X ^ 4+214*X ^ 5-1424*X ^ 6+816*X ^ 7-5744*X ^ 8 +2624*X ^ 9 -20416*X ^ 10 +19456*X ^ 11 -103424*X ^ 12)) : ℚ⟦X⟧) = C ((1 : ℚ)) + C ((4 : ℚ)) * X ^ 1 + C ((-5 : ℚ)) * X ^ 2 + C ((46 : ℚ)) * X ^ 3 + C ((-58 : ℚ)) * X ^ 4 + C ((214 : ℚ)) * X ^ 5 + C ((-1424 : ℚ)) * X ^ 6 + C ((816 : ℚ)) * X ^ 7 + C ((-5744 : ℚ)) * X ^ 8 + C ((2624 : ℚ)) * X ^ 9 + C ((-20416 : ℚ)) * X ^ 10 + C ((19456 : ℚ)) * X ^ 11 + C ((-103424 : ℚ)) * X ^ 12 := by
-    (try simp only [map_neg, map_ofNat, map_one, map_div₀, map_natCast]) <;> ring
+    (try simp only [map_neg, map_ofNat, map_one]) <;> ring
   have key : G * (((1-X)*(1+X)*(1-4*X)*(1+4*X)*(1+X ^ 2))) = (1+4*X-5*X ^ 2+46*X ^ 3-58*X ^ 4+214*X ^ 5-1424*X ^ 6+816*X ^ 7-5744*X ^ 8 +2624*X ^ 9 -20416*X ^ 10 +19456*X ^ 11 -103424*X ^ 12) := by
     rw [eQ, eP]
     ext n
-    simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow', coeff_X_pow, G, coeff_mk, coeff_C]
+    simp only [map_add, coeff_C_mul, coeff_mul_X_pow', G, coeff_mk, coeff_C]
     rcases Nat.lt_or_ge n 13 with hn | hn
     · interval_cases n <;> norm_num [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21]
-    · simp only [show 1 ≤ n by omega, show 2 ≤ n by omega, show 3 ≤ n by omega, show 4 ≤ n by omega, show 5 ≤ n by omega, show 6 ≤ n by omega, show 7 ≤ n by omega, show 8 ≤ n by omega, show 9 ≤ n by omega, show 10 ≤ n by omega, show 11 ≤ n by omega, show 12 ≤ n by omega, show n ≠ 0 by omega, show n ≠ 1 by omega, show n ≠ 2 by omega, show n ≠ 3 by omega, show n ≠ 4 by omega, show n ≠ 5 by omega, show n ≠ 6 by omega, show n ≠ 7 by omega, show n ≠ 8 by omega, show n ≠ 9 by omega, show n ≠ 10 by omega, show n ≠ 11 by omega, show n ≠ 12 by omega, show n - 1 ≠ 0 by omega, show n - 2 ≠ 0 by omega, show n - 3 ≠ 0 by omega, show n - 4 ≠ 0 by omega, show n - 5 ≠ 0 by omega, show n - 6 ≠ 0 by omega, show n - 7 ≠ 0 by omega, show n - 8 ≠ 0 by omega, show n - 9 ≠ 0 by omega, show n - 10 ≠ 0 by omega, show n - 11 ≠ 0 by omega, show n - 12 ≠ 0 by omega, if_true, if_false, ↓reduceIte, ne_eq, not_false_eq_true]
+    · simp only [show 1 ≤ n by omega, show 2 ≤ n by omega, show 3 ≤ n by omega, show 4 ≤ n by omega, show 5 ≤ n by omega, show 6 ≤ n by omega, show 7 ≤ n by omega, show 8 ≤ n by omega, show 9 ≤ n by omega, show 10 ≤ n by omega, show 11 ≤ n by omega, show 12 ≤ n by omega, show n ≠ 0 by omega, show n - 1 ≠ 0 by omega, show n - 2 ≠ 0 by omega, show n - 3 ≠ 0 by omega, show n - 4 ≠ 0 by omega, show n - 5 ≠ 0 by omega, show n - 6 ≠ 0 by omega, show n - 7 ≠ 0 by omega, show n - 8 ≠ 0 by omega, show n - 9 ≠ 0 by omega, show n - 10 ≠ 0 by omega, show n - 11 ≠ 0 by omega, show n - 12 ≠ 0 by omega, ↓reduceIte]
       have hr := gfrec1 n hn
       linear_combination ((1 : ℚ)) * hr
   rw [← key, mul_assoc, PowerSeries.mul_inv_cancel _ hden, mul_one]
 
 
 open PowerSeries in
-/-- All the proved formula lines of the entry, together. -/
-theorem formulas :
-    (∀ n : ℕ, 13 ≤ n → (ca n : ℤ) = ((((16 : ℤ) * (ca (n - 2) : ℤ)) + (ca (n - 4) : ℤ)) - ((16 : ℤ) * (ca (n - 6) : ℤ)))) ∧
-    (PowerSeries.mk (fun n => (ca n : ℚ)) = ((1+4*X-5*X ^ 2+46*X ^ 3-58*X ^ 4+214*X ^ 5-1424*X ^ 6+816*X ^ 7-5744*X ^ 8 +2624*X ^ 9 -20416*X ^ 10 +19456*X ^ 11 -103424*X ^ 12)) * (((1-X)*(1+X)*(1-4*X)*(1+4*X)*(1+X ^ 2)))⁻¹) :=
-  ⟨recurrence0, gf1⟩
-
-
 /-! ## The statement's definitions and the bridge -/
 
 open PowerSeries
@@ -735,10 +708,6 @@ theorem row_eq (n : ℕ) :
 theorem a_eq_ca : a = ca := by
   funext n
   rw [a, ca, row_eq]
-
-theorem controls : ∀ n ≤ 39, a n = ([1, 4, 11, 110, 119, 1978, 475, 32510, 1799, 523002, 6939, 8388350, 1799, 134216442, 6939, 2147483390, 1799, 34359737082, 6939, 549755813630, 1799, 8796093020922, 6939, 140737488355070, 1799, 2251799813683962, 6939, 36028797018963710, 1799, 576460752303422202, 6939, 9223372036854775550, 1799, 147573952589676411642, 6939, 2361183241434822606590, 1799, 37778931862957161708282, 6939, 604462909807314587352830] : List ℕ).getD n 0 := by
-  rw [a_eq_ca]
-  exact vals
 
 /-- The site's problem, as stated in `main`. -/
 theorem conj :

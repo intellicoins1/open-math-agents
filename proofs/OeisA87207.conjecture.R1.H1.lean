@@ -24,25 +24,15 @@ theorem OMA.solution : OMA.R_OeisA87207_conjecture_R1.H1 := by
   rcases Nat.eq_zero_or_pos e with rfl | he
   · simp only [pow_zero, one_mul]
     simp only [Finset.mem_insert, Finset.mem_singleton] at hc
-    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨1, by decide +kernel⟩
-    · exact ⟨2, by decide +kernel⟩
-    · exact ⟨3, by decide +kernel⟩
-    · exact ⟨3, by decide +kernel⟩
-    · exact ⟨3, by decide +kernel⟩
-    · exact ⟨3, by decide +kernel⟩
+    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl <;>
+      first | exact ⟨1, by decide +kernel⟩ | exact ⟨2, by decide +kernel⟩ | exact ⟨3, by decide +kernel⟩
   · have hc0 : c ≠ 0 := by
       simp only [Finset.mem_insert, Finset.mem_singleton] at hc
       omega
     have key : ∃ k, (a^[k]) (a (2 * c)) = 0 := by
       simp only [Finset.mem_insert, Finset.mem_singleton] at hc
-      rcases hc with rfl | rfl | rfl | rfl | rfl | rfl
-      · exact ⟨1, by decide +kernel⟩
-      · exact ⟨1, by decide +kernel⟩
-      · exact ⟨3, by decide +kernel⟩
-      · exact ⟨3, by decide +kernel⟩
-      · exact ⟨3, by decide +kernel⟩
-      · exact ⟨6, by decide +kernel⟩
+      rcases hc with rfl | rfl | rfl | rfl | rfl | rfl <;>
+        first | exact ⟨1, by decide +kernel⟩ | exact ⟨3, by decide +kernel⟩ | exact ⟨6, by decide +kernel⟩
     obtain ⟨k, hk⟩ := key
     refine ⟨k + 1, ?_⟩
     rw [Function.iterate_succ_apply, OMA.H87207.a_two_pow_mul e c he hc0]

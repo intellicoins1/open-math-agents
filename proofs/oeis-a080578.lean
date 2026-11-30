@@ -17,52 +17,32 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a080578.main := by
   have hb0 : b 0 = 0 := b.eq_1
   have hbS : ∀ n : ℕ, b (n + 1) = b ((n + 1) / 2) + (n + 1) := b.eq_2
   have hbe : ∀ j : ℕ, b (2 * j) = b j + 2 * j := by
-    intro j
-    cases j with
-    | zero => simp [hb0]
-    | succ j =>
-      have h1 := hbS (2 * j + 1)
-      have h2 : (2 * j + 1 + 1) / 2 = j + 1 := by omega
-      rw [h2] at h1
-      rw [show 2 * (j + 1) = 2 * j + 1 + 1 by ring]
-      omega
-  have hbo : ∀ j : ℕ, b (2 * j + 1) = b (2 * j) + 1 := by
-    intro j
-    have h1 := hbS (2 * j)
-    have h2 : (2 * j + 1) / 2 = j := by omega
-    rw [h2] at h1
-    have h3 := hbe j
-    omega
+    rintro (_ | j)
+    · simp [hb0]
+    · have := hbS (2 * j + 1)
+      rw [show (2 * j + 1 + 1) / 2 = j + 1 by omega] at this
+      rw [show 2 * (j + 1) = 2 * j + 1 + 1 by ring]; omega
+  have hbo : ∀ j : ℕ, b (2 * j + 1) = b (2 * j) + 1 := fun j => by
+    have := hbS (2 * j)
+    rw [show (2 * j + 1) / 2 = j by omega] at this
+    have := hbe j; omega
   have hstep : ∀ n : ℕ, b n + 1 ≤ b (n + 1) := by
     intro n
-    refine Nat.strong_induction_on n ?_
-    intro n ih
+    induction n using Nat.strong_induction_on with | _ n ih =>
     rcases Nat.even_or_odd' n with ⟨j, rfl | rfl⟩
-    · have := hbo j
-      omega
-    · have h1 := hbe (j + 1)
-      have h2 := hbo j
-      have h3 := hbe j
-      have h4 := ih j (by omega)
-      rw [show 2 * j + 1 + 1 = 2 * (j + 1) by ring]
-      omega
-  have hgap : ∀ j : ℕ, b (2 * j + 1) + 2 ≤ b (2 * j + 1 + 1) := by
-    intro j
-    have h1 := hbe (j + 1)
-    have h2 := hbo j
-    have h3 := hbe j
-    have h4 := hstep j
-    rw [show 2 * j + 1 + 1 = 2 * (j + 1) by ring]
-    omega
-  have hmono : StrictMono b := strictMono_nat_of_lt_succ (fun n => by have := hstep n; omega)
+    · have := hbo j; omega
+    · have := hbe (j + 1); have := hbo j; have := hbe j; have := ih j (by omega)
+      rw [show 2 * j + 1 + 1 = 2 * (j + 1) by ring]; omega
+  have hgap : ∀ j : ℕ, b (2 * j + 1) + 2 ≤ b (2 * j + 1 + 1) := fun j => by
+    have := hbe (j + 1); have := hbo j; have := hbe j; have := hstep j
+    rw [show 2 * j + 1 + 1 = 2 * (j + 1) by ring]; omega
+  have hmono : StrictMono b := strictMono_nat_of_lt_succ hstep
   have hgen : ∀ m : ℕ, ¬ NotGen (b m) := fun m h => h m rfl
   have hbetween : ∀ m x : ℕ, b m < x → x < b (m + 1) → NotGen x := by
     intro m x h1 h2 m' hm'
-    rcases Nat.lt_or_ge m' (m + 1) with h | h
-    · have := hmono.monotone (show m' ≤ m by omega)
-      omega
-    · have := hmono.monotone h
-      omega
+    have := hmono.lt_iff_lt (a := m) (b := m')
+    have := hmono.lt_iff_lt (a := m') (b := m + 1)
+    omega
   have hcount : ∀ m : ℕ, Nat.count NotGen (b m) = b m - m := by
     intro m
     induction m with
@@ -88,16 +68,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a080578.main := by
       have := hmono.id_le m
       have h5 : m ≤ b m := this
       omega
-  have hinf : (Set.ofPred NotGen).Infinite := by
-    have hm : StrictMono (fun j : ℕ => b (2 * j + 1) + 1) := by
-      apply strictMono_nat_of_lt_succ
-      intro j
-      have h1 := hmono (show 2 * j + 1 < 2 * (j + 1) + 1 by omega)
-      show b (2 * j + 1) + 1 < b (2 * (j + 1) + 1) + 1
-      omega
-    exact Set.infinite_of_injective_forall_mem hm.injective (fun j =>
-      show b (2 * j + 1) + 1 ∈ Set.ofPred NotGen from
-        hbetween (2 * j + 1) (b (2 * j + 1) + 1) (by omega) (by have := hgap j; omega))
+  have hinf : (Set.ofPred NotGen).Infinite :=
+    Set.infinite_of_forall_exists_gt fun a => ⟨b (2 * a + 1) + 1,
+      hbetween (2 * a + 1) (b (2 * a + 1) + 1) (by omega) (by have := hgap a; omega),
+      by have : 2 * a + 1 ≤ b (2 * a + 1) := hmono.id_le _; omega⟩
   have hM : ∀ k : ℕ, Nat.nth NotGen (k + 1) =
       Nat.nth NotGen k + (if NotGen (k + 1) then 1 else 3) := by
     intro k
@@ -165,11 +139,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a080578.main := by
   have hc0 : Nat.nth NotGen 0 = 2 := by
     have hn2 : NotGen 2 := hbetween 1 2 (by omega) (by norm_num [hb2])
     have c1 := Nat.count_succ (p := NotGen) 1
-    rw [if_neg (show ¬ NotGen 1 from fun h => h 1 hb1)] at c1
+    rw [if_neg (show ¬ NotGen 1 from fun h => h 1 hb1), one_add_one_eq_two] at c1
     have c0 := hcount 1
     rw [hb1] at c0
-    have e : (1 : ℕ) + 1 = 2 := rfl
-    rw [e] at c1
     have h := Nat.nth_count hn2
     rw [show Nat.count NotGen 2 = 0 by omega] at h
     exact h
@@ -179,8 +151,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a080578.main := by
     | zero => simp [hc0]
     | succ n ih =>
       have h := hM n
-      have h1 : 1 ≤ (if NotGen (n + 1) then 1 else 3) := by split_ifs <;> omega
-      omega
+      split_ifs at h <;> omega
   obtain ⟨f, hf⟩ : ∃ f : ℕ → ℕ, ∀ i, f i = if i = 0 then 1 else Nat.nth NotGen (i - 1) + 2 :=
     ⟨_, fun _ => rfl⟩
   have hlast : ∀ k : ℕ, ((List.range (k + 1)).map f).getLast?.getD 0 = f k := by

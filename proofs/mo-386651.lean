@@ -7,52 +7,6 @@ namespace Claude386651
 
 open OMA.S_mo_386651
 
-/-- A Lipschitz bump equal to one on `F` and zero off the `δ`-thickening of `F`. -/
-noncomputable def bump {n : ℕ} (F : Set (Space n)) (δ : ℝ) (x : Space n) : ℝ :=
-  max 0 (1 - Metric.infDist x F / δ)
-
-lemma bump_lip {n : ℕ} (F : Set (Space n)) {δ : ℝ} (hδ : 0 < δ) :
-    LipschitzWith (Real.toNNReal (1 / δ)) (bump F δ) := by
-  have h1 : LipschitzWith 1 (fun x : Space n => Metric.infDist x F) := Metric.lipschitz_infDist_pt F
-  refine LipschitzWith.of_dist_le_mul fun x y => ?_
-  rw [Real.coe_toNNReal _ (by positivity), Real.dist_eq]
-  have h2 : |Metric.infDist x F - Metric.infDist y F| ≤ dist x y := by
-    have := h1.dist_le_mul x y
-    simpa [Real.dist_eq] using this
-  have h3 : |bump F δ x - bump F δ y| ≤
-      |(1 - Metric.infDist x F / δ) - (1 - Metric.infDist y F / δ)| := by
-    unfold bump
-    rw [max_comm 0, max_comm 0]
-    exact abs_max_sub_max_le_abs _ _ (0 : ℝ)
-  have h4 : (1 - Metric.infDist x F / δ) - (1 - Metric.infDist y F / δ) =
-      -((Metric.infDist x F - Metric.infDist y F) / δ) := by ring
-  rw [h4, abs_neg, abs_div, abs_of_pos hδ] at h3
-  calc |bump F δ x - bump F δ y| ≤ |Metric.infDist x F - Metric.infDist y F| / δ := h3
-    _ ≤ dist x y / δ := by gcongr
-    _ = 1 / δ * dist x y := by ring
-
-lemma bump_mem {n : ℕ} (F : Set (Space n)) (δ : ℝ) (x : Space n) :
-    0 ≤ bump F δ x ∧ (0 < δ → bump F δ x ≤ 1) := by
-  refine ⟨le_max_left _ _, fun hδ => max_le zero_le_one ?_⟩
-  have : 0 ≤ Metric.infDist x F / δ := div_nonneg Metric.infDist_nonneg hδ.le
-  linarith
-
-lemma bump_of_mem {n : ℕ} {F : Set (Space n)} {δ : ℝ} {x : Space n} (hx : x ∈ F) :
-    bump F δ x = 1 := by
-  unfold bump
-  rw [Metric.infDist_zero_of_mem hx]
-  simp
-
-lemma bump_of_notMem {n : ℕ} {F : Set (Space n)} (hF : F.Nonempty) {δ : ℝ} (hδ : 0 < δ) {x : Space n}
-    (hx : x ∉ Metric.thickening δ F) : bump F δ x = 0 := by
-  have h : δ ≤ Metric.infDist x F := by
-    by_contra hlt
-    exact hx (by rw [Metric.mem_thickening_iff_infDist_lt hF]; exact not_le.1 hlt)
-  unfold bump
-  apply max_eq_left
-  have : 1 ≤ Metric.infDist x F / δ := by rw [le_div_iff₀ hδ]; linarith
-  linarith
-
 /-- One measurable set: a Lipschitz function with values in `[0,1]` that agrees with the
 indicator off a set of small measure. -/
 lemma one_set {n : ℕ} (μ : Measure (Space n)) [IsFiniteMeasure μ] (E : Set (Space n))
@@ -70,30 +24,26 @@ lemma one_set {n : ℕ} (μ : Measure (Space n)) [IsFiniteMeasure μ] (E : Set (
       _ ≤ μ F + ENNReal.ofReal (η / 2) + ENNReal.ofReal (η / 2) := by gcongr
       _ = μ F + ENNReal.ofReal η := by
         rw [add_assoc, ← ENNReal.ofReal_add (by positivity) (by positivity), add_halves]
+  have hI x : 0 ≤ E.indicator (fun _ => (1 : ℝ)) x ∧ E.indicator (fun _ => (1 : ℝ)) x ≤ 1 :=
+    ⟨Set.indicator_nonneg (fun _ _ => zero_le_one) x, Set.indicator_apply_le' (fun _ => le_rfl) fun _ => zero_le_one⟩
   rcases F.eq_empty_or_nonempty with hF0 | hFne
-  · refine ⟨fun _ => 0, 0, U \ F, LipschitzWith.const 0,
-      hUo.measurableSet.diff hFc.measurableSet, hmeas, ?_, ?_⟩
-    · intro x hx
-      have hxU : x ∉ U := fun h => hx ⟨h, by simp [hF0]⟩
-      rw [Set.indicator_of_notMem (fun h => hxU (hEU h))]
-    · intro x
-      by_cases hxE : x ∈ E
-      · simp [Set.indicator_of_mem hxE]
-      · simp [Set.indicator_of_notMem hxE]
+  · refine ⟨fun _ => 0, 0, U \ F, LipschitzWith.const 0, hUo.measurableSet.diff hFc.measurableSet, hmeas,
+      fun x hx => ?_, fun x => abs_sub_le_of_nonneg_of_le (hI x).1 (hI x).2 le_rfl zero_le_one⟩
+    rw [Set.indicator_of_notMem fun h => hx ⟨hEU h, by simp [hF0]⟩]
   obtain ⟨δ, hδ, hδU⟩ := hFc.exists_thickening_subset_open hUo (hFE.trans hEU)
-  refine ⟨bump F δ, _, U \ F, bump_lip F hδ, hUo.measurableSet.diff hFc.measurableSet, hmeas, ?_, ?_⟩
-  · intro x hx
-    by_cases hxF : x ∈ F
-    · rw [bump_of_mem hxF, Set.indicator_of_mem (hFE hxF)]
-    · have hxU : x ∉ U := fun h => hx ⟨h, hxF⟩
-      rw [bump_of_notMem hFne hδ (fun h => hxU (hδU h)),
-        Set.indicator_of_notMem (fun h => hxU (hEU h))]
-  · intro x
-    obtain ⟨h0, h1⟩ := bump_mem F δ x
-    have h1 := h1 hδ
-    by_cases hxE : x ∈ E
-    · rw [Set.indicator_of_mem hxE, abs_le]; constructor <;> linarith
-    · rw [Set.indicator_of_notMem hxE, abs_le]; constructor <;> linarith
+  refine ⟨fun x => max 0 (1 - δ⁻¹ • Metric.infDist x F), _, U \ F, ((LipschitzWith.const 1).sub
+    ((lipschitzWith_smul δ⁻¹).comp (Metric.lipschitz_infDist_pt F))).const_max 0,
+    hUo.measurableSet.diff hFc.measurableSet, hmeas, fun x hx => ?_, fun x => abs_sub_le_of_nonneg_of_le
+    (hI x).1 (hI x).2 (le_max_left _ _) (max_le zero_le_one (by
+      have := mul_nonneg (inv_nonneg.2 hδ.le) (Metric.infDist_nonneg (x := x) (s := F))
+      simp only [smul_eq_mul]; linarith))⟩
+  by_cases hxF : x ∈ F
+  · simp [Metric.infDist_zero_of_mem hxF, hFE hxF]
+  have hxU : x ∉ U := fun h => hx ⟨h, hxF⟩
+  have : δ ≤ Metric.infDist x F := not_lt.1 fun h => hxU (hδU ((Metric.mem_thickening_iff_infDist_lt hFne).2 h))
+  rw [Set.indicator_of_notMem (fun h => hxU (hEU h))]
+  refine max_eq_left ?_
+  rwa [smul_eq_mul, sub_nonpos, le_inv_mul_iff₀ hδ, mul_one]
 
 theorem part1 (n m N : ℕ) (μ : Measure (Space n)) [IsFiniteMeasure μ]
     (E : Fin N → Set (Space n)) (v : Fin N → Space m)

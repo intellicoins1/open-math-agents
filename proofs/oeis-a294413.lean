@@ -17,7 +17,7 @@ open OMA.S_oeis_a294413 Finset Filter
 
 /-- Pigeonhole bound for complementary strictly increasing sequences:
 if `a k > N` and `b k > N`, then `N ≤ 2 * k`. -/
-private lemma pigeonhole_le {a b : ℕ → ℕ} (h : Solution a b) {N k : ℕ}
+lemma pigeonhole_le {a b : ℕ → ℕ} (h : Solution a b) {N k : ℕ}
     (ha : N < a k) (hb : N < b k) : N ≤ 2 * k := by
   classical
   have hsub : Icc 1 N ⊆ (range k).image a ∪ (range k).image b := by
@@ -45,19 +45,19 @@ private lemma pigeonhole_le {a b : ℕ → ℕ} (h : Solution a b) {N k : ℕ}
       _ = 2 * k := by rw [card_range]; ring
   omega
 
-private lemma a_two {a b : ℕ → ℕ} (h : Solution a b) : a 2 = 6 := by
+lemma a_two {a b : ℕ → ℕ} (h : Solution a b) : a 2 = 6 := by
   have hrec := h.recurrence 0
   simp only [Nat.zero_add] at hrec
   rw [h.a_zero, h.a_one, h.b_one] at hrec
   omega
 
-private lemma a_pos {a b : ℕ → ℕ} (h : Solution a b) (n : ℕ) : 0 < a n := by
+lemma a_pos {a b : ℕ → ℕ} (h : Solution a b) (n : ℕ) : 0 < a n := by
   have : a 0 ≤ a n := h.strict_a.monotone (Nat.zero_le n)
   rw [h.a_zero] at this
   omega
 
 /-- Simultaneous linear lower bound `3 * n + 3 ≤ a (n + 1)` for all `n`. -/
-private lemma a_ge_three_mul {a b : ℕ → ℕ} (h : Solution a b) :
+lemma a_ge_three_mul {a b : ℕ → ℕ} (h : Solution a b) :
     ∀ n : ℕ, 3 * n + 3 ≤ a (n + 1) := by
   intro n
   induction n using Nat.strongRecOn with
@@ -81,7 +81,7 @@ private lemma a_ge_three_mul {a b : ℕ → ℕ} (h : Solution a b) :
       omega
 
 /-- Linear upper bound `b k ≤ 2 * k + 2` for all `k`. -/
-private lemma b_le_two_mul_add_two {a b : ℕ → ℕ} (h : Solution a b) (k : ℕ) :
+lemma b_le_two_mul_add_two {a b : ℕ → ℕ} (h : Solution a b) (k : ℕ) :
     b k ≤ 2 * k + 2 := by
   match k with
   | 0 => rw [h.b_zero]
@@ -96,7 +96,7 @@ private lemma b_le_two_mul_add_two {a b : ℕ → ℕ} (h : Solution a b) (k : �
     have hpig := pigeonhole_le h (N := 2 * (k + 2) + 1) (k := k + 2) ha (by omega)
     omega
 
-private lemma b_two {a b : ℕ → ℕ} (h : Solution a b) : b 2 = 5 := by
+lemma b_two {a b : ℕ → ℕ} (h : Solution a b) : b 2 = 5 := by
   have hb2_gt : 4 < b 2 := by
     have : b 1 < b 2 := h.strict_b (by omega)
     rw [h.b_one] at this; exact this
@@ -115,13 +115,13 @@ private lemma b_two {a b : ℕ → ℕ} (h : Solution a b) : b 2 = 5 := by
       omega
   omega
 
-private lemma a_three {a b : ℕ → ℕ} (h : Solution a b) : a 3 = 10 := by
+lemma a_three {a b : ℕ → ℕ} (h : Solution a b) : a 3 = 10 := by
   have hrec := h.recurrence 1
   change (a 3 : ℤ) = a 2 + a 1 - b 2 + 6 at hrec
   rw [h.a_one, a_two h, b_two h] at hrec
   omega
 
-private lemma a_four_ge {a b : ℕ → ℕ} (h : Solution a b) : 14 ≤ a 4 := by
+lemma a_four_ge {a b : ℕ → ℕ} (h : Solution a b) : 14 ≤ a 4 := by
   have hrec := h.recurrence 2
   change (a 4 : ℤ) = a 3 + a 2 - b 3 + 6 at hrec
   have hb3 : b 3 ≤ 8 := b_le_two_mul_add_two h 3
@@ -129,7 +129,7 @@ private lemma a_four_ge {a b : ℕ → ℕ} (h : Solution a b) : 14 ≤ a 4 := b
   omega
 
 /-- Stronger linear lower bound `4 * n ≤ a n + 4` for all `n`. -/
-private lemma four_mul_le_a_add_four {a b : ℕ → ℕ} (h : Solution a b) :
+lemma four_mul_le_a_add_four {a b : ℕ → ℕ} (h : Solution a b) :
     ∀ n : ℕ, 4 * n ≤ a n + 4 := by
   intro n
   induction n using Nat.strongRecOn with
@@ -151,7 +151,7 @@ private lemma four_mul_le_a_add_four {a b : ℕ → ℕ} (h : Solution a b) :
       omega
 
 /-- Exponential lower bound `(4 / 3 : ℝ) ^ n ≤ a n` for all `n`. -/
-private lemma exp_lower_bound {a b : ℕ → ℕ} (h : Solution a b) :
+lemma exp_lower_bound {a b : ℕ → ℕ} (h : Solution a b) :
     ∀ n : ℕ, (4 / 3 : ℝ) ^ n ≤ (a n : ℝ) := by
   intro n
   induction n using Nat.strongRecOn with
@@ -172,16 +172,14 @@ private lemma exp_lower_bound {a b : ℕ → ℕ} (h : Solution a b) :
       have hstepR : 2 * (a (n + 2) : ℝ) ≥ 2 * (a (n + 1) : ℝ) + (a n : ℝ) := by
         exact_mod_cast hstep
       have hpow_pos : (0 : ℝ) ≤ (4 / 3 : ℝ) ^ n := by positivity
-      have hpow2 : (4 / 3 : ℝ) ^ (n + 2) = (16 / 9 : ℝ) * (4 / 3 : ℝ) ^ n := by
-        rw [pow_succ, pow_succ]; ring
-      have hpow1 : (4 / 3 : ℝ) ^ (n + 1) = (4 / 3 : ℝ) * (4 / 3 : ℝ) ^ n := by
-        rw [pow_succ]; ring
+      have hpow2 : (4 / 3 : ℝ) ^ (n + 2) = (16 / 9 : ℝ) * (4 / 3 : ℝ) ^ n := by ring
+      have hpow1 : (4 / 3 : ℝ) ^ (n + 1) = (4 / 3 : ℝ) * (4 / 3 : ℝ) ^ n := by ring
       rw [hpow1] at h2
       rw [hpow2]
       linarith
 
 /-- Linear-vs-exponential domination `6 * n + 36 ≤ 36 * (7 / 6) ^ n`. -/
-private lemma lin_le_exp_seven_six :
+lemma lin_le_exp_seven_six :
     ∀ n : ℕ, 6 * (n : ℝ) + 36 ≤ 36 * (7 / 6 : ℝ) ^ n := by
   intro n
   induction n with
@@ -191,7 +189,7 @@ private lemma lin_le_exp_seven_six :
     rw [pow_succ]
     linarith
 
-private lemma main_proof : ∀ a b : ℕ → ℕ, Solution a b →
+lemma main_proof : ∀ a b : ℕ → ℕ, Solution a b →
     Tendsto (fun n : ℕ => (a (n + 1) : ℝ) / (a n : ℝ))
       atTop (nhds ((1 + Real.sqrt 5) / 2)) := by
   intro a b h
@@ -201,18 +199,10 @@ private lemma main_proof : ∀ a b : ℕ → ℕ, Solution a b →
   have hsqrt5_gt1 : 1 < Real.sqrt 5 := by
     have : Real.sqrt 1 < Real.sqrt 5 := Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
     simpa using this
-  have hsqrt5_lt : Real.sqrt 5 < 7 / 3 := by
-    have hlt : (5 : ℝ) < (7 / 3 : ℝ) ^ 2 := by norm_num
-    have := Real.sqrt_lt_sqrt (by norm_num) hlt
-    rwa [Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 7 / 3)] at this
-  have hψ_abs : |ψ| ≤ 2 / 3 := by
-    rw [abs_le]
-    dsimp [ψ]
-    constructor <;> linarith
+  have hsqrt5_lt : Real.sqrt 5 < 7 / 3 := by nlinarith
+  have hψ_abs : |ψ| ≤ 2 / 3 := by grind
   have hφψ_add : φ + ψ = 1 := by dsimp [φ, ψ]; ring
-  have hφψ_mul : φ * ψ = -1 := by
-    dsimp [φ, ψ]
-    nlinarith [hsq5]
+  have hφψ_mul : φ * ψ = -1 := by grind
   -- Define `d n = a (n + 1) - φ * a n` and bound `|d n| ≤ 6 * n + 30`
   let d : ℕ → ℝ := fun n => (a (n + 1) : ℝ) - φ * (a n : ℝ)
   have hd_rec : ∀ n : ℕ, d (n + 1) = ψ * d n + (6 - (b (n + 1) : ℝ)) := by
@@ -226,10 +216,8 @@ private lemma main_proof : ∀ a b : ℕ → ℕ, Solution a b →
     have h2 : -(ψ * φ) = 1 := by linarith [hφψ_mul]
     calc
       (a (n + 1) : ℝ) + (a n : ℝ) - (b (n + 1) : ℝ) + 6 - φ * (a (n + 1) : ℝ)
-          = (1 - φ) * (a (n + 1) : ℝ) + (-(ψ * φ)) * (a n : ℝ) + (6 - (b (n + 1) : ℝ)) := by
-            rw [h2]; ring
-      _ = ψ * ((a (n + 1) : ℝ) - φ * (a n : ℝ)) + (6 - (b (n + 1) : ℝ)) := by
-            rw [h1]; ring
+          = (1 - φ) * (a (n + 1) : ℝ) + (-(ψ * φ)) * (a n : ℝ) + (6 - (b (n + 1) : ℝ)) := by grind
+      _ = ψ * ((a (n + 1) : ℝ) - φ * (a n : ℝ)) + (6 - (b (n + 1) : ℝ)) := by ring
   have hd_bound : ∀ n : ℕ, |d n| ≤ 6 * (n : ℝ) + 30 := by
     intro n
     induction n with
@@ -244,10 +232,7 @@ private lemma main_proof : ∀ a b : ℕ → ℕ, Solution a b →
       have hbR : (b (n + 1) : ℝ) ≤ 2 * (n : ℝ) + 4 := by
         have hbN := b_le_two_mul_add_two h (n + 1)
         exact_mod_cast hbN
-      have hb_abs : |6 - (b (n + 1) : ℝ)| ≤ 2 * (n : ℝ) + 10 := by
-        rw [abs_le]
-        have hb0 : (0 : ℝ) ≤ (b (n + 1) : ℝ) := Nat.cast_nonneg _
-        constructor <;> linarith
+      have hb_abs : |6 - (b (n + 1) : ℝ)| ≤ 2 * (n : ℝ) + 10 := by grind
       have hmul : |ψ| * |d n| ≤ (2 / 3 : ℝ) * (6 * (n : ℝ) + 30) := by
         exact mul_le_mul hψ_abs ih (abs_nonneg _) (by norm_num)
       calc
@@ -267,9 +252,7 @@ private lemma main_proof : ∀ a b : ℕ → ℕ, Solution a b →
       intro n
       have ha_pos : (0 : ℝ) < (a n : ℝ) := by exact_mod_cast a_pos h n
       have ha_ne : (a n : ℝ) ≠ 0 := ha_pos.ne'
-      have hdiv_eq : (a (n + 1) : ℝ) / (a n : ℝ) - φ = d n / (a n : ℝ) := by
-        dsimp [d]
-        rw [sub_div, mul_div_cancel_right₀ _ ha_ne]
+      have hdiv_eq : (a (n + 1) : ℝ) / (a n : ℝ) - φ = d n / (a n : ℝ) := by grind
       rw [hdiv_eq, abs_div, abs_of_pos ha_pos]
       have hnum : |d n| ≤ 36 * (7 / 6 : ℝ) ^ n :=
         le_trans (hd_bound n) (le_trans (by linarith) (lin_le_exp_seven_six n))
@@ -280,8 +263,7 @@ private lemma main_proof : ∀ a b : ℕ → ℕ, Solution a b →
           exact div_le_div₀ (by positivity) hnum hden_pos hden
         _ = 36 * ((7 / 6 : ℝ) / (4 / 3 : ℝ)) ^ n := by
           rw [mul_div_assoc, ← div_pow]
-        _ = 36 * (7 / 8 : ℝ) ^ n := by
-          congr 2; norm_num
+        _ = 36 * (7 / 8 : ℝ) ^ n := by ring
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le hlower hupper
       (fun n => (abs_le.mp (hbound n)).1) (fun n => (abs_le.mp (hbound n)).2)
   have hres := hdiff_zero.add_const φ

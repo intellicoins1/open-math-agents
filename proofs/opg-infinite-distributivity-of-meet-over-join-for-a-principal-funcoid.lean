@@ -7,8 +7,6 @@ Proposition 14.12 and Example 14.14:
 https://math.portonvictor.org/binaries/volume-1-texmacs.pdf
 -/
 
-namespace OMA.FuncoidCounterexample
-
 open OMA.S_opg_infinite_distributivity_of_meet_over_join_for_a_principal_funcoid
 
 private def diagonal : Set (ℕ × ℕ) := {z | z.1 = z.2}
@@ -81,7 +79,7 @@ private theorem no_lower_rectangle {a b : ℕ} (hab : a ≠ b) {g : Funcoid ℕ 
   have hy : y = b := Set.mem_singleton_iff.mp hp'.2
   exact hab (hx.symm.trans (he.trans hy))
 
-theorem refute : ¬ (type_of% @OMA.S_opg_infinite_distributivity_of_meet_over_join_for_a_principal_funcoid.main) := by
+theorem OMA.disproof : ¬ (type_of% @OMA.S_opg_infinite_distributivity_of_meet_over_join_for_a_principal_funcoid.main) := by
   intro h
   have hm : (meet (principal diagonal) (sup offDiagonalPoints)).rel Set.univ Set.univ :=
     ⟨infiniteIntersection, ⟨inf_le_diagonal, inf_le_join⟩, by
@@ -93,8 +91,3 @@ theorem refute : ¬ (type_of% @OMA.S_opg_infinite_distributivity_of_meet_over_jo
   obtain ⟨g, ⟨hgD, hgP⟩, hg⟩ := hm
   exact no_lower_rectangle hab hgD hgP _ _ hg
 
-end OMA.FuncoidCounterexample
-
-theorem OMA.disproof :
-    ¬ (type_of% @OMA.S_opg_infinite_distributivity_of_meet_over_join_for_a_principal_funcoid.main) :=
-  OMA.FuncoidCounterexample.refute

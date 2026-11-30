@@ -53,10 +53,7 @@ private theorem identities (b w : ℤ) :
           Polynomial.coeff_mul, Finset.sum_range_succ,
           Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
     · obtain ⟨k, rfl⟩ : ∃ k, n = (k + 2) + 2 := ⟨n-4, by omega⟩
-      simp only [d_mul_coeff, coeff_C_mul, coeff_X_pow_mul, map_add, map_sub,
-        series, coeff_mk, coeff_one, if_neg (show k+2 ≠ 0 by omega),
-        if_neg (show k+2+2 ≠ 0 by omega), coeff_X,
-        if_neg (show k+2 ≠ 1 by omega)]
+      simp (disch := omega) only [if_neg, d_mul_coeff, coeff_C_mul, coeff_X_pow_mul, map_add, map_sub, series, coeff_mk, coeff_one, coeff_X]
       first
         | have hs := step b w 0 (k+2) (by omega)
           simp at hs
@@ -96,12 +93,7 @@ private theorem recurrence (n : ℕ) (hn : 7 < n) :
   have h := gf
   rw [hDen, hNum] at h
   have h := congrArg (coeff n) h
-  simp only [sub_mul, add_mul, one_mul, mul_assoc, map_sub, map_add,
-    coeff_C_mul, coeff_X_pow_mul', coeff_mk, coeff_X_pow,
-    if_pos (show 1 ≤ n by omega), if_pos (show 2 ≤ n by omega), if_pos (show 3 ≤ n by omega),
-    if_pos (show 4 ≤ n by omega), if_pos (show 5 ≤ n by omega), if_pos (show 6 ≤ n by omega),
-    if_neg (show n ≠ 4 by omega), if_neg (show n ≠ 5 by omega),
-    if_neg (show n ≠ 6 by omega), if_neg (show n ≠ 7 by omega)] at h
+  simp (disch := omega) only [if_pos, if_neg, sub_mul, add_mul, one_mul, mul_assoc, map_sub, map_add, coeff_C_mul, coeff_X_pow_mul', coeff_mk, coeff_X_pow] at h
   omega
 
 end A074356Proof

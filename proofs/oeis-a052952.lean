@@ -25,8 +25,7 @@ private lemma bounds (m : ℕ) (hm : 0 < m) :
       mul_comm (Real.log goldenRatio),Real.exp_neg,Real.exp_nat_mul,Real.exp_log goldenRatio_pos]
   have hbs : ‖b‖ < goldenRatio⁻¹^m := by
     rw [hb]
-    have hlt : Real.exp (-Real.pi*m)<1 := Real.exp_lt_one_iff.mpr (mul_neg_of_neg_of_pos (neg_lt_zero.mpr Real.pi_pos) (by exact_mod_cast hm))
-    simpa using mul_lt_mul_of_pos_right hlt (pow_pos (inv_pos.mpr goldenRatio_pos) m)
+    exact mul_lt_of_lt_one_left (by positivity) (by simp [pi_pos, hm])
   have hden : (2*(goldenRatio:ℂ)-1)=(√5:ℝ) := by
     push_cast
     ring
@@ -54,12 +53,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a052952.main := by
     rw [div_add_one (by positivity),div_lt_div_iff_of_pos_right (by positivity)]
     linarith
   have hf := Real.coe_fib_eq (n+2)
-  rw [show goldenConj= -goldenRatio⁻¹ by rw [inv_goldenRatio,neg_neg]] at hf
+  rw [show goldenConj = -goldenRatio⁻¹ by rw [inv_goldenRatio,neg_neg], neg_pow, neg_one_pow_eq_pow_mod_two, Nat.add_mod_right] at hf
   apply Int.floor_eq_iff.mpr
-  rcases Nat.even_or_odd (n+2) with he | ho
-  · rw [he.neg_pow] at hf
-    have hn : n%2=0 := by have := Nat.even_iff.mp he; omega
-    rw [hn]; push_cast; constructor <;> linarith
-  · rw [ho.neg_pow,sub_neg_eq_add] at hf
-    have hn : n%2=1 := by have := Nat.odd_iff.mp ho; omega
-    rw [hn]; push_cast; constructor <;> linarith
+  rcases Nat.mod_two_eq_zero_or_one n with h | h <;> simp only [h, pow_zero, pow_one, one_mul, neg_one_mul, sub_neg_eq_add] at hf <;> push_cast [h] <;> constructor <;> linarith

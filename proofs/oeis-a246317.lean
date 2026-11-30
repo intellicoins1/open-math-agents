@@ -43,61 +43,40 @@ lemma step_eq (r : ℕ) (hr : Good r) (t : ℕ) (S : Finset (ℤ × ℤ)) (hS : 
   unfold step
   apply Finset.filter_congr
   intro p _
-  by_cases hpS : p ∈ S
-  · rw [if_pos hpS, card_zero_of_mem hS hpS]
-    rw [hr (2 * 0 + 1) (by omega) (by omega) (by omega) (by omega)]
-  · rw [if_neg hpS]
-    rw [hr (2 * (nbrs p ∩ S).card + 0) (by omega) (by omega) (by omega) (by omega)]
+  rw [hr] <;> by_cases hp : p ∈ S <;> simp [hp, card_zero_of_mem hS] <;> omega
 
 lemma step_inv (t : ℕ) (S : Finset (ℤ × ℤ)) (hS : Inv t S) : Inv (t + 1) (step 324 S) := by
   intro p hp
-  unfold step at hp
-  rw [Finset.mem_filter] at hp
-  obtain ⟨-, hb⟩ := hp
-  by_cases hpS : p ∈ S
-  · rw [if_pos hpS, card_zero_of_mem hS hpS] at hb
-    exact absurd hb (by decide)
-  · rw [if_neg hpS] at hb
-    have hk : 0 < (nbrs p ∩ S).card := by
-      rcases Nat.eq_zero_or_pos (nbrs p ∩ S).card with h | h
-      · rw [h] at hb
-        exact absurd hb (by decide)
-      · exact h
-    obtain ⟨q, hq⟩ := Finset.card_pos.mp hk
-    rw [Finset.mem_inter] at hq
-    have h1 := hS q hq.2
-    have h2 := nbr_sum hq.1
-    push_cast
-    omega
+  obtain ⟨-, hb⟩ := Finset.mem_filter.mp hp
+  have hk : 0 < (nbrs p ∩ S).card := by
+    by_contra hn
+    have hz : (nbrs p ∩ S).card = 0 := by omega
+    rw [hz] at hb
+    split at hb <;> exact absurd hb (by decide)
+  obtain ⟨q, hq⟩ := Finset.card_pos.mp hk
+  rw [Finset.mem_inter] at hq
+  have h1 := hS q hq.2
+  have h2 := nbr_sum hq.1
+  push_cast
+  omega
 
 lemma stage_eq (r : ℕ) (hr : Good r) (t : ℕ) : stage r t = stage 324 t ∧ Inv t (stage 324 t) := by
   induction t with
-  | zero =>
-    refine ⟨rfl, ?_⟩
-    intro p hp
-    change p ∈ ({(0, 0)} : Finset (ℤ × ℤ)) at hp
-    rw [Finset.mem_singleton] at hp
-    subst hp
-    norm_num
+  | zero => exact ⟨rfl, by simp [Inv, stage]⟩
   | succ t ih =>
-    obtain ⟨h1, h2⟩ := ih
-    have e1 : stage r (t + 1) = step r (stage r t) := Function.iterate_succ_apply' _ _ _
-    have e2 : stage 324 (t + 1) = step 324 (stage 324 t) := Function.iterate_succ_apply' _ _ _
-    rw [e1, e2, h1, step_eq r hr t _ h2]
-    exact ⟨rfl, step_inv t _ h2⟩
+    have hs (s : ℕ) : stage s (t + 1) = step s (stage s t) :=
+      Function.iterate_succ_apply' _ _ _
+    simpa only [hs, ih.1] using ⟨step_eq r hr t _ ih.2, step_inv t _ ih.2⟩
 
 lemma good_of_mem (r : ℕ)
     (hr : r ∈ ({332, 356, 364, 452, 460, 484, 492, 836, 844, 868, 876, 964, 972, 996, 1004} : Finset ℕ)) :
     Good r := by
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hr
-  rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    exact good_of_lt _ (by norm_num) (by decide)
+  fin_cases hr <;> exact good_of_lt _ (by norm_num) (by decide)
 
 end OMA.A246317Proof
 
+open OMA.S_oeis_a246317 OMA.A246317Proof in
 theorem OMA.solution : type_of% @OMA.S_oeis_a246317.main := by
   intro r hr n
-  show (OMA.S_oeis_a246317.stage r (2 ^ n - 1)).card =
-    (OMA.S_oeis_a246317.stage 452 (2 ^ n - 1)).card
-  rw [(OMA.A246317Proof.stage_eq r (OMA.A246317Proof.good_of_mem r hr) _).1,
-    (OMA.A246317Proof.stage_eq 452 (OMA.A246317Proof.good_of_lt 452 (by norm_num) (by decide)) _).1]
+  change (stage r (2 ^ n - 1)).card = (stage 452 (2 ^ n - 1)).card
+  rw [(stage_eq r (good_of_mem r hr) _).1, (stage_eq 452 (good_of_mem 452 (by decide)) _).1]

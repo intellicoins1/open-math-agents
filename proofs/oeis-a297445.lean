@@ -47,16 +47,10 @@ private lemma least_threshold (n : ℕ) : ∃ w : ℕ, (w : ℤ) = a n ∧
           have h := (by decide : ∀ j : Fin 9, upVar j < 2) ⟨m,small⟩
           change upVar m < 2 at h
           omega
-        let q := m/9
-        let t := m/3%3
-        let u := m%3
-        have split : u+3*(t+3*q) = m := by dsimp [q,t,u]; omega
-        have ht : t < 3 := Nat.mod_lt _ (by decide)
-        have hu : u < 3 := Nat.mod_lt _ (by decide)
+        let q := m / 9
         have qp : 0 < q := by dsimp [q]; omega
-        have gain := digits_pair q t u qp ht hu
-        rw [split] at gain
-        have up : (u-t)+(t-q%3) ≤ 2 := by omega
+        have gain := digits_pair q (m / 3 % 3) (m % 3) qp (by omega) (by omega)
+        rw [show m % 3 + 3 * (m / 3 % 3 + 3 * q) = m by dsimp [q]; omega] at gain
         have low := bound q qp (by omega)
         by_cases same : q = w
         · rw [same,value] at gain

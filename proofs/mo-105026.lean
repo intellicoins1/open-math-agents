@@ -42,18 +42,18 @@ instance : Add T := ⟨add⟩
 instance : Mul T := ⟨mul⟩
 
 instance : CommSemiring T where
-  add_assoc x y w := by cases x <;> cases y <;> cases w <;> rfl
-  zero_add x := by cases x <;> rfl
-  add_zero x := by cases x <;> rfl
-  add_comm x y := by cases x <;> cases y <;> rfl
-  mul_assoc x y w := by cases x <;> cases y <;> cases w <;> rfl
-  one_mul x := by cases x <;> rfl
-  mul_one x := by cases x <;> rfl
-  zero_mul x := by cases x <;> rfl
-  mul_zero x := by cases x <;> rfl
-  left_distrib x y w := by cases x <;> cases y <;> cases w <;> rfl
-  right_distrib x y w := by cases x <;> cases y <;> cases w <;> rfl
-  mul_comm x y := by cases x <;> cases y <;> rfl
+  add_assoc := by decide
+  zero_add := by decide
+  add_zero := by decide
+  add_comm := by decide
+  mul_assoc := by decide
+  one_mul := by decide
+  mul_one := by decide
+  zero_mul := by decide
+  mul_zero := by decide
+  left_distrib := by decide
+  right_distrib := by decide
+  mul_comm := by decide
   nsmul := nsmulRec
   nsmul_zero _ := rfl
   nsmul_succ _ _ := rfl
@@ -61,9 +61,6 @@ instance : CommSemiring T where
   npow_zero _ := rfl
   npow_succ _ _ := rfl
 
-lemma zero_def : (0 : T) = z := rfl
-lemma one_def : (1 : T) = o := rfl
-lemma add_def (x y : T) : x + y = add x y := rfl
 lemma mul_def (x y : T) : x * y = mul x y := rfl
 
 instance : Nontrivial T := ⟨⟨z, o, by decide⟩⟩

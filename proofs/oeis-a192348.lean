@@ -6,6 +6,8 @@ import Mathlib
 -- p(n,x) satisfies c(n+2) = 2d(n+1) + 2c(n), d(n+2) = 2c(n+1) + 2d(n+1) + 2d(n);
 -- eliminating d gives the order-4 recurrence for c, and the g.f. follows.
 
+private noncomputable abbrev Xs {R : Type*} [Semiring R] : PowerSeries R := PowerSeries.X
+
 namespace OMAA192348Helpers
 
 open Polynomial OMA.S_oeis_a192348
@@ -18,17 +20,19 @@ def cd : ℕ → ℤ × ℤ
 
 theorem hM : (X ^ 2 - X - 1 : ℤ[X]).Monic := by monicity!
 
-theorem dvd_step : ∀ n : ℕ, (X ^ 2 - X - 1 : ℤ[X]) ∣ p n - (C (cd n).2 * X + C (cd n).1)
-  | 0 => by simp [p, cd]
-  | 1 => by simp [p, cd]
+private noncomputable def linearPart (n : ℕ) : ℤ[X] := C (cd n).2 * X + C (cd n).1
+
+theorem dvd_step : ∀ n : ℕ, (X ^ 2 - X - 1 : ℤ[X]) ∣ p n - linearPart n
+  | 0 => by simp [linearPart, p, cd]
+  | 1 => by simp [linearPart, p, cd]
   | n + 2 => by
     have h1 := dvd_step (n + 1)
     have h0 := dvd_step n
-    have e : p (n + 2) - (C (cd (n + 2)).2 * X + C (cd (n + 2)).1) =
-        2 * X * (p (n + 1) - (C (cd (n + 1)).2 * X + C (cd (n + 1)).1)) +
-          2 * (p n - (C (cd n).2 * X + C (cd n).1)) +
+    have e : p (n + 2) - linearPart (n + 2) =
+        2 * X * (p (n + 1) - linearPart (n + 1)) +
+          2 * (p n - linearPart n) +
           (X ^ 2 - X - 1) * (C (2 * (cd (n + 1)).2) - p n) := by
-      simp only [p, cd, map_add, map_mul, map_ofNat, map_one, one_mul]
+      simp only [linearPart, p, cd, map_add, map_mul, map_ofNat]
       ring
     rw [e]
     exact dvd_add (dvd_add (dvd_mul_of_dvd_right h1 _) (dvd_mul_of_dvd_right h0 _))
@@ -36,6 +40,7 @@ theorem dvd_step : ∀ n : ℕ, (X ^ 2 - X - 1 : ℤ[X]) ∣ p n - (C (cd n).2 *
 
 theorem reduce_eq (n : ℕ) : reduce (p n) = C (cd n).2 * X + C (cd n).1 := by
   unfold reduce
+  change _ = linearPart n
   rw [modByMonic_eq_of_dvd_sub hM (dvd_step n), (modByMonic_eq_self_iff hM).mpr]
   have h2 : (X ^ 2 - X - 1 : ℤ[X]).degree = 2 := by compute_degree!
   rw [h2]
@@ -59,19 +64,19 @@ theorem c_rec (n : ℕ) : (cd (n + 4)).1 = 2 * (cd (n + 3)).1 + 8 * (cd (n + 2))
   linear_combination e1 + 2 * e2 - 2 * e3 - 2 * e4
 
 theorem key : PowerSeries.mk (fun n => ((cd n).1 : ℚ)) *
-    (4 * PowerSeries.X ^ 4 + 4 * PowerSeries.X ^ 3 - 8 * PowerSeries.X ^ 2 - 2 * PowerSeries.X + 1) =
-    1 - 2 * PowerSeries.X - 4 * PowerSeries.X ^ 2 := by
+    (4 * Xs ^ 4 + 4 * Xs ^ 3 - 8 * Xs ^ 2 - 2 * Xs + 1) =
+    1 - 2 * Xs - 4 * Xs ^ 2 := by
   set F := PowerSeries.mk (fun n => ((cd n).1 : ℚ))
-  have e1 : F * (4 * PowerSeries.X ^ 4 + 4 * PowerSeries.X ^ 3 - 8 * PowerSeries.X ^ 2 - 2 * PowerSeries.X + 1) =
-      F - PowerSeries.C (2 : ℚ) * (PowerSeries.X ^ 1 * F) -
-        PowerSeries.C (8 : ℚ) * (PowerSeries.X ^ 2 * F) +
-        PowerSeries.C (4 : ℚ) * (PowerSeries.X ^ 3 * F) +
-        PowerSeries.C (4 : ℚ) * (PowerSeries.X ^ 4 * F) := by
-    simp only [map_ofNat, map_one]
+  have e1 : F * (4 * Xs ^ 4 + 4 * Xs ^ 3 - 8 * Xs ^ 2 - 2 * Xs + 1) =
+      F - PowerSeries.C (2 : ℚ) * (Xs ^ 1 * F) -
+        PowerSeries.C (8 : ℚ) * (Xs ^ 2 * F) +
+        PowerSeries.C (4 : ℚ) * (Xs ^ 3 * F) +
+        PowerSeries.C (4 : ℚ) * (Xs ^ 4 * F) := by
+    simp only [map_ofNat]
     ring
-  have e2 : (1 - 2 * PowerSeries.X - 4 * PowerSeries.X ^ 2 : PowerSeries ℚ) =
-      PowerSeries.X ^ 0 - PowerSeries.C (2 : ℚ) * PowerSeries.X ^ 1 -
-        PowerSeries.C (4 : ℚ) * PowerSeries.X ^ 2 := by
+  have e2 : (1 - 2 * Xs - 4 * Xs ^ 2 : PowerSeries ℚ) =
+      Xs ^ 0 - PowerSeries.C (2 : ℚ) * Xs ^ 1 -
+        PowerSeries.C (4 : ℚ) * Xs ^ 2 := by
     simp only [map_ofNat]
     ring
   rw [e1, e2]
@@ -81,9 +86,7 @@ theorem key : PowerSeries.mk (fun n => ((cd n).1 : ℚ)) *
   by_cases hn : n ≤ 3
   · interval_cases n <;> norm_num [cd]
   · obtain ⟨j, rfl⟩ : ∃ j, n = j + 4 := ⟨n - 4, by omega⟩
-    have h := c_rec j
-    have q : (((cd (j + 4)).1 : ℤ) : ℚ) = ((2 * (cd (j + 3)).1 + 8 * (cd (j + 2)).1 -
-        4 * (cd (j + 1)).1 - 4 * (cd j).1 : ℤ) : ℚ) := by rw [h]
+    have q := congrArg (Int.cast : ℤ → ℚ) (c_rec j)
     push_cast at q
     simp
     linear_combination q
@@ -100,7 +103,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a192348.main := by
       show j + 5 = (j + 4) + 1 by omega, a_eq, a_eq, a_eq, a_eq, a_eq]
     exact c_rec j
   · have hX : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else a n) =
-        PowerSeries.X * PowerSeries.mk (fun n => ((cd n).1 : ℚ)) := by
+        Xs * PowerSeries.mk (fun n => ((cd n).1 : ℚ)) := by
       ext n
       rcases n with _ | n
       · simp

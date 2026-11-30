@@ -11,98 +11,100 @@ def mo408235_B : Fin 32 → ℕ := ![32, 4, 21, 28, 8, 1, 15, 10, 26, 23, 2, 14,
 
 def mo408235_B2 : Fin 32 → ℕ := ![32, 17, 19, 30, 6, 3, 13, 12, 24, 25, 11, 5, 31, 18, 7, 29, 20, 16, 9, 27, 22, 14, 2, 23, 26, 10, 15, 1, 8, 28, 21, 4]
 
+def q (x y : ℕ) : Bool := decide (x ≠ y)
+
 def mo408235_L31 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 a28 a29 a30 : ℕ) : Bool :=
-  (mo408235_nb a30).all (fun a31 => !(decide (a31 ≠ a0) && decide (a31 ≠ a1) && decide (a31 ≠ a2) && decide (a31 ≠ a3) && decide (a31 ≠ a4) && decide (a31 ≠ a5) && decide (a31 ≠ a6) && decide (a31 ≠ a7) && decide (a31 ≠ a8) && decide (a31 ≠ a9) && decide (a31 ≠ a10) && decide (a31 ≠ a11) && decide (a31 ≠ a12) && decide (a31 ≠ a13) && decide (a31 ≠ a14) && decide (a31 ≠ a15) && decide (a31 ≠ a16) && decide (a31 ≠ a17) && decide (a31 ≠ a18) && decide (a31 ≠ a19) && decide (a31 ≠ a20) && decide (a31 ≠ a21) && decide (a31 ≠ a22) && decide (a31 ≠ a23) && decide (a31 ≠ a24) && decide (a31 ≠ a25) && decide (a31 ≠ a26) && decide (a31 ≠ a27) && decide (a31 ≠ a28) && decide (a31 ≠ a29) && decide (a31 ≠ a30)) || (!(decide (IsSquare (a31 + a0))) || decide ((![a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31] : Fin 32 → ℕ) = mo408235_B ∨ (![a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31] : Fin 32 → ℕ) = mo408235_B2)))
+  (mo408235_nb a30).all (fun a31 => !(q a31 a0 && q a31 a1 && q a31 a2 && q a31 a3 && q a31 a4 && q a31 a5 && q a31 a6 && q a31 a7 && q a31 a8 && q a31 a9 && q a31 a10 && q a31 a11 && q a31 a12 && q a31 a13 && q a31 a14 && q a31 a15 && q a31 a16 && q a31 a17 && q a31 a18 && q a31 a19 && q a31 a20 && q a31 a21 && q a31 a22 && q a31 a23 && q a31 a24 && q a31 a25 && q a31 a26 && q a31 a27 && q a31 a28 && q a31 a29 && q a31 a30) || (!(decide (IsSquare (a31 + a0))) || decide ((![a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31] : Fin 32 → ℕ) = mo408235_B ∨ (![a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31] : Fin 32 → ℕ) = mo408235_B2)))
 
 def mo408235_L30 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 a28 a29 : ℕ) : Bool :=
-  (mo408235_nb a29).all (fun a30 => !(decide (a30 ≠ a0) && decide (a30 ≠ a1) && decide (a30 ≠ a2) && decide (a30 ≠ a3) && decide (a30 ≠ a4) && decide (a30 ≠ a5) && decide (a30 ≠ a6) && decide (a30 ≠ a7) && decide (a30 ≠ a8) && decide (a30 ≠ a9) && decide (a30 ≠ a10) && decide (a30 ≠ a11) && decide (a30 ≠ a12) && decide (a30 ≠ a13) && decide (a30 ≠ a14) && decide (a30 ≠ a15) && decide (a30 ≠ a16) && decide (a30 ≠ a17) && decide (a30 ≠ a18) && decide (a30 ≠ a19) && decide (a30 ≠ a20) && decide (a30 ≠ a21) && decide (a30 ≠ a22) && decide (a30 ≠ a23) && decide (a30 ≠ a24) && decide (a30 ≠ a25) && decide (a30 ≠ a26) && decide (a30 ≠ a27) && decide (a30 ≠ a28) && decide (a30 ≠ a29)) || mo408235_L31 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 a28 a29 a30)
+  (mo408235_nb a29).all (fun a30 => !(q a30 a0 && q a30 a1 && q a30 a2 && q a30 a3 && q a30 a4 && q a30 a5 && q a30 a6 && q a30 a7 && q a30 a8 && q a30 a9 && q a30 a10 && q a30 a11 && q a30 a12 && q a30 a13 && q a30 a14 && q a30 a15 && q a30 a16 && q a30 a17 && q a30 a18 && q a30 a19 && q a30 a20 && q a30 a21 && q a30 a22 && q a30 a23 && q a30 a24 && q a30 a25 && q a30 a26 && q a30 a27 && q a30 a28 && q a30 a29) || mo408235_L31 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 a28 a29 a30)
 
 def mo408235_L29 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 a28 : ℕ) : Bool :=
-  (mo408235_nb a28).all (fun a29 => !(decide (a29 ≠ a0) && decide (a29 ≠ a1) && decide (a29 ≠ a2) && decide (a29 ≠ a3) && decide (a29 ≠ a4) && decide (a29 ≠ a5) && decide (a29 ≠ a6) && decide (a29 ≠ a7) && decide (a29 ≠ a8) && decide (a29 ≠ a9) && decide (a29 ≠ a10) && decide (a29 ≠ a11) && decide (a29 ≠ a12) && decide (a29 ≠ a13) && decide (a29 ≠ a14) && decide (a29 ≠ a15) && decide (a29 ≠ a16) && decide (a29 ≠ a17) && decide (a29 ≠ a18) && decide (a29 ≠ a19) && decide (a29 ≠ a20) && decide (a29 ≠ a21) && decide (a29 ≠ a22) && decide (a29 ≠ a23) && decide (a29 ≠ a24) && decide (a29 ≠ a25) && decide (a29 ≠ a26) && decide (a29 ≠ a27) && decide (a29 ≠ a28)) || mo408235_L30 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 a28 a29)
+  (mo408235_nb a28).all (fun a29 => !(q a29 a0 && q a29 a1 && q a29 a2 && q a29 a3 && q a29 a4 && q a29 a5 && q a29 a6 && q a29 a7 && q a29 a8 && q a29 a9 && q a29 a10 && q a29 a11 && q a29 a12 && q a29 a13 && q a29 a14 && q a29 a15 && q a29 a16 && q a29 a17 && q a29 a18 && q a29 a19 && q a29 a20 && q a29 a21 && q a29 a22 && q a29 a23 && q a29 a24 && q a29 a25 && q a29 a26 && q a29 a27 && q a29 a28) || mo408235_L30 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 a28 a29)
 
 def mo408235_L28 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 : ℕ) : Bool :=
-  (mo408235_nb a27).all (fun a28 => !(decide (a28 ≠ a0) && decide (a28 ≠ a1) && decide (a28 ≠ a2) && decide (a28 ≠ a3) && decide (a28 ≠ a4) && decide (a28 ≠ a5) && decide (a28 ≠ a6) && decide (a28 ≠ a7) && decide (a28 ≠ a8) && decide (a28 ≠ a9) && decide (a28 ≠ a10) && decide (a28 ≠ a11) && decide (a28 ≠ a12) && decide (a28 ≠ a13) && decide (a28 ≠ a14) && decide (a28 ≠ a15) && decide (a28 ≠ a16) && decide (a28 ≠ a17) && decide (a28 ≠ a18) && decide (a28 ≠ a19) && decide (a28 ≠ a20) && decide (a28 ≠ a21) && decide (a28 ≠ a22) && decide (a28 ≠ a23) && decide (a28 ≠ a24) && decide (a28 ≠ a25) && decide (a28 ≠ a26) && decide (a28 ≠ a27)) || mo408235_L29 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 a28)
+  (mo408235_nb a27).all (fun a28 => !(q a28 a0 && q a28 a1 && q a28 a2 && q a28 a3 && q a28 a4 && q a28 a5 && q a28 a6 && q a28 a7 && q a28 a8 && q a28 a9 && q a28 a10 && q a28 a11 && q a28 a12 && q a28 a13 && q a28 a14 && q a28 a15 && q a28 a16 && q a28 a17 && q a28 a18 && q a28 a19 && q a28 a20 && q a28 a21 && q a28 a22 && q a28 a23 && q a28 a24 && q a28 a25 && q a28 a26 && q a28 a27) || mo408235_L29 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 a28)
 
 def mo408235_L27 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 : ℕ) : Bool :=
-  (mo408235_nb a26).all (fun a27 => !(decide (a27 ≠ a0) && decide (a27 ≠ a1) && decide (a27 ≠ a2) && decide (a27 ≠ a3) && decide (a27 ≠ a4) && decide (a27 ≠ a5) && decide (a27 ≠ a6) && decide (a27 ≠ a7) && decide (a27 ≠ a8) && decide (a27 ≠ a9) && decide (a27 ≠ a10) && decide (a27 ≠ a11) && decide (a27 ≠ a12) && decide (a27 ≠ a13) && decide (a27 ≠ a14) && decide (a27 ≠ a15) && decide (a27 ≠ a16) && decide (a27 ≠ a17) && decide (a27 ≠ a18) && decide (a27 ≠ a19) && decide (a27 ≠ a20) && decide (a27 ≠ a21) && decide (a27 ≠ a22) && decide (a27 ≠ a23) && decide (a27 ≠ a24) && decide (a27 ≠ a25) && decide (a27 ≠ a26)) || mo408235_L28 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27)
+  (mo408235_nb a26).all (fun a27 => !(q a27 a0 && q a27 a1 && q a27 a2 && q a27 a3 && q a27 a4 && q a27 a5 && q a27 a6 && q a27 a7 && q a27 a8 && q a27 a9 && q a27 a10 && q a27 a11 && q a27 a12 && q a27 a13 && q a27 a14 && q a27 a15 && q a27 a16 && q a27 a17 && q a27 a18 && q a27 a19 && q a27 a20 && q a27 a21 && q a27 a22 && q a27 a23 && q a27 a24 && q a27 a25 && q a27 a26) || mo408235_L28 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27)
 
 def mo408235_L26 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 : ℕ) : Bool :=
-  (mo408235_nb a25).all (fun a26 => !(decide (a26 ≠ a0) && decide (a26 ≠ a1) && decide (a26 ≠ a2) && decide (a26 ≠ a3) && decide (a26 ≠ a4) && decide (a26 ≠ a5) && decide (a26 ≠ a6) && decide (a26 ≠ a7) && decide (a26 ≠ a8) && decide (a26 ≠ a9) && decide (a26 ≠ a10) && decide (a26 ≠ a11) && decide (a26 ≠ a12) && decide (a26 ≠ a13) && decide (a26 ≠ a14) && decide (a26 ≠ a15) && decide (a26 ≠ a16) && decide (a26 ≠ a17) && decide (a26 ≠ a18) && decide (a26 ≠ a19) && decide (a26 ≠ a20) && decide (a26 ≠ a21) && decide (a26 ≠ a22) && decide (a26 ≠ a23) && decide (a26 ≠ a24) && decide (a26 ≠ a25)) || mo408235_L27 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26)
+  (mo408235_nb a25).all (fun a26 => !(q a26 a0 && q a26 a1 && q a26 a2 && q a26 a3 && q a26 a4 && q a26 a5 && q a26 a6 && q a26 a7 && q a26 a8 && q a26 a9 && q a26 a10 && q a26 a11 && q a26 a12 && q a26 a13 && q a26 a14 && q a26 a15 && q a26 a16 && q a26 a17 && q a26 a18 && q a26 a19 && q a26 a20 && q a26 a21 && q a26 a22 && q a26 a23 && q a26 a24 && q a26 a25) || mo408235_L27 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26)
 
 def mo408235_L25 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 : ℕ) : Bool :=
-  (mo408235_nb a24).all (fun a25 => !(decide (a25 ≠ a0) && decide (a25 ≠ a1) && decide (a25 ≠ a2) && decide (a25 ≠ a3) && decide (a25 ≠ a4) && decide (a25 ≠ a5) && decide (a25 ≠ a6) && decide (a25 ≠ a7) && decide (a25 ≠ a8) && decide (a25 ≠ a9) && decide (a25 ≠ a10) && decide (a25 ≠ a11) && decide (a25 ≠ a12) && decide (a25 ≠ a13) && decide (a25 ≠ a14) && decide (a25 ≠ a15) && decide (a25 ≠ a16) && decide (a25 ≠ a17) && decide (a25 ≠ a18) && decide (a25 ≠ a19) && decide (a25 ≠ a20) && decide (a25 ≠ a21) && decide (a25 ≠ a22) && decide (a25 ≠ a23) && decide (a25 ≠ a24)) || mo408235_L26 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25)
+  (mo408235_nb a24).all (fun a25 => !(q a25 a0 && q a25 a1 && q a25 a2 && q a25 a3 && q a25 a4 && q a25 a5 && q a25 a6 && q a25 a7 && q a25 a8 && q a25 a9 && q a25 a10 && q a25 a11 && q a25 a12 && q a25 a13 && q a25 a14 && q a25 a15 && q a25 a16 && q a25 a17 && q a25 a18 && q a25 a19 && q a25 a20 && q a25 a21 && q a25 a22 && q a25 a23 && q a25 a24) || mo408235_L26 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25)
 
 def mo408235_L24 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 : ℕ) : Bool :=
-  (mo408235_nb a23).all (fun a24 => !(decide (a24 ≠ a0) && decide (a24 ≠ a1) && decide (a24 ≠ a2) && decide (a24 ≠ a3) && decide (a24 ≠ a4) && decide (a24 ≠ a5) && decide (a24 ≠ a6) && decide (a24 ≠ a7) && decide (a24 ≠ a8) && decide (a24 ≠ a9) && decide (a24 ≠ a10) && decide (a24 ≠ a11) && decide (a24 ≠ a12) && decide (a24 ≠ a13) && decide (a24 ≠ a14) && decide (a24 ≠ a15) && decide (a24 ≠ a16) && decide (a24 ≠ a17) && decide (a24 ≠ a18) && decide (a24 ≠ a19) && decide (a24 ≠ a20) && decide (a24 ≠ a21) && decide (a24 ≠ a22) && decide (a24 ≠ a23)) || mo408235_L25 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24)
+  (mo408235_nb a23).all (fun a24 => !(q a24 a0 && q a24 a1 && q a24 a2 && q a24 a3 && q a24 a4 && q a24 a5 && q a24 a6 && q a24 a7 && q a24 a8 && q a24 a9 && q a24 a10 && q a24 a11 && q a24 a12 && q a24 a13 && q a24 a14 && q a24 a15 && q a24 a16 && q a24 a17 && q a24 a18 && q a24 a19 && q a24 a20 && q a24 a21 && q a24 a22 && q a24 a23) || mo408235_L25 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24)
 
 def mo408235_L23 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 : ℕ) : Bool :=
-  (mo408235_nb a22).all (fun a23 => !(decide (a23 ≠ a0) && decide (a23 ≠ a1) && decide (a23 ≠ a2) && decide (a23 ≠ a3) && decide (a23 ≠ a4) && decide (a23 ≠ a5) && decide (a23 ≠ a6) && decide (a23 ≠ a7) && decide (a23 ≠ a8) && decide (a23 ≠ a9) && decide (a23 ≠ a10) && decide (a23 ≠ a11) && decide (a23 ≠ a12) && decide (a23 ≠ a13) && decide (a23 ≠ a14) && decide (a23 ≠ a15) && decide (a23 ≠ a16) && decide (a23 ≠ a17) && decide (a23 ≠ a18) && decide (a23 ≠ a19) && decide (a23 ≠ a20) && decide (a23 ≠ a21) && decide (a23 ≠ a22)) || mo408235_L24 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23)
+  (mo408235_nb a22).all (fun a23 => !(q a23 a0 && q a23 a1 && q a23 a2 && q a23 a3 && q a23 a4 && q a23 a5 && q a23 a6 && q a23 a7 && q a23 a8 && q a23 a9 && q a23 a10 && q a23 a11 && q a23 a12 && q a23 a13 && q a23 a14 && q a23 a15 && q a23 a16 && q a23 a17 && q a23 a18 && q a23 a19 && q a23 a20 && q a23 a21 && q a23 a22) || mo408235_L24 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23)
 
 def mo408235_L22 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 : ℕ) : Bool :=
-  (mo408235_nb a21).all (fun a22 => !(decide (a22 ≠ a0) && decide (a22 ≠ a1) && decide (a22 ≠ a2) && decide (a22 ≠ a3) && decide (a22 ≠ a4) && decide (a22 ≠ a5) && decide (a22 ≠ a6) && decide (a22 ≠ a7) && decide (a22 ≠ a8) && decide (a22 ≠ a9) && decide (a22 ≠ a10) && decide (a22 ≠ a11) && decide (a22 ≠ a12) && decide (a22 ≠ a13) && decide (a22 ≠ a14) && decide (a22 ≠ a15) && decide (a22 ≠ a16) && decide (a22 ≠ a17) && decide (a22 ≠ a18) && decide (a22 ≠ a19) && decide (a22 ≠ a20) && decide (a22 ≠ a21)) || mo408235_L23 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22)
+  (mo408235_nb a21).all (fun a22 => !(q a22 a0 && q a22 a1 && q a22 a2 && q a22 a3 && q a22 a4 && q a22 a5 && q a22 a6 && q a22 a7 && q a22 a8 && q a22 a9 && q a22 a10 && q a22 a11 && q a22 a12 && q a22 a13 && q a22 a14 && q a22 a15 && q a22 a16 && q a22 a17 && q a22 a18 && q a22 a19 && q a22 a20 && q a22 a21) || mo408235_L23 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22)
 
 def mo408235_L21 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 : ℕ) : Bool :=
-  (mo408235_nb a20).all (fun a21 => !(decide (a21 ≠ a0) && decide (a21 ≠ a1) && decide (a21 ≠ a2) && decide (a21 ≠ a3) && decide (a21 ≠ a4) && decide (a21 ≠ a5) && decide (a21 ≠ a6) && decide (a21 ≠ a7) && decide (a21 ≠ a8) && decide (a21 ≠ a9) && decide (a21 ≠ a10) && decide (a21 ≠ a11) && decide (a21 ≠ a12) && decide (a21 ≠ a13) && decide (a21 ≠ a14) && decide (a21 ≠ a15) && decide (a21 ≠ a16) && decide (a21 ≠ a17) && decide (a21 ≠ a18) && decide (a21 ≠ a19) && decide (a21 ≠ a20)) || mo408235_L22 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21)
+  (mo408235_nb a20).all (fun a21 => !(q a21 a0 && q a21 a1 && q a21 a2 && q a21 a3 && q a21 a4 && q a21 a5 && q a21 a6 && q a21 a7 && q a21 a8 && q a21 a9 && q a21 a10 && q a21 a11 && q a21 a12 && q a21 a13 && q a21 a14 && q a21 a15 && q a21 a16 && q a21 a17 && q a21 a18 && q a21 a19 && q a21 a20) || mo408235_L22 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21)
 
 def mo408235_L20 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 : ℕ) : Bool :=
-  (mo408235_nb a19).all (fun a20 => !(decide (a20 ≠ a0) && decide (a20 ≠ a1) && decide (a20 ≠ a2) && decide (a20 ≠ a3) && decide (a20 ≠ a4) && decide (a20 ≠ a5) && decide (a20 ≠ a6) && decide (a20 ≠ a7) && decide (a20 ≠ a8) && decide (a20 ≠ a9) && decide (a20 ≠ a10) && decide (a20 ≠ a11) && decide (a20 ≠ a12) && decide (a20 ≠ a13) && decide (a20 ≠ a14) && decide (a20 ≠ a15) && decide (a20 ≠ a16) && decide (a20 ≠ a17) && decide (a20 ≠ a18) && decide (a20 ≠ a19)) || mo408235_L21 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20)
+  (mo408235_nb a19).all (fun a20 => !(q a20 a0 && q a20 a1 && q a20 a2 && q a20 a3 && q a20 a4 && q a20 a5 && q a20 a6 && q a20 a7 && q a20 a8 && q a20 a9 && q a20 a10 && q a20 a11 && q a20 a12 && q a20 a13 && q a20 a14 && q a20 a15 && q a20 a16 && q a20 a17 && q a20 a18 && q a20 a19) || mo408235_L21 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20)
 
 def mo408235_L19 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 : ℕ) : Bool :=
-  (mo408235_nb a18).all (fun a19 => !(decide (a19 ≠ a0) && decide (a19 ≠ a1) && decide (a19 ≠ a2) && decide (a19 ≠ a3) && decide (a19 ≠ a4) && decide (a19 ≠ a5) && decide (a19 ≠ a6) && decide (a19 ≠ a7) && decide (a19 ≠ a8) && decide (a19 ≠ a9) && decide (a19 ≠ a10) && decide (a19 ≠ a11) && decide (a19 ≠ a12) && decide (a19 ≠ a13) && decide (a19 ≠ a14) && decide (a19 ≠ a15) && decide (a19 ≠ a16) && decide (a19 ≠ a17) && decide (a19 ≠ a18)) || mo408235_L20 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19)
+  (mo408235_nb a18).all (fun a19 => !(q a19 a0 && q a19 a1 && q a19 a2 && q a19 a3 && q a19 a4 && q a19 a5 && q a19 a6 && q a19 a7 && q a19 a8 && q a19 a9 && q a19 a10 && q a19 a11 && q a19 a12 && q a19 a13 && q a19 a14 && q a19 a15 && q a19 a16 && q a19 a17 && q a19 a18) || mo408235_L20 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19)
 
 def mo408235_L18 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 : ℕ) : Bool :=
-  (mo408235_nb a17).all (fun a18 => !(decide (a18 ≠ a0) && decide (a18 ≠ a1) && decide (a18 ≠ a2) && decide (a18 ≠ a3) && decide (a18 ≠ a4) && decide (a18 ≠ a5) && decide (a18 ≠ a6) && decide (a18 ≠ a7) && decide (a18 ≠ a8) && decide (a18 ≠ a9) && decide (a18 ≠ a10) && decide (a18 ≠ a11) && decide (a18 ≠ a12) && decide (a18 ≠ a13) && decide (a18 ≠ a14) && decide (a18 ≠ a15) && decide (a18 ≠ a16) && decide (a18 ≠ a17)) || mo408235_L19 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18)
+  (mo408235_nb a17).all (fun a18 => !(q a18 a0 && q a18 a1 && q a18 a2 && q a18 a3 && q a18 a4 && q a18 a5 && q a18 a6 && q a18 a7 && q a18 a8 && q a18 a9 && q a18 a10 && q a18 a11 && q a18 a12 && q a18 a13 && q a18 a14 && q a18 a15 && q a18 a16 && q a18 a17) || mo408235_L19 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18)
 
 def mo408235_L17 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 : ℕ) : Bool :=
-  (mo408235_nb a16).all (fun a17 => !(decide (a17 ≠ a0) && decide (a17 ≠ a1) && decide (a17 ≠ a2) && decide (a17 ≠ a3) && decide (a17 ≠ a4) && decide (a17 ≠ a5) && decide (a17 ≠ a6) && decide (a17 ≠ a7) && decide (a17 ≠ a8) && decide (a17 ≠ a9) && decide (a17 ≠ a10) && decide (a17 ≠ a11) && decide (a17 ≠ a12) && decide (a17 ≠ a13) && decide (a17 ≠ a14) && decide (a17 ≠ a15) && decide (a17 ≠ a16)) || mo408235_L18 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17)
+  (mo408235_nb a16).all (fun a17 => !(q a17 a0 && q a17 a1 && q a17 a2 && q a17 a3 && q a17 a4 && q a17 a5 && q a17 a6 && q a17 a7 && q a17 a8 && q a17 a9 && q a17 a10 && q a17 a11 && q a17 a12 && q a17 a13 && q a17 a14 && q a17 a15 && q a17 a16) || mo408235_L18 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17)
 
 def mo408235_L16 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 : ℕ) : Bool :=
-  (mo408235_nb a15).all (fun a16 => !(decide (a16 ≠ a0) && decide (a16 ≠ a1) && decide (a16 ≠ a2) && decide (a16 ≠ a3) && decide (a16 ≠ a4) && decide (a16 ≠ a5) && decide (a16 ≠ a6) && decide (a16 ≠ a7) && decide (a16 ≠ a8) && decide (a16 ≠ a9) && decide (a16 ≠ a10) && decide (a16 ≠ a11) && decide (a16 ≠ a12) && decide (a16 ≠ a13) && decide (a16 ≠ a14) && decide (a16 ≠ a15)) || mo408235_L17 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16)
+  (mo408235_nb a15).all (fun a16 => !(q a16 a0 && q a16 a1 && q a16 a2 && q a16 a3 && q a16 a4 && q a16 a5 && q a16 a6 && q a16 a7 && q a16 a8 && q a16 a9 && q a16 a10 && q a16 a11 && q a16 a12 && q a16 a13 && q a16 a14 && q a16 a15) || mo408235_L17 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16)
 
 def mo408235_L15 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 : ℕ) : Bool :=
-  (mo408235_nb a14).all (fun a15 => !(decide (a15 ≠ a0) && decide (a15 ≠ a1) && decide (a15 ≠ a2) && decide (a15 ≠ a3) && decide (a15 ≠ a4) && decide (a15 ≠ a5) && decide (a15 ≠ a6) && decide (a15 ≠ a7) && decide (a15 ≠ a8) && decide (a15 ≠ a9) && decide (a15 ≠ a10) && decide (a15 ≠ a11) && decide (a15 ≠ a12) && decide (a15 ≠ a13) && decide (a15 ≠ a14)) || mo408235_L16 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15)
+  (mo408235_nb a14).all (fun a15 => !(q a15 a0 && q a15 a1 && q a15 a2 && q a15 a3 && q a15 a4 && q a15 a5 && q a15 a6 && q a15 a7 && q a15 a8 && q a15 a9 && q a15 a10 && q a15 a11 && q a15 a12 && q a15 a13 && q a15 a14) || mo408235_L16 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15)
 
 def mo408235_L14 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 : ℕ) : Bool :=
-  (mo408235_nb a13).all (fun a14 => !(decide (a14 ≠ a0) && decide (a14 ≠ a1) && decide (a14 ≠ a2) && decide (a14 ≠ a3) && decide (a14 ≠ a4) && decide (a14 ≠ a5) && decide (a14 ≠ a6) && decide (a14 ≠ a7) && decide (a14 ≠ a8) && decide (a14 ≠ a9) && decide (a14 ≠ a10) && decide (a14 ≠ a11) && decide (a14 ≠ a12) && decide (a14 ≠ a13)) || mo408235_L15 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14)
+  (mo408235_nb a13).all (fun a14 => !(q a14 a0 && q a14 a1 && q a14 a2 && q a14 a3 && q a14 a4 && q a14 a5 && q a14 a6 && q a14 a7 && q a14 a8 && q a14 a9 && q a14 a10 && q a14 a11 && q a14 a12 && q a14 a13) || mo408235_L15 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14)
 
 def mo408235_L13 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 : ℕ) : Bool :=
-  (mo408235_nb a12).all (fun a13 => !(decide (a13 ≠ a0) && decide (a13 ≠ a1) && decide (a13 ≠ a2) && decide (a13 ≠ a3) && decide (a13 ≠ a4) && decide (a13 ≠ a5) && decide (a13 ≠ a6) && decide (a13 ≠ a7) && decide (a13 ≠ a8) && decide (a13 ≠ a9) && decide (a13 ≠ a10) && decide (a13 ≠ a11) && decide (a13 ≠ a12)) || mo408235_L14 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13)
+  (mo408235_nb a12).all (fun a13 => !(q a13 a0 && q a13 a1 && q a13 a2 && q a13 a3 && q a13 a4 && q a13 a5 && q a13 a6 && q a13 a7 && q a13 a8 && q a13 a9 && q a13 a10 && q a13 a11 && q a13 a12) || mo408235_L14 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13)
 
 def mo408235_L12 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : ℕ) : Bool :=
-  (mo408235_nb a11).all (fun a12 => !(decide (a12 ≠ a0) && decide (a12 ≠ a1) && decide (a12 ≠ a2) && decide (a12 ≠ a3) && decide (a12 ≠ a4) && decide (a12 ≠ a5) && decide (a12 ≠ a6) && decide (a12 ≠ a7) && decide (a12 ≠ a8) && decide (a12 ≠ a9) && decide (a12 ≠ a10) && decide (a12 ≠ a11)) || mo408235_L13 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12)
+  (mo408235_nb a11).all (fun a12 => !(q a12 a0 && q a12 a1 && q a12 a2 && q a12 a3 && q a12 a4 && q a12 a5 && q a12 a6 && q a12 a7 && q a12 a8 && q a12 a9 && q a12 a10 && q a12 a11) || mo408235_L13 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12)
 
 def mo408235_L11 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 : ℕ) : Bool :=
-  (mo408235_nb a10).all (fun a11 => !(decide (a11 ≠ a0) && decide (a11 ≠ a1) && decide (a11 ≠ a2) && decide (a11 ≠ a3) && decide (a11 ≠ a4) && decide (a11 ≠ a5) && decide (a11 ≠ a6) && decide (a11 ≠ a7) && decide (a11 ≠ a8) && decide (a11 ≠ a9) && decide (a11 ≠ a10)) || mo408235_L12 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11)
+  (mo408235_nb a10).all (fun a11 => !(q a11 a0 && q a11 a1 && q a11 a2 && q a11 a3 && q a11 a4 && q a11 a5 && q a11 a6 && q a11 a7 && q a11 a8 && q a11 a9 && q a11 a10) || mo408235_L12 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11)
 
 def mo408235_L10 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 : ℕ) : Bool :=
-  (mo408235_nb a9).all (fun a10 => !(decide (a10 ≠ a0) && decide (a10 ≠ a1) && decide (a10 ≠ a2) && decide (a10 ≠ a3) && decide (a10 ≠ a4) && decide (a10 ≠ a5) && decide (a10 ≠ a6) && decide (a10 ≠ a7) && decide (a10 ≠ a8) && decide (a10 ≠ a9)) || mo408235_L11 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10)
+  (mo408235_nb a9).all (fun a10 => !(q a10 a0 && q a10 a1 && q a10 a2 && q a10 a3 && q a10 a4 && q a10 a5 && q a10 a6 && q a10 a7 && q a10 a8 && q a10 a9) || mo408235_L11 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10)
 
 def mo408235_L9 (a0 a1 a2 a3 a4 a5 a6 a7 a8 : ℕ) : Bool :=
-  (mo408235_nb a8).all (fun a9 => !(decide (a9 ≠ a0) && decide (a9 ≠ a1) && decide (a9 ≠ a2) && decide (a9 ≠ a3) && decide (a9 ≠ a4) && decide (a9 ≠ a5) && decide (a9 ≠ a6) && decide (a9 ≠ a7) && decide (a9 ≠ a8)) || mo408235_L10 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9)
+  (mo408235_nb a8).all (fun a9 => !(q a9 a0 && q a9 a1 && q a9 a2 && q a9 a3 && q a9 a4 && q a9 a5 && q a9 a6 && q a9 a7 && q a9 a8) || mo408235_L10 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9)
 
 def mo408235_L8 (a0 a1 a2 a3 a4 a5 a6 a7 : ℕ) : Bool :=
-  (mo408235_nb a7).all (fun a8 => !(decide (a8 ≠ a0) && decide (a8 ≠ a1) && decide (a8 ≠ a2) && decide (a8 ≠ a3) && decide (a8 ≠ a4) && decide (a8 ≠ a5) && decide (a8 ≠ a6) && decide (a8 ≠ a7)) || mo408235_L9 a0 a1 a2 a3 a4 a5 a6 a7 a8)
+  (mo408235_nb a7).all (fun a8 => !(q a8 a0 && q a8 a1 && q a8 a2 && q a8 a3 && q a8 a4 && q a8 a5 && q a8 a6 && q a8 a7) || mo408235_L9 a0 a1 a2 a3 a4 a5 a6 a7 a8)
 
 def mo408235_L7 (a0 a1 a2 a3 a4 a5 a6 : ℕ) : Bool :=
-  (mo408235_nb a6).all (fun a7 => !(decide (a7 ≠ a0) && decide (a7 ≠ a1) && decide (a7 ≠ a2) && decide (a7 ≠ a3) && decide (a7 ≠ a4) && decide (a7 ≠ a5) && decide (a7 ≠ a6)) || mo408235_L8 a0 a1 a2 a3 a4 a5 a6 a7)
+  (mo408235_nb a6).all (fun a7 => !(q a7 a0 && q a7 a1 && q a7 a2 && q a7 a3 && q a7 a4 && q a7 a5 && q a7 a6) || mo408235_L8 a0 a1 a2 a3 a4 a5 a6 a7)
 
 def mo408235_L6 (a0 a1 a2 a3 a4 a5 : ℕ) : Bool :=
-  (mo408235_nb a5).all (fun a6 => !(decide (a6 ≠ a0) && decide (a6 ≠ a1) && decide (a6 ≠ a2) && decide (a6 ≠ a3) && decide (a6 ≠ a4) && decide (a6 ≠ a5)) || mo408235_L7 a0 a1 a2 a3 a4 a5 a6)
+  (mo408235_nb a5).all (fun a6 => !(q a6 a0 && q a6 a1 && q a6 a2 && q a6 a3 && q a6 a4 && q a6 a5) || mo408235_L7 a0 a1 a2 a3 a4 a5 a6)
 
 def mo408235_L5 (a0 a1 a2 a3 a4 : ℕ) : Bool :=
-  (mo408235_nb a4).all (fun a5 => !(decide (a5 ≠ a0) && decide (a5 ≠ a1) && decide (a5 ≠ a2) && decide (a5 ≠ a3) && decide (a5 ≠ a4)) || mo408235_L6 a0 a1 a2 a3 a4 a5)
+  (mo408235_nb a4).all (fun a5 => !(q a5 a0 && q a5 a1 && q a5 a2 && q a5 a3 && q a5 a4) || mo408235_L6 a0 a1 a2 a3 a4 a5)
 
 def mo408235_L4 (a0 a1 a2 a3 : ℕ) : Bool :=
-  (mo408235_nb a3).all (fun a4 => !(decide (a4 ≠ a0) && decide (a4 ≠ a1) && decide (a4 ≠ a2) && decide (a4 ≠ a3)) || mo408235_L5 a0 a1 a2 a3 a4)
+  (mo408235_nb a3).all (fun a4 => !(q a4 a0 && q a4 a1 && q a4 a2 && q a4 a3) || mo408235_L5 a0 a1 a2 a3 a4)
 
 def mo408235_L3 (a0 a1 a2 : ℕ) : Bool :=
-  (mo408235_nb a2).all (fun a3 => !(decide (a3 ≠ a0) && decide (a3 ≠ a1) && decide (a3 ≠ a2)) || mo408235_L4 a0 a1 a2 a3)
+  (mo408235_nb a2).all (fun a3 => !(q a3 a0 && q a3 a1 && q a3 a2) || mo408235_L4 a0 a1 a2 a3)
 
 def mo408235_L2 (a0 a1 : ℕ) : Bool :=
-  (mo408235_nb a1).all (fun a2 => !(decide (a2 ≠ a0) && decide (a2 ≠ a1)) || mo408235_L3 a0 a1 a2)
+  (mo408235_nb a1).all (fun a2 => !(q a2 a0 && q a2 a1) || mo408235_L3 a0 a1 a2)
 
 def mo408235_L1 (a0 : ℕ) : Bool :=
-  (mo408235_nb a0).all (fun a1 => !(decide (a1 ≠ a0)) || mo408235_L2 a0 a1)
+  (mo408235_nb a0).all (fun a1 => !(q a1 a0) || mo408235_L2 a0 a1)
 
 lemma mo408235_top : mo408235_L1 32 = true := by decide +kernel
 
@@ -122,7 +124,7 @@ lemma mo408235_S1 (a0 : ℕ) (h : mo408235_L1 a0 = true)
   unfold mo408235_L1 at h
   rw [List.all_eq_true] at h
   have hh := h a1 hm
-  simp only [h0, ne_eq, not_false_eq_true, decide_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, ne_eq, not_false_eq_true, decide_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S2 (a0 a1 : ℕ) (h : mo408235_L2 a0 a1 = true)
@@ -131,7 +133,7 @@ lemma mo408235_S2 (a0 a1 : ℕ) (h : mo408235_L2 a0 a1 = true)
   unfold mo408235_L2 at h
   rw [List.all_eq_true] at h
   have hh := h a2 hm
-  simp only [h0, h1, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S3 (a0 a1 a2 : ℕ) (h : mo408235_L3 a0 a1 a2 = true)
@@ -140,7 +142,7 @@ lemma mo408235_S3 (a0 a1 a2 : ℕ) (h : mo408235_L3 a0 a1 a2 = true)
   unfold mo408235_L3 at h
   rw [List.all_eq_true] at h
   have hh := h a3 hm
-  simp only [h0, h1, h2, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S4 (a0 a1 a2 a3 : ℕ) (h : mo408235_L4 a0 a1 a2 a3 = true)
@@ -149,7 +151,7 @@ lemma mo408235_S4 (a0 a1 a2 a3 : ℕ) (h : mo408235_L4 a0 a1 a2 a3 = true)
   unfold mo408235_L4 at h
   rw [List.all_eq_true] at h
   have hh := h a4 hm
-  simp only [h0, h1, h2, h3, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S5 (a0 a1 a2 a3 a4 : ℕ) (h : mo408235_L5 a0 a1 a2 a3 a4 = true)
@@ -158,7 +160,7 @@ lemma mo408235_S5 (a0 a1 a2 a3 a4 : ℕ) (h : mo408235_L5 a0 a1 a2 a3 a4 = true)
   unfold mo408235_L5 at h
   rw [List.all_eq_true] at h
   have hh := h a5 hm
-  simp only [h0, h1, h2, h3, h4, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S6 (a0 a1 a2 a3 a4 a5 : ℕ) (h : mo408235_L6 a0 a1 a2 a3 a4 a5 = true)
@@ -167,7 +169,7 @@ lemma mo408235_S6 (a0 a1 a2 a3 a4 a5 : ℕ) (h : mo408235_L6 a0 a1 a2 a3 a4 a5 =
   unfold mo408235_L6 at h
   rw [List.all_eq_true] at h
   have hh := h a6 hm
-  simp only [h0, h1, h2, h3, h4, h5, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S7 (a0 a1 a2 a3 a4 a5 a6 : ℕ) (h : mo408235_L7 a0 a1 a2 a3 a4 a5 a6 = true)
@@ -176,7 +178,7 @@ lemma mo408235_S7 (a0 a1 a2 a3 a4 a5 a6 : ℕ) (h : mo408235_L7 a0 a1 a2 a3 a4 a
   unfold mo408235_L7 at h
   rw [List.all_eq_true] at h
   have hh := h a7 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S8 (a0 a1 a2 a3 a4 a5 a6 a7 : ℕ) (h : mo408235_L8 a0 a1 a2 a3 a4 a5 a6 a7 = true)
@@ -185,7 +187,7 @@ lemma mo408235_S8 (a0 a1 a2 a3 a4 a5 a6 a7 : ℕ) (h : mo408235_L8 a0 a1 a2 a3 a
   unfold mo408235_L8 at h
   rw [List.all_eq_true] at h
   have hh := h a8 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S9 (a0 a1 a2 a3 a4 a5 a6 a7 a8 : ℕ) (h : mo408235_L9 a0 a1 a2 a3 a4 a5 a6 a7 a8 = true)
@@ -194,7 +196,7 @@ lemma mo408235_S9 (a0 a1 a2 a3 a4 a5 a6 a7 a8 : ℕ) (h : mo408235_L9 a0 a1 a2 a
   unfold mo408235_L9 at h
   rw [List.all_eq_true] at h
   have hh := h a9 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, h8, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S10 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 : ℕ) (h : mo408235_L10 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 = true)
@@ -203,7 +205,7 @@ lemma mo408235_S10 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 : ℕ) (h : mo408235_L10 a0 a1
   unfold mo408235_L10 at h
   rw [List.all_eq_true] at h
   have hh := h a10 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S11 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 : ℕ) (h : mo408235_L11 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 = true)
@@ -212,7 +214,7 @@ lemma mo408235_S11 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 : ℕ) (h : mo408235_L11 a
   unfold mo408235_L11 at h
   rw [List.all_eq_true] at h
   have hh := h a11 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S12 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : ℕ) (h : mo408235_L12 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 = true)
@@ -221,7 +223,7 @@ lemma mo408235_S12 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : ℕ) (h : mo408235_L
   unfold mo408235_L12 at h
   rw [List.all_eq_true] at h
   have hh := h a12 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S13 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 : ℕ) (h : mo408235_L13 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 = true)
@@ -230,7 +232,7 @@ lemma mo408235_S13 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 : ℕ) (h : mo4082
   unfold mo408235_L13 at h
   rw [List.all_eq_true] at h
   have hh := h a13 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S14 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 : ℕ) (h : mo408235_L14 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 = true)
@@ -239,7 +241,7 @@ lemma mo408235_S14 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 : ℕ) (h : mo
   unfold mo408235_L14 at h
   rw [List.all_eq_true] at h
   have hh := h a14 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S15 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 : ℕ) (h : mo408235_L15 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 = true)
@@ -248,7 +250,7 @@ lemma mo408235_S15 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 : ℕ) (h 
   unfold mo408235_L15 at h
   rw [List.all_eq_true] at h
   have hh := h a15 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S16 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 : ℕ) (h : mo408235_L16 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 = true)
@@ -257,7 +259,7 @@ lemma mo408235_S16 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 : ℕ)
   unfold mo408235_L16 at h
   rw [List.all_eq_true] at h
   have hh := h a16 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S17 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 : ℕ) (h : mo408235_L17 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 = true)
@@ -266,7 +268,7 @@ lemma mo408235_S17 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 : 
   unfold mo408235_L17 at h
   rw [List.all_eq_true] at h
   have hh := h a17 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S18 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 : ℕ) (h : mo408235_L18 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 = true)
@@ -275,7 +277,7 @@ lemma mo408235_S18 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a1
   unfold mo408235_L18 at h
   rw [List.all_eq_true] at h
   have hh := h a18 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S19 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 : ℕ) (h : mo408235_L19 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 = true)
@@ -284,7 +286,7 @@ lemma mo408235_S19 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a1
   unfold mo408235_L19 at h
   rw [List.all_eq_true] at h
   have hh := h a19 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S20 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 : ℕ) (h : mo408235_L20 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 = true)
@@ -293,7 +295,7 @@ lemma mo408235_S20 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a1
   unfold mo408235_L20 at h
   rw [List.all_eq_true] at h
   have hh := h a20 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S21 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 : ℕ) (h : mo408235_L21 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 = true)
@@ -302,7 +304,7 @@ lemma mo408235_S21 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a1
   unfold mo408235_L21 at h
   rw [List.all_eq_true] at h
   have hh := h a21 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S22 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 : ℕ) (h : mo408235_L22 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 = true)
@@ -311,7 +313,7 @@ lemma mo408235_S22 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a1
   unfold mo408235_L22 at h
   rw [List.all_eq_true] at h
   have hh := h a22 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S23 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 : ℕ) (h : mo408235_L23 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 = true)
@@ -320,7 +322,7 @@ lemma mo408235_S23 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a1
   unfold mo408235_L23 at h
   rw [List.all_eq_true] at h
   have hh := h a23 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S24 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 : ℕ) (h : mo408235_L24 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 = true)
@@ -329,7 +331,7 @@ lemma mo408235_S24 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a1
   unfold mo408235_L24 at h
   rw [List.all_eq_true] at h
   have hh := h a24 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S25 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 : ℕ) (h : mo408235_L25 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 = true)
@@ -338,7 +340,7 @@ lemma mo408235_S25 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a1
   unfold mo408235_L25 at h
   rw [List.all_eq_true] at h
   have hh := h a25 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S26 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 : ℕ) (h : mo408235_L26 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 = true)
@@ -347,7 +349,7 @@ lemma mo408235_S26 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a1
   unfold mo408235_L26 at h
   rw [List.all_eq_true] at h
   have hh := h a26 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S27 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 : ℕ) (h : mo408235_L27 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 = true)
@@ -356,7 +358,7 @@ lemma mo408235_S27 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a1
   unfold mo408235_L27 at h
   rw [List.all_eq_true] at h
   have hh := h a27 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S28 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 : ℕ) (h : mo408235_L28 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 = true)
@@ -365,7 +367,7 @@ lemma mo408235_S28 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a1
   unfold mo408235_L28 at h
   rw [List.all_eq_true] at h
   have hh := h a28 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S29 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 a28 : ℕ) (h : mo408235_L29 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 a28 = true)
@@ -374,7 +376,7 @@ lemma mo408235_S29 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a1
   unfold mo408235_L29 at h
   rw [List.all_eq_true] at h
   have hh := h a29 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S30 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 a28 a29 : ℕ) (h : mo408235_L30 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 a28 a29 = true)
@@ -383,7 +385,7 @@ lemma mo408235_S30 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a1
   unfold mo408235_L30 at h
   rw [List.all_eq_true] at h
   have hh := h a30 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   exact hh
 
 lemma mo408235_S31 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 a28 a29 a30 : ℕ) (h : mo408235_L31 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 a28 a29 a30 = true)
@@ -392,9 +394,9 @@ lemma mo408235_S31 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a1
   unfold mo408235_L31 at h
   rw [List.all_eq_true] at h
   have hh := h a31 hm
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
+  simp only [q, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, ne_eq, not_false_eq_true, decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at hh
   intro hl
-  simp only [hl, decide_true, Bool.not_true, Bool.false_or, decide_eq_true_eq] at hh
+  simp only [q, hl, decide_true, Bool.not_true, Bool.false_or, decide_eq_true_eq] at hh
   exact hh
 
 lemma mo408235_classify (c : Fin 32 → ℕ) (hc : IsSquareCircle 32 c) :
@@ -402,14 +404,14 @@ lemma mo408235_classify (c : Fin 32 → ℕ) (hc : IsSquareCircle 32 c) :
   obtain ⟨hinj, hrange, hsq⟩ := hc
   have hsub : Finset.univ.image c ⊆ Finset.Icc 1 32 := by
     intro x hx
-    simp only [Finset.mem_image, Finset.mem_univ, true_and] at hx
+    simp only [q, Finset.mem_image, Finset.mem_univ, true_and] at hx
     obtain ⟨i, rfl⟩ := hx
     simp [Finset.mem_Icc, hrange i]
   have hcard : (Finset.univ.image c).card = 32 := by
     rw [Finset.card_image_of_injective _ hinj]; simp
   have heq := Finset.eq_of_subset_of_card_le hsub (by simp [hcard])
   have h32 : (32 : ℕ) ∈ Finset.univ.image c := by rw [heq]; simp
-  simp only [Finset.mem_image, Finset.mem_univ, true_and] at h32
+  simp only [q, Finset.mem_image, Finset.mem_univ, true_and] at h32
   obtain ⟨j, hj⟩ := h32
   have hrot : ∀ i : Fin 32, finRotate 32 i = i + 1 := fun i => finRotate_apply i
   set a : Fin 32 → ℕ := fun k => c (j + k) with ha_def
@@ -469,11 +471,11 @@ lemma mo408235_classify (c : Fin 32 → ℕ) (hc : IsSquareCircle 32 c) :
   rcases key with hk | hk
   · refine ⟨-j, Or.inl fun i => ?_⟩
     have := congrFun hk (i - j)
-    simp only [a, add_sub_cancel] at this
+    simp only [q, a, add_sub_cancel] at this
     rw [this, sub_eq_add_neg]
   · refine ⟨j, Or.inr fun i => ?_⟩
     have := congrFun hk (i - j)
-    simp only [a, add_sub_cancel] at this
+    simp only [q, a, add_sub_cancel] at this
     rw [this, mo408235_hB2, neg_sub]
 
 theorem OMA.solution : type_of% @OMA.S_mo_408235.main := by

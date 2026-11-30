@@ -300,7 +300,6 @@ def makeCase (n r m : ℕ) {t : ℕ} (hphi : m.totient = t)
     (by rw [hphi]; exact h.2.2)⟩
 
 /- Each entry supplies a square root, a totient argument and its checked factorization. -/
-set_option maxRecDepth 4096 in
 def exceptions : List CertifiedCase :=
   [makeCase 61 7 18 phi18 (by decide),
    makeCase 63 7 26 phi26 (by decide),
@@ -581,386 +580,258 @@ lemma join_blocks {a b c : ℕ} (hab : Block a b) (hbc : Block b c) : Block a c 
   · exact hab d hlo h hodd
   · exact hbc d (by omega) hhi hodd
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block00 : Block 7 71 :=
   block_of_row 7 [3, 3, 5, 3, 3, 5, 3, 3, 5, 3, 5, 7, 3, 3, 5, 7,
    3, 5, 3, 3, 5, 3, 5, 7, 3, 5, 7, 3, 3, 5, 7, 3] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block01 : Block 71 135 :=
   block_of_row 71 [5, 3, 3, 5, 7, 3, 5, 3, 5, 7, 3, 5, 7, 19, 3, 5,
    3, 3, 5, 3, 3, 5, 3, 5, 7, 13, 11, 13, 19, 3, 5, 3] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block02 : Block 135 199 :=
   block_of_row 135 [5, 7, 3, 3, 5, 7, 11, 11, 3, 3, 5, 7, 3, 5, 7, 3,
    5, 3, 5, 7, 3, 5, 7, 3, 3, 5, 7, 11, 11, 3, 3, 5] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block03 : Block 199 263 :=
   block_of_row 199 [3, 3, 5, 7, 11, 11, 13, 3, 5, 7, 23, 11, 13, 3, 5, 3,
    3, 5, 3, 5, 7, 3, 3, 5, 7, 11, 11, 3, 5, 7, 3, 5] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block04 : Block 263 327 :=
   block_of_row 263 [7, 3, 5, 7, 3, 3, 5, 7, 3, 5, 3, 3, 5, 7, 11, 11,
    3, 5, 7, 19, 11, 13, 31, 3, 5, 3, 3, 5, 3, 5, 7, 13] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block05 : Block 327 391 :=
   block_of_row 327 [11, 13, 19, 3, 5, 7, 3, 5, 7, 29, 11, 3, 3, 5, 3, 5,
    7, 3, 5, 7, 19, 3, 5, 7, 3, 5, 7, 3, 5, 3, 5, 7] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block06 : Block 391 455 :=
   block_of_row 391 [3, 5, 7, 19, 3, 5, 3, 5, 7, 13, 3, 5, 7, 17, 11, 3,
    3, 5, 7, 11, 11, 3, 3, 5, 7, 3, 5, 3, 5, 7, 3, 5] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block07 : Block 455 519 :=
   block_of_row 455 [7, 19, 3, 5, 3, 3, 5, 3, 5, 7, 13, 11, 13, 3, 5, 7,
    31, 3, 5, 3, 5, 7, 13, 3, 5, 3, 5, 7, 3, 5, 7, 19] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block08 : Block 519 583 :=
   block_of_row 519 [11, 13, 3, 3, 5, 7, 11, 11, 13, 17, 17, 19, 3, 5, 7, 3,
    5, 7, 47, 11, 3, 5, 7, 3, 5, 7, 3, 3, 5, 7, 3, 5] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block09 : Block 583 647 :=
   block_of_row 583 [7, 17, 11, 3, 5, 7, 3, 5, 7, 3, 3, 5, 7, 3, 5, 7,
    3, 5, 3, 3, 5, 7, 11, 11, 13, 3, 5, 7, 23, 11, 3, 3] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block10 : Block 647 711 :=
   block_of_row 647 [5, 3, 5, 7, 3, 5, 7, 3, 3, 5, 7, 11, 11, 13, 3, 5,
    3, 5, 7, 3, 5, 7, 19, 3, 5, 7, 17, 11, 3, 5, 7, 19] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block11 : Block 711 775 :=
   block_of_row 711 [3, 5, 7, 17, 11, 3, 5, 7, 19, 3, 5, 7, 3, 5, 7, 3,
    5, 3, 5, 7, 13, 3, 5, 7, 3, 5, 3, 5, 7, 13, 3, 5] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block12 : Block 775 839 :=
   block_of_row 775 [3, 5, 7, 13, 11, 13, 19, 3, 5, 7, 23, 11, 3, 5, 7, 19,
    11, 13, 3, 3, 5, 7, 11, 11, 3, 3, 5, 3, 3, 5, 7, 11] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block13 : Block 839 903 :=
   block_of_row 839 [11, 3, 5, 7, 19, 11, 13, 31, 3, 5, 3, 3, 5, 3, 5, 7,
    13, 11, 13, 19, 3, 5, 3, 3, 5, 3, 5, 7, 13, 11, 13, 19] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block14 : Block 903 967 :=
   block_of_row 903 [17, 19, 31, 3, 5, 3, 5, 7, 13, 3, 5, 7, 17, 11, 3, 5,
    7, 19, 3, 5, 3, 5, 7, 3, 5, 7, 3, 5, 7, 43, 11, 13] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block15 : Block 967 1031 :=
   block_of_row 967 [31, 3, 5, 3, 5, 7, 3, 5, 7, 3, 5, 7, 73, 3, 5, 7,
    3, 5, 7, 23, 11, 13, 3, 5, 3, 5, 7, 3, 3, 5, 7, 11] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block16 : Block 1031 1095 :=
   block_of_row 1031 [11, 3, 3, 5, 7, 3, 5, 7, 17, 11, 3, 3, 5, 7, 11, 11,
    3, 3, 5, 7, 3, 5, 7, 17, 11, 13, 23, 17, 19, 3, 5, 3] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block17 : Block 1095 1159 :=
   block_of_row 1095 [3, 5, 3, 5, 7, 3, 5, 7, 3, 5, 7, 31, 3, 5, 7, 3,
    5, 7, 3, 5, 7, 29, 11, 13, 41, 17, 19, 41, 23, 3, 3, 5] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block18 : Block 1159 1223 :=
   block_of_row 1159 [7, 11, 11, 3, 5, 7, 19, 3, 5, 7, 17, 11, 3, 5, 7, 3,
    5, 7, 3, 5, 7, 31, 3, 5, 7, 17, 11, 13, 3, 5, 3, 5] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block19 : Block 1223 1287 :=
   block_of_row 1223 [7, 3, 5, 7, 3, 3, 5, 7, 3, 5, 7, 17, 11, 13, 3, 5,
    7, 29, 11, 3, 5, 7, 19, 11, 13, 37, 17, 19, 3, 3, 5, 3] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block20 : Block 1287 1351 :=
   block_of_row 1287 [5, 7, 3, 3, 5, 7, 3, 5, 3, 3, 5, 3, 5, 7, 13, 11,
    13, 3, 3, 5, 7, 3, 5, 7, 17, 11, 13, 23, 17, 19, 29, 23] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block21 : Block 1351 1415 :=
   block_of_row 1351 [31, 47, 29, 31, 41, 41, 3, 5, 7, 3, 5, 7, 3, 5, 7, 61,
    3, 5, 7, 17, 11, 13, 23, 17, 19, 3, 5, 7, 41, 11, 3, 5] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block22 : Block 1415 1479 :=
   block_of_row 1415 [7, 19, 11, 13, 43, 3, 5, 3, 3, 5, 3, 5, 7, 3, 5, 7,
    19, 3, 5, 3, 3, 5, 7, 3, 5, 7, 17, 11, 13, 3, 5, 7] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block23 : Block 1479 1543 :=
   block_of_row 1479 [29, 11, 3, 3, 5, 3, 3, 5, 3, 5, 7, 3, 5, 7, 19, 11,
    13, 3, 5, 7, 31, 11, 13, 3, 5, 7, 43, 3, 5, 7, 17, 11] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block24 : Block 1543 1607 :=
   block_of_row 1543 [13, 3, 5, 7, 3, 5, 3, 5, 7, 3, 5, 7, 19, 3, 5, 3,
    5, 7, 13, 3, 5, 3, 5, 7, 13, 11, 13, 19, 3, 5, 3, 5] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block25 : Block 1607 1671 :=
   block_of_row 1607 [7, 3, 3, 5, 3, 5, 7, 3, 3, 5, 7, 3, 5, 7, 17, 11,
    3, 5, 7, 19, 11, 13, 31, 17, 19, 31, 3, 5, 7, 3, 5, 3] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block26 : Block 1671 1735 :=
   block_of_row 1671 [3, 5, 7, 11, 11, 13, 17, 17, 19, 23, 23, 31, 3, 5, 3, 3,
    5, 7, 11, 11, 3, 5, 7, 19, 11, 13, 3, 3, 5, 7, 11, 11] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block27 : Block 1735 1799 :=
   block_of_row 1735 [3, 5, 7, 19, 3, 5, 7, 3, 5, 7, 3, 5, 7, 3, 5, 7,
    47, 11, 13, 41, 17, 19, 3, 5, 7, 3, 5, 3, 3, 5, 7, 11] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block28 : Block 1799 1863 :=
   block_of_row 1799 [11, 13, 3, 5, 7, 23, 11, 3, 5, 7, 19, 11, 13, 3, 5, 7,
    31, 3, 5, 7, 17, 11, 13, 23, 17, 3, 5, 7, 67, 11, 13, 31] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block29 : Block 1863 1927 :=
   block_of_row 1863 [3, 5, 7, 3, 5, 3, 3, 5, 3, 3, 5, 7, 11, 11, 3, 5,
    7, 19, 11, 13, 3, 5, 7, 3, 5, 7, 3, 5, 7, 43, 11, 13] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block30 : Block 1927 1991 :=
   block_of_row 1927 [61, 17, 19, 3, 3, 5, 7, 11, 11, 13, 17, 17, 3, 3, 5, 7,
    11, 11, 13, 17, 17, 19, 23, 23, 3, 5, 7, 3, 5, 7, 37, 3] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block31 : Block 1991 2055 :=
   block_of_row 1991 [5, 7, 3, 5, 3, 3, 5, 3, 5, 7, 13, 3, 5, 7, 3, 5,
    7, 23, 11, 3, 3, 5, 7, 11, 11, 3, 5, 7, 19, 11, 13, 37] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block32 : Block 2055 2119 :=
   block_of_row 2055 [3, 5, 7, 23, 11, 3, 5, 7, 3, 5, 7, 61, 11, 13, 3, 3,
    5, 3, 3, 5, 7, 11, 11, 3, 5, 7, 19, 11, 13, 3, 3, 5] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block33 : Block 2119 2183 :=
   block_of_row 2119 [7, 11, 11, 13, 17, 17, 3, 3, 5, 7, 3, 5, 3, 3, 5, 7,
    11, 11, 3, 5, 7, 19, 3, 5, 7, 17, 11, 13, 23, 17, 19, 3] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block34 : Block 2183 2247 :=
   block_of_row 2183 [5, 7, 47, 11, 13, 41, 17, 19, 47, 23, 43, 3, 5, 3, 5, 7,
    3, 5, 7, 19, 3, 5, 7, 17, 11, 13, 23, 17, 3, 3, 5, 3] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block35 : Block 2247 2311 :=
   block_of_row 2247 [5, 7, 13, 3, 5, 7, 17, 11, 13, 23, 17, 3, 3, 5, 3, 5,
    7, 13, 3, 5, 7, 3, 5, 7, 3, 5, 3, 5, 7, 13, 11, 13] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block36 : Block 2311 2375 :=
   block_of_row 2311 [3, 3, 5, 7, 11, 11, 13, 17, 17, 19, 23, 23, 3, 5, 7, 3,
    3, 5, 7, 3, 5, 3, 5, 7, 3, 5, 7, 19, 11, 13, 31, 3] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block37 : Block 2375 2439 :=
   block_of_row 2375 [5, 7, 3, 5, 3, 3, 5, 7, 3, 5, 3, 5, 7, 3, 5, 7,
    19, 11, 13, 3, 5, 7, 3, 5, 7, 3, 5, 7, 43, 11, 13, 61] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block38 : Block 2439 2503 :=
   block_of_row 2439 [3, 5, 3, 5, 7, 3, 5, 7, 19, 11, 13, 3, 5, 7, 31, 3,
    5, 7, 3, 5, 3, 5, 7, 13, 11, 13, 19, 17, 19, 31, 23, 29] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block39 : Block 2503 2567 :=
   block_of_row 2503 [31, 3, 5, 7, 53, 11, 13, 41, 17, 19, 3, 5, 7, 53, 11, 3,
    5, 7, 19, 3, 5, 3, 5, 7, 3, 3, 5, 7, 3, 5, 7, 17] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block40 : Block 2567 2631 :=
   block_of_row 2567 [11, 13, 23, 17, 19, 29, 23, 3, 5, 7, 31, 11, 13, 3, 3, 5,
    7, 11, 11, 13, 17, 17, 3, 5, 7, 61, 3, 5, 3, 5, 7, 13] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block41 : Block 2631 2695 :=
   block_of_row 2631 [11, 13, 3, 5, 7, 103, 11, 13, 31, 3, 5, 7, 23, 11, 3, 3,
    5, 3, 5, 7, 13, 3, 5, 7, 3, 5, 7, 3, 5, 3, 3, 5] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block42 : Block 2695 2759 :=
   block_of_row 2695 [3, 5, 7, 3, 5, 7, 19, 3, 5, 3, 3, 5, 7, 3, 5, 7,
    17, 11, 3, 3, 5, 7, 11, 11, 3, 5, 7, 19, 3, 5, 3, 5] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block43 : Block 2759 2823 :=
   block_of_row 2759 [7, 13, 11, 13, 19, 3, 5, 7, 23, 11, 3, 5, 7, 19, 11, 13,
    3, 3, 5, 7, 3, 5, 3, 3, 5, 7, 11, 11, 13, 17, 17, 3] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block44 : Block 2823 2887 :=
   block_of_row 2823 [5, 7, 31, 11, 13, 31, 3, 5, 3, 5, 7, 3, 5, 7, 19, 3,
    5, 7, 3, 5, 3, 5, 7, 13, 11, 13, 19, 17, 19, 3, 5, 7] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block45 : Block 2887 2951 :=
   block_of_row 2887 [31, 3, 5, 7, 17, 11, 3, 5, 7, 3, 5, 7, 3, 5, 7, 31,
    3, 5, 7, 17, 11, 3, 5, 7, 19, 11, 13, 3, 5, 7, 31, 11] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block46 : Block 2951 3015 :=
   block_of_row 2951 [13, 37, 3, 5, 3, 5, 7, 3, 5, 7, 3, 3, 5, 7, 11, 11,
    13, 17, 17, 19, 23, 23, 43, 29, 29, 3, 3, 5, 7, 11, 11, 3] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block47 : Block 3015 3079 :=
   block_of_row 3015 [5, 7, 19, 3, 5, 3, 5, 7, 13, 11, 13, 19, 3, 5, 3, 5,
    7, 13, 3, 5, 7, 17, 11, 13, 3, 5, 7, 3, 5, 7, 53, 11] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block48 : Block 3079 3143 :=
   block_of_row 3079 [13, 3, 5, 3, 5, 7, 3, 5, 7, 19, 11, 13, 37, 17, 19, 31,
    3, 5, 7, 29, 11, 3, 3, 5, 7, 11, 11, 13, 17, 17, 3, 5] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block49 : Block 3143 3207 :=
   block_of_row 3143 [7, 37, 11, 13, 31, 17, 19, 37, 23, 41, 43, 3, 5, 3, 3, 5,
    7, 11, 11, 13, 3, 5, 7, 3, 5, 3, 5, 7, 13, 11, 13, 3] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block50 : Block 3207 3271 :=
   block_of_row 3207 [5, 7, 3, 5, 7, 31, 3, 5, 3, 5, 7, 13, 3, 5, 7, 17,
    11, 13, 23, 17, 19, 29, 23, 3, 3, 5, 3, 3, 5, 7, 11, 11] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block51 : Block 3271 3335 :=
   block_of_row 3271 [13, 3, 5, 7, 23, 11, 13, 29, 17, 19, 41, 23, 37, 41, 29, 3,
    3, 5, 7, 3, 5, 7, 3, 5, 7, 3, 5, 3, 5, 7, 3, 3] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block52 : Block 3335 3399 :=
   block_of_row 3335 [5, 7, 11, 11, 13, 3, 5, 3, 5, 7, 13, 11, 13, 3, 3, 5,
    7, 11, 11, 3, 3, 5, 7, 11, 11, 13, 17, 17, 3, 3, 5, 7] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block53 : Block 3399 3463 :=
   block_of_row 3399 [11, 11, 13, 17, 17, 3, 5, 7, 3, 5, 7, 31, 11, 13, 37, 17,
    19, 43, 3, 5, 7, 29, 11, 13, 41, 17, 3, 5, 7, 67, 3, 5] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block54 : Block 3463 3527 :=
   block_of_row 3463 [3, 3, 5, 3, 3, 5, 7, 11, 11, 13, 17, 17, 19, 23, 23, 3,
    5, 7, 31, 3, 5, 7, 17, 11, 13, 3, 5, 7, 3, 5, 7, 59] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block55 : Block 3527 3591 :=
   block_of_row 3527 [11, 3, 3, 5, 3, 5, 7, 3, 3, 5, 7, 3, 5, 7, 17, 11,
    3, 3, 5, 7, 11, 11, 13, 3, 5, 7, 23, 11, 3, 3, 5, 7] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block56 : Block 3591 3655 :=
   block_of_row 3591 [11, 11, 3, 5, 7, 19, 11, 13, 37, 3, 5, 7, 3, 5, 3, 5,
    7, 3, 5, 7, 19, 3, 5, 7, 3, 5, 7, 3, 5, 7, 29, 11] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block57 : Block 3655 3719 :=
   block_of_row 3655 [13, 41, 17, 3, 5, 7, 31, 11, 13, 3, 3, 5, 3, 5, 7, 13,
    11, 13, 19, 3, 5, 7, 3, 5, 3, 5, 7, 13, 3, 5, 7, 17] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block58 : Block 3719 3783 :=
   block_of_row 3719 [11, 3, 5, 7, 19, 3, 5, 7, 3, 5, 7, 3, 5, 7, 29, 11,
    13, 53, 17, 19, 41, 23, 3, 5, 7, 3, 3, 5, 7, 11, 11, 3] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block59 : Block 3783 3847 :=
   block_of_row 3783 [5, 7, 19, 11, 13, 61, 3, 5, 3, 5, 7, 3, 5, 7, 19, 11,
    13, 79, 17, 19, 3, 3, 5, 7, 11, 11, 3, 5, 7, 19, 11, 13] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block60 : Block 3847 3911 :=
   block_of_row 3847 [79, 3, 5, 3, 3, 5, 7, 11, 11, 3, 5, 7, 19, 11, 13, 31,
    3, 5, 3, 5, 7, 13, 3, 5, 7, 17, 11, 13, 23, 17, 19, 3] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block61 : Block 3911 3975 :=
   block_of_row 3911 [5, 3, 5, 7, 3, 3, 5, 3, 5, 7, 3, 3, 5, 7, 11, 11,
    13, 3, 5, 3, 5, 7, 13, 11, 13, 19, 17, 19, 37, 3, 5, 7] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block62 : Block 3975 4039 :=
   block_of_row 3975 [29, 11, 13, 53, 17, 19, 41, 23, 3, 5, 7, 31, 11, 13, 3, 3,
    5, 3, 5, 7, 3, 5, 7, 3, 3, 5, 7, 3, 5, 7, 17, 11] (by decide) (by decide)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 lemma block63 : Block 4039 4097 :=
   block_of_row 4039 [13, 23, 17, 19, 29, 23, 3, 3, 5, 7, 3, 5, 7, 17, 11, 13,
    23, 17, 3, 5, 7, 3, 5, 7, 31, 11, 13, 3, 3] (by decide) (by decide)

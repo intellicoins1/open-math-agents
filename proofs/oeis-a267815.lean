@@ -1,61 +1,35 @@
 import OMAStatements.S_oeis_a267815
 
-namespace OMA.A267815Proof
 open OMA.S_oeis_a267815 PowerSeries
 
-def P (t : ℕ) (x : ℤ) : Bool :=
-  if t = 0 then (if x = 0 then true else false) else (if x = -1 then false else true)
+def OMA.P267815 (t : ℕ) (x : ℤ) : Bool := if t = 0 then (if x = 0 then true else false) else (if x = -1 then false else true)
 
-theorem S (t : ℕ) : ∀ x, state t x = P t x := by
-  induction t with
-  | zero => intro x; simp [state, P]
-  | succ t ih =>
-    intro x
-    simp only [state, eca, ih, P]
+theorem OMA.solution : type_of% @OMA.S_oeis_a267815.main := by
+  have S (t) : ∀ x, state t x = OMA.P267815 t x := by
+    induction t <;> intro x <;> simp only [state, eca, *, OMA.P267815] <;> push_cast <;> split_ifs <;> first | rfl | (exfalso; omega) | simp [*]
+  have F (n : ℕ) : (a (n + 1) : ℤ) * 9 = 10 ^ (2 * (n + 1) + 1) - 1 - 90 * 10 ^ (n + 1) := by
+    simp only [a, S, OMA.P267815]
     push_cast
-    split_ifs <;> first | rfl | (exfalso; omega)
-
-theorem T (N : ℕ) : ∑ k ∈ Finset.range (N + 1), (10 : ℚ) ^ (N - k) = (10 ^ (N + 1) - 1) / 9 := by
-  have := Finset.sum_range_reflect (fun k => (10 : ℚ) ^ k) (N + 1)
-  simp only [Nat.add_sub_cancel] at this
-  rw [this, geom_sum_eq (by norm_num)]
-  norm_num
-
-theorem V (n : ℕ) : (a n : ℚ) = ∑ k ∈ Finset.range (2 * n + 1), if P n ((k : ℤ) - n) then (10 : ℚ) ^ (2 * n - k) else 0 := by
-  simp only [a, S]
-  push_cast
-  rfl
-
-theorem F (n : ℕ) (hn : 1 ≤ n) : (a n : ℚ) = (10 ^ (2 * n + 1) - 1) / 9 - 10 ^ (n + 1) := by
-  rw [V, Finset.sum_congr rfl (g := fun k => (10 : ℚ) ^ (2 * n - k) - (if k = n - 1 then 10 ^ (2 * n - k) else 0)), Finset.sum_sub_distrib, Finset.sum_ite_eq', if_pos (by simp <;> omega), T]
-  try simp only [show 2 * n - (n - 1) = n + 1 by omega]
-  intro k _
-  simp only [P]
-  split_ifs <;> first | (exfalso; omega) | contradiction | simp
-
-theorem R (n : ℕ) (hn : 3 < n) : (a n : ℤ) = 111 * a (n - 1) - 1110 * a (n - 2) + 1000 * a (n - 3) := by
-  obtain ⟨p, rfl⟩ : ∃ p, n = p + 4 := ⟨n - 4, by omega⟩
-  have h : (a (p + 4) : ℚ) = 111 * a (p + 3) - 1110 * a (p + 2) + 1000 * a (p + 1) := by
-    rw [F _ (by omega), F _ (by omega), F _ (by omega), F _ (by omega)]
-    ring
-  rw [show p + 4 - 1 = p + 3 by omega, show p + 4 - 2 = p + 2 by omega, show p + 4 - 3 = p + 1 by omega]
-  exact_mod_cast h
-
-theorem G : (mk (fun n => (a n : ℤ))) * ((1 - X) * (1 - 10 * X) * (1 - 100 * X)) = 1 - 100 * X + 10000 * X ^ 2 - 10000 * X ^ 3 := by
-  have k : (mk (fun n => (a n : ℤ))) * ((1 - X) * (1 - 10 * X) * (1 - 100 * X)) = 1 - 100 * X + 10000 * X ^ 2 - 10000 * X ^ 3 := by
-    rw [show (mk (fun n => (a n : ℤ))) * ((1 - X) * (1 - 10 * X) * (1 - 100 * X)) = C (1 : ℤ) * (mk (fun n => (a n : ℤ))) + C (-111 : ℤ) * ((mk (fun n => (a n : ℤ))) * X ^ 1) + C (1110 : ℤ) * ((mk (fun n => (a n : ℤ))) * X ^ 2) + C (-1000 : ℤ) * ((mk (fun n => (a n : ℤ))) * X ^ 3) by simp only [map_neg, map_ofNat, map_one]; ring,
-      show (1 - 100 * X + 10000 * X ^ 2 - 10000 * X ^ 3 : ℤ⟦X⟧) = C (1 : ℤ) + C (-100 : ℤ) * X ^ 1 + C (10000 : ℤ) * X ^ 2 + C (-10000 : ℤ) * X ^ 3 by simp only [map_neg, map_ofNat, map_one]; ring]
-    ext n
-    simp only [map_add, coeff_C_mul, coeff_mul_X_pow', coeff_mk, coeff_C]
-    rcases Nat.lt_or_ge n 4 with hn | hn
-    · interval_cases n <;> decide
-    · obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
-      simp only [show 1 ≤ m + 4 by omega, show 2 ≤ m + 4 by omega, show 3 ≤ m + 4 by omega, show m + 4 ≠ 0 by omega, show m + 3 ≠ 0 by omega, show m + 2 ≠ 0 by omega, show m + 1 ≠ 0 by omega, show m + 4 - 1 = m + 3 by omega, show m + 4 - 2 = m + 2 by omega, show m + 4 - 3 = m + 1 by omega, ↓reduceIte]
-      have h := (R (m + 4) (by omega))
-      simp only [show m + 4 - 1 = m + 3 by omega, show m + 4 - 2 = m + 2 by omega, show m + 4 - 3 = m + 1 by omega] at h
-      linear_combination h
-  exact k
-
-end OMA.A267815Proof
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a267815.main := ⟨OMA.A267815Proof.R, OMA.A267815Proof.G⟩
+    rw [Finset.sum_congr rfl (g := fun k => (10 : ℤ) ^ (2 * (n + 1) - k) - if k = n then 10 ^ (n + 2) else 0)]
+    · have := Finset.sum_range_reflect (fun k => (10 : ℤ) ^ k) (2 * (n + 1) + 1)
+      simp only [Nat.add_sub_cancel] at this
+      rw [Finset.sum_sub_distrib, Finset.sum_ite_eq', if_pos (by simp; omega), sub_mul, this]
+      linear_combination geom_sum_mul (10 : ℤ) (2 * (n + 1) + 1)
+    intro k _
+    split_ifs <;> simp_all [show 2 * (n + 1) - n = n + 2 by omega] <;> omega
+  have R (p : ℕ) : (a (p + 4) : ℤ) = 111 * a (p + 3) - 1110 * a (p + 2) + 1000 * a (p + 1) := by
+    have h1 := F (p + 3); have h2 := F (p + 2); have h3 := F (p + 1); have h4 := F p
+    ring_nf at *
+    linarith
+  refine ⟨fun n hn => ?_, ?_⟩
+  · obtain ⟨p, rfl⟩ : ∃ p, n = p + 4 := ⟨n - 4, by omega⟩
+    simpa using R p
+  rw [show ((1 - X) * (1 - 10 * X) * (1 - 100 * X) : ℤ⟦X⟧) = X^0 * C 1 + X^1 * C (-111) + X^2 * C 1110 + X^3 * C (-1000) by simp; ring,
+    show (1 - 100 * X + 10000 * X ^ 2 - 10000 * X ^ 3 : ℤ⟦X⟧) = X^0 * C 1 + X^1 * C (-100) + X^2 * C 10000 + X^3 * C (-10000) by simp; ring]
+  ext n
+  simp only [mul_add, ← mul_assoc, map_add, coeff_mul_C, coeff_mul_X_pow', coeff_mk, coeff_X_pow]
+  rcases lt_or_ge n 4 with h | h
+  · interval_cases n <;> decide
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' h
+    simp
+    linear_combination R m

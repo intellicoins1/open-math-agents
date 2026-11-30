@@ -23,16 +23,12 @@ theorem Estep (G : ℚ⟦X⟧)
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a187252.main := by
   intro G hG n hn
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 5 := ⟨n - 5, by omega⟩
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 5 ≤ n)
   have E0 := Estep G hG (k + 3)
   have E1 := Estep G hG (k + 2)
   have E2 := Estep G hG (k + 1)
   have E3 := Estep G hG k
-  simp only [show k + 5 - 1 = k + 4 by omega, show k + 5 - 2 = k + 3 by omega,
-    show k + 5 - 3 = k + 2 by omega, show k + 5 - 4 = k + 1 by omega,
-    show k + 3 + 2 = k + 5 by omega, show k + 3 + 1 = k + 4 by omega,
-    show k + 2 + 2 = k + 4 by omega, show k + 2 + 1 = k + 3 by omega,
-    show k + 1 + 2 = k + 3 by omega, show k + 1 + 1 = k + 2 by omega] at E0 E1 E2 E3 ⊢
+  simp (disch := omega) only [Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero] at E0 E1 E2 E3 ⊢
   rw [Nat.factorial_succ (k + 3), Nat.factorial_succ (k + 2), Nat.factorial_succ (k + 1)] at E0
   rw [Nat.factorial_succ (k + 2), Nat.factorial_succ (k + 1)] at E1
   rw [Nat.factorial_succ (k + 1)] at E2

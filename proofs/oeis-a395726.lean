@@ -1,8 +1,6 @@
 import OMAStatements.S_oeis_a395726
 import Mathlib
 
-namespace OMA.A395726Proof
-
 open OMA.S_oeis_a395726
 
 /-- Triangular numbers. -/
@@ -101,8 +99,7 @@ theorem decomp : ∀ k : ℕ, 1 ≤ k → ∃ g r : ℕ, 1 ≤ r ∧ r ≤ g + 1
         simp only [tri]
         omega
 
-theorem main' : ∀ n k : ℕ, 0 < n →
-    A n k = ∑ j ∈ Finset.Icc 1 k, Nat.stirlingSecond (n + f j - 1) (f j) := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a395726.main := by
   intro n k hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   induction k with
@@ -118,7 +115,3 @@ theorem main' : ∀ n k : ℕ, 0 < n →
     rw [e]
     ring
 
-end OMA.A395726Proof
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a395726.main :=
-  OMA.A395726Proof.main'

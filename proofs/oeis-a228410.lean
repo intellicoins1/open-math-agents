@@ -32,14 +32,7 @@ lemma existence {b : ℕ} {C : ℕ → ℕ → Prop} (many : ∀ x B, ∃ y, B <
       change y ∈ insert (Nat.find (ex (states n))) (states n).2 ↔ _
       rw [← an]
       rw [Finset.mem_insert,ih]
-      constructor
-      · rintro (h|⟨i,hi,h⟩)
-        · exact ⟨_,le_rfl,h.symm⟩
-        · exact ⟨i,by omega,h⟩
-      · rintro ⟨i,hi,h⟩
-        by_cases e : i=n+1
-        · exact Or.inl (e ▸ h.symm)
-        · exact Or.inr ⟨i,by omega,h⟩
+      simp [Nat.le_succ_iff, or_and_right, exists_or, eq_comm, or_comm]
   refine ⟨a,rfl,?_⟩
   intro n
   have h := Nat.find_spec (ex (states n))
@@ -61,9 +54,7 @@ lemma injective {b C a} (h : Legal b C a) : Function.Injective a := by
     exact (h.2 k).1.2.1 i (by omega)
   intro i j eqn
   rcases lt_trichotomy i j with lt|eq|gt
-  · exact (diff lt eqn).elim
-  · exact eq
-  · exact (diff gt eqn.symm).elim
+  exacts [(diff lt eqn).elim, eq, (diff gt eqn.symm).elim]
 
 /-- Infinitely many chances to use y force it into a least-unused injective walk. -/
 lemma forced {b C a} (h : Legal b C a) {y : ℕ} (hy : b ≤ y)
@@ -108,8 +99,7 @@ def Rich (l : List ℕ) : Prop := 2 ≤ l.count 1
 def Near (s t : Mask) : Prop := ∃ j : Fin 10, ∀ i ≠ j, (i ∈ s ↔ i ∈ t)
 
 lemma near_same (s : Mask) : Near s s := ⟨0,by simp⟩
-lemma near_insert (s : Mask) (v : Fin 10) : Near s (insert v s) :=
-  ⟨v,fun i h => by simp [h]⟩
+lemma near_insert (s : Mask) (v : Fin 10) : Near s (insert v s) := ⟨v,fun i h => by simp [h]⟩
 lemma near_symm {s t : Mask} (h : Near s t) : Near t s :=
   ⟨h.choose,fun i ne => (h.choose_spec i ne).symm⟩
 
@@ -134,32 +124,23 @@ lemma palindrome {l u : List ℕ} (small : ∀ d ∈ l++u, d < 10)
   have outside (hd : ¬d < 10) : c d = 0 := List.count_eq_zero.mpr (fun mem => hd (small d mem))
   have hc : h.count d = (c d - (if d=1 then 2 else 0))/2 := by
     rw [show h.count d = _ from count_bag _ d]
-    split
-    · rfl
-    · rename_i hn; simp [outside hn]
+    split <;> simp [*]
+
   have mc : mid.count d = c d % 2 := by
     by_cases e : d = j.val
-    · subst d
-      by_cases odd : c j.val % 2 = 1
-      · simp [mid,odd]
-      · have hzero : c j.val % 2 = 0 := by omega
-        simp [mid,hzero]
-    · have hzero : c d % 2 = 0 := by
+    · subst d; dsimp [mid]; split_ifs with h <;> simp [h]; omega
+    · have : c d % 2 = 0 := by
         by_cases hd : d < 10
         · exact even hd e
         · simp [outside hd]
-      rw [hzero]
-      dsimp [mid]; split <;> simp [List.count_singleton,e,Ne.symm e]
+      rw [this]
+      dsimp [mid]; split <;> simp [Ne.symm e]
   change w.count d = c d
   simp only [w,List.count_append,List.count_reverse,hc,mc,List.count_singleton]
   by_cases e : d = 1
   · subst d; simp; omega
   · simp [e,Ne.symm e]; omega
 
-end ParityWords
-
-namespace ParityWords
-open List
 lemma representatives (s : Mask) (B : ℕ) :
     ∃ y, B < y ∧ mask (Nat.digits 10 y) = s ∧ Rich (Nat.digits 10 y) := by
   classical
@@ -191,7 +172,7 @@ lemma representatives (s : Mask) (B : ℕ) :
       simp only [w,List.count_append,count_bag,if_pos i.isLt]
       by_cases hi : i.val = 1
       · rw [hi]; simp
-      · simp [List.count_replicate,List.count_cons,List.count_singleton,hi,Ne.symm hi]
+      · simp [List.count_replicate,Ne.symm hi]
     rw [parity]
     dsimp [f]
     rw [dif_pos i.isLt]
@@ -201,7 +182,6 @@ end ParityWords
 
 open ParityWords
 namespace GreedyPaths
-noncomputable section
 
 lemma coverage {b : ℕ} {C : ℕ → ℕ → Prop} (tag : ℕ → Mask) (good : ℕ → Prop)
     (supply : ∀ s B, ∃ y, B < y ∧ tag y = s ∧ good y)
@@ -210,12 +190,12 @@ lemma coverage {b : ℕ} {C : ℕ → ℕ → Prop} (tag : ℕ → Mask) (good :
   classical
   have many (x B : ℕ) : ∃ y, B < y ∧ C x y := by
     obtain ⟨y,hy,ht,hg⟩ := supply (tag x) B
-    exact ⟨y,hy,compatible _ _ (ht ▸ near_same _) (Or.inr hg)⟩
+    exact ⟨y,hy,compatible _ _ (ht ▸ near_same _) (.inr hg)⟩
   obtain ⟨a,ha⟩ := existence (b:=b) many
   let frequent (s : Mask) := ∀ N : ℕ, ∃ i, N ≤ i ∧ tag (a i) = s
   let recurrent (s : Mask) := ∀ N : ℕ, ∃ i, N ≤ i ∧ tag (a i) = s ∧ good (a i)
-  have freq {s} (h : recurrent s) : frequent s := by
-    intro N; obtain ⟨i,hi,ht,_⟩ := h N; exact ⟨i,hi,ht⟩
+  have freq {s} (h : recurrent s) : frequent s := fun N =>
+    let ⟨i,hi,ht,_⟩ := h N; ⟨i,hi,ht⟩
   have spread {s t} (hs : frequent s) (hnear : Near s t) : recurrent t := by
     intro N
     let bound := (Finset.range N).sup a
@@ -223,7 +203,7 @@ lemma coverage {b : ℕ} {C : ℕ → ℕ → Prop} (tag : ℕ → Mask) (good :
     have mem : y ∈ Set.range a := forced ha (by omega) (by
       intro M
       obtain ⟨i,hi,hs'⟩ := hs M
-      exact ⟨i,hi,compatible _ _ (by simpa [hs',ht] using hnear) (Or.inr hg)⟩)
+      exact ⟨i,hi,compatible _ _ (by simpa [hs',ht] using hnear) (.inr hg)⟩)
     obtain ⟨i,ei⟩ := mem
     refine ⟨i,?_,ei ▸ ht,ei ▸ hg⟩
     by_contra! low
@@ -232,8 +212,7 @@ lemma coverage {b : ℕ} {C : ℕ → ℕ → Prop} (tag : ℕ → Mask) (good :
   obtain ⟨s,inf⟩ := Finite.exists_infinite_fiber (fun n => tag (a n))
   have recur : recurrent s := spread (s:=s) (by
     intro N
-    have inf' : {i : ℕ | tag (a i) = s}.Infinite := Set.infinite_coe_iff.mp inf
-    obtain ⟨i,hi,hN⟩ := inf'.exists_gt N
+    obtain ⟨i,hi,hN⟩ := (Set.infinite_coe_iff.mp inf).exists_gt N
     exact ⟨i,hN.le,hi⟩) (near_same s)
   have down (t : Mask) : recurrent t → recurrent ∅ := by
     induction t using Finset.induction_on with
@@ -249,22 +228,18 @@ lemma coverage {b : ℕ} {C : ℕ → ℕ → Prop} (tag : ℕ → Mask) (good :
     | zero => exact ha.1.ge
     | succ i => exact (ha.2 i).1.1
   · intro hy
-    apply forced ha hy
-    intro N
+    refine forced ha hy fun N => ?_
     obtain ⟨i,hi,ht,hg⟩ := allm (tag y) N
-    exact ⟨i,hi,compatible _ _ (by rw [ht]; exact near_same _) (Or.inl hg)⟩
-end
+    exact ⟨i,hi,compatible _ _ (by rw [ht]; exact near_same _) (.inl hg)⟩
 end GreedyPaths
 
-open ParityWords OMA.S_oeis_a228410
+open OMA.S_oeis_a228410
 theorem OMA.solution : type_of% @OMA.S_oeis_a228410.main := by
   let tag (x : ℕ) := mask (digitWord x)
   let good (x : ℕ) := Rich (digitWord x)
   have comp (x y : ℕ) (hn : Near (tag x) (tag y)) (hg : good x ∨ good y) : Compatible x y := by
     apply palindrome _ hn hg
     intro d hd
-    rcases List.mem_append.mp hd with h|h <;> exact Nat.digits_lt_base (by decide : 1 < 10) h
+    rcases List.mem_append.mp hd with h|h <;> exact Nat.digits_lt_base (by norm_num) h
   obtain ⟨a,ha,inj,ran⟩ := GreedyPaths.coverage (b:=1) tag good representatives comp
-  refine ⟨a,⟨ha.1,?_⟩,inj,?_⟩
-  · exact ha.2
-  · exact ran
+  exact ⟨a,ha,inj,ran⟩

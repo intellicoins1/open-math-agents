@@ -11,7 +11,6 @@ def chk : Bool :=
     n == 0 || (decide (4 ^ n < 3 ^ (n + 1) % 2 ^ n * 2 ^ n + 3 ^ n) ==
       (n == 1 || n == 2 || n == 5 || n == 10))
 
-set_option maxRecDepth 100000 in
 theorem chk_eq : chk = true := by decide +kernel
 
 end OMA.Mse5097283

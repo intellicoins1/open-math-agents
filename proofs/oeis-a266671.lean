@@ -65,9 +65,9 @@ theorem G : (PowerSeries.mk (fun n => (a n : ℚ))) = (1 + 3 * X - 17 * X ^ 2 + 
     rcases Nat.lt_or_ge n 6 with hn | hn
     · interval_cases n <;> norm_num [E, O]
     · obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
-      simp only [show 1 ≤ m + 6 by omega, show 2 ≤ m + 6 by omega, show 3 ≤ m + 6 by omega, show 4 ≤ m + 6 by omega, show 5 ≤ m + 6 by omega, show 6 ≤ m + 6 by omega, show m + 6 ≠ 0 by omega, show m + 6 - 1 ≠ 0 by omega, show m + 4 ≠ 0 by omega, show m + 6 - 3 ≠ 0 by omega, show m + 2 ≠ 0 by omega, show m + 6 - 5 ≠ 0 by omega, show m + 6 - 2 = m + 4 by omega, show m + 6 - 4 = m + 2 by omega, show m + 6 - 6 = m + 0 by omega, ↓reduceIte]
+      simp only [show m + 6 - 1 ≠ 0 by omega, show m + 6 - 3 ≠ 0 by omega, show m + 6 - 5 ≠ 0 by omega, ↓reduceIte, Nat.reduceLeDiff, Nat.reduceEqDiff, Nat.reduceSubDiff]
       have h := congrArg (Int.cast : ℤ → ℚ) (R (m + 6) (by omega))
-      simp only [show m + 6 - 2 = m + 4 by omega, show m + 6 - 4 = m + 2 by omega, show m + 6 - 6 = m + 0 by omega] at h
+      simp only [Nat.reduceSubDiff] at h
       push_cast at h
       linear_combination h
   rw [← k, mul_assoc, PowerSeries.mul_inv_cancel _ hd, mul_one]

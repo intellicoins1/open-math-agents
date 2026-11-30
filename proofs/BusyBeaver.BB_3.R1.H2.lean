@@ -651,96 +651,72 @@ namespace BeaverBound
 -- Each integer packs one DFA, an NFA edge set, and its states reachable on blank input.
 -- They follow the enumeration order of `moves` within each checked subtree.
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound0 : TreeBound (n := 3) 21 [((0, 0), ⟨0, 0, false⟩)] := by
   refine subtree_bound (fuel := 5) (b := []) (a := List.flatten [
     [2290647312]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound2 : TreeBound (n := 3) 21 [((0, 0), ⟨0, 1, false⟩)] := by
   refine subtree_bound (fuel := 5) (b := []) (a := List.flatten [
     [2290647312]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_0 : TreeBound (n := 3) 21 [((1, 0), ⟨0, 0, false⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 4) (b := []) (a := List.flatten [
     [2290188848]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_1 : TreeBound (n := 3) 21 [((1, 0), ⟨0, 0, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 4) (b := []) (a := List.flatten [
     [159704012627178225784091378386]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_2 : TreeBound (n := 3) 21 [((1, 0), ⟨0, 1, false⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 4) (b := []) (a := List.flatten [
     [2290188848]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_3_0 : TreeBound (n := 3) 21 [((1, 1), ⟨0, 0, false⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [159704012046070326013221470930]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_3_1 : TreeBound (n := 3) 21 [((1, 1), ⟨0, 0, true⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2282848273]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_3_2 : TreeBound (n := 3) 21 [((1, 1), ⟨0, 1, false⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [159704012055294265398076179410]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_3_3 : TreeBound (n := 3) 21 [((1, 1), ⟨0, 1, true⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2282848273]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_3_4 : TreeBound (n := 3) 21 [((1, 1), ⟨1, 0, false⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2281799697]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_3_5 : TreeBound (n := 3) 21 [((1, 1), ⟨1, 0, true⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2283897105]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_3_6 : TreeBound (n := 3) 21 [((1, 1), ⟨1, 1, false⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2283999792, 2283938352, 2283999792, 2283938352, 2283938352, 2283938352, 2283938352, 2283938352, 404963888, 159695549625865372387489416914, 404963888, 673333808],
@@ -749,16 +725,12 @@ theorem bound4_3_6 : TreeBound (n := 3) 21 [((1, 1), ⟨1, 1, false⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_3_7 : TreeBound (n := 3) 21 [((1, 1), ⟨1, 1, true⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2283897105]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_3_8 : TreeBound (n := 3) 21 [((1, 1), ⟨2, 0, false⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [158485340580985765381026155218, 159703955516031622350299531986, 158504684574691220165232757714, 159703955516031622350299531986, 158543372562102129733645961938, 159703936776445486471682525938, 2185564784, 2185564784, 2185503344, 2185503344, 2185503344, 3050860551133492523756725887911399053310083377520570729715396],
@@ -767,8 +739,6 @@ theorem bound4_3_8 : TreeBound (n := 3) 21 [((1, 1), ⟨2, 0, false⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_3_9 : TreeBound (n := 3) 21 [((1, 1), ⟨2, 0, true⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [158485341023700814974056202962, 2168553745, 158504685017406269758262805202, 2168553745, 2151776273, 2185331249, 158620748975097665830317523666, 158620748975025040853917827794, 158620748975170290806717219794, 158620748975025040853917827794, 158620748975025040991365169874, 159703941344464539276651070419],
@@ -776,8 +746,6 @@ theorem bound4_3_9 : TreeBound (n := 3) 21 [((1, 1), ⟨2, 0, true⟩), ((1, 0),
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_3_10 : TreeBound (n := 3) 21 [((1, 1), ⟨2, 1, false⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [158485340728568795538701488850, 2269450864, 158466034366221248922889818770, 2269450864, 3053653524079148749976080743356061908917308212314373924727812, 2219057776, 158466034509183515494071734994, 2219057776, 159085004533437892199738053330, 3055143109744870393947697063814042181976210286003047097053028, 158466034513795202612077859538, 158504684722274250322908091346],
@@ -788,8 +756,6 @@ theorem bound4_3_10 : TreeBound (n := 3) 21 [((1, 1), ⟨2, 1, false⟩), ((1, 0
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_3_11 : TreeBound (n := 3) 21 [((1, 1), ⟨2, 1, true⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2151743505, 2151747601, 2151743505, 2151747601, 2151743505, 2168529169, 2168529169, 158485341023707621500687289042, 2151759889, 158485341023716699618475578066, 2151759889, 2168553745],
@@ -817,40 +783,30 @@ theorem bound4_3 : TreeBound (n := 3) 21 [((1, 0), ⟨0, 1, true⟩), ((0, 0), �
   · exact bound4_3_10
   · exact bound4_3_11
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_4 : TreeBound (n := 3) 21 [((1, 0), ⟨1, 0, false⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 4) (b := []) (a := List.flatten [
     [2290254384]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_5 : TreeBound (n := 3) 21 [((1, 0), ⟨1, 0, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 4) (b := []) (a := List.flatten [
     [159704012622854787750107874003]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_6 : TreeBound (n := 3) 21 [((1, 0), ⟨1, 1, false⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 4) (b := []) (a := List.flatten [
     [2290254384]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_7 : TreeBound (n := 3) 21 [((1, 0), ⟨1, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 4) (b := []) (a := List.flatten [
     [159704012623143035718445696211]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_8 : TreeBound (n := 3) 21 [((1, 0), ⟨2, 0, false⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 4) (b := []) (a := List.flatten [
     [2172945008, 159703955955321737203272452818, 2172945008, 159703937665339522273186482898, 159703955955294715605508229842, 159703938855155077977405983698, 159703937065819776927672634066, 159703941234786189385844984530, 159703936475523966568966982354, 159703945994048412202722987730, 3713973005624580752996895442, 287342609],
@@ -862,8 +818,6 @@ theorem bound4_8 : TreeBound (n := 3) 21 [((1, 0), ⟨2, 0, false⟩), ((0, 0), 
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_9 : TreeBound (n := 3) 21 [((1, 0), ⟨2, 0, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 4) (b := []) (a := List.flatten [
     [158485341023734591971261481682, 158485341020275880250105151699, 158504685017440046755468083922, 159742623304825734934271427314, 2165604625, 2165575953, 2165575953, 2164523281, 2165575953, 2165575953, 8958981238197476326177311459650582757774936292054758434283186835648059974856032567611673620261429556119, 158504684445556075649097073362],
@@ -876,16 +830,12 @@ theorem bound4_9 : TreeBound (n := 3) 21 [((1, 0), ⟨2, 0, true⟩), ((0, 0), �
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_10_0 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 0, false⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2172945008]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_10_1 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 0, true⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2256802416, 2223260272, 2256802416, 2249462384, 3053653524079148751297805313372474709249493474381092719832068, 2249462384, 2214855280, 2216960624, 158466034216323438925423121106, 2216960624, 3053653524789438544725343222521133569106038278788715618642948, 158466034806619249284128772818],
@@ -894,16 +844,12 @@ theorem bound4_10_1 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 0, true⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_10_2 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 1, false⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2172945008]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_10_3 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 1, true⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [158485416578139674352271037074, 6703141183623034106236804573401788395184386084808455758308, 4911852627085829982982802, 6004914966423947491604479631023558303322416986378669547172, 9747555905544346681807506, 9981572178996813231684653714, 9982176641906620546272006802, 79852044387687036165094970066, 158485417758731295069684437650, 2165576304, 2165576304, 2147746416],
@@ -915,16 +861,12 @@ theorem bound4_10_3 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 1, true⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_10_4 : TreeBound (n := 3) 21 [((2, 0), ⟨1, 0, false⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2189722224]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_10_5 : TreeBound (n := 3) 21 [((2, 0), ⟨1, 0, true⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2182382192, 158620743685565862469043224819, 2182382192, 3053653524079150783453214052931180090758955840472215494470660, 2216985200, 2147779184, 2216985200, 8937519721049515603948648703874471186427708029829922040836, 26812564756669760156575289297773060397182061004316365171716, 606372464, 295536, 606372464],
@@ -932,16 +874,12 @@ theorem bound4_10_5 : TreeBound (n := 3) 21 [((2, 0), ⟨1, 0, true⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_10_6 : TreeBound (n := 3) 21 [((2, 0), ⟨1, 1, false⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2189722224]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_10_7 : TreeBound (n := 3) 21 [((2, 0), ⟨1, 1, true⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [158485415997031770183354618514, 159085079801900869558976189074, 158504759990737224967563318162, 158485415997031770183354618514, 158543447978148134639059931794, 158466072004479237006831981266, 158620814509389909678650103506, 159085079801900869009220375186, 8937519682202795814222030629832515730812891305469258116100, 26812564734470473330785098339685802925671854852607958739140, 34701329, 571572241],
@@ -954,16 +892,12 @@ theorem bound4_10_7 : TreeBound (n := 3) 21 [((2, 0), ⟨1, 1, true⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_10_8 : TreeBound (n := 3) 21 [((2, 0), ⟨2, 0, false⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2223276656]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_10_9 : TreeBound (n := 3) 21 [((2, 0), ⟨2, 0, true⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [377782896, 5570900777065241520885465331, 377782896, 3053653524120775462334439288950172144301665225462974566509572, 3053653524077069856317248763425198748674591171376970424265732, 3053653524120780881431026662020312097588409885301707904003076, 3053653524076376213938593666922402782834346021927087435033604, 3053653524786710037110519972444903836539136328760239806360580, 3053653524076373504398052045451691086244680955156669423038356, 4578989245775683749876456372929704170396626396564694831607652, 3053653524076373504398049521995417838318453489302055756377956, 3053653524077069854994229659108453378765876964771647617641476],
@@ -972,16 +906,12 @@ theorem bound4_10_9 : TreeBound (n := 3) 21 [((2, 0), ⟨2, 0, true⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_10_10 : TreeBound (n := 3) 21 [((2, 0), ⟨2, 1, false⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2223276656]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_10_11 : TreeBound (n := 3) 21 [((2, 0), ⟨2, 1, true⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [293868144, 3095040764949288688940028562, 293868144, 2553483318468658965935886994, 2476031786936037480968819410, 2630849849710434005526058706, 2495375780641492265177518802, 360989296, 2476031786936035419384517330, 360989296, 277086832, 50645958138172289331884133953976609518745399023436710161412],
@@ -1011,8 +941,6 @@ theorem bound4_10 : TreeBound (n := 3) 21 [((1, 0), ⟨2, 1, false⟩), ((0, 0),
   · exact bound4_10_10
   · exact bound4_10_11
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_11_0 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 0, false⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [158485341023734576612326310610, 158485341023734572179917963986, 158485341023734581044734657490, 2147749905, 2148798481, 2148798481, 2148798481, 2147749905, 2216957009, 2216957009, 158485340580985765380925491922, 2151944209],
@@ -1021,16 +949,12 @@ theorem bound4_11_0 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 0, false⟩), ((1, 0
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_11_1 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 0, true⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [158485341021428872123456176339]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_11_2 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 1, false⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [158504685017440031396532912850, 158504685017440026964124566226, 158504685017440035828941259730, 2165575953, 2165575953, 2165575953, 2165575953, 2165575953, 158504760019561951474470654419, 158504760056457691421703442899, 2168721681, 2168721681],
@@ -1041,8 +965,6 @@ theorem bound4_11_2 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 1, false⟩), ((1, 0
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_11_3 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 1, true⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2165575953, 2165575953, 2165571857, 2165575953, 2165575953, 2169774353, 2169774353, 159742623306555168868127542002, 2165588241, 2165588241, 2165604625, 2165575953],
@@ -1052,8 +974,6 @@ theorem bound4_11_3 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 1, true⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_11_4 : TreeBound (n := 3) 21 [((2, 0), ⟨1, 0, false⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [158543372423743038960825336530, 2148827153, 158543372432966978345680045010, 2148827153, 2147778577, 2216985681, 572686896, 572686896, 572686896, 572686896, 1109820016, 572686896],
@@ -1061,16 +981,12 @@ theorem bound4_11_4 : TreeBound (n := 3) 21 [((2, 0), ⟨1, 0, false⟩), ((1, 0
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_11_5 : TreeBound (n := 3) 21 [((2, 0), ⟨1, 0, true⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [158543373002545236476076036819]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_11_6 : TreeBound (n := 3) 21 [((2, 0), ⟨1, 1, false⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [158620748398564858097651745490, 158620748426236674087420232402, 158620748389340916513639563986, 158620748426236674121782067922, 158620748389340916513639563986, 158620748389340916651086906066, 158543443256934573274021565139, 158620814509389909679723910355, 159085042024121928113937977555, 158620748407788797482506453970, 158620748398564292982902686418, 158620748389340916513639563986],
@@ -1082,16 +998,12 @@ theorem bound4_11_6 : TreeBound (n := 3) 21 [((2, 0), ⟨1, 1, false⟩), ((1, 0
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_11_7 : TreeBound (n := 3) 21 [((2, 0), ⟨1, 1, true⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [158620748977367055612902511827]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_11_8 : TreeBound (n := 3) 21 [((2, 0), ⟨2, 0, false⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2785535688529020698180518610, 158765829522759479108776821458, 5261566882827237474672116690, 158765980057379031166553752274, 269778961, 158766131182330422380055299026, 269778961, 268730385, 337937489, 337937489, 268730385, 272924689],
@@ -1100,16 +1012,12 @@ theorem bound4_11_8 : TreeBound (n := 3) 21 [((2, 0), ⟨2, 0, false⟩), ((1, 0
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_11_9 : TreeBound (n := 3) 21 [((2, 0), ⟨2, 0, true⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [158775500927010693886555457747]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_11_10 : TreeBound (n := 3) 21 [((2, 0), ⟨2, 1, false⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [3095039587816297245486154450, 10523133170710945410165310162, 75498032, 10523133170710945444527145682, 75506224, 2553478597255097617003647699, 75506224, 2630849849710434021632251091, 1149518448, 1149518448, 1149518448, 75498032],
@@ -1120,8 +1028,6 @@ theorem bound4_11_10 : TreeBound (n := 3) 21 [((2, 0), ⟨2, 1, false⟩), ((1, 
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound4_11_11 : TreeBound (n := 3) 21 [((2, 0), ⟨2, 1, true⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 0, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [159085004826297970433861357779]
@@ -1162,40 +1068,30 @@ theorem bound4 : TreeBound (n := 3) 21 [((0, 0), ⟨1, 0, false⟩)] := by
   · exact bound4_10
   · exact bound4_11
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_0 : TreeBound (n := 3) 21 [((1, 0), ⟨0, 0, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 4) (b := []) (a := List.flatten [
     [2290188848]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_1_0 : TreeBound (n := 3) 21 [((0, 1), ⟨0, 0, false⟩), ((1, 0), ⟨0, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2290225712]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_1_1 : TreeBound (n := 3) 21 [((0, 1), ⟨0, 0, true⟩), ((1, 0), ⟨0, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2290090544]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_1_2 : TreeBound (n := 3) 21 [((0, 1), ⟨0, 1, false⟩), ((1, 0), ⟨0, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2290225712]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_1_3 : TreeBound (n := 3) 21 [((0, 1), ⟨0, 1, true⟩), ((1, 0), ⟨0, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2282885680, 2281701936, 2282885680, 2281701936, 2283807280, 2281701936, 2283807280, 2281701936, 3050680171447260653151103602391104359050785815225183591271812, 3053653526920307593262523983266054800177665146928097255283076, 3053676798855174985203251820166199406119649137545884728933445, 3050720902344151741915306614679859080966393333050435801037029],
@@ -1204,40 +1100,30 @@ theorem bound6_1_3 : TreeBound (n := 3) 21 [((0, 1), ⟨0, 1, true⟩), ((1, 0),
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_1_4 : TreeBound (n := 3) 21 [((0, 1), ⟨1, 0, false⟩), ((1, 0), ⟨0, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2290098736]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_1_5 : TreeBound (n := 3) 21 [((0, 1), ⟨1, 0, true⟩), ((1, 0), ⟨0, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [159704012622638599712144425683]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_1_6 : TreeBound (n := 3) 21 [((0, 1), ⟨1, 1, false⟩), ((1, 0), ⟨0, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2290098736]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_1_7 : TreeBound (n := 3) 21 [((0, 1), ⟨1, 1, true⟩), ((1, 0), ⟨0, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [159704012622638599849591833811]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_1_8 : TreeBound (n := 3) 21 [((0, 1), ⟨2, 0, false⟩), ((1, 0), ⟨0, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2172731952, 2155889200, 2172731952, 159703937664258590743625598162, 159703936474370973047321658578, 159703938854146208439929538002, 159703941233921443832537417426, 159703936474370973047321658578, 159703945993471914617753175250, 159703936474370973047321658578, 159703955512572856188184693970, 2189574704],
@@ -1245,8 +1131,6 @@ theorem bound6_1_8 : TreeBound (n := 3) 21 [((0, 1), ⟨2, 0, false⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_1_9 : TreeBound (n := 3) 21 [((0, 1), ⟨2, 0, true⟩), ((1, 0), ⟨0, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [159703937064846932362546907379, 158485341019194948719470708947, 293610032, 25174576, 293610032, 562045488, 21277704200969723526223497971, 562045488, 98312744943595374206582834682876832815157605422334307799301, 1099051568, 562045488, 1099051568],
@@ -1255,8 +1139,6 @@ theorem bound6_1_9 : TreeBound (n := 3) 21 [((0, 1), ⟨2, 0, true⟩), ((1, 0),
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_1_10 : TreeBound (n := 3) 21 [((0, 1), ⟨2, 1, false⟩), ((1, 0), ⟨0, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2172731952, 2155889200, 2172731952, 2495451336271576250657670290, 9747554752764129319191698, 2495603632590657592808834194, 9747554752764129319191698, 9981572178131999921073686226, 19963068208068433670372984018, 79852044387687036166168777938, 2189574704, 2182234672],
@@ -1267,8 +1149,6 @@ theorem bound6_1_10 : TreeBound (n := 3) 21 [((0, 1), ⟨2, 1, false⟩), ((1, 0
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_1_11 : TreeBound (n := 3) 21 [((0, 1), ⟨2, 1, true⟩), ((1, 0), ⟨0, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [158466072583353220399377158355, 158485341019194949269260341459, 293601840, 25166384, 293601840, 9981576900282296829498364627, 19963077652296965480105120979, 1098990128, 1098990128, 25166384, 2165392465, 2165392465],
@@ -1296,40 +1176,30 @@ theorem bound6_1 : TreeBound (n := 3) 21 [((1, 0), ⟨0, 0, true⟩), ((0, 0), �
   · exact bound6_1_10
   · exact bound6_1_11
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_2 : TreeBound (n := 3) 21 [((1, 0), ⟨0, 1, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 4) (b := []) (a := List.flatten [
     [2290188848]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_3_0 : TreeBound (n := 3) 21 [((0, 1), ⟨0, 0, false⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [159704012622638881067929568402]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_3_1 : TreeBound (n := 3) 21 [((0, 1), ⟨0, 0, true⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [159704012622566819042557035730]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_3_2 : TreeBound (n := 3) 21 [((0, 1), ⟨0, 1, false⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [159704012622638885465978176658]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_3_3 : TreeBound (n := 3) 21 [((0, 1), ⟨0, 1, true⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2282820144, 2281701936, 2282820144, 2281701936, 2283938352, 2281701936, 2283938352, 2281701936, 3714046939102406354848056466, 159694340773260811536166946002, 6190078133472676362764551634, 50645960934288067702270132775058176271842256058990942443333],
@@ -1338,8 +1208,6 @@ theorem bound6_3_3 : TreeBound (n := 3) 21 [((0, 1), ⟨0, 1, true⟩), ((1, 0),
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_3_4 : TreeBound (n := 3) 21 [((0, 1), ⟨1, 0, false⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2282824240, 2281710128, 2282824240, 2281710128, 2283938352, 2281710128, 2283938352, 2281710128, 2168726128, 2219057776, 2168726128, 2219057776],
@@ -1349,8 +1217,6 @@ theorem bound6_3_4 : TreeBound (n := 3) 21 [((0, 1), ⟨1, 0, false⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_3_5 : TreeBound (n := 3) 21 [((0, 1), ⟨1, 0, true⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2282824240, 2281701936, 2282824240, 2281701936, 2283938352, 2281701936, 2283938352, 2281701936, 3050680171463908070237534855127966848221798391072609941652276, 158465996582668622380308497618, 158485341758262743438360448914, 2185503344],
@@ -1359,8 +1225,6 @@ theorem bound6_3_5 : TreeBound (n := 3) 21 [((0, 1), ⟨1, 0, true⟩), ((1, 0),
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_3_6 : TreeBound (n := 3) 21 [((0, 1), ⟨1, 1, false⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2282824240, 2281710128, 2282824240, 2281710128, 2283938352, 2281710128, 2283938352, 2281710128, 2168726128, 2219057776, 2168726128, 2219057776],
@@ -1370,8 +1234,6 @@ theorem bound6_3_6 : TreeBound (n := 3) 21 [((0, 1), ⟨1, 1, false⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_3_7 : TreeBound (n := 3) 21 [((0, 1), ⟨1, 1, true⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2282816048, 2281701936, 2282816048, 2281701936, 2283938352, 2281701936, 2283938352, 2281701936, 3714046939102410752863110290, 1238015744732136349045490898, 6190078133472676362735191506, 50645960934288067702270132775058176397476592401260280954181],
@@ -1380,8 +1242,6 @@ theorem bound6_3_7 : TreeBound (n := 3) 21 [((0, 1), ⟨1, 1, true⟩), ((1, 0),
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_3_8 : TreeBound (n := 3) 21 [((0, 1), ⟨2, 0, false⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [3714047381851501741316637842, 159694341216009902558948754642, 6190078576221767316826883538, 403784240, 403784240, 134234672, 673333808, 134234672, 673333808, 134234672, 1238015597185135538178491602, 1238015597185135538178491602],
@@ -1393,8 +1253,6 @@ theorem bound6_3_8 : TreeBound (n := 3) 21 [((0, 1), ⟨2, 0, false⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_3_9 : TreeBound (n := 3) 21 [((0, 1), ⟨2, 0, true⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2147566673, 2148615249, 2148615249, 158465996435229716754444060883, 2166441585, 2166441585, 3050680171447260653151103602694328283060544615446357663078788, 3050680171447260654143367931856306298794928350562915253501316, 158485341019267010711555147987, 3050697627545928250720587794141561799217665625125530817596804, 3050697627545928250756764097808947515791386119966734515275524, 3050720905140920519588508636574096929886316642676684558294165],
@@ -1405,8 +1263,6 @@ theorem bound6_3_9 : TreeBound (n := 3) 21 [((0, 1), ⟨2, 0, true⟩), ((1, 0),
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_3_10 : TreeBound (n := 3) 21 [((0, 1), ⟨2, 1, false⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [3714047381851501741350192274, 2505047184964767369731900562, 9747554752764129319191698, 2505350597011300540529902738, 9747554752764129319191698, 19963002094937919785944614098, 39935675006100704690773822610, 590332121732427678930, 39940529598845235423541861522, 590332121732427678930, 3714198497578957968043541650, 1247687594038144404218315922],
@@ -1418,8 +1274,6 @@ theorem bound6_3_10 : TreeBound (n := 3) 21 [((0, 1), ⟨2, 1, false⟩), ((1, 0
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_3_11 : TreeBound (n := 3) 21 [((0, 1), ⟨2, 1, true⟩), ((1, 0), ⟨0, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [158466072583425282391461597395, 158485341019267011261344780499, 2495376958927408511838192786, 38688577743030201262146770, 2495528074654860340485031058, 39655187687667350310779751890, 79271686797591670420297356754, 19345764629196133393106066, 2165392465, 2165392465, 2165392465, 158504684422640626872646898131],
@@ -1447,40 +1301,30 @@ theorem bound6_3 : TreeBound (n := 3) 21 [((1, 0), ⟨0, 1, true⟩), ((0, 0), �
   · exact bound6_3_10
   · exact bound6_3_11
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_4 : TreeBound (n := 3) 21 [((1, 0), ⟨1, 0, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 4) (b := []) (a := List.flatten [
     [2290254384]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_5_0 : TreeBound (n := 3) 21 [((1, 1), ⟨0, 0, false⟩), ((1, 0), ⟨1, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2282914352]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_5_1 : TreeBound (n := 3) 21 [((1, 1), ⟨0, 0, true⟩), ((1, 0), ⟨1, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [159704012041746883581191405779]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_5_2 : TreeBound (n := 3) 21 [((1, 1), ⟨0, 1, false⟩), ((1, 0), ⟨1, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2282914352]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_5_3 : TreeBound (n := 3) 21 [((1, 1), ⟨0, 1, true⟩), ((1, 0), ⟨1, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2282885680, 2281701936, 2282885680, 2281701936, 2281710128, 2281701936, 2281710128, 2281701936, 403849776, 159694340625677781928247428306, 403849776, 134234672],
@@ -1490,48 +1334,36 @@ theorem bound6_5_3 : TreeBound (n := 3) 21 [((1, 1), ⟨0, 1, true⟩), ((1, 0),
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_5_4 : TreeBound (n := 3) 21 [((1, 1), ⟨1, 0, false⟩), ((1, 0), ⟨1, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2283831856]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_5_5 : TreeBound (n := 3) 21 [((1, 1), ⟨1, 0, true⟩), ((1, 0), ⟨1, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2281734704]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_5_6 : TreeBound (n := 3) 21 [((1, 1), ⟨1, 1, false⟩), ((1, 0), ⟨1, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2283831856]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_5_7 : TreeBound (n := 3) 21 [((1, 1), ⟨1, 1, true⟩), ((1, 0), ⟨1, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2281734704]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_5_8 : TreeBound (n := 3) 21 [((1, 1), ⟨2, 0, false⟩), ((1, 0), ⟨1, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2168685104, 159703936621953934485620917458, 2168685104, 159703955512572857837552798930, 2185396784, 2151711280, 2185396784, 159703936621953934485620917458, 2219082352, 158775500924965936510426941651, 2219082352, 159085004824262220256987582675]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_5_9 : TreeBound (n := 3) 21 [((1, 1), ⟨2, 0, true⟩), ((1, 0), ⟨1, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [159703936770104365443409250547, 158485340576662256978298669267, 287343152, 6228538414707034985794373875, 287343152, 14895870863023203636724822465415516833833146301576077639589, 555778608, 18907696, 555778608, 555778608, 1093829168, 555778608],
@@ -1540,8 +1372,6 @@ theorem bound6_5_9 : TreeBound (n := 3) 21 [((1, 1), ⟨2, 0, true⟩), ((1, 0),
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_5_10 : TreeBound (n := 3) 21 [((1, 1), ⟨2, 1, false⟩), ((1, 0), ⟨1, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2168685104, 2185368112, 2151678512, 2185368112, 2151686704, 2151678512, 2151686704, 158485341019379609223437616851, 2151694896, 158485341019384113097959803091, 2151694896, 158485341019393120847004176595],
@@ -1552,8 +1382,6 @@ theorem bound6_5_10 : TreeBound (n := 3) 21 [((1, 1), ⟨2, 1, false⟩), ((1, 0
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_5_11 : TreeBound (n := 3) 21 [((1, 1), ⟨2, 1, true⟩), ((1, 0), ⟨1, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [3050680171447260655466387035017309366917712952587962725240196, 159085080086978038827162538195, 158543448263225304972463182547, 158543448263225304972463182547, 3050680171447260655466387034940370024204363855661037184159108, 158543448263225305109910524627, 3050680171447260655466387034945408827825090956377162699836804, 3050680171447260655466387034940370026355994136371099505331588, 3050680171447260655466387034945709648115289416068249034755460, 158466072288403486797768167635, 158485340724245216767230087379, 3050697627545928253361457959471014332238318415837903929019780],
@@ -1581,16 +1409,12 @@ theorem bound6_5 : TreeBound (n := 3) 21 [((1, 0), ⟨1, 0, true⟩), ((0, 0), �
   · exact bound6_5_10
   · exact bound6_5_11
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_6 : TreeBound (n := 3) 21 [((1, 0), ⟨1, 1, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 4) (b := []) (a := List.flatten [
     [2290254384]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_7_0 : TreeBound (n := 3) 21 [((1, 1), ⟨0, 0, false⟩), ((1, 0), ⟨1, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2282820144, 2282750512, 2282820144, 2282820144, 2282955312, 2282959408, 2282955312, 2282750512, 158485340439168255890691329170, 158775500344750007286119926994, 158504684432873640307227495890, 159703937665339731731124718802],
@@ -1601,16 +1425,12 @@ theorem bound6_7_0 : TreeBound (n := 3) 21 [((1, 1), ⟨0, 0, false⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_7_1 : TreeBound (n := 3) 21 [((1, 1), ⟨0, 0, true⟩), ((1, 0), ⟨1, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [159704012042035131549529161939]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_7_2 : TreeBound (n := 3) 21 [((1, 1), ⟨0, 1, false⟩), ((1, 0), ⟨1, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2282820144, 2282750512, 2282820144, 2282820144, 2282955312, 2282959408, 2282955312, 2282750512, 158485340439168818840644750482, 158775500353973942272928124114, 158504684442097575294035693010, 159703938855155287435344219602],
@@ -1620,8 +1440,6 @@ theorem bound6_7_2 : TreeBound (n := 3) 21 [((1, 1), ⟨0, 1, false⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_7_3 : TreeBound (n := 3) 21 [((1, 1), ⟨0, 1, true⟩), ((1, 0), ⟨1, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2282820144, 2281701936, 2282820144, 2281701936, 2281710128, 2281701936, 2281710128, 2281701936, 159694340625677781928247428306, 134234672, 673333808, 134234672],
@@ -1631,40 +1449,30 @@ theorem bound6_7_3 : TreeBound (n := 3) 21 [((1, 1), ⟨0, 1, true⟩), ((1, 0),
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_7_4 : TreeBound (n := 3) 21 [((1, 1), ⟨1, 0, false⟩), ((1, 0), ⟨1, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2283962928]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_7_5 : TreeBound (n := 3) 21 [((1, 1), ⟨1, 0, true⟩), ((1, 0), ⟨1, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2281734704]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_7_6 : TreeBound (n := 3) 21 [((1, 1), ⟨1, 1, false⟩), ((1, 0), ⟨1, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2283962928]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_7_7 : TreeBound (n := 3) 21 [((1, 1), ⟨1, 1, true⟩), ((1, 0), ⟨1, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2281734704]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_7_8 : TreeBound (n := 3) 21 [((1, 1), ⟨2, 0, false⟩), ((1, 0), ⟨1, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [3714046939102624023891281042, 159694340773260743366546687186, 6190078133472889599401526738, 158478087022609313093231185106, 285376529, 158497431016314767877437787602, 285376529, 304251441, 304251441, 268599313, 304251441, 268599313],
@@ -1676,8 +1484,6 @@ theorem bound6_7_8 : TreeBound (n := 3) 21 [((1, 1), ⟨2, 0, false⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_7_9 : TreeBound (n := 3) 21 [((1, 1), ⟨2, 0, true⟩), ((1, 0), ⟨1, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [287474224, 3713990271208982056957905107, 287474224, 6190004937224504391913179603, 555909680, 555909680, 555909680, 555909680, 381340112793018967416409982496059334923998523380472388324740, 555909680, 1525342995072714618784514980504666586123638071527203287141764, 158485340576950504946636425427],
@@ -1688,8 +1494,6 @@ theorem bound6_7_9 : TreeBound (n := 3) 21 [((1, 1), ⟨2, 0, true⟩), ((1, 0),
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_7_10 : TreeBound (n := 3) 21 [((1, 1), ⟨2, 1, false⟩), ((1, 0), ⟨1, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [3714046939111631223146022034, 21048683151342567804173943954, 138412592, 21046265447277361539680699602, 138420784, 3714046828953331603408488147, 138420784, 138412592, 3714198054839087449839371410, 3721300494029246464654443666, 1242851595593484285931291858, 3721451609756707089396401298],
@@ -1702,8 +1506,6 @@ theorem bound6_7_10 : TreeBound (n := 3) 21 [((1, 1), ⟨2, 1, false⟩), ((1, 0
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_7_11 : TreeBound (n := 3) 21 [((1, 1), ⟨2, 1, true⟩), ((1, 0), ⟨1, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [3050680171447260655466387034945112634974486254716418584808836, 159085080087266286795500294355, 158620824238335372215074690259, 158620824238335372077627348179, 158620824238335372215074690259, 158466072288691734766105923795, 158485340724533464735567843539, 3050697627545928253361457959398817600295091717966359788588420, 158485415101805567767684321491, 159085042308334423941424091347, 159085042308334424078871433427, 289572177],
@@ -1731,32 +1533,24 @@ theorem bound6_7 : TreeBound (n := 3) 21 [((1, 0), ⟨1, 1, true⟩), ((0, 0), �
   · exact bound6_7_10
   · exact bound6_7_11
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_8_0 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 0, false⟩), ((1, 0), ⟨2, 0, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2172945008]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_8_1 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 0, true⟩), ((1, 0), ⟨2, 0, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [159703955955321737204346260690]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_8_2 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 1, false⟩), ((1, 0), ⟨2, 0, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2172945008]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_8_3 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 1, true⟩), ((1, 0), ⟨2, 0, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [159703937665339522274260290770, 2271482480, 159703936475532971570171612370, 2271482480, 158465996436247591295238933714, 2219057776, 158465996436247591295238933714, 2219057776, 159703936475532972119927426258, 159703938855155077978479791570, 2165576304, 3050685990146816522321192305670836906169419086196381981660485],
@@ -1767,32 +1561,24 @@ theorem bound6_8_3 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 1, true⟩), ((1, 0),
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_8_4 : TreeBound (n := 3) 21 [((2, 0), ⟨1, 0, false⟩), ((1, 0), ⟨2, 0, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2189722224]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_8_5 : TreeBound (n := 3) 21 [((2, 0), ⟨1, 0, true⟩), ((1, 0), ⟨2, 0, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [159703937065855805725765405906]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_8_6 : TreeBound (n := 3) 21 [((2, 0), ⟨1, 1, false⟩), ((1, 0), ⟨2, 0, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2189722224]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_8_7 : TreeBound (n := 3) 21 [((2, 0), ⟨1, 1, true⟩), ((1, 0), ⟨2, 0, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [3713973005660046601136245970, 159696702400404049429298023634, 6190005380549879696992636370, 159694417374510057069509479634, 159694569680053064602375818706, 302022673, 304251441, 302022673, 304251441, 302022673, 11142070130329545888705416914, 159694265659298888692367756498],
@@ -1802,16 +1588,12 @@ theorem bound6_8_7 : TreeBound (n := 3) 21 [((2, 0), ⟨1, 1, true⟩), ((1, 0),
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_8_8 : TreeBound (n := 3) 21 [((2, 0), ⟨2, 0, false⟩), ((1, 0), ⟨2, 0, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2223276656]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_8_9 : TreeBound (n := 3) 21 [((2, 0), ⟨2, 0, true⟩), ((1, 0), ⟨2, 0, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [377782896, 5570900779443208095371641075, 377782896, 25322979401697488662465686780352235770949017422079880444997, 3245810257499029785290995738963484330334359086422313617631508, 5261566325067744196555803603, 5261566362251714521014109651, 4578990700449532252358724005833974182230632789828419791923476, 3053653524076373504398049521379339352838559833919961573927188, 3053653524076373504398049521379339352838559833919961573927188, 612663920, 10213629267964959306499033811],
@@ -1819,16 +1601,12 @@ theorem bound6_8_9 : TreeBound (n := 3) 21 [((2, 0), ⟨2, 0, true⟩), ((1, 0),
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_8_10 : TreeBound (n := 3) 21 [((2, 0), ⟨2, 1, false⟩), ((1, 0), ⟨2, 0, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2223276656]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_8_11 : TreeBound (n := 3) 21 [((2, 0), ⟨2, 1, true⟩), ((1, 0), ⟨2, 0, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [293868144, 2785536865661941533412297938, 293868144, 2476031785783045608691600594, 2495375779488500392900299986, 360989296, 2476031785783043684546251986, 360989296, 277086832, 1149518448, 1149510256, 1149510256],
@@ -1856,32 +1634,24 @@ theorem bound6_8 : TreeBound (n := 3) 21 [((1, 0), ⟨2, 0, false⟩), ((0, 0), 
   · exact bound6_8_10
   · exact bound6_8_11
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_9_0 : TreeBound (n := 3) 21 [((2, 1), ⟨0, 0, false⟩), ((1, 0), ⟨2, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [3714047382355937335275816082]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_9_1 : TreeBound (n := 3) 21 [((2, 1), ⟨0, 0, true⟩), ((1, 0), ⟨2, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [3714047382932151813080629459]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_9_2 : TreeBound (n := 3) 21 [((2, 1), ⟨0, 1, false⟩), ((1, 0), ⟨2, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [6190078576654114530422555858]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_9_3 : TreeBound (n := 3) 21 [((2, 1), ⟨0, 1, true⟩), ((1, 0), ⟨2, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [3053653526917540813351374026051298829286143145577562686426500, 403968273, 403968273, 403964177, 403968273, 403968273, 403968273, 403968273, 402915601, 403968273, 6190078004770143286604203218, 14895865180707536320100220772649332108947871097035704349461],
@@ -1894,8 +1664,6 @@ theorem bound6_9_3 : TreeBound (n := 3) 21 [((2, 1), ⟨0, 1, true⟩), ((1, 0),
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_9_4 : TreeBound (n := 3) 21 [((2, 1), ⟨1, 0, false⟩), ((1, 0), ⟨2, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [562201136, 158475820729446415045354340563, 562201136, 3074528088847707462967693677046457630913928352280340273413189, 1361348465, 1361348465, 38990220018807298215412179, 289702161, 289702161, 578847280, 158534306057745134883914713811, 578847280],
@@ -1903,8 +1671,6 @@ theorem bound6_9_4 : TreeBound (n := 3) 21 [((2, 1), ⟨1, 0, false⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_9_5 : TreeBound (n := 3) 21 [((2, 1), ⟨1, 0, true⟩), ((1, 0), ⟨2, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [21664574632507648356070263539, 9923469362383137543400000211, 554861104, 21084271958333783458980104947, 554861104, 555909680, 555909680, 555909680, 553812528, 826442288, 555909680, 826442288],
@@ -1913,16 +1679,12 @@ theorem bound6_9_5 : TreeBound (n := 3) 21 [((2, 1), ⟨1, 0, true⟩), ((1, 0),
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_9_6 : TreeBound (n := 3) 21 [((2, 1), ⟨1, 1, false⟩), ((1, 0), ⟨2, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [11142745427583885848522917010]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_9_7 : TreeBound (n := 3) 21 [((2, 1), ⟨1, 1, true⟩), ((1, 0), ⟨2, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [3074530998178057981448111594249870519529508400893255547162852, 555909680, 555909680, 555909680, 16941616, 11198724912381733234208504991015173626633666466719937770324774263474055308012544380897048238805020554134, 555909680, 4576030439895460561447472679691151727880171620381320320716836, 21046208779455924433559096531, 19827594139575987057180413139, 555909680, 555909680],
@@ -1932,8 +1694,6 @@ theorem bound6_9_7 : TreeBound (n := 3) 21 [((2, 1), ⟨1, 1, true⟩), ((1, 0),
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_9_8 : TreeBound (n := 3) 21 [((2, 1), ⟨2, 0, false⟩), ((1, 0), ⟨2, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [1099137584, 40854439738388901162026927314, 1099137584, 40854440337944710488931828946, 40854441527832323787189257682, 1898219377, 17072145, 1898219377, 17072145, 21266449, 21266449, 1115849264],
@@ -1941,8 +1701,6 @@ theorem bound6_9_8 : TreeBound (n := 3) 21 [((2, 1), ⟨2, 0, false⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_9_9 : TreeBound (n := 3) 21 [((2, 1), ⟨2, 0, true⟩), ((1, 0), ⟨2, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [562201136, 39635843693961686084741236947, 562201136, 762691499316427424353437265552478624070510809230310624200341, 1092912753, 1095009361, 1092912753, 1525360451171035399473523996359924491303025654071942194661541, 1095009361, 1095009361, 41976368, 39693875675078050437361044179],
@@ -1950,8 +1708,6 @@ theorem bound6_9_9 : TreeBound (n := 3) 21 [((2, 1), ⟨2, 0, true⟩), ((1, 0),
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_9_10 : TreeBound (n := 3) 21 [((2, 1), ⟨2, 1, false⟩), ((1, 0), ⟨2, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [1099137584, 1115820592, 1082130992, 1115820592, 1082139184, 158476274076628768469584775891, 1082139184, 158476878539538575921619537107, 1082147376, 1082130992, 1082147376, 1082147376],
@@ -1961,8 +1717,6 @@ theorem bound6_9_10 : TreeBound (n := 3) 21 [((2, 1), ⟨2, 1, false⟩), ((1, 0
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_9_11 : TreeBound (n := 3) 21 [((2, 1), ⟨2, 1, true⟩), ((1, 0), ⟨2, 0, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [293737008, 19344584037329126450922706, 293737008, 3050680171444529438600432592542318709441793890788376249699716, 19344584037331325474178258, 3050680171444572791249098535996696081021832497097754886868356, 1099121200, 3050680171444572791249098535996696083173460589058398305979780, 1099121200, 25297456, 79252342802733084139862888659, 293737008],
@@ -1990,16 +1744,12 @@ theorem bound6_9 : TreeBound (n := 3) 21 [((1, 0), ⟨2, 0, true⟩), ((0, 0), �
   · exact bound6_9_10
   · exact bound6_9_11
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_10_0 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 0, false⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2172945008]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_10_1 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 0, true⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2256802416, 2223260272, 2256802416, 2249462384, 158466034216341453325006410962, 2249462384, 2214855280, 2216960624, 158466034216323438926496928978, 2216960624, 2223252080, 2215928432],
@@ -2009,16 +1759,12 @@ theorem bound6_10_1 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 0, true⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_10_2 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 1, false⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2172945008]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_10_3 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 1, true⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [158485415398700975140540388562, 3050674355588866678483840699300769757647858741731417508298116, 158504758211814809241697523154, 2165576304, 158465996437409590367844701394, 2165576304, 2147746416, 2183406192, 2147746416, 2183406192, 2165580400, 2219057776],
@@ -2029,16 +1775,12 @@ theorem bound6_10_3 : TreeBound (n := 3) 21 [((2, 0), ⟨0, 1, true⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_10_4 : TreeBound (n := 3) 21 [((2, 0), ⟨1, 0, false⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2189722224]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_10_5 : TreeBound (n := 3) 21 [((2, 0), ⟨1, 0, true⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2182382192, 2221150832, 2151957104, 2221150832, 158465996437409590367844701394, 2151948912, 2151940720, 2151948912, 2151957104, 158620743685565861382316100339, 2151957104, 3050720902477331075976214995089292665720284084977112028123973],
@@ -2049,16 +1791,12 @@ theorem bound6_10_5 : TreeBound (n := 3) 21 [((2, 0), ⟨1, 0, true⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_10_6 : TreeBound (n := 3) 21 [((2, 0), ⟨1, 1, false⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2189722224]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_10_7 : TreeBound (n := 3) 21 [((2, 0), ⟨1, 1, true⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [158485414817593070971623970002, 159085042024121928107495134418, 158504757630706905072781104594, 158485414817593070971623970002, 158543443256934573275095373522, 158466072004479237145344742610, 158620814509389909679723910354, 159085042024121928107495134418, 3050767454781760587808661725011655760599445181950743713428324, 3050674355588866675837802490666075740112244938893569946303876, 3050767454870546727603695232882178122940923949722476094437492, 3050674355588866675837156485860725909857036343493426130204788],
@@ -2071,16 +1809,12 @@ theorem bound6_10_7 : TreeBound (n := 3) 21 [((2, 0), ⟨1, 1, true⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_10_8 : TreeBound (n := 3) 21 [((2, 0), ⟨2, 0, false⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2223276656]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_10_9 : TreeBound (n := 3) 21 [((2, 0), ⟨2, 0, true⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [377782896, 1686377072, 1082409584, 1686377072, 1082401392, 5570900773318244708789584627, 1082401392, 6330763229175802549412353217562028028872720004381192030277, 1082409584, 1082393200, 1082409584, 1082409584],
@@ -2090,16 +1824,12 @@ theorem bound6_10_9 : TreeBound (n := 3) 21 [((2, 0), ⟨2, 0, true⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_10_10 : TreeBound (n := 3) 21 [((2, 0), ⟨2, 1, false⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2223276656]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_10_11 : TreeBound (n := 3) 21 [((2, 0), ⟨2, 1, true⟩), ((1, 0), ⟨2, 1, false⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [293868144, 3095040766102210194620683474, 293868144, 2553478597255097601971328722, 2476031786936037482042627282, 2630849849710434006599865554, 2495375780641492266251326674, 360989296, 2476031786936035557897278674, 360989296, 277086832, 1149518448],
@@ -2129,8 +1859,6 @@ theorem bound6_10 : TreeBound (n := 3) 21 [((1, 0), ⟨2, 1, false⟩), ((0, 0),
   · exact bound6_10_10
   · exact bound6_10_11
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_11_0 : TreeBound (n := 3) 21 [((2, 1), ⟨0, 0, false⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [3714047381851501225889105042, 3714047381779439200516572370, 3714047381923554457316099538, 134483985, 403968273, 403968273, 403968273, 134483985, 138678289, 138678289, 293741104, 293741104],
@@ -2143,16 +1871,12 @@ theorem bound6_11_0 : TreeBound (n := 3) 21 [((2, 1), ⟨0, 0, false⟩), ((1, 0
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_11_1 : TreeBound (n := 3) 21 [((2, 1), ⟨0, 0, true⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [3714047384085143686431654099]
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_11_2 : TreeBound (n := 3) 21 [((2, 1), ⟨0, 1, false⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [3714198497578953054535943314, 6190078576077651578961659090, 3714198497578957452584551570, 403968273, 403968273, 403968273, 403968273, 403968273, 6190078133472887468997084626, 407114001, 6190078281055847257961792978, 407114001],
@@ -2162,8 +1886,6 @@ theorem bound6_11_2 : TreeBound (n := 3) 21 [((2, 1), ⟨0, 1, false⟩), ((1, 0
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_11_3 : TreeBound (n := 3) 21 [((2, 1), ⟨0, 1, true⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [403968273, 403968273, 403964177, 403968273, 26812567553435786572824766835303159881456076441870669141829, 403968273, 26812567553435787234334318994277483802487388693861774874437, 403968273, 403968273, 403964177, 403968273, 403968273],
@@ -2176,8 +1898,6 @@ theorem bound6_11_3 : TreeBound (n := 3) 21 [((2, 1), ⟨0, 1, true⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_11_4 : TreeBound (n := 3) 21 [((2, 1), ⟨1, 0, false⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [11142140383638236357103584402, 11142140964638049737990341842, 11142140392934224540976940498, 11142140383638234192307946642, 11142140374342237180127216850, 11142140392934222410543138258, 11142140374342237179053474962, 11142140374342237316500817042, 11142140374342237316509205650, 19495111739455525846253779, 23274798245143713767128784335561698238321430241283676805, 572686896],
@@ -2190,8 +1910,6 @@ theorem bound6_11_4 : TreeBound (n := 3) 21 [((2, 1), ⟨1, 0, false⟩), ((1, 0
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_11_5 : TreeBound (n := 3) 21 [((2, 1), ⟨1, 0, true⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [9981609959081597606415110867, 10523208726268951579768984275, 50645958803419360495923028457401256320509953184225930652677, 10523208726268951717216326355, 3050685990138498230204608971532253211271426398098566889397044, 3241364592738876689668717491911948661102469930529761260277988, 3074530998178057984074608153116174570782092893558111080851684, 9904238706626262404450816723, 9923469363536129416751026899, 9923543740808232448867504851, 9981572180149735164680934099, 9981572180149735714470302419],
@@ -2202,8 +1920,6 @@ theorem bound6_11_5 : TreeBound (n := 3) 21 [((2, 1), ⟨1, 0, true⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_11_6 : TreeBound (n := 3) 21 [((2, 1), ⟨1, 1, false⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [11142744846548043671690937490, 135528465, 403968273, 135528465, 403968273, 135528465, 11142744846548611019690869906, 135528465, 403968273, 135528465, 403968273, 11142744837252044631088170130],
@@ -2215,8 +1931,6 @@ theorem bound6_11_6 : TreeBound (n := 3) 21 [((2, 1), ⟨1, 1, false⟩), ((1, 0
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_11_7 : TreeBound (n := 3) 21 [((2, 1), ⟨1, 1, true⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [3050685990138498230204608971229026936545071587670209451593524, 19963105988729783387376719059, 20427333503461801093549397203, 20427333503461801230996739283, 190667149887808093589879386696347370767757092491394359570565, 19808363483819111918231229651, 19827594140728978930531439827, 8958980170203942451378438371230576586463937519737542918754372455819887482953553981280303346341198048790, 19827668518001081962647917779, 190853348273594393251603819686537992213710092796017659949189, 19963068209797920945642542291, 19963068209797921495431910611],
@@ -2227,8 +1941,6 @@ theorem bound6_11_7 : TreeBound (n := 3) 21 [((2, 1), ⟨1, 1, true⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_11_8 : TreeBound (n := 3) 21 [((2, 1), ⟨2, 0, false⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [39635843693961967543611690130, 40854458629007824513958808786, 39655187687667351960147856850, 40854440339025539215128661202, 40854441528841094919348162002, 1898219377, 17072145, 1898219377, 17072145, 21266449, 21266449, 1108705904],
@@ -2237,8 +1949,6 @@ theorem bound6_11_8 : TreeBound (n := 3) 21 [((2, 1), ⟨2, 0, false⟩), ((1, 0
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_11_9 : TreeBound (n := 3) 21 [((2, 1), ⟨2, 0, true⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [2496433007392106219233739922, 2496433007392669169187161234, 19827593622459378134818096338, 5964525030904571325770831472769842246857346121116232503140, 20552919529856688216736914, 5965616036030832295400902383005862802703293340508929930084, 20552919561381885608330386, 39635843695114677958092261587, 23274798396877987973963681169308252236506596492603886980, 23274798396878003478093824325200977665588409803373228100, 19846937616164832919024698578, 23274798396878313560696687640468236887015161731577208292],
@@ -2248,8 +1958,6 @@ theorem bound6_11_9 : TreeBound (n := 3) 21 [((2, 1), ⟨2, 0, true⟩), ((1, 0)
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_11_10 : TreeBound (n := 3) 21 [((2, 1), ⟨2, 1, false⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [39638261545601267170705280146, 79387779094023436015679706322, 1149518448, 79387779094023436050041541842, 1149510256, 1149510256, 1149518448, 1149518448, 1149518448, 1149518448, 79271686797591671519876093394, 79252417181158324165832479954],
@@ -2260,8 +1968,6 @@ theorem bound6_11_10 : TreeBound (n := 3) 21 [((2, 1), ⟨2, 1, false⟩), ((1, 
   ]) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 theorem bound6_11_11 : TreeBound (n := 3) 21 [((2, 1), ⟨2, 1, true⟩), ((1, 0), ⟨2, 1, true⟩), ((0, 0), ⟨1, 1, false⟩)] := by
   refine subtree_bound (fuel := 3) (b := []) (a := List.flatten [
     [293671472, 25166384, 293671472, 19344584037296141102089426, 19344584037296141102089426, 1099186800, 1099186800, 25166384, 79252342803886076013213913299, 293671472, 25166384, 293671472],

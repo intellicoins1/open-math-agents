@@ -140,12 +140,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a193655.main := by
           (PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 3)
         - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 32 *
           (PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 6) := by
-    rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 5,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 36,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 16,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 21,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 32]
+    simp only [map_ofNat]
     ring
   have e2 : (-1 - 2 * PowerSeries.X + 3 * PowerSeries.X ^ 2 + 9 * PowerSeries.X ^ 3 -
       8 * PowerSeries.X ^ 4 - 4 * PowerSeries.X ^ 5 : PowerSeries ℚ) =
@@ -155,11 +150,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a193655.main := by
         - PowerSeries.X ^ 1 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2
         - PowerSeries.X ^ 4 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 8
         - PowerSeries.X ^ 5 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4 := by
-    rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 9,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 8,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4]
+    simp only [map_ofNat]
     ring
   rw [e1, e2]
   ext m
@@ -168,14 +159,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a193655.main := by
     PowerSeries.coeff_one]
   rcases Nat.lt_or_ge m 7 with hm | hm
   · interval_cases m <;> norm_num [vq]
-  · obtain ⟨k, rfl⟩ : ∃ k, m = k + 7 := ⟨m - 7, by omega⟩
-    rw [if_pos (show 1 ≤ k + 7 by omega), if_pos (show 4 ≤ k + 7 by omega),
-      if_pos (show 7 ≤ k + 7 by omega), if_pos (show 2 ≤ k + 7 by omega),
-      if_pos (show 3 ≤ k + 7 by omega), if_pos (show 6 ≤ k + 7 by omega),
-      if_neg (show ¬(k + 7 = 2) by omega), if_neg (show ¬(k + 7 = 3) by omega),
-      if_neg (show ¬(k + 7 = 0) by omega), if_neg (show ¬(k + 7 = 1) by omega),
-      if_neg (show ¬(k + 7 = 4) by omega), if_neg (show ¬(k + 7 = 5) by omega),
-      show k + 7 - 1 = k + 6 by omega, show k + 7 - 4 = k + 3 by omega,
-      show k + 7 - 7 = k by omega, show k + 7 - 2 = k + 5 by omega,
-      show k + 7 - 3 = k + 4 by omega, show k + 7 - 6 = k + 1 by omega]
+  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 7 ≤ m)
+    simp (disch := omega) only [if_pos, if_neg, Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
     linear_combination hrec k

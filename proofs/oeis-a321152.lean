@@ -423,8 +423,6 @@ private def wheelData : ℕ → ℕ × ℕ
   | 127 => (30,148)
   | _ => (1,1)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem checked : ∀ i : Fin 128, i.val.Prime → i.val ≠ 2 →
     let p := i.val
     let C := 2^(Nat.log 2 p)
@@ -1233,128 +1231,86 @@ namespace PracticalComplements.FiniteProof
 
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem accepted_2 : qualifies 2 :=
   checked_accept (by decide +kernel) [(0,[1])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem accepted_3 : qualifies 3 :=
   checked_accept (by decide +kernel) [(0,[1])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem accepted_4 : qualifies 4 :=
   checked_accept (by decide +kernel) [(0,[1]),(0,[1,2])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem accepted_5 : qualifies 5 :=
   checked_accept (by decide +kernel) [(0,[1]),(0,[1,2])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem accepted_6 : qualifies 6 :=
   checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem accepted_8 : qualifies 8 :=
   checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem accepted_10 : qualifies 10 :=
   checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem accepted_12 : qualifies 12 :=
   checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem accepted_14 : qualifies 14 :=
   checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem accepted_16 : qualifies 16 :=
   checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem accepted_18 : qualifies 18 :=
   checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem accepted_20 : qualifies 20 :=
   checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem accepted_24 : qualifies 24 :=
   checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem accepted_36 : qualifies 36 :=
   checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16]),(2,[]),(0,[1,2,3,6,9])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem accepted_48 : qualifies 48 :=
   checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16]),(2,[]),(0,[1,2,3,6,9]),(2,[]),(0,[1,2,4,5,10]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,12])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem accepted_60 : qualifies 60 :=
   checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16]),(2,[]),(0,[1,2,3,6,9]),(2,[]),(0,[1,2,4,5,10]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,12]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,7,14]),(2,[]),(0,[1,2,3,6,10,15])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem accepted_72 : qualifies 72 :=
   checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16]),(2,[]),(0,[1,2,3,6,9]),(2,[]),(0,[1,2,4,5,10]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,12]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,7,14]),(2,[]),(0,[1,2,3,6,10,15]),(2,[]),(0,[1,2,4,8,16,32]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6,12,18])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem accepted_84 : qualifies 84 :=
   checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16]),(2,[]),(0,[1,2,3,6,9]),(2,[]),(0,[1,2,4,5,10]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,12]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,7,14]),(2,[]),(0,[1,2,3,6,10,15]),(2,[]),(0,[1,2,4,8,16,32]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6,12,18]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,10,20]),(2,[]),(0,[1,2,3,7,14,21])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem accepted_96 : qualifies 96 :=
   checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16]),(2,[]),(0,[1,2,3,6,9]),(2,[]),(0,[1,2,4,5,10]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,12]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,7,14]),(2,[]),(0,[1,2,3,6,10,15]),(2,[]),(0,[1,2,4,8,16,32]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6,12,18]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,10,20]),(2,[]),(0,[1,2,3,7,14,21]),(2,[]),(8,[]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16,24])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem accepted_120 : qualifies 120 :=
   checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16]),(2,[]),(0,[1,2,3,6,9]),(2,[]),(0,[1,2,4,5,10]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,12]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,7,14]),(2,[]),(0,[1,2,3,6,10,15]),(2,[]),(0,[1,2,4,8,16,32]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6,12,18]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,10,20]),(2,[]),(0,[1,2,3,7,14,21]),(2,[]),(8,[]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16,24]),(2,[]),(4,[]),(2,[]),(8,[]),(2,[]),(0,[1,2,3,6,9,18,27]),(2,[]),(0,[1,2,4,8,14,28]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6,12,20,30])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem known_qualifies : ∀ n∈known, qualifies n := by
   simp only [known, List.forall_mem_cons, List.not_mem_nil, forall_false, implies_true, and_true]
   exact ⟨accepted_2,accepted_3,accepted_4,accepted_5,accepted_6,accepted_8,accepted_10,accepted_12,accepted_14,accepted_16,accepted_18,accepted_20,accepted_24,accepted_36,accepted_48,accepted_60,accepted_72,accepted_84,accepted_96,accepted_120⟩
@@ -1398,8 +1354,6 @@ end PracticalComplements.FiniteProof
 namespace PracticalComplements.FiniteProof
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_0_0 : Block 0 1 0 32 :=
   checked_packed [
     0,0,0,0,
@@ -1412,8 +1366,6 @@ theorem block_0_0 : Block 0 1 0 32 :=
     381685770,197134341,1371541514,1639974915]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_0_32 : Block 0 1 32 36 :=
   checked_packed [
     381685774,8166311939,197136394,264243203]
@@ -1425,8 +1377,6 @@ end PracticalComplements.FiniteProof
 namespace PracticalComplements.FiniteProof
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_3_0 : Block 3 2 0 32 :=
   checked_packed [
     0,0,0,0,
@@ -1439,8 +1389,6 @@ theorem block_3_0 : Block 3 2 0 32 :=
     12662607886,398462986,0,398462990]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_3_32 : Block 3 2 32 64 :=
   checked_packed [
     3066040330,0,3066040334,16336818186,
@@ -1453,8 +1401,6 @@ theorem block_3_32 : Block 3 2 32 64 :=
     0,6572478474,18194668458018,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_3_64 : Block 3 2 64 96 :=
   checked_packed [
     18194668458022,15095304202,0,15095304206,
@@ -1467,8 +1413,6 @@ theorem block_3_64 : Block 3 2 64 96 :=
     24540876822,0,24540876826,971967041546]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_3_96 : Block 3 2 96 128 :=
   checked_packed [
     0,971967041550,24540876834,0,
@@ -1481,8 +1425,6 @@ theorem block_3_96 : Block 3 2 96 128 :=
     345321246734,30194798602,0,30194798606]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_3_128 : Block 3 2 128 160 :=
   checked_packed [
     345321246742,0,345321246746,110893207562,
@@ -1495,8 +1437,6 @@ theorem block_3_128 : Block 3 2 128 160 :=
     0,83881889802,1740380311562,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_3_160 : Block 3 2 160 192 :=
   checked_packed [
     1740380311566,108510842890,0,108510842894,
@@ -1509,8 +1449,6 @@ theorem block_3_160 : Block 3 2 160 192 :=
     2263829450786,0,2263829450790,98914275342]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_3_192 : Block 3 2 192 224 :=
   checked_packed [
     0,13127865339926,177746999250954,0,
@@ -1523,8 +1461,6 @@ theorem block_3_192 : Block 3 2 192 224 :=
     4716792647706,113946660874,0,113946660878]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_3_224 : Block 3 2 224 256 :=
   checked_packed [
     4716792647714,0,4716792647718,1495248408590,
@@ -1537,8 +1473,6 @@ theorem block_3_224 : Block 3 2 224 256 :=
     0,128979046410,196339568662,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_3_256 : Block 3 2 256 288 :=
   checked_packed [
     196339568666,419090665482,0,419090665486,
@@ -1551,8 +1485,6 @@ theorem block_3_256 : Block 3 2 256 288 :=
     6262980874250,0,6262980874254,2902991048718]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_3_288 : Block 3 2 288 320 :=
   checked_packed [
     0,593171058714,702649246683146,0,
@@ -1565,8 +1497,6 @@ theorem block_3_288 : Block 3 2 288 320 :=
     2749429190694,421573693450,0,421573693454]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_3_320 : Block 3 2 320 352 :=
   checked_packed [
     8268683700867082,0,8268683700867086,421573693462,
@@ -1579,8 +1509,6 @@ theorem block_3_320 : Block 3 2 320 352 :=
     0,2658815447054,702769505767434,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_3_352 : Block 3 2 352 384 :=
   checked_packed [
     702769505767438,1533768896522,0,49018759548938,
@@ -1593,8 +1521,6 @@ theorem block_3_352 : Block 3 2 352 384 :=
     3042845929771018,0,3042845929771022,52768265998346]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_3_384 : Block 3 2 384 416 :=
   checked_packed [
     0,119029981253642,3042845929771030,0,
@@ -1607,8 +1533,6 @@ theorem block_3_384 : Block 3 2 384 416 :=
     2103266196623502348302,560891695114,0,132705928876042]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_3_416 : Block 3 2 416 448 :=
   checked_packed [
     2103266196623502348310,0,2103266196623502348314,2663110414346,
@@ -1621,8 +1545,6 @@ theorem block_3_416 : Block 3 2 416 448 :=
     0,5805315198986,134221800673290,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_3_448 : Block 3 2 448 450 :=
   checked_packed [
     134221800673294,1928905887754]
@@ -1634,8 +1556,6 @@ end PracticalComplements.FiniteProof
 namespace PracticalComplements.FiniteProof
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_0 : Block 5 6 0 32 :=
   checked_packed [
     0,0,0,0,
@@ -1648,8 +1568,6 @@ theorem block_5_0 : Block 5 6 0 32 :=
     197597864004,11001663502,0,23752347658]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_32 : Block 5 6 32 64 :=
   checked_packed [
     197866299444,23752347670,11001667628,0,
@@ -1662,8 +1580,6 @@ theorem block_5_32 : Block 5 6 32 64 :=
     0,47508885518,22007521332,98914275338]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_64 : Block 5 6 64 96 :=
   checked_packed [
     28376878293036,0,47508889644,893684551690,
@@ -1676,8 +1592,6 @@ theorem block_5_64 : Block 5 6 64 96 :=
     82300192694324,152735584270,1495785283628,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_96 : Block 5 6 96 128 :=
   checked_packed [
     37770240204844,2902991048726,152735588396,94901626736654,
@@ -1690,8 +1604,6 @@ theorem block_5_96 : Block 5 6 96 128 :=
     49018759553068,0,95021965364,120104494829590]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_128 : Block 5 6 128 160 :=
   checked_packed [
     49018759553092,119029981253646,0,119029981253658,
@@ -1704,8 +1616,6 @@ theorem block_5_128 : Block 5 6 128 160 :=
     121148440322116,242929897486,52609163316,242929897498]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_160 : Block 5 6 160 192 :=
   checked_packed [
     0,128522932719630,242929901612,6460230602762,
@@ -1718,8 +1628,6 @@ theorem block_5_160 : Block 5 6 160 192 :=
     143761443135580,6322456104974,0,6322456104986]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_192 : Block 5 6 192 224 :=
   checked_packed [
     4608825415966772,158836778340362,6322456109100,0,
@@ -1732,8 +1640,6 @@ theorem block_5_192 : Block 5 6 192 224 :=
     0,181449781153802,171017339150380,181449781153814]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_224 : Block 5 6 224 256 :=
   checked_packed [
     95692464223952940,0,711081336876,7336940802058,
@@ -1746,8 +1652,6 @@ theorem block_5_224 : Block 5 6 224 256 :=
     11240426669356134,807718096910,453728192700460,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_256 : Block 5 6 256 288 :=
   checked_packed [
     204062783971380,462116599369750,807718101036,211600451571726,
@@ -1760,8 +1664,6 @@ theorem block_5_256 : Block 5 6 256 288 :=
     12644571737502834,0,515662963286060,1038779622008819734]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_288 : Block 5 6 288 320 :=
   checked_packed [
     12644571737502858,562656616386574,0,457672046415882,
@@ -1774,8 +1676,6 @@ theorem block_5_288 : Block 5 6 288 320 :=
     26402482821275724,1000991625230,485863989300,498971713736714]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_320 : Block 5 6 320 352 :=
   checked_packed [
     0,498971713736726,1000991629356,498971713736738,
@@ -1788,8 +1688,6 @@ theorem block_5_320 : Block 5 6 320 352 :=
     8926466532193394,22878481289230,0,22878481289242]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_352 : Block 5 6 352 384 :=
   checked_packed [
     15920910229845094,22878481289254,22878481293356,0,
@@ -1802,8 +1700,6 @@ theorem block_5_352 : Block 5 6 352 384 :=
     0,12644916400174,12644916404276,25083275907082]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_384 : Block 5 6 384 416 :=
   checked_packed [
     12029948086662740325490,0,12644916404300,15801726682533910,
@@ -1816,8 +1712,6 @@ theorem block_5_384 : Block 5 6 384 416 :=
     1783211098300751924,651300916170766,1483231853551660,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_416 : Block 5 6 416 448 :=
   checked_packed [
     1783211098300751948,11621237788694,651300916174892,57939330043219982,
@@ -1830,8 +1724,6 @@ theorem block_5_416 : Block 5 6 416 448 :=
     22135397932872806,0,685477111799852,62206519906668566]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_448 : Block 5 6 448 480 :=
   checked_packed [
     744749052998770,1626486192738318,0,1626486192738330,
@@ -1844,8 +1736,6 @@ theorem block_5_448 : Block 5 6 448 480 :=
     1994459995483056125030,1721989085532182,380100419636,1783211107964424206]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_480 : Block 5 6 480 512 :=
   checked_packed [
     0,1783211107964424218,1721989085536308,1783211107964424230,
@@ -1864,8 +1754,6 @@ end PracticalComplements.FiniteProof
 namespace PracticalComplements.FiniteProof
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_512 : Block 5 6 512 544 :=
   checked_packed [
     3721670161422365798,331421415641126,331421415645228,0,
@@ -1878,8 +1766,6 @@ theorem block_5_512 : Block 5 6 512 544 :=
     0,1877674939125782,851473080372,13887906779146]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_544 : Block 5 6 544 576 :=
   checked_packed [
     52804961049780268,0,1877674939129908,1962079099555866,
@@ -1892,8 +1778,6 @@ theorem block_5_544 : Block 5 6 544 576 :=
     3263694654381498412,1774122472312854,23155913049251884,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_576 : Block 5 6 576 608 :=
   checked_packed [
     3263694654381498436,2463204676472854,1774122472316980,2463204676472866,
@@ -1906,8 +1790,6 @@ theorem block_5_576 : Block 5 6 576 608 :=
     15545064621094002,0,210449211444,2168271889502242]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_608 : Block 5 6 608 640 :=
   checked_packed [
     15545064621094026,113498561282314254,0,113498561282314266,
@@ -1920,8 +1802,6 @@ theorem block_5_608 : Block 5 6 608 640 :=
     1087507725849469004,297937850601486,2271368284479532,297937850601498]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_640 : Block 5 6 640 672 :=
   checked_packed [
     0,297937850601510,297937850605612,2229020443807754,
@@ -1934,8 +1814,6 @@ theorem block_5_640 : Block 5 6 640 672 :=
     12998662464484454,3263694809000316938,0,3263694809000316950]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_672 : Block 5 6 672 704 :=
   checked_packed [
     61146075653747850,3263694809000316962,45768509497388,0,
@@ -1948,8 +1826,6 @@ theorem block_5_672 : Block 5 6 672 704 :=
     0,287728862972950351898,46433424121908,287728862972950351910]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_704 : Block 5 6 704 736 :=
   checked_packed [
     287728862972950356012,0,46433424121932,287728862972950351934,
@@ -1962,8 +1838,6 @@ theorem block_5_704 : Block 5 6 704 736 :=
     110423452711657524,1221914005550,1221914009652,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_736 : Block 5 6 736 768 :=
   checked_packed [
     110423452711657548,2696147059609622,1221914009676,2287998129410058,
@@ -1976,8 +1850,6 @@ theorem block_5_736 : Block 5 6 736 768 :=
     42009919381053516,0,4931155140660,2329607034376202]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_768 : Block 5 6 768 800 :=
   checked_packed [
     2580365948502152,107815284731023374,0,107815284731023386,
@@ -1990,8 +1862,6 @@ theorem block_5_768 : Block 5 6 768 800 :=
     4483121820601425964,2459290015109142,2586639867956,2728799548477450]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_800 : Block 5 6 800 832 :=
   checked_packed [
     0,2728799548477462,2459290015113268,2728799548477474,
@@ -2004,8 +1874,6 @@ theorem block_5_800 : Block 5 6 800 832 :=
     4548740966604873796,45781394395150,0,45781394395162]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_832 : Block 5 6 832 864 :=
   checked_packed [
     1413460603267194932,2573484605575182,45781394399276,0,
@@ -2018,8 +1886,6 @@ theorem block_5_832 : Block 5 6 832 864 :=
     0,2615561259323406,352183132212,161285815668746]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_864 : Block 5 6 864 896 :=
   checked_packed [
     239375589082131773535334,0,2615561259327532,6201005662277642,
@@ -2032,8 +1898,6 @@ theorem block_5_864 : Block 5 6 864 896 :=
     15991301312734044212,2744776491274278,2744776491278380,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_896 : Block 5 6 896 928 :=
   checked_packed [
     15991301312734044236,6407490510000142,2744776491278404,6407490510000154,
@@ -2046,8 +1910,6 @@ theorem block_5_896 : Block 5 6 896 928 :=
     464893833891993886764,0,3287300922417196,3287300922413106]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_928 : Block 5 6 928 960 :=
   checked_packed [
     464893833891993886788,3287300922413118,0,3287300922413130,
@@ -2060,8 +1922,6 @@ theorem block_5_928 : Block 5 6 928 960 :=
     45357037592256564,3287373936857110,6129451016244,105610052798255118]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_960 : Block 5 6 960 992 :=
   checked_packed [
     0,105610052798255130,3287373936861236,2973165672206346,
@@ -2074,8 +1934,6 @@ theorem block_5_960 : Block 5 6 960 992 :=
     341384389149534986316,6939373555683342,0,2992921783570442]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_992 : Block 5 6 992 1024 :=
   checked_packed [
     15991321722418634804,2992921783570454,6939373555687468,0,
@@ -2094,8 +1952,6 @@ end PracticalComplements.FiniteProof
 namespace PracticalComplements.FiniteProof
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1024 : Block 5 6 1024 1056 :=
   checked_packed [
     15991328525646831660,0,3144457557909556,7043300825501722,
@@ -2108,8 +1964,6 @@ theorem block_5_1024 : Block 5 6 1024 1056 :=
     411326990028491155038024806,41997259771950,41997259776052,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1056 : Block 5 6 1056 1088 :=
   checked_packed [
     82581492873576584,3258652148371470,41997259776076,7277823219732490,
@@ -2122,8 +1976,6 @@ theorem block_5_1056 : Block 5 6 1056 1088 :=
     13744522695922425900,0,6928314933300,7617483796123658]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1088 : Block 5 6 1088 1120 :=
   checked_packed [
     13744522695922425924,7617483796123670,0,7617483796123682,
@@ -2136,8 +1988,6 @@ theorem block_5_1088 : Block 5 6 1088 1120 :=
     105610168762376308,7886611412946958,236482338463162412,15991348935331418126]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1120 : Block 5 6 1120 1152 :=
   checked_packed [
     0,15991348935331418138,7886611412951084,15991348935331418150,
@@ -2150,8 +2000,6 @@ theorem block_5_1120 : Block 5 6 1120 1152 :=
     924168143673007022148,91545344675854,0,91545344675866]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1152 : Block 5 6 1152 1184 :=
   checked_packed [
     105610207417081908,91545344675878,91545344679980,0,
@@ -2164,8 +2012,6 @@ theorem block_5_1152 : Block 5 6 1152 1184 :=
     0,8069757408382990,3746281037876,6527389613407866894]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1184 : Block 5 6 1184 1216 :=
   checked_packed [
     7981390402437256,0,8069757408387116,32654872486671814678,
@@ -2178,8 +2024,6 @@ theorem block_5_1184 : Block 5 6 1184 1216 :=
     17035584336155385908,133410671730626586,7727178850356,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1216 : Block 5 6 1216 1248 :=
   checked_packed [
     133410671730630700,440641473541574678,7727178850380,8678823834947594,
@@ -2192,8 +2036,6 @@ theorem block_5_1216 : Block 5 6 1216 1248 :=
     105610284726493228,0,1943468515380,262545574404821026]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1248 : Block 5 6 1248 1280 :=
   checked_packed [
     105610284726493252,8885308682670094,0,8885308682670106,
@@ -2206,8 +2048,6 @@ theorem block_5_1248 : Block 5 6 1248 1280 :=
     723509909685543116916,8126610804782,8126610808884,8126610804794]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1280 : Block 5 6 1280 1312 :=
   checked_packed [
     0,8126610804806,8126610808908,8126610804818,
@@ -2220,8 +2060,6 @@ theorem block_5_1280 : Block 5 6 1280 1312 :=
     105610323381198996,6575349307543566,0,6575349307543578]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1312 : Block 5 6 1312 1344 :=
   checked_packed [
     359842378079522529332,6575349307543590,6575349307547692,0,
@@ -2234,8 +2072,6 @@ theorem block_5_1312 : Block 5 6 1312 1344 :=
     0,147400582804541450,24446449671542415404,147400582804541462]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1344 : Block 5 6 1344 1376 :=
   checked_packed [
     13437212811331646578,0,24446449671542415428,772979051630289752086,
@@ -2248,8 +2084,6 @@ theorem block_5_1344 : Block 5 6 1344 1376 :=
     1096787932723407757404,9388524767809558,19617652652843737132,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1376 : Block 5 6 1376 1408 :=
   checked_packed [
     1096787932723407757428,19332570810421270,9388524767813684,210354912054218766,
@@ -2262,8 +2096,6 @@ theorem block_5_1376 : Block 5 6 1376 1408 :=
     94671599352926177337396,0,40953555049716392012,161292258119690]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1408 : Block 5 6 1408 1440 :=
   checked_packed [
     94671599352926177337420,161292258119702,0,161292258119714,
@@ -2276,8 +2108,6 @@ theorem block_5_1408 : Block 5 6 1408 1440 :=
     26190893216937549900,20551807627406872598,9329738522676,206325538388709386]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1440 : Block 5 6 1440 1472 :=
   checked_packed [
     0,9857569556271118,20551807627406876724,9857569556271130,
@@ -2290,8 +2120,6 @@ theorem block_5_1440 : Block 5 6 1440 1472 :=
     9292136963769376836,91558229577742,0,177165383503882]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1472 : Block 5 6 1472 1504 :=
   checked_packed [
     9292136963769376860,177165383503894,91558229581868,0,
@@ -2304,8 +2132,6 @@ theorem block_5_1472 : Block 5 6 1472 1504 :=
     0,50579678171182,50579678175284,50579678171194]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1504 : Block 5 6 1504 1536 :=
   checked_packed [
     3376236117035589724,0,50579678175308,1211867792090341576726,
@@ -2324,8 +2150,6 @@ end PracticalComplements.FiniteProof
 namespace PracticalComplements.FiniteProof
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1536 : Block 5 6 1536 1568 :=
   checked_packed [
     24437363502913568126054,168385449415413770,9177240495464492,168385449415413782,
@@ -2338,8 +2162,6 @@ theorem block_5_1536 : Block 5 6 1536 1568 :=
     346758930129286355498086,0,10128602439732,28725434644728647702]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1568 : Block 5 6 1568 1600 :=
   checked_packed [
     846016027186705510,22420117576533151758,0,22329020175618058,
@@ -2352,8 +2174,6 @@ theorem block_5_1568 : Block 5 6 1568 1600 :=
     22359042367919497292,10749817001086990,9547832151253060,10749817001087002]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1600 : Block 5 6 1600 1632 :=
   checked_packed [
     0,22742281928839182,10749817001091116,175380404952371214,
@@ -2366,8 +2186,6 @@ theorem block_5_1600 : Block 5 6 1600 1632 :=
     45424069192668160068,91564672028686,0,10927256461381642]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1632 : Block 5 6 1632 1664 :=
   checked_packed [
     45424069192668160092,10927256461381654,91564672032812,0,
@@ -2380,8 +2198,6 @@ theorem block_5_1632 : Block 5 6 1632 1664 :=
     0,23568805435281430,181718451494964,9991175855411210]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1664 : Block 5 6 1664 1696 :=
   checked_packed [
     39286962192862158892,0,23568805435285556,9991175855411234,
@@ -2394,8 +2210,6 @@ theorem block_5_1664 : Block 5 6 1664 1696 :=
     37574158829689511980,300155281776578598,300155281776582700,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1696 : Block 5 6 1696 1728 :=
   checked_packed [
     37574158829689512004,23788685279367190,300155281776582724,23788685279367202,
@@ -2408,8 +2222,6 @@ theorem block_5_1696 : Block 5 6 1696 1728 :=
     55158480163800358956,0,10381767563288628,874554862196309889046]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1728 : Block 5 6 1728 1760 :=
   checked_packed [
     55158480163800358980,1853551557065314318,0,1853551557065314330,
@@ -2422,8 +2234,6 @@ theorem block_5_1728 : Block 5 6 1728 1760 :=
     11643170198667400,10483769546903566,11968271104352300,513679384502084883714062]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1760 : Block 5 6 1760 1792 :=
   checked_packed [
     0,4637712335933280266,10483769546907692,4637712335933280278,
@@ -2436,8 +2246,6 @@ theorem block_5_1760 : Block 5 6 1760 1792 :=
     1648000316300551266372,1175012048375822,0,24876139860201482]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1792 : Block 5 6 1792 1824 :=
   checked_packed [
     55158507376713146420,24876139860201494,1175012048379948,0,
@@ -2450,8 +2258,6 @@ theorem block_5_1792 : Block 5 6 1792 1824 :=
     0,197651437981710,11726330273844,197651437981722]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1824 : Block 5 6 1824 1856 :=
   checked_packed [
     55158520983169540140,0,197651437985836,30308139952402075662,
@@ -2464,8 +2270,6 @@ theorem block_5_1824 : Block 5 6 1824 1856 :=
     39286998064429015092,39286998064429011002,5946378035316,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1856 : Block 5 6 1856 1888 :=
   checked_packed [
     39286998064429015116,12679924636717070,13446169418014844,12679924636717082,
@@ -2478,8 +2282,6 @@ theorem block_5_1856 : Block 5 6 1856 1888 :=
     1726247971343260721276,0,1520414236724,11321206967898122]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1888 : Block 5 6 1888 1920 :=
   checked_packed [
     1372234242130263941164,11321206967898134,0,25828749043830794,
@@ -2492,8 +2294,6 @@ theorem block_5_1888 : Block 5 6 1888 1920 :=
     26336304857890952,791063840165990422,13446311151935556,29417340237982470158]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1920 : Block 5 6 1920 1952 :=
   checked_packed [
     0,29417340237982470170,791063840165994548,27288161214271498,
@@ -2506,8 +2306,6 @@ theorem block_5_1920 : Block 5 6 1920 1952 :=
     39287016000212443204,27066621096890382,0,32258153554907146]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1952 : Block 5 6 1952 1984 :=
   checked_packed [
     2503630853120737681460,3359343621034901245966,27066621096894508,0,
@@ -2520,8 +2318,6 @@ theorem block_5_1952 : Block 5 6 1952 1984 :=
     0,11790298598346766,5189411947946036,11790298598346778]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_1984 : Block 5 6 1984 2016 :=
   checked_packed [
     1269173481312858304164978,0,11790298598350892,25280381219147616278,
@@ -2534,8 +2330,6 @@ theorem block_5_1984 : Block 5 6 1984 2016 :=
     5135911508712930423910,224447738941454,791064132223770668,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_5_2016 : Block 5 6 2016 2017 :=
   checked_packed [
     1465060117996126344]
@@ -2547,8 +2341,6 @@ end PracticalComplements.FiniteProof
 namespace PracticalComplements.FiniteProof
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_0 : Block 7 30 0 32 :=
   checked_packed [
     0,1371541514,0,5498736650,
@@ -2561,8 +2353,6 @@ theorem block_7_0 : Block 7 30 0 32 :=
     0,139451175014410,107906867268,161583711916042]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_32 : Block 7 30 32 64 :=
   checked_packed [
     121148440322140,113804046241802,6460230606900,0,
@@ -2575,8 +2365,6 @@ theorem block_7_32 : Block 7 30 32 64 :=
     215817928840,26402482821271562,105222512708,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_64 : Block 7 30 64 96 :=
   checked_packed [
     8926191654286450,25081128423438,25081128427564,11618016563210,
@@ -2589,8 +2377,6 @@ theorem block_7_64 : Block 7 30 64 96 :=
     8247380374049535090,1486591365158,1486591369284,1721989085532170]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_96 : Block 7 30 96 128 :=
   checked_packed [
     713952744980616,57939407352631306,0,1761533184970762,
@@ -2603,8 +2389,6 @@ theorem block_7_96 : Block 7 30 96 128 :=
     427558470431846,1087507725849464842,0,25710834474815498]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_128 : Block 7 30 128 160 :=
   checked_packed [
     32129408873542758,2229020443807766,2229020443811892,1669126963597322,
@@ -2617,8 +2401,6 @@ theorem block_7_128 : Block 7 30 128 160 :=
     4931155148936,11124111134431383562,5064299126852,2459290015109130]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_160 : Block 7 30 160 192 :=
   checked_packed [
     4483121820601425988,0,2440159492579372,5758429750628362,
@@ -2631,8 +2413,6 @@ theorem block_7_160 : Block 7 30 160 192 :=
     84458059698549862,0,2916068376977452,3287373936857098]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_192 : Block 7 30 192 224 :=
   checked_packed [
     45357037592256588,13744522618613010442,177160014798892,6870757560815626,
@@ -2645,8 +2425,6 @@ theorem block_7_192 : Block 7 30 192 224 :=
     22420756163998822,3389014941896726,3389014941900852,236482338463158298]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_224 : Block 7 30 224 256 :=
   checked_packed [
     0,15991348935331418162,7886611412951132,1664802468401162,
@@ -2659,8 +2437,6 @@ theorem block_7_224 : Block 7 30 224 256 :=
     0,8818253572870166,8818253572874292,8126610804770]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_256 : Block 7 30 256 288 :=
   checked_packed [
     229947018833835122,105610323381194762,8653844372267052,0,
@@ -2673,8 +2449,6 @@ theorem block_7_256 : Block 7 30 256 288 :=
     154395538341503068,26190893216937545738,20262711409516588,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_288 : Block 7 30 288 320 :=
   checked_packed [
     21449378861878807114866,9857569556271142,9857569556275268,20446599427657738,
@@ -2687,8 +2461,6 @@ theorem block_7_288 : Block 7 30 288 320 :=
     10128602448008,22359042367919493130,5173283921988,1092563839857947840534]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_320 : Block 7 30 320 352 :=
   checked_packed [
     1092563839857947844660,1491505006215132352522,0,10404539614105610,
@@ -2701,8 +2473,6 @@ theorem block_7_320 : Block 7 30 320 352 :=
     175380482261786676,11643170198655046,0,11968271104348186]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_352 : Block 7 30 352 384 :=
   checked_packed [
     790298064123343974,26451605259271802890,10483769546907740,10656191411654666,
@@ -2715,8 +2485,6 @@ theorem block_7_352 : Block 7 30 352 384 :=
     84859165299647952467058,208914855497750,208914855501876,791063840165990410]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_384 : Block 7 30 384 416 :=
   checked_packed [
     1297389051744129917052,0,11542878819983404,224787980881930,
@@ -2729,8 +2497,6 @@ theorem block_7_384 : Block 7 30 384 416 :=
     370707871811253362,0,3153461724838874849324,13324058103842]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_416 : Block 7 30 416 448 :=
   checked_packed [
     580353232216346396326900874,116806070235054477322,28884375139524652,29358828365549578,
@@ -2743,8 +2509,6 @@ theorem block_7_416 : Block 7 30 416 448 :=
     234345315262681231401036,34086704987135545354,958015922667266100,351321376155504650]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_448 : Block 7 30 448 480 :=
   checked_packed [
     0,256536379133966,256536379138092,12258421445234698,
@@ -2757,8 +2521,6 @@ theorem block_7_448 : Block 7 30 448 480 :=
     0,308975600049827965046794,36850475395457076,33900349265809434]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_480 : Block 7 30 480 512 :=
   checked_packed [
     51912205914517545052,87867227700417531914,63961958772121644,0,
@@ -2777,8 +2539,6 @@ end PracticalComplements.FiniteProof
 namespace PracticalComplements.FiniteProof
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_512 : Block 7 30 512 544 :=
   checked_packed [
     47949953945244700269098098,272411652001806,272411652005932,19434909929570308118,
@@ -2791,8 +2551,6 @@ theorem block_7_512 : Block 7 30 512 544 :=
     71064529009655960,784456981942310,784456981946436,295958648478333145098]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_544 : Block 7 30 544 576 :=
   checked_packed [
     58927249528914452532,34071168880587313162,0,30658531103346698,
@@ -2805,8 +2563,6 @@ theorem block_7_544 : Block 7 30 544 576 :=
     378717438851119086313524,38983912889782294,0,39541775454441522]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_576 : Block 7 30 576 608 :=
   checked_packed [
     378717438851119086313644,161303101301986430986,46796513698914348,6676517127983114,
@@ -2819,8 +2575,6 @@ theorem block_7_576 : Block 7 30 576 608 :=
     53934852270726714906129510,83480281419354134,83480281419358260,1229139944452134669389834]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_608 : Block 7 30 608 640 :=
   checked_packed [
     4097267007092321951812,0,36432489178210348,875521562906650,
@@ -2833,8 +2587,6 @@ theorem block_7_608 : Block 7 30 608 640 :=
     68748310589070123076,0,1334468787888493436972,42668505606131746]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_640 : Block 7 30 640 672 :=
   checked_packed [
     5325927770881012910,177831598748057210890,1313673193000542260,38155225122476058,
@@ -2847,8 +2599,6 @@ theorem block_7_640 : Block 7 30 640 672 :=
     8431346458550423527500,1926378642123526321999882,39983774296973364,43302929829922]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_672 : Block 7 30 672 704 :=
   checked_packed [
     0,44644055405039630,44644055405043756,46797080634593290,
@@ -2861,8 +2611,6 @@ theorem block_7_672 : Block 7 30 672 704 :=
     0,46465052819066902,46465052819071028,38199168074495561738]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_704 : Block 7 30 704 736 :=
   checked_packed [
     151528641156951842964,137715825496050110474,18104254819035258948,0,
@@ -2875,8 +2623,6 @@ theorem block_7_704 : Block 7 30 704 736 :=
     4916655668232714199132,137715879303400394762,43341140434362436,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_736 : Block 7 30 736 768 :=
   checked_packed [
     6611548630341923942,577922594010857952251914,43978970055581772,159946801108928696342,
@@ -2889,8 +2635,6 @@ theorem block_7_736 : Block 7 30 736 768 :=
     75148318137970073644,177831598864021327882,49255754506308,222835771648983961610]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_768 : Block 7 30 768 800 :=
   checked_packed [
     75148318137970073764,105942273182666766,0,1238615029918470154,
@@ -2903,8 +2647,6 @@ theorem block_7_768 : Block 7 30 768 800 :=
     10012101377955050037300,109804527489650758,0,51420418019362]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_800 : Block 7 30 800 832 :=
   checked_packed [
     10012101377955050037420,127558997665386510,127558997665390636,47974165814185994,
@@ -2917,8 +2659,6 @@ theorem block_7_800 : Block 7 30 800 832 :=
     64259905667955597561050214,1516271528518331182092298,26648120401988,1582130583398518794]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_832 : Block 7 30 832 864 :=
   checked_packed [
     179589174330208034884,0,49749808373571628,9554526797303834,
@@ -2931,8 +2671,6 @@ theorem block_7_832 : Block 7 30 832 864 :=
     185201280964859273340,0,890903451410500,27713272287266]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_864 : Block 7 30 864 896 :=
   checked_packed [
     6175102721171273031756,175735462776526606386,27713272291452,6178211791974174730,
@@ -2945,8 +2683,6 @@ theorem block_7_864 : Block 7 30 864 896 :=
     3453149528200,4156724837804454973450,3111502323639287415369419989044,7804030893978292234]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_896 : Block 7 30 896 928 :=
   checked_packed [
     0,123646682964430894,123646682964435020,24300164138029451055138,
@@ -2959,8 +2695,6 @@ theorem block_7_896 : Block 7 30 896 928 :=
     0,3186787742879094690287626,44945357921302518711650890866,261571597769052786698]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_928 : Block 7 30 928 960 :=
   checked_packed [
     53863919660239434854,337952133562559893514,378335174411279147076,0,
@@ -2973,8 +2707,6 @@ theorem block_7_928 : Block 7 30 928 960 :=
     6812881057323431026,175735642134360887306,131613120912171060,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_960 : Block 7 30 960 992 :=
   checked_packed [
     6861179439137452728364,1516271535609768864387082,1010602847772764,982385363934047637514,
@@ -2987,8 +2719,6 @@ theorem block_7_960 : Block 7 30 960 992 :=
     213261814138115465260,260629679487062038,260629679487066164,7773886615586]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_992 : Block 7 30 992 1024 :=
   checked_packed [
     413829833516042433650,115568843228713006,0,63867233243162,
@@ -3007,8 +2737,6 @@ end PracticalComplements.FiniteProof
 namespace PracticalComplements.FiniteProof
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_1024 : Block 7 30 1024 1056 :=
   checked_packed [
     5188754678275656135782,16652982605954483191025674,294146917070282796,6115688070776885258,
@@ -3021,8 +2749,6 @@ theorem block_7_1024 : Block 7 30 1024 1056 :=
     24564689904347528574054,108888898809467244578,2522011771347012,1582132335745175562]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_1056 : Block 7 30 1056 1088 :=
   checked_packed [
     108888898809467248764,0,144755581922582620,8254922952730,
@@ -3035,8 +2761,6 @@ theorem block_7_1056 : Block 7 30 1056 1088 :=
     23921584058364139151428,0,441389934255628361772,306412172068717072394]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_7_1088 : Block 7 30 1088 1105 :=
   checked_packed [
     179530510628000777967695218881638,5637319032287818277720074,144007470962974764,128496529299214362,
@@ -3052,8 +2776,6 @@ end PracticalComplements.FiniteProof
 namespace PracticalComplements.FiniteProof
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_0 : Block 11 210 0 32 :=
   checked_packed [
     0,1298753654794,98914279476,101202343759882,
@@ -3066,8 +2788,6 @@ theorem block_11_0 : Block 11 210 0 32 :=
     1356323673355366,6528882970634,161287963156524,1000057379423768285194]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_32 : Block 11 210 32 64 :=
   checked_packed [
     17583905997599930,0,8069757408387140,8678823834947630,
@@ -3080,8 +2800,6 @@ theorem block_11_32 : Block 11 210 32 64 :=
     36850050193703048,3405904875530,13856634052700,109429588496398]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_64 : Block 11 210 64 96 :=
   checked_packed [
     123526502787827381350,32247302252924938,0,818197637553676391288842,
@@ -3094,8 +2812,6 @@ theorem block_11_64 : Block 11 210 64 96 :=
     4671040680401843314,363442812751882,205484876906902666,39359178275295246]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_96 : Block 11 210 96 128 :=
   checked_packed [
     45071559739588904,45753126019403810,46479570278293596,0,
@@ -3108,8 +2824,6 @@ theorem block_11_96 : Block 11 210 96 128 :=
     6958931997628576870,56290910933002,116675501682073644,15649001272998675615754]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_128 : Block 11 210 128 160 :=
   checked_packed [
     216265971078979771846800747541762,127560415004594210,120319764252860468,1516271533245956303622154,
@@ -3122,8 +2836,6 @@ theorem block_11_128 : Block 11 210 128 160 :=
     179530510628000777967695218881758,726859323019274,311776350144831532,131280755539054606]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_160 : Block 11 210 160 192 :=
   checked_packed [
     8102873929284072586,1755941122836258623498,311468930881298484,45572536507116931780618,
@@ -3136,8 +2848,6 @@ theorem block_11_160 : Block 11 210 160 192 :=
     804214217389170,878408854671370,374114330112696396,157511838802645006]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_192 : Block 11 210 192 224 :=
   checked_packed [
     174983702814687824,189746882619117618,180239588109852740,7046619485927527701024778,
@@ -3150,8 +2860,6 @@ theorem block_11_192 : Block 11 210 192 224 :=
     0,3514870771224586,4351359333840908722244,183742922066235406]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_224 : Block 11 210 224 256 :=
   checked_packed [
     10735498399042496377970,679072762980533800974,433448544708337780,99482971789044895191054,
@@ -3164,8 +2872,6 @@ theorem block_11_224 : Block 11 210 224 256 :=
     503234268147761304,0,6906303225948,420215746845478926]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_256 : Block 11 210 256 288 :=
   checked_packed [
     103716507162393982054,46175418510617947574112266,1032204198978002996,6829651340164604104754,
@@ -3178,8 +2884,6 @@ theorem block_11_256 : Block 11 210 256 288 :=
     455271201195966616,52063003536789514,0,78296751390934081474570]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_288 : Block 11 210 288 320 :=
   checked_packed [
     310217236429238062560478,1015423907766072250378,117443590976805287026,33004953765157810054866407434,
@@ -3192,8 +2896,6 @@ theorem block_11_288 : Block 11 210 288 320 :=
     64260755670305879178,742934848737290,608261037111648428,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_320 : Block 11 210 320 352 :=
   checked_packed [
     11599396387855561153736357050,1263017998212076146698,52435101946034009190,1828624610117986291726,
@@ -3206,8 +2908,6 @@ theorem block_11_320 : Block 11 210 320 352 :=
     6184224889520280,20614058692201943050,645353230989008972,7364712567783004036927498]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_352 : Block 11 210 352 384 :=
   checked_packed [
     0,525271302207279468554,1340807549695303748,38748205806066365267709966,
@@ -3220,8 +2920,6 @@ theorem block_11_352 : Block 11 210 352 384 :=
     360167102659191387250,2896359510249482,344750578212956,630198415933837326]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_384 : Block 11 210 384 416 :=
   checked_packed [
     18769003648753209647838394,0,7887896323073800937516,61286397854897947365347338,
@@ -3234,8 +2932,6 @@ theorem block_11_384 : Block 11 210 384 416 :=
     27163691690218647217300845742,1581270797719179274,6533343722086492,682694083205926926]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_416 : Block 11 210 416 448 :=
   checked_packed [
     189471946965004596338,12486425217782203289610,0,1604410119381061670,
@@ -3248,8 +2944,6 @@ theorem block_11_416 : Block 11 210 416 448 :=
     317464594211140616398330410098,401478506254346,153007098593026140,3105170501572017539518474]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_448 : Block 11 210 448 480 :=
   checked_packed [
     2008815292283973809254,5477169485995119842559004686,1637579490517327940,0,
@@ -3262,8 +2956,6 @@ theorem block_11_448 : Block 11 210 448 480 :=
     1664731638487852502042617757840486,1825327950627606538,1738104059073667196,787685417750106126]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_480 : Block 11 210 480 512 :=
   checked_packed [
     703477475703974842165379640,214476955774621436612618,889101945787129924,19192258582124900076490762,
@@ -3282,8 +2974,6 @@ end PracticalComplements.FiniteProof
 namespace PracticalComplements.FiniteProof
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_512 : Block 11 210 512 544 :=
   checked_packed [
     46455537488969690054145138,15983013192011858,123026751731458337939548,944150374116233238,
@@ -3296,8 +2986,6 @@ theorem block_11_512 : Block 11 210 512 544 :=
     8022640811851960,418139846612094986,49717333361497743484,1966838112189419566]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_544 : Block 11 210 544 576 :=
   checked_packed [
     1781697322148511626342,193163051287973938,36112732918567149620,6179511322719159324686,
@@ -3310,8 +2998,6 @@ theorem block_11_544 : Block 11 210 544 576 :=
     0,257633609060362,4583112872447451180,5943175873103392673806]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_576 : Block 11 210 576 608 :=
   checked_packed [
     795546117925227850889821165442839798,20049347225685432733706,8542351561198673988,79071527088070284644716558,
@@ -3324,8 +3010,6 @@ theorem block_11_576 : Block 11 210 576 608 :=
     4465856971160961176,0,2231320457473171580,2723868964030517294]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_608 : Block 11 210 608 640 :=
   checked_packed [
     2422159399350679123058,1326318511577078995881994,6245116178458037270695916646,4230710175894058569742,
@@ -3338,8 +3022,6 @@ theorem block_11_608 : Block 11 210 608 640 :=
     232278715639680247776763982950,230333371962626058,0,290142216523822]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_640 : Block 11 210 640 672 :=
   checked_packed [
     367890078705719451035126413518028964639966,2362835626644428889494917134,3193558434145760195698,294968932631464982846902282,
@@ -3352,8 +3034,6 @@ theorem block_11_640 : Block 11 210 640 672 :=
     5238306835991117960,5116948074048000010,18813613890887762321484,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_672 : Block 11 210 672 704 :=
   checked_packed [
     3573858225420800898222,413144989236896144035854,784913423963010162,128853341631543762608984074,
@@ -3366,8 +3046,6 @@ theorem block_11_672 : Block 11 210 672 704 :=
     2542300607524389016,11562560910266378,175222234127026626612,26338758020630358998695022602]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_704 : Block 11 210 704 736 :=
   checked_packed [
     0,193661740101375904098291726,5338094098383380548,6783167098911386696102114389659658,
@@ -3380,8 +3058,6 @@ theorem block_11_704 : Block 11 210 704 736 :=
     2725350819686793352,2650634289107963914,143938032941151270477876,8163747824828988526606]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_736 : Block 11 210 736 768 :=
   checked_packed [
     9480077047991829017738,0,5642336954293952564,664716736277543980634126,
@@ -3394,8 +3070,6 @@ theorem block_11_736 : Block 11 210 736 768 :=
     689501160620216,5792752310685706,4966204923176820780,1224536306839719982]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_768 : Block 11 210 768 800 :=
   checked_packed [
     7003286970225043031791255880,45950122447871907205130,0,2088417450316032215355406,
@@ -3408,8 +3082,6 @@ theorem block_11_768 : Block 11 210 768 800 :=
     115726789945659867807880,6093549007806664714,2971593664272277580,159683644813020762126]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_800 : Block 11 210 800 832 :=
   checked_packed [
     1524126310039960958174,1754532158779095276064778,6024670539971305636,0,
@@ -3422,8 +3094,6 @@ theorem block_11_800 : Block 11 210 800 832 :=
     3094407968620298392,187621347168266,5331051489723374646458,1141453427048299457511690250]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_832 : Block 11 210 832 864 :=
   checked_packed [
     47157935812936479882,40623783809000673378,3085769976431255604,5874589498448713617422,
@@ -3436,8 +3106,6 @@ theorem block_11_832 : Block 11 210 832 864 :=
     2707446475006714852466,14059558796267530,6476403655292493916,12043342863773158539792394]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_864 : Block 11 210 864 896 :=
   checked_packed [
     34923446399878790813780872803466,1282686583699006606544906,124621757907185906491460,3207794945112936486,
@@ -3450,8 +3118,6 @@ theorem block_11_864 : Block 11 210 864 896 :=
     2812163981402676671662,6809943203207188490,138139477167537620263036,222981951600174567446]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_896 : Block 11 210 896 928 :=
   checked_packed [
     3475082445827214423154,38715095489244523663370,6826935877583773764,26543186220362502166,
@@ -3464,8 +3130,6 @@ theorem block_11_896 : Block 11 210 896 928 :=
     0,7070149941565329418,3447663163804229676,13170077393278122732818446]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_928 : Block 11 210 928 960 :=
   checked_packed [
     1500358129806994050336522515570,3551453388329717810,1075618525398708430845150,4908134886254673090849017866,
@@ -3478,8 +3142,6 @@ theorem block_11_928 : Block 11 210 928 960 :=
     6898936112601907448,0,3575675203214123132,713986856294813710]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_960 : Block 11 210 960 992 :=
   checked_packed [
     43992203769541554128546915431526,375508487863764258866,3556437712774897812,2488277680114442126233614,
@@ -3492,8 +3154,6 @@ theorem block_11_960 : Block 11 210 960 992 :=
     3605369147883536536,30929307719176202,0,243813569021470963214061666]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_992 : Block 11 210 992 1024 :=
   checked_packed [
     693744058890192468961197034503655030643940620760398627763563045818967536778,68887607112646038392842,1462934917329895617999986,1235727595198617590920384522,
@@ -3512,8 +3172,6 @@ end PracticalComplements.FiniteProof
 namespace PracticalComplements.FiniteProof
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1024 : Block 11 210 1024 1056 :=
   checked_packed [
     4506651710155081813629875374,1581816940123394098,7704655404931752004,1630793696916281923473418,
@@ -3526,8 +3184,6 @@ theorem block_11_1024 : Block 11 210 1024 1056 :=
     279819371302419799433822614630,215663992677960536503409097538917233221355410821130,323785405310013616605134481749193830,1379988561732939952618697920522]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1056 : Block 11 210 1056 1088 :=
   checked_packed [
     0,11073110212950192992292874,7994100156242862148,6959487958998690867976343566,
@@ -3540,8 +3196,6 @@ theorem block_11_1056 : Block 11 210 1056 1088 :=
     3988311332303092593802,977504487608330,7836858837024907356,2968358965474056187416646]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1088 : Block 11 210 1088 1120 :=
   checked_packed [
     3475083257266795721986,0,8536940835098937275494,138642442762990703888637628426,
@@ -3554,8 +3208,6 @@ theorem block_11_1088 : Block 11 210 1088 1120 :=
     8101597355096162456,228753425759570858080834039292065323442478224773130,18972291379849653570819334196,1235727595795233490872569866]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1120 : Block 11 210 1120 1152 :=
   checked_packed [
     4836520012873736402022,5359684198315379107303434,0,82586137986404727132230,
@@ -3568,8 +3220,6 @@ theorem block_11_1120 : Block 11 210 1120 1152 :=
     288814068913072181887112,1527473951314284554,8724504363432681564,17352664353508153177935886]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1152 : Block 11 210 1152 1184 :=
   checked_packed [
     16742478678855054089361834168,1377450794006475706418,25428698388498678292604,0,
@@ -3582,8 +3232,6 @@ theorem block_11_1152 : Block 11 210 1152 1184 :=
     697725700777381863373157478,17038161565716490,8900898879927492796,853746163161464049726]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1184 : Block 11 210 1184 1216 :=
   checked_packed [
     37531583479950065284282,1827766008945840178,8653788469128077380,5207628173554266365274468913162,
@@ -3596,8 +3244,6 @@ theorem block_11_1184 : Block 11 210 1184 1216 :=
     9252095819409015016,23125042367827978,25007516869992540,4140249404786801119246]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1216 : Block 11 210 1216 1248 :=
   checked_packed [
     2174339532310248732635689595712614,326552146341162543294189638,9077596341672091716,27492543026986951381006,
@@ -3610,8 +3256,6 @@ theorem block_11_1216 : Block 11 210 1216 1248 :=
     18931621563587379352,103590926843289538570,9280581055457271900,107306861296767169728526]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1248 : Block 11 210 1248 1280 :=
   checked_packed [
     19187774274517111633164432545183284,33744143465753159405578,9327485095948329028,788330078010200240169169195018,
@@ -3624,8 +3268,6 @@ theorem block_11_1248 : Block 11 210 1248 1280 :=
     0,603826363767870984202,9449396244641226796,11886351867656385073166]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1280 : Block 11 210 1280 1312 :=
   checked_packed [
     448978273745286908805220676722,3381166124282826039758858,9308079781943713860,489229271346884971241410570,
@@ -3638,8 +3280,6 @@ theorem block_11_1280 : Block 11 210 1280 1312 :=
     10192036851640975512,0,9509160186418307196,4527345704387502673966]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1312 : Block 11 210 1312 1344 :=
   checked_packed [
     328474106994810979220468838,10435878410221644899313258506,20142776223363244100,53648888648800107586201325618,
@@ -3652,8 +3292,6 @@ theorem block_11_1312 : Block 11 210 1312 1344 :=
     10106417603086925976,12438096436006922,0,769187285935023290643910706]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1344 : Block 11 210 1344 1376 :=
   checked_packed [
     27490016168181594054597566017373746758,2652637025090133227999242,238390682717773635676,14835745052841958445126,
@@ -3666,8 +3304,6 @@ theorem block_11_1344 : Block 11 210 1344 1376 :=
     20585710147111764152,10272588998979358730,26297326200734450937604612140,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1376 : Block 11 210 1376 1408 :=
   checked_packed [
     20690862188744742497435880,614656053362582310749212686,275173905315708018740,2780387082752218179854929970,
@@ -3680,8 +3316,6 @@ theorem block_11_1376 : Block 11 210 1376 1408 :=
     49093284907204984,21407599983526416394,21174035247011995772,48436481994682103937672155146]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1408 : Block 11 210 1408 1440 :=
   checked_packed [
     0,103160145502011857571850,4047319903957426244,40796817684200273641077848674318,
@@ -3694,8 +3328,6 @@ theorem block_11_1408 : Block 11 210 1408 1440 :=
     26874725562010583224,2193881497331568650,76554994366582540027830324,2575714805323511585979764746]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1440 : Block 11 210 1440 1472 :=
   checked_packed [
     11042640655626484231538752851293370,0,28947981173551690533832761420,32537036665659584417806,
@@ -3708,8 +3340,6 @@ theorem block_11_1440 : Block 11 210 1440 1472 :=
     5533587528262577304678,23125763922333706,10713950278039642300,319367283772810596366]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1472 : Block 11 210 1472 1504 :=
   checked_packed [
     1259964168696974928383063214,1997858364739438887898940706826,0,15086318633792819423972692070450,
@@ -3722,8 +3352,6 @@ theorem block_11_1472 : Block 11 210 1472 1504 :=
     9401836101695537208636530,11133464225085657098,10831987474008383580,26863675086534667527390989635233014353930]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1504 : Block 11 210 1504 1536 :=
   checked_packed [
     237193956521744279474812078,11220642331751354418,22906953957445214276,0,
@@ -3742,8 +3370,6 @@ end PracticalComplements.FiniteProof
 namespace PracticalComplements.FiniteProof
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1536 : Block 11 210 1536 1568 :=
   checked_packed [
     11042640655626521374932699124348186,34064339842406479655079994,11104194215700078756,4182150454525391739915503407114,
@@ -3756,8 +3382,6 @@ theorem block_11_1536 : Block 11 210 1536 1568 :=
     284165816030740968951633695224934,11287993428954058762,23497393271639908444,4323034970389873692686]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1568 : Block 11 210 1568 1600 :=
   checked_packed [
     34896467639339595010,4357878382001944000466958,809349699111953715974128022666,14646954189620704593317902,
@@ -3770,8 +3394,6 @@ theorem block_11_1568 : Block 11 210 1568 1600 :=
     11706278072071241880,2882648900898826,72667582699075752242795930076591206,97806040011116590]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1600 : Block 11 210 1600 1632 :=
   checked_packed [
     35617021589486318766,2419964896333527052254820962314,24123422961718796356,127010636596358613569606,
@@ -3784,8 +3406,6 @@ theorem block_11_1600 : Block 11 210 1600 1632 :=
     0,1065475700935874767522631694,3747668916701314601202802,2259270067658491647802478602]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1632 : Block 11 210 1632 1664 :=
   checked_packed [
     1129650020511397274634143043433586,3738179947466420695899049998,703833459964867106473784434,86891533791632578660274238,
@@ -3798,8 +3418,6 @@ theorem block_11_1632 : Block 11 210 1632 1664 :=
     12346353677584318600,0,12245865998367858780,33273223307071534]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1664 : Block 11 210 1664 1696 :=
   checked_packed [
     16636679948667299806852198,92420267864755814797338,52376637975715389508,954593992075440838085185546,
@@ -3812,8 +3430,6 @@ theorem block_11_1664 : Block 11 210 1664 1696 :=
     12266493691740307640,12617509209789960202,0,27264244908788143333571513290762]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1696 : Block 11 210 1696 1728 :=
   checked_packed [
     57411777053535309411466,96680427992012338237450,109408194766336474857078046133854276,2837013386402021115873464334,
@@ -3826,8 +3442,6 @@ theorem block_11_1696 : Block 11 210 1696 1728 :=
     26121399568017932440,2547571819544580106,12838873382896279628,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1728 : Block 11 210 1728 1760 :=
   checked_packed [
     286760904979290110574824,18391630429143685625024522,44510764874862182806750,4767392103718801145077960714,
@@ -3840,8 +3454,6 @@ theorem block_11_1728 : Block 11 210 1728 1760 :=
     25315956401283023032,4265440321862747100953972786,31238654968378765090892,7756777448215218936683020947466]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1760 : Block 11 210 1760 1792 :=
   checked_packed [
     0,2716989834750348392517542613002,39219791340219937966,764800716643614128137572366,
@@ -3854,8 +3466,6 @@ theorem block_11_1760 : Block 11 210 1760 1792 :=
     10577593960587501850604682,27244493936456110090,1727305806301116768300,46374110691895912783941646]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1792 : Block 11 210 1792 1824 :=
   checked_packed [
     253713673714201404542807979194,0,458303156670145109172412,19916748252448515929673742,
@@ -3868,8 +3478,6 @@ theorem block_11_1792 : Block 11 210 1792 1824 :=
     53348437856370872,5581290319997046794,27490359680228663388,723582190729851581542]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1824 : Block 11 210 1824 1856 :=
   checked_packed [
     26962694057970992167272600,33502113535628448632842,0,1255954218359500668003185332238,
@@ -3882,8 +3490,6 @@ theorem block_11_1824 : Block 11 210 1824 1856 :=
     271423658563579055810996614258,417848774103050,13791078146499420204,252657343123163768164366]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1856 : Block 11 210 1856 1888 :=
   checked_packed [
     26962694058396228289315000,1214377582771346320039874574,286760907951270040445004,0,
@@ -3896,8 +3502,6 @@ theorem block_11_1856 : Block 11 210 1856 1888 :=
     15303531955760675541759078,1564339867537457025050,28222624232370085980,1427973714472865806]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1888 : Block 11 210 1888 1920 :=
   checked_packed [
     1640547129004427869245420646,22031077119251685469851658,735858146696191047028,439812817866538396670537077100554,
@@ -3910,8 +3514,6 @@ theorem block_11_1888 : Block 11 210 1888 1920 :=
     5278382264256618411881225178354562162,829779676837711882,56686724272627804,329586604901555593285646]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1920 : Block 11 210 1920 1952 :=
   checked_packed [
     1566677497663924123006256241718410,4285240734559139625177158,48885346374092050150514,48142496362641531867206,
@@ -3924,8 +3526,6 @@ theorem block_11_1920 : Block 11 210 1920 1952 :=
     665478406959062335720,5204863862561996047126542,164678696007826885582900,103617452133581213427839635820554]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1952 : Block 11 210 1952 1984 :=
   checked_packed [
     455725768005197126345724802234,2940033416509156491268130,23013636991160442302911406269281382,5382961960185486238527000626,
@@ -3938,8 +3538,6 @@ theorem block_11_1952 : Block 11 210 1952 1984 :=
     0,56686861711577098,3016389124971162161389612,11954054647665941748127895566]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_1984 : Block 11 210 1984 2016 :=
   checked_packed [
     44160732712654615690,171014923337270355300362,11665839367884573174145140,4313164589496959766420787210,
@@ -3952,8 +3550,6 @@ theorem block_11_1984 : Block 11 210 1984 2016 :=
     51023965354737230951538,0,32068106832943995953228,30224385317963567150]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2016 : Block 11 210 2016 2048 :=
   checked_packed [
     19219821221089076242822246,3305651745250380506730566,15005960086268944532,6427268985890866228686221679267850,
@@ -3972,8 +3568,6 @@ end PracticalComplements.FiniteProof
 namespace PracticalComplements.FiniteProof
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2048 : Block 11 210 2048 2080 :=
   checked_packed [
     57411777963930937210042,22146220441325474007748618,483241570339756152201308,345181387195408311141848322058,
@@ -3986,8 +3580,6 @@ theorem block_11_2048 : Block 11 210 2048 2080 :=
     2194942503129380510320571566,15724393579252027402,115949859473661138984530616396,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2080 : Block 11 210 2080 2112 :=
   checked_packed [
     60076186168262261837223969000,9328114236331837042748035082,64320931035070079044,63811375112956059586574,
@@ -4000,8 +3592,6 @@ theorem block_11_2080 : Block 11 210 2080 2112 :=
     1338751813777770254845229538489530,3802630895702026,26850106647568430675082,875292209962354312076722498965514]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2112 : Block 11 210 2112 2144 :=
   checked_packed [
     0,4593678058384594559505002401806,6155266671758792466500,1689738593330480688402446,
@@ -4014,8 +3604,6 @@ theorem block_11_2112 : Block 11 210 2112 2144 :=
     25287995264111969294103726,6557518931630755850,26962694062223353387687988,309214457552723714773006]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2144 : Block 11 210 2144 2176 :=
   checked_packed [
     9178965418226386397956796251660466502767358860625943143134310,0,720189244471071790347402,82318682808398165053454,
@@ -4028,8 +3616,6 @@ theorem block_11_2144 : Block 11 210 2144 2176 :=
     31286448124621504696,15746339698735321098,68316614010473554044,45232176965098269095276917374849034]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2176 : Block 11 210 2176 2208 :=
   checked_packed [
     277363508767849621504152,7039256415603324184759739987747542899776842464736976845148170,0,1045441271762865031745606,
@@ -4042,8 +3628,6 @@ theorem block_11_2176 : Block 11 210 2176 2208 :=
     4331210760219954890781242482,1966899380127417357557567502,7597262525064507627151404,31815051847883821102]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2208 : Block 11 210 2208 2240 :=
   checked_packed [
     47030317381878377917464760,43355214908624176418866,177297538874256681607220,0,
@@ -4056,8 +3640,6 @@ theorem block_11_2208 : Block 11 210 2208 2240 :=
     88304253797417144,46250804146868234,26962694063499061753815188,5102542148393095045058630]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2240 : Block 11 210 2240 2272 :=
   checked_packed [
     12129308710659417381819674646387111194,16159465857511169681778544650,33761409719106281540,1219960809627409353527005198,
@@ -4070,8 +3652,6 @@ theorem block_11_2240 : Block 11 210 2240 2272 :=
     42220218837421277368,13015305076460305663719433572366,16771370591516106796,169705857259483770079998969384970]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2272 : Block 11 210 2272 2304 :=
   checked_packed [
     3149144554582927517237817390218,388604216095237214258,36214873898199556164,5560477961884847389259337742,
@@ -4084,8 +3664,6 @@ theorem block_11_2272 : Block 11 210 2272 2304 :=
     396801651658529139740647634022,7038947921672278026,256254924562524,15587112321861011116046]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2304 : Block 11 210 2304 2336 :=
   checked_packed [
     12129308710659443121827046173471421698,2097271353826107985954,16794925208866660516,41285757575331525808885774,
@@ -4098,8 +3676,6 @@ theorem block_11_2304 : Block 11 210 2304 2336 :=
     0,26962694064774770119938082,16899670214688383068,23772703716059241254926]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2336 : Block 11 210 2336 2368 :=
   checked_packed [
     51983889885676188858,1249935891773248495297761350,27915492893512441924,7827809735948173610093383690,
@@ -4112,8 +3688,6 @@ theorem block_11_2336 : Block 11 210 2336 2368 :=
     33205710358963242829624506,0,35396748163709283225051188,8467292374569023144890208266]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2368 : Block 11 210 2368 2400 :=
   checked_packed [
     24072035491626637982708838,441193885036071122670456902,2274880610281954746516,27005658171891958058278461640714,
@@ -4126,8 +3700,6 @@ theorem block_11_2368 : Block 11 210 2368 2400 :=
     34913891135862620344,1533417519795146762,0,19841431682552364430708969486]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2400 : Block 11 210 2400 2432 :=
   checked_packed [
     25009744336882118329373426855899575518,36131644371596480562,640449453590881905942620,341143526285959659261990,
@@ -4140,8 +3712,6 @@ theorem block_11_2400 : Block 11 210 2400 2432 :=
     76286602027852644504,73959390452266307594,1401647940547469675339852,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2432 : Block 11 210 2432 2464 :=
   checked_packed [
     13641930243479334030447757767938,30132470673491566184632330,7662314874590271039878246,6753431307002338944506400778,
@@ -4154,8 +3724,6 @@ theorem block_11_2432 : Block 11 210 2432 2464 :=
     2097271367432564392072,396790275613227225098,39639100129982554204,253818840259123486539619766370]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2464 : Block 11 210 2464 2496 :=
   checked_packed [
     0,3594922388641416707171160078,831718381245096142053420,685522998883856131869904910,
@@ -4168,8 +3736,6 @@ theorem block_11_2464 : Block 11 210 2464 2496 :=
     814190794278726211645971903662,46251164924121098,640449457843243126366260,35488255068378289448968005881866]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2496 : Block 11 210 2496 2528 :=
   checked_packed [
     26039066406370632567906527772103685306,0,76440840577325473860,27915492897807405078,
@@ -4182,8 +3748,6 @@ theorem block_11_2496 : Block 11 210 2496 2528 :=
     36995775998956945560,1702931153090899410230972430,23503258692039455314818186,89436201950126188815655997804554]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2528 : Block 11 210 2528 2560 :=
   checked_packed [
     149192875752189755146392,6999234338642638976061450,0,6967726909812484032300060682,
@@ -4202,8 +3766,6 @@ end PracticalComplements.FiniteProof
 namespace PracticalComplements.FiniteProof
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2560 : Block 11 210 2560 2592 :=
   checked_packed [
     96605858621361007637642,1552154878016843943970,99835632175554724,0,
@@ -4216,8 +3778,6 @@ theorem block_11_2560 : Block 11 210 2560 2592 :=
     37287974329231884472,7883354816393138084515910,37737475753776259164,444558117416871800082446]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2592 : Block 11 210 2592 2624 :=
   checked_packed [
     846390430152524922412247037354,1023567727921584934962,154052707844366500,42102979563055140703309838,
@@ -4230,8 +3790,6 @@ theorem block_11_2592 : Block 11 210 2592 2624 :=
     144537246755274381866086,92411121926934538,1796749867989606492,1339655675430754964213798]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2624 : Block 11 210 2624 2656 :=
   checked_packed [
     27374403145158211517131053059025155210,485845654085067345970,1514280276010569077628980,49195330599206691803238470,
@@ -4244,8 +3802,6 @@ theorem block_11_2624 : Block 11 210 2624 2656 :=
     24148843942687495176328,7531935551479412573866037298,2908600481150279836850943177842,247497163287704894141632526]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2656 : Block 11 210 2656 2688 :=
   checked_packed [
     323423442649878982833254,77965633720288343494666,30953529652171974447261032620,1561593337951320488185805410318,
@@ -4258,8 +3814,6 @@ theorem block_11_2656 : Block 11 210 2656 2688 :=
     0,81743399238903009290,44407988229149639007281220,12120437593367491121166]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2688 : Block 11 210 2688 2720 :=
   checked_packed [
     28042071514552000991743315702485890162,7634550475922123568030158858,83080410163140632644,395317770242259828084806,
@@ -4272,8 +3826,6 @@ theorem block_11_2688 : Block 11 210 2688 2720 :=
     40195976370434621624,0,82684526153883983964,81540568671225647150]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2720 : Block 11 210 2720 2752 :=
   checked_packed [
     28375905699248895729049447024216257638,85152034869201914163860869146,40690114189374529604,10484718489015012717424149172064306,
@@ -4286,8 +3838,6 @@ theorem block_11_2720 : Block 11 210 2720 2752 :=
     23503258722133088567047282,46251525701373962,0,346514366110499666589722991625506826]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2752 : Block 11 210 2752 2784 :=
   checked_packed [
     37046360853802697897134,7260739773884516926492770,86533729478768599108,156274125424447463624742,
@@ -4300,8 +3850,6 @@ theorem block_11_2752 : Block 11 210 2752 2784 :=
     412792464646284001432,1718940324362981386,110967631660957091122705866804,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2784 : Block 11 210 2784 2816 :=
   checked_packed [
     69704135940839783479589745850,41484125391460241458,2003969191822405161917096060,9967325516984006853980590130,
@@ -4314,8 +3862,6 @@ theorem block_11_2784 : Block 11 210 2784 2816 :=
     102467988641302702096402887818,40434581168124334090,5081882609852508,4558617661173047024947214]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2816 : Block 11 210 2816 2848 :=
   checked_packed [
     0,24385909795024725407065706506,2781984029151995885527108,162249582777930779235436204046,
@@ -4328,8 +3874,6 @@ theorem block_11_2816 : Block 11 210 2816 2848 :=
     4291024025451690763548899685514,7242708735813718286115278898,196980688607575015432268,535403589182964109326]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2848 : Block 11 210 2848 2880 :=
   checked_packed [
     3470812638364166575548654433646,0,846550280877112668725436,42616183683331133462,
@@ -4342,8 +3886,6 @@ theorem block_11_2848 : Block 11 210 2848 2880 :=
     42834512806120800440,26678017556221962,72026984616056687977553736818,59888825729903033739187557765130]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2880 : Block 11 210 2880 2912 :=
   checked_packed [
     7936077317799731763882780911810032030224736434537687169278003480900830,8135013608058644492527341578,0,7525180263095847675832045582,
@@ -4356,8 +3898,6 @@ theorem block_11_2880 : Block 11 210 2880 2912 :=
     1945407550147611005244421234,8778167792047230986,607489983655316750868596,2958654750749600843305022]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2912 : Block 11 210 2912 2944 :=
   checked_packed [
     74022806849049283540226,95744225079546534514659338,41795541635105513724228673612,0,
@@ -4370,8 +3910,6 @@ theorem block_11_2912 : Block 11 210 2912 2944 :=
     3329215260537817220195038310,43465201351647039498,176265417021464668,1571847322998323286030]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2944 : Block 11 210 2944 2976 :=
   checked_packed [
     2237158079802283282048332346614,43864259515144736818,6323654567928067417710644,10731719787521792218952269565962,
@@ -4384,8 +3922,6 @@ theorem block_11_2944 : Block 11 210 2944 2976 :=
     43268428679379697816,218608519873491762911372236591992902,89171860240566591580,107384598005836081893296050214]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_2976 : Block 11 210 2976 3008 :=
   checked_packed [
     107384598005836081893296062712,78897483952947080482957791848304710,81737457235687033020468,12000816057486387719274762250,
@@ -4398,8 +3934,6 @@ theorem block_11_2976 : Block 11 210 2976 3008 :=
     75629209730982749418634,46251886478626826,2561297426379478814668034508301808742,74376899660380976975934]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_3008 : Block 11 210 3008 3040 :=
   checked_packed [
     76633186482708971271426,618454243646278052352034,508623232641276433145948,442286149059341923127366,
@@ -4412,8 +3946,6 @@ theorem block_11_3008 : Block 11 210 3008 3040 :=
     0,3110345242601057308077199430,1551180190735772369821764,638734652144401518606]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_3040 : Block 11 210 3040 3072 :=
   checked_packed [
     45053973874957687380491771694108652658,7738781804942988553079492618,903371295360521345179700,93978774228019712022,
@@ -4432,8 +3964,6 @@ end PracticalComplements.FiniteProof
 namespace PracticalComplements.FiniteProof
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_3072 : Block 11 210 3072 3104 :=
   checked_packed [
     4763316090844536453338248294,2084044793792636858042159114,92491582368022274116,3343596365778359497007304718,
@@ -4446,8 +3976,6 @@ theorem block_11_3072 : Block 11 210 3072 3104 :=
     11971630964441060541883079472266,20917633152551227402,0,12499859892074788392418676746]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_3104 : Block 11 210 3104 3136 :=
   checked_packed [
     5480449994938927669563755316278998130,2093511691179415742258876430,79020901916089427965030,1392434505836692071252436315017226,
@@ -4460,8 +3988,6 @@ theorem block_11_3104 : Block 11 210 3104 3136 :=
     93625272417558479032,18518513256394395658,46641356313016148060,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_11_3136 : Block 11 210 3136 3156 :=
   checked_packed [
     1056975352080259398779016,107641858426036944279441418,46637380836794572868,93500402662574607589407985678,
@@ -4477,8 +4003,6 @@ end PracticalComplements.FiniteProof
 namespace PracticalComplements.FiniteProof
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_13_0 : Block 13 2310 0 32 :=
   checked_packed [
     0,15801726682533898,98813503086636,428784053990266507278,
@@ -4491,8 +4015,6 @@ theorem block_13_0 : Block 13 2310 0 32 :=
     266553074467620271218,29667057542796839248465930,6533292182478964,647304764807188490]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_13_32 : Block 13 2310 32 64 :=
   checked_packed [
     1131677873192336110766,126870345969722342210801674,1416680036764753964,2953310535643807354890,
@@ -4505,8 +4027,6 @@ theorem block_13_32 : Block 13 2310 32 64 :=
     5264340521484042392,32161724103609290766,5214513681391427652,190383924688852094986]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_13_64 : Block 13 2310 64 96 :=
   checked_packed [
     3071124222880314831986,0,5489865873118208044,10484552276352631312394,
@@ -4519,8 +4039,6 @@ theorem block_13_64 : Block 13 2310 64 96 :=
     14527802652457581195200312458,331978226398410859064856586,115757954375732,84337963437695963146]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_13_96 : Block 13 2310 96 128 :=
   checked_packed [
     861365192791492904275271032831516498873557278739304978111636123801593328958,339052082658604196437168138,8145871930977689644,4027105449118535714,
@@ -4533,8 +4051,6 @@ theorem block_13_96 : Block 13 2310 96 128 :=
     20542023593860546696,20690862188744742497423382,10315301462774653140,78373070968454672329740298]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_13_128 : Block 13 2310 128 160 :=
   checked_packed [
     5533587458993344754826,2317427749175693573885966,0,1384672221015068737441632266,
@@ -4547,8 +4063,6 @@ theorem block_13_128 : Block 13 2310 128 160 :=
     0,286760904979290110562326,10736469309992522649444396,26335463747748892698]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_13_160 : Block 13 2310 160 192 :=
   checked_packed [
     43834881695961645332837634,5046052871498644064309262,170180061469614156,12918664840396457417398816782,
@@ -4561,8 +4075,6 @@ theorem block_13_160 : Block 13 2310 160 192 :=
     15158638587060965454248964797722,60076186168262261837223956502,3767583962570868,66039474576936669210]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_13_192 : Block 13 2310 192 224 :=
   checked_packed [
     9834994290692563056489664873484006802,5189779437635664718260604942,27070777219749603450924,0,
@@ -4575,8 +4087,6 @@ theorem block_13_192 : Block 13 2310 192 224 :=
     615100813132737557618,0,74719259630292181140,307197632757936970272778]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_13_224 : Block 13 2310 224 256 :=
   checked_packed [
     62654074081454208332938,45939108213712903007637566,36502737057287812161628,1935787998629366599730,
@@ -4589,8 +4099,6 @@ theorem block_13_224 : Block 13 2310 224 256 :=
     40943811961435472296,90128055325619684528959262742,345279730457144915866062692396,310811781984515331723274]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_13_256 : Block 13 2310 256 288 :=
   checked_packed [
     2229757444574347745416555017438,462434708190388895617094,35396748170643903061434532,2540578360713459624566591502,
@@ -4603,8 +4111,6 @@ theorem block_13_256 : Block 13 2310 256 288 :=
     212566492418425128,95291781833633566766,0,3233122027668252939666853958]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_13_288 : Block 13 2310 288 320 :=
   checked_packed [
     10950815856341707759349160606737158,11368672268450636371683446794,8949307179953677148204,68157919220790121327497274,
@@ -4617,8 +4123,6 @@ theorem block_13_288 : Block 13 2310 288 320 :=
     100124034713746686248,857968237279818611848279756810,41795541646193970842605461548,405293538564559861714954]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_13_320 : Block 13 2310 320 352 :=
   checked_packed [
     2319611083442127462495748,3494215775923833541758998,521517745546585079554140,17231530088598642667154313226,
@@ -4631,8 +4135,6 @@ theorem block_13_320 : Block 13 2310 320 352 :=
     55705741504135839976,5797525007353516046,909900670448552648820,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_13_352 : Block 13 2310 352 384 :=
   checked_packed [
     3617408121433379380417064876872566094396666994,1946282214712523152691222,2852897624717457891372,1155578344868835332460554,
@@ -4645,8 +4147,6 @@ theorem block_13_352 : Block 13 2310 352 384 :=
     7535167929336040,124163576025639223403299125862600714,203226653804206170891880505388,725281641159622574215218]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_13_384 : Block 13 2310 384 416 :=
   checked_packed [
     5866779943421029472285529505047524454,8372700313880616767510,2989562535084900229164,455987607189326724599858,
@@ -4659,8 +4159,6 @@ theorem block_13_384 : Block 13 2310 384 416 :=
     40809483973301895658276402362,219664062140868534181948297238,65707769832876810292,4117563554709723156490]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_13_416 : Block 13 2310 416 446 :=
   checked_packed [
     0,137638878840234261805535246,3219678026247008428076,138630389491581325362,
@@ -4679,8 +4177,6 @@ end PracticalComplements.FiniteProof
 namespace PracticalComplements.FiniteProof
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_0 : Block 17 30030 0 32 :=
   checked_packed [
     0,11175343388287551148042,265806943661072428,16506565719980109427904538,
@@ -4693,8 +4189,6 @@ theorem block_17_0 : Block 17 30030 0 32 :=
     7219745531117704,124315966152005128214,391861935736688892952191020,38711104544853412030713866]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_32 : Block 17 30030 32 64 :=
   checked_packed [
     271760329056077231242,1955526904141130804236302,0,9508929402253036490778,
@@ -4707,8 +4201,6 @@ theorem block_17_32 : Block 17 30030 32 64 :=
     247146240166066143560,520942255124986728470,7583555843824736027030630,369650900106481714]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_64 : Block 17 30030 64 96 :=
   checked_packed [
     4079229097536526034679006,984857648763968799488610326,27296876009758677184185932718132,1465162187472339092901898,
@@ -4721,8 +4213,6 @@ theorem block_17_64 : Block 17 30030 64 96 :=
     780859912372738867336,41582478283920291935334,4423999692520477719273524,1091308584297993296312012810]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_96 : Block 17 30030 96 128 :=
   checked_packed [
     318133973995386499028050015796,6666750240781805022928179222,38937011090473393070124,48221795999008353064849418,
@@ -4735,8 +4225,6 @@ theorem block_17_96 : Block 17 30030 96 128 :=
     4270716200374159556744,1027666044862228074518,27791526378055442532251486277083180,111016378530539946119218]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_128 : Block 17 30030 128 160 :=
   checked_packed [
     997601558906839305537745884588111287106106569902,282163514974779177290830975046,15240928039443793737739673644,64839334634568869220362,
@@ -4749,8 +4237,6 @@ theorem block_17_128 : Block 17 30030 128 160 :=
     2580862546168166498440,10798593848719799186624534,289173485364825772305429642,8307058728412217160069027991562]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_160 : Block 17 30030 160 192 :=
   checked_packed [
     157759135548101075483712410539123753891182,35239017288447299598,223629449623693440113148237455404,60983083929876265026195482,
@@ -4763,8 +4249,6 @@ theorem block_17_160 : Block 17 30030 160 192 :=
     422680073376560951869592,2418632972535192087061627670542,4686869328727063651190457770028,49446841892492636029160787994]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_192 : Block 17 30030 192 224 :=
   checked_packed [
     161744836216498281736603875440132,169446866271497883662,103206204515697754492536627244,35237442227160242801359196186,
@@ -4777,8 +4261,6 @@ theorem block_17_192 : Block 17 30030 192 224 :=
     3300716963288080147865561311753402,0,7992472779721592569721492873260,3525498010025546460210059530779758602]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_224 : Block 17 30030 224 256 :=
   checked_packed [
     11758344871447000686564964854429044,296767715195487883713484077142086,15618448959636380852316,169258181325287066886475802,
@@ -4791,8 +4273,6 @@ theorem block_17_224 : Block 17 30030 224 256 :=
     300474333227668704206554507788472,18338230244264657293334,419401753972501224768943278,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_256 : Block 17 30030 256 288 :=
   checked_packed [
     141166469862050546478982572815474,1352173471484976049775024698737850748768266,2908900949347446887404363740515215961311341805838388,51852908218906148781066031130,
@@ -4805,8 +4285,6 @@ theorem block_17_256 : Block 17 30030 256 288 :=
     70744468649084388770857192,9251710749643779067163145408526,920027784718792013602644033544244,44183655797051947601780281370]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_288 : Block 17 30030 288 320 :=
   checked_packed [
     74807840873435754761396745696628,0,312377830377936119913003360332,859831409942136513762171031602,
@@ -4819,8 +4297,6 @@ theorem block_17_288 : Block 17 30030 288 320 :=
     43657301100933440094344,216371880456204187382575245962360480895252566026,555482384226063634340519988,2955797807363002418]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_320 : Block 17 30030 320 352 :=
   checked_packed [
     113222195187642050825550919906406,2008813813183640261652407176400966,401319356685205287970896953221172,0,
@@ -4833,8 +4309,6 @@ theorem block_17_320 : Block 17 30030 320 352 :=
     24289971213783808360584,1379118934422694248086623460790286,183113415451562296007004182814764,35150495783310003223590493753370]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_352 : Block 17 30030 352 384 :=
   checked_packed [
     706993561302323058679231602,18718777133180340342593295486998,14212168897201086151230758956,1971809665646486031914013611526197262,
@@ -4847,8 +4321,6 @@ theorem block_17_352 : Block 17 30030 352 384 :=
     68634371597836328904260698537399812720763880376759108971279678,27011764533231357974,227512904883399311515661958651948,199089437261390635587570289864609806]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_384 : Block 17 30030 384 416 :=
   checked_packed [
     17211492581627155267616692713251137418756,393604418574073252527738894,268101108759444694664881381420,651263621959614949504038473738,
@@ -4861,8 +4333,6 @@ theorem block_17_384 : Block 17 30030 384 416 :=
     13529446216682075865224,1827096295224137104194801686,28229394661063922819428,94114645298006097880935232693349048089841774]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_416 : Block 17 30030 416 448 :=
   checked_packed [
     2520201136040323245261468846,5751999508222217332307914490315280394,341673050268607337124669169708,906436496986792516609118218,
@@ -4875,8 +4345,6 @@ theorem block_17_416 : Block 17 30030 416 448 :=
     3119445719248374807833740862046392,61334007130648201982957397741582,77101847479893869176935032037428,3171366006042061802200274558389325834]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_448 : Block 17 30030 448 480 :=
   checked_packed [
     41236892494831745297291577059718330,28458266949354150368739594286,30599049944987093442972,3860347554917424560728969226,
@@ -4889,8 +4357,6 @@ theorem block_17_448 : Block 17 30030 448 480 :=
     0,32345353265134241321046,32423534179690148274340,738727101845965539332436529202]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_480 : Block 17 30030 480 512 :=
   checked_packed [
     7074214747299284934313655417217798,942357306991976701242508316686,32933566373333177574147090297309693841782006,254235958459642804689501687818,
@@ -4909,8 +4375,6 @@ end PracticalComplements.FiniteProof
 namespace PracticalComplements.FiniteProof
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_512 : Block 17 30030 512 544 :=
   checked_packed [
     919219229868019223726404710,1525043531083625975316015300481038,949867436846219249890204640616500,1043410670933807919556602324062218,
@@ -4923,8 +4387,6 @@ theorem block_17_512 : Block 17 30030 512 544 :=
     557057704963621000,31179795799218681556462202788331558660841934858,161355486171524651952542937260084,146501633516160699517944597581850]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_544 : Block 17 30030 544 576 :=
   checked_packed [
     0,1533627169197237926197127418744406020106,375061192555719404520613093420,4894179371909606636351238176772122,
@@ -4937,8 +4399,6 @@ theorem block_17_544 : Block 17 30030 544 576 :=
     38504633153195448746120,89351913173244693970325453410318,684268230502281633390034690100,21072326725520305958742085366896922634]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_576 : Block 17 30030 576 608 :=
   checked_packed [
     185325287703270966526108208494084,1848773114805037874276889152454660166,0,564650700378960319639195658,
@@ -4951,8 +4411,6 @@ theorem block_17_576 : Block 17 30030 576 608 :=
     43488545601050236652896392,4675009989559542560373870614,2160987027779889058051444,178216767447979653164907846701082]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_608 : Block 17 30030 608 640 :=
   checked_packed [
     8854222664182356081014113502537231565337846,546177909514382946874900733156340535306,1080042996473361353142181932,89771418130785947285983242,
@@ -4965,8 +4423,6 @@ theorem block_17_608 : Block 17 30030 608 640 :=
     446482236295026463031181640,4252924698465919227030224148495339618,3482103453421654051797390598260,93236919572488335115838952298254346]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_640 : Block 17 30030 640 672 :=
   checked_packed [
     31303468730730501805796263740877030482578350916017075458,182423083063272498662472582959126,481633699018659816234708639796,3959367726830783322044502026,
@@ -4979,8 +4435,6 @@ theorem block_17_640 : Block 17 30030 640 672 :=
     47358022639012149731573331306673757864565185456604460134,317232288771288562137839717998137358,260657856190157568924392846537842,2318924802214350680423697642101705543694]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_672 : Block 17 30030 672 704 :=
   checked_packed [
     65778072493448044298523757278772,39865988379449864753166,4140405136267289484764710445132,659754728347691327802052618,
@@ -4993,8 +4447,6 @@ theorem block_17_672 : Block 17 30030 672 704 :=
     7803309544954209918630510888,8421900973379179994825252418662,582220234786627839972155479564340,254846593203623848725086780526618]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_704 : Block 17 30030 704 736 :=
   checked_packed [
     101802656142285649855416421317551387943384238,3233757238124417090122028143539671535630,939629201036023678338807833305132,1077110993211917431632212004890,
@@ -5007,8 +4459,6 @@ theorem block_17_704 : Block 17 30030 704 736 :=
     237168912088625606301722214672659948,109949240193347296764892373472776206,4992788439437278131863434378,1039744502799589065095952805662746]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_736 : Block 17 30030 736 768 :=
   checked_packed [
     5682248629264632697979892182037762,46394667916433271140348355701085573130,1158182430829739529162764861841892,1358021259497136742993930,
@@ -5021,8 +4471,6 @@ theorem block_17_736 : Block 17 30030 736 768 :=
     159186301737676183985031120913708314,0,217989847682167662796890563420204,34390396839696096229116689403208536074]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_768 : Block 17 30030 768 800 :=
   checked_packed [
     32598274991116644902315120362816176,95041657453466809898775875598,117001119290593783235899634943008016828912814273674,8785460446878121232113697294389258,
@@ -5035,8 +4483,6 @@ theorem block_17_768 : Block 17 30030 768 800 :=
     979429668154954195341335086891170751531475479311834,132337198526638935952093833958874969771347978,176212753596941227170159687028,0]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_800 : Block 17 30030 800 832 :=
   checked_packed [
     54609599212901342687830442390762929451464052,4056855481156686624401133582,6943016005194168966062172,4357622813413156129932840970,
@@ -5049,8 +4495,6 @@ theorem block_17_800 : Block 17 30030 800 832 :=
     13216349328250634516477131704254840,206685171901903146114217351843854,31411151725556660582366438236404,454264701028574853197058805786]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_832 : Block 17 30030 832 864 :=
   checked_packed [
     169004896407076530664336280464408424415202753131706,0,42929642791016365916650578386988,5469042911097915229218017306,
@@ -5063,8 +4507,6 @@ theorem block_17_832 : Block 17 30030 832 864 :=
     117070399223200489685128,107622726027137090347601942,1225672902406525208604755107892,4429752584961732809633152592052819595278]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_864 : Block 17 30030 864 896 :=
   checked_packed [
     8781609246167970453909439120,4353202643020776631199894687715342,236769514311910630105180,0,
@@ -5077,8 +4519,6 @@ theorem block_17_864 : Block 17 30030 864 896 :=
     31224732842647194628538504,12523211512541119254550,325016502121794275265525191811116,4770637095040578127168548567519258]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_17_896 : Block 17 30030 896 902 :=
   checked_packed [
     33028281098834783215668782606097331338,20667841980505960562991046398580594053130,3518809527926602809589757219184692,1584456834457863002016190522,
@@ -5091,8 +4531,6 @@ end PracticalComplements.FiniteProof
 namespace PracticalComplements.FiniteProof
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_19_0 : Block 19 510510 0 32 :=
   checked_packed [
     0,6692685059050773671397298186,8761810589065308,1806742590809913486741530,
@@ -5105,8 +4543,6 @@ theorem block_19_0 : Block 19 510510 0 32 :=
     7221903521139825619240088212119393983154488357990,976931791154261327460962326,486985211805754727617239537688620,45282858840606028767832144802222090]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_19_32 : Block 19 510510 32 64 :=
   checked_packed [
     3262836224453618389624170477549108,30548443609956437805510678286398,5215474998287831502058666527301684,9175604163806997890609334606184321074,
@@ -5119,8 +4555,6 @@ theorem block_19_32 : Block 19 510510 32 64 :=
     1056628600668459433036103816,13850279768265984695689924442136227352586,364357403193613182981809635336244,1234792807874149668506600214562]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_19_64 : Block 19 510510 64 67 :=
   checked_packed [
     86882982122699709314620487226895835870562,168422699207539073433601419750936598,7453186852121080473152212099407924]
@@ -5132,8 +4566,6 @@ end PracticalComplements.FiniteProof
 namespace PracticalComplements.FiniteProof
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem block_23_0 : Block 23 9699690 0 6 :=
   checked_packed [
     0,190441407911158761951287296508563526,5922964987760320066428623938134084,188230168334064848983368136658966,
@@ -5146,16 +4578,10 @@ end PracticalComplements.FiniteProof
 namespace PracticalComplements.FiniteProof
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem all_0 : Block 0 1 0 36 := (join_blocks block_0_0 block_0_32)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem all_3 : Block 3 2 0 450 := (join_blocks (join_blocks (join_blocks (join_blocks block_3_0 block_3_32) (join_blocks block_3_64 block_3_96)) (join_blocks (join_blocks block_3_128 block_3_160) (join_blocks block_3_192 block_3_224))) (join_blocks (join_blocks (join_blocks block_3_256 block_3_288) (join_blocks block_3_320 block_3_352)) (join_blocks (join_blocks block_3_384 block_3_416) block_3_448)))
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem class_3 {n : ℕ} (hn : qualifies n)
     (hd : primorial (3-1) ∣ n) (hp : ¬3∣n)
     (hb : n<4*3^2*(2+3)^2) : n∈known := by
@@ -5164,12 +4590,8 @@ private theorem class_3 {n : ℕ} (hn : qualifies n)
   obtain ⟨j,rfl⟩ := hd
   exact all_3 j (by omega) (by omega) hn hp
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem all_5 : Block 5 6 0 2017 := (join_blocks (join_blocks (join_blocks (join_blocks (join_blocks (join_blocks block_5_0 block_5_32) (join_blocks block_5_64 block_5_96)) (join_blocks (join_blocks block_5_128 block_5_160) (join_blocks block_5_192 block_5_224))) (join_blocks (join_blocks (join_blocks block_5_256 block_5_288) (join_blocks block_5_320 block_5_352)) (join_blocks (join_blocks block_5_384 block_5_416) (join_blocks block_5_448 block_5_480)))) (join_blocks (join_blocks (join_blocks (join_blocks block_5_512 block_5_544) (join_blocks block_5_576 block_5_608)) (join_blocks (join_blocks block_5_640 block_5_672) (join_blocks block_5_704 block_5_736))) (join_blocks (join_blocks (join_blocks block_5_768 block_5_800) (join_blocks block_5_832 block_5_864)) (join_blocks (join_blocks block_5_896 block_5_928) (join_blocks block_5_960 block_5_992))))) (join_blocks (join_blocks (join_blocks (join_blocks (join_blocks block_5_1024 block_5_1056) (join_blocks block_5_1088 block_5_1120)) (join_blocks (join_blocks block_5_1152 block_5_1184) (join_blocks block_5_1216 block_5_1248))) (join_blocks (join_blocks (join_blocks block_5_1280 block_5_1312) (join_blocks block_5_1344 block_5_1376)) (join_blocks (join_blocks block_5_1408 block_5_1440) (join_blocks block_5_1472 block_5_1504)))) (join_blocks (join_blocks (join_blocks (join_blocks block_5_1536 block_5_1568) (join_blocks block_5_1600 block_5_1632)) (join_blocks (join_blocks block_5_1664 block_5_1696) (join_blocks block_5_1728 block_5_1760))) (join_blocks (join_blocks (join_blocks block_5_1792 block_5_1824) (join_blocks block_5_1856 block_5_1888)) (join_blocks (join_blocks block_5_1920 block_5_1952) (join_blocks block_5_1984 block_5_2016))))))
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem class_5 {n : ℕ} (hn : qualifies n)
     (hd : primorial (5-1) ∣ n) (hp : ¬5∣n)
     (hb : n<4*5^2*(8+3)^2) : n∈known := by
@@ -5178,12 +4600,8 @@ private theorem class_5 {n : ℕ} (hn : qualifies n)
   obtain ⟨j,rfl⟩ := hd
   exact all_5 j (by omega) (by omega) hn hp
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem all_7 : Block 7 30 0 1105 := (join_blocks (join_blocks (join_blocks (join_blocks (join_blocks (join_blocks block_7_0 block_7_32) (join_blocks block_7_64 block_7_96)) (join_blocks (join_blocks block_7_128 block_7_160) (join_blocks block_7_192 block_7_224))) (join_blocks (join_blocks (join_blocks block_7_256 block_7_288) (join_blocks block_7_320 block_7_352)) (join_blocks (join_blocks block_7_384 block_7_416) (join_blocks block_7_448 block_7_480)))) (join_blocks (join_blocks (join_blocks (join_blocks block_7_512 block_7_544) (join_blocks block_7_576 block_7_608)) (join_blocks (join_blocks block_7_640 block_7_672) (join_blocks block_7_704 block_7_736))) (join_blocks (join_blocks (join_blocks block_7_768 block_7_800) (join_blocks block_7_832 block_7_864)) (join_blocks (join_blocks block_7_896 block_7_928) (join_blocks block_7_960 block_7_992))))) (join_blocks (join_blocks block_7_1024 block_7_1056) block_7_1088))
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem class_7 {n : ℕ} (hn : qualifies n)
     (hd : primorial (7-1) ∣ n) (hp : ¬7∣n)
     (hb : n<4*7^2*(10+3)^2) : n∈known := by
@@ -5192,12 +4610,8 @@ private theorem class_7 {n : ℕ} (hn : qualifies n)
   obtain ⟨j,rfl⟩ := hd
   exact all_7 j (by omega) (by omega) hn hp
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem all_11 : Block 11 210 0 3156 := (join_blocks (join_blocks (join_blocks (join_blocks (join_blocks (join_blocks (join_blocks block_11_0 block_11_32) (join_blocks block_11_64 block_11_96)) (join_blocks (join_blocks block_11_128 block_11_160) (join_blocks block_11_192 block_11_224))) (join_blocks (join_blocks (join_blocks block_11_256 block_11_288) (join_blocks block_11_320 block_11_352)) (join_blocks (join_blocks block_11_384 block_11_416) (join_blocks block_11_448 block_11_480)))) (join_blocks (join_blocks (join_blocks (join_blocks block_11_512 block_11_544) (join_blocks block_11_576 block_11_608)) (join_blocks (join_blocks block_11_640 block_11_672) (join_blocks block_11_704 block_11_736))) (join_blocks (join_blocks (join_blocks block_11_768 block_11_800) (join_blocks block_11_832 block_11_864)) (join_blocks (join_blocks block_11_896 block_11_928) (join_blocks block_11_960 block_11_992))))) (join_blocks (join_blocks (join_blocks (join_blocks (join_blocks block_11_1024 block_11_1056) (join_blocks block_11_1088 block_11_1120)) (join_blocks (join_blocks block_11_1152 block_11_1184) (join_blocks block_11_1216 block_11_1248))) (join_blocks (join_blocks (join_blocks block_11_1280 block_11_1312) (join_blocks block_11_1344 block_11_1376)) (join_blocks (join_blocks block_11_1408 block_11_1440) (join_blocks block_11_1472 block_11_1504)))) (join_blocks (join_blocks (join_blocks (join_blocks block_11_1536 block_11_1568) (join_blocks block_11_1600 block_11_1632)) (join_blocks (join_blocks block_11_1664 block_11_1696) (join_blocks block_11_1728 block_11_1760))) (join_blocks (join_blocks (join_blocks block_11_1792 block_11_1824) (join_blocks block_11_1856 block_11_1888)) (join_blocks (join_blocks block_11_1920 block_11_1952) (join_blocks block_11_1984 block_11_2016)))))) (join_blocks (join_blocks (join_blocks (join_blocks (join_blocks (join_blocks block_11_2048 block_11_2080) (join_blocks block_11_2112 block_11_2144)) (join_blocks (join_blocks block_11_2176 block_11_2208) (join_blocks block_11_2240 block_11_2272))) (join_blocks (join_blocks (join_blocks block_11_2304 block_11_2336) (join_blocks block_11_2368 block_11_2400)) (join_blocks (join_blocks block_11_2432 block_11_2464) (join_blocks block_11_2496 block_11_2528)))) (join_blocks (join_blocks (join_blocks (join_blocks block_11_2560 block_11_2592) (join_blocks block_11_2624 block_11_2656)) (join_blocks (join_blocks block_11_2688 block_11_2720) (join_blocks block_11_2752 block_11_2784))) (join_blocks (join_blocks (join_blocks block_11_2816 block_11_2848) (join_blocks block_11_2880 block_11_2912)) (join_blocks (join_blocks block_11_2944 block_11_2976) (join_blocks block_11_3008 block_11_3040))))) (join_blocks (join_blocks block_11_3072 block_11_3104) block_11_3136)))
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem class_11 {n : ℕ} (hn : qualifies n)
     (hd : primorial (11-1) ∣ n) (hp : ¬11∣n)
     (hb : n<4*11^2*(34+3)^2) : n∈known := by
@@ -5206,12 +4620,8 @@ private theorem class_11 {n : ℕ} (hn : qualifies n)
   obtain ⟨j,rfl⟩ := hd
   exact all_11 j (by omega) (by omega) hn hp
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem all_13 : Block 13 2310 0 446 := (join_blocks (join_blocks (join_blocks (join_blocks block_13_0 block_13_32) (join_blocks block_13_64 block_13_96)) (join_blocks (join_blocks block_13_128 block_13_160) (join_blocks block_13_192 block_13_224))) (join_blocks (join_blocks (join_blocks block_13_256 block_13_288) (join_blocks block_13_320 block_13_352)) (join_blocks block_13_384 block_13_416)))
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem class_13 {n : ℕ} (hn : qualifies n)
     (hd : primorial (13-1) ∣ n) (hp : ¬13∣n)
     (hb : n<4*13^2*(36+3)^2) : n∈known := by
@@ -5220,12 +4630,8 @@ private theorem class_13 {n : ℕ} (hn : qualifies n)
   obtain ⟨j,rfl⟩ := hd
   exact all_13 j (by omega) (by omega) hn hp
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem all_17 : Block 17 30030 0 902 := (join_blocks (join_blocks (join_blocks (join_blocks (join_blocks block_17_0 block_17_32) (join_blocks block_17_64 block_17_96)) (join_blocks (join_blocks block_17_128 block_17_160) (join_blocks block_17_192 block_17_224))) (join_blocks (join_blocks (join_blocks block_17_256 block_17_288) (join_blocks block_17_320 block_17_352)) (join_blocks (join_blocks block_17_384 block_17_416) (join_blocks block_17_448 block_17_480)))) (join_blocks (join_blocks (join_blocks (join_blocks block_17_512 block_17_544) (join_blocks block_17_576 block_17_608)) (join_blocks (join_blocks block_17_640 block_17_672) (join_blocks block_17_704 block_17_736))) (join_blocks (join_blocks (join_blocks block_17_768 block_17_800) (join_blocks block_17_832 block_17_864)) block_17_896)))
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem class_17 {n : ℕ} (hn : qualifies n)
     (hd : primorial (17-1) ∣ n) (hp : ¬17∣n)
     (hb : n<4*17^2*(150+3)^2) : n∈known := by
@@ -5234,12 +4640,8 @@ private theorem class_17 {n : ℕ} (hn : qualifies n)
   obtain ⟨j,rfl⟩ := hd
   exact all_17 j (by omega) (by omega) hn hp
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem all_19 : Block 19 510510 0 67 := (join_blocks (join_blocks block_19_0 block_19_32) block_19_64)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem class_19 {n : ℕ} (hn : qualifies n)
     (hd : primorial (19-1) ∣ n) (hp : ¬19∣n)
     (hb : n<4*19^2*(150+3)^2) : n∈known := by
@@ -5248,12 +4650,8 @@ private theorem class_19 {n : ℕ} (hn : qualifies n)
   obtain ⟨j,rfl⟩ := hd
   exact all_19 j (by omega) (by omega) hn hp
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem all_23 : Block 23 9699690 0 6 := block_23_0
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 private theorem class_23 {n : ℕ} (hn : qualifies n)
     (hd : primorial (23-1) ∣ n) (hp : ¬23∣n)
     (hb : n<4*23^2*(156+3)^2) : n∈known := by
@@ -5262,8 +4660,6 @@ private theorem class_23 {n : ℕ} (hn : qualifies n)
   obtain ⟨j,rfl⟩ := hd
   exact all_23 j (by omega) (by omega) hn hp
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 8000000 in
 theorem known_of_shape {n : ℕ} (hn : qualifies n)
     (h : (Odd n ∧ n<36) ∨ ∃ ph : ℕ × ℕ, ph ∈
       [(3,2),(5,8),(7,10),(11,34),(13,36),(17,150),(19,150),(23,156)] ∧

@@ -48,23 +48,16 @@ private theorem lower_base {b n : ℕ} (hb : 1 < b) (hn : 8 < n) (hl : 2*b ≤ n
 
 end OMA.S_oeis_a394431
 
+-- Golfed main theorem: the base n/2+1 gives digit sum 1 + (n - (n/2+1)); smaller bases give less.
 open OMA.S_oeis_a394431 in
-theorem OMA.solution : type_of% @OMA.S_oeis_a394431.main := by
-  intro n hn
-  let b := n/2+1
-  have h1 : 1 < b := by dsimp only [b]; omega
-  have h2 : b < n := by dsimp only [b]; omega
-  have hb : ds b n = 1+(n-b) := upper_base h1 h2.le (by dsimp only [b]; omega)
-  have below {c : ℕ} (hc : 1 < c) (h : c < b) : ds c n < ds b n := by
-    have := lower_base hc hn (show 2*c ≤ n by dsimp [b] at h; omega)
+theorem OMA.solution : type_of% @OMA.S_oeis_a394431.main := fun n hn => by
+  have hb := upper_base (b := n / 2 + 1) (n := n) (by omega) (by omega) (by omega)
+  have below {c : ℕ} (hc : 1 < c) (h : c < n / 2 + 1) : ds c n < ds (n / 2 + 1) n := by
+    have := lower_base hc hn (by omega)
     rw [hb]
-    dsimp [b]
     omega
-  constructor
-  · refine ⟨h1, h2, fun c hc hcn => ?_⟩
-    by_cases h : c < b
-    · exact (below hc h).le
-    · rw [upper_base hc hcn.le (by dsimp [b] at h; omega), hb]
-      omega
-  · intro c hc
-    exact le_of_not_gt fun h => (below hc.1 h).not_ge (hc.2.2 b h1 h2)
+  refine ⟨⟨by omega, by omega, fun c hc hcn => ?_⟩, fun c hc => not_lt.1 fun h => (below hc.1 h).not_ge (hc.2.2 (n / 2 + 1) (by omega) (by omega))⟩
+  by_cases h : c < n / 2 + 1
+  · exact (below hc h).le
+  · rw [upper_base hc hcn.le (by omega), hb]
+    omega

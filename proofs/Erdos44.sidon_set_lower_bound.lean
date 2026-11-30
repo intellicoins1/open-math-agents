@@ -1,7 +1,5 @@
 import FormalConjectures.ErdosProblems.«44»
 
-import Mathlib.Data.ZMod.Basic
-import Mathlib.NumberTheory.Bertrand
 
 open Finset Real
 
@@ -57,18 +55,7 @@ lemma bosePrefix_sidon {p k : ℕ} (hp : Nat.Prime p) (hk : k < p) (hp2 : p ≠ 
   have hquot (q r : ℕ) (hr : r < 2 * p) :
       (r + (2 * p) * q) / (2 * p) = q := by
     rw [Nat.add_mul_div_left _ _ htwo, Nat.div_eq_of_lt hr, zero_add]
-  have hidx : a + b = c + d := by
-    have hleft := hquot (a + b) ((a * a) % p + (b * b) % p) hσ
-    have hright := hquot (c + d) ((c * c) % p + (d * d) % p) hτ
-    have hcomm :
-        (a * a) % p + (b * b) % p + (2 * p) * (a + b) =
-          (c * c) % p + (d * d) % p + (2 * p) * (c + d) := by
-      calc
-        (a * a) % p + (b * b) % p + (2 * p) * (a + b)
-            = (2 * p) * (a + b) + ((a * a) % p + (b * b) % p) := by ac_rfl
-        _ = (2 * p) * (c + d) + ((c * c) % p + (d * d) % p) := hsum'
-        _ = (c * c) % p + (d * d) % p + (2 * p) * (c + d) := by ac_rfl
-    rw [← hleft, ← hright, hcomm]
+  have hidx : a + b = c + d := by grind
   have hres :
       (a * a) % p + (b * b) % p = (c * c) % p + (d * d) % p :=
     Nat.add_left_cancel (n := 2 * p * (a + b)) (by simpa [hidx] using hsum')
@@ -76,15 +63,10 @@ lemma bosePrefix_sidon {p k : ℕ} (hp : Nat.Prime p) (hk : k < p) (hp2 : p ≠ 
       (a : ZMod p) ^ 2 + (b : ZMod p) ^ 2 = (c : ZMod p) ^ 2 + (d : ZMod p) ^ 2 := by
     calc
       (a : ZMod p) ^ 2 + (b : ZMod p) ^ 2
-          = (((a * a) % p : ℕ) : ZMod p) + (((b * b) % p : ℕ) : ZMod p) := by
-            simp [pow_two, ZMod.natCast_mod]
-      _ = ((((a * a) % p + (b * b) % p : ℕ) : ZMod p)) := by
-            push_cast
-            rfl
-      _ = ((((c * c) % p + (d * d) % p : ℕ) : ZMod p)) := by
-            exact congr_arg (Nat.cast : ℕ → ZMod p) hres
-      _ = (c : ZMod p) ^ 2 + (d : ZMod p) ^ 2 := by
-            simp [pow_two, ZMod.natCast_mod]
+          = (((a * a) % p : ℕ) : ZMod p) + (((b * b) % p : ℕ) : ZMod p) := by grind
+      _ = ((((a * a) % p + (b * b) % p : ℕ) : ZMod p)) := by simp
+      _ = ((((c * c) % p + (d * d) % p : ℕ) : ZMod p)) := by tauto
+      _ = (c : ZMod p) ^ 2 + (d : ZMod p) ^ 2 := by grind
   have hsumZ : (a : ZMod p) + b = (c : ZMod p) + d := by
     have : ((a + b : ℕ) : ZMod p) = (c + d : ℕ) := congr_arg (Nat.cast : ℕ → ZMod p) hidx
     simpa [Nat.cast_add] using this
@@ -101,48 +83,24 @@ lemma bosePrefix_sidon {p k : ℕ} (hp : Nat.Prime p) (hk : k < p) (hp2 : p ≠ 
     have : p ≤ 2 := Nat.le_of_dvd (by decide) hdiv
     have : 2 ≤ p := hp.two_le
     omega
-  have hprod : (a : ZMod p) * b = (c : ZMod p) * d := by
-    apply mul_left_cancel₀ htwo_ne
-    simpa [mul_assoc, mul_left_comm, mul_comm] using htwo_mul
-  have hfactor : ((c : ZMod p) - a) * ((c : ZMod p) - b) = 0 := by
-    calc
-      ((c : ZMod p) - a) * (c - b)
-          = (c : ZMod p) ^ 2 - ((a : ZMod p) + b) * c + a * b := by ring
-      _ = (c : ZMod p) ^ 2 - ((c : ZMod p) + d) * c + c * d := by rw [hsumZ, hprod]
-      _ = 0 := by ring
-  have hc_eq : (c : ZMod p) = a ∨ (c : ZMod p) = b := by
-    rcases mul_eq_zero.mp hfactor with hca | hcb
-    · left
-      exact sub_eq_zero.mp hca
-    · right
-      exact sub_eq_zero.mp hcb
+  have hprod : (a : ZMod p) * b = (c : ZMod p) * d := by grind
+  have hfactor : ((c : ZMod p) - a) * ((c : ZMod p) - b) = 0 := by grind
+  have hc_eq : (c : ZMod p) = a ∨ (c : ZMod p) = b := by grind
   have lift {x y : ℕ} (hx : x < p) (hy : y < p) (hxy : (x : ZMod p) = y) : x = y := by
     have hmod : x % p = y % p := (ZMod.natCast_eq_natCast_iff' x y p).mp hxy
     rwa [Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hy] at hmod
   rcases hc_eq with hca | hcb
-  · have hac : a = c := lift ha_lt hc_lt hca.symm
-    have hbd : b = d := by omega
-    left
-    subst hac
-    subst hbd
-    exact ⟨rfl, rfl⟩
-  · have hab : b = c := lift hb_lt hc_lt hcb.symm
-    have had : a = d := by omega
-    right
-    subst hab
-    subst had
-    exact ⟨rfl, rfl⟩
+  · grind
+  · grind
 
 theorem OMA.solution : type_of% @Erdos44.sidon_set_lower_bound := by
   intro N hN
   by_cases h4 : N < 4
   · refine ⟨{1}, ?_, sidon_singleton_one, ?_⟩
-    · simp [Finset.subset_iff, Finset.mem_Icc]
-      omega
+    · grind
     · have hlt : Real.sqrt (N : ℝ) < 2 := by
         have hN4 : (N : ℝ) < 4 := by exact_mod_cast h4
-        have hsqrt4 : Real.sqrt (4 : ℝ) = 2 := by
-          rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+        have hsqrt4 : Real.sqrt (4 : ℝ) = 2 := by ring
         rw [← hsqrt4]
         exact Real.sqrt_lt_sqrt (by positivity) hN4
       have hcard : Real.sqrt (N : ℝ) / 2 < 1 := by linarith

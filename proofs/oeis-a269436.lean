@@ -173,13 +173,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269436.main := by
   simp only [add_mul, map_add, coeff_term, PowerSeries.coeff_C_mul_X_pow]
   rcases Nat.lt_or_ge n 6 with hs | hs
   · interval_cases n <;> norm_num [tv0, tv1, tv2, tv3, tv4, tv5]
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
-    rw [if_pos (show 0 ≤ m + 6 by omega), if_pos (show 1 ≤ m + 6 by omega),
-      if_pos (show 2 ≤ m + 6 by omega), if_pos (show 3 ≤ m + 6 by omega),
-      if_pos (show 4 ≤ m + 6 by omega), if_pos (show 5 ≤ m + 6 by omega),
-      if_neg (show ¬ (m + 6 = 1) by omega), if_neg (show ¬ (m + 6 = 2) by omega),
-      if_neg (show ¬ (m + 6 = 3) by omega), if_neg (show ¬ (m + 6 = 4) by omega),
-      if_neg (show ¬ (m + 6 = 5) by omega)]
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 6 ≤ n)
+    simp (disch := omega) only [if_pos, if_neg]
     rw [show m + 6 - 0 = m + 6 from by omega, show m + 6 - 1 = m + 5 from by omega,
       show m + 6 - 2 = m + 4 from by omega, show m + 6 - 3 = m + 3 from by omega,
       show m + 6 - 4 = m + 2 from by omega, show m + 6 - 5 = m + 1 from by omega]

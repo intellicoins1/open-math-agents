@@ -20,10 +20,7 @@ theorem a229_count_succ (n : ℕ) (r : ZMod 4) :
   simp only [Fin.sum_univ_four]
   simp only [show digitSquare 0 = 0 by decide, show digitSquare 1 = 1 by decide,
     show digitSquare 2 = 0 by decide, show digitSquare 3 = 1 by decide, zero_add]
-  have key : ∀ y : Fin n → Fin 4, ((1 : ZMod 4) + ∑ i, digitSquare (y i) = r) ↔
-      (∑ i, digitSquare (y i) = r - 1) := by
-    intro y; rw [eq_sub_iff_add_eq, add_comm]
-  simp only [key]
+  simp only [add_comm (1 : ZMod 4), ← eq_sub_iff_add_eq]
   ring
 
 theorem a229_rec4 (n : ℕ) (r : ZMod 4) :
@@ -45,10 +42,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a229136.main := by
     | succ k ih =>
       obtain ⟨i1, i2, i3⟩ := ih
       refine ⟨i2, i3, ?_⟩
-      have h4 := a229_rec4 k 1
       unfold a at i1 i2 i3 ⊢
-      rw [show k + 1 + 3 = k + 4 by ring, h4, show k + 1 + 2 = k + 3 by ring, i1, i2, i3,
-        show k + 4 = k + 0 + 4 by ring, b]
+      change (count (k + 4) 1 : ℤ) = b (k + 4) * 2 ^ (k + 3)
+      rw [a229_rec4 k 1, i1, i2, i3, b]
       ring
   intro n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩

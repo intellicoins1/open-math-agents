@@ -63,8 +63,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a306809.main := by
   have h0 := P306809.key m
   have h1 := P306809.key (m + 1)
   simp only [P306809.A] at h0 h1
-  simp only [show m + 7 - 1 = m + 6 by omega, show m + 7 - 2 = m + 5 by omega,
-    show m + 7 - 3 = m + 4 by omega, show m + 7 - 4 = m + 3 by omega, show m + 7 - 5 = m + 2 by omega,
-    show m + 7 - 6 = m + 1 by omega, show m + 7 - 7 = m by omega]
+  simp only [Nat.reduceSubDiff]
   ring_nf at h0 h1 ⊢
   linear_combination h1 - h0

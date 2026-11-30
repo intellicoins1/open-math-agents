@@ -23,40 +23,23 @@ theorem a_step (n : ℕ) : a n = n % 3 + a (n / 3) := by
     rw [Nat.digits_def' (by norm_num : 1 < 3) h, List.sum_cons]
 
 theorem a_one : a 1 = 1 := by
-  have h := a_step 1
-  have e1 : (1 : ℕ) / 3 = 0 := by norm_num
-  have e2 : (1 : ℕ) % 3 = 1 := by norm_num
-  rw [e1, e2, a_zero] at h
-  omega
+  simpa [a_zero] using a_step 1
 
 theorem a_shift (m : ℕ) : ∀ j : ℕ, j < 3 ^ m → a (3 ^ m + j) = 1 + a j := by
   induction m with
   | zero =>
+    simp only [pow_zero]
     intro j hj
-    have hj0 : j = 0 := by
-      rw [pow_zero] at hj
-      omega
-    subst hj0
-    have e : 3 ^ 0 + 0 = 1 := by norm_num
-    rw [e]
-    have h1 := a_one
-    have h0 := a_zero
-    omega
+    obtain rfl : j = 0 := by omega
+    simp [a_zero, a_one]
   | succ m ih =>
     intro j hj
-    have hN := a_step (3 ^ (m + 1) + j)
-    have e1 : (3 ^ (m + 1) + j) % 3 = j % 3 := by
-      rw [pow_succ]
-      omega
-    have e2 : (3 ^ (m + 1) + j) / 3 = 3 ^ m + j / 3 := by
-      rw [pow_succ]
-      omega
-    have hj' : j / 3 < 3 ^ m := by
-      rw [pow_succ] at hj
-      omega
-    have hI := ih (j / 3) hj'
-    have hj2 := a_step j
-    rw [e1, e2, hI] at hN
+    rw [pow_succ] at hj ⊢
+    have h := a_step (3 ^ m * 3 + j)
+    rw [show (3 ^ m * 3 + j) % 3 = j % 3 by omega,
+      show (3 ^ m * 3 + j) / 3 = 3 ^ m + j / 3 by omega,
+      ih (j / 3) (by omega)] at h
+    have := a_step j
     omega
 
 theorem lt_pow3 (n : ℕ) : n < 3 ^ n := by

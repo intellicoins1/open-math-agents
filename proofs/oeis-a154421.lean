@@ -1,18 +1,20 @@
 import OMAStatements.S_oeis_a154421
 
+open OMA.S_oeis_a154421
+
 lemma h11_fib_succ_le_lucas (n : ℕ) :
-    Nat.fib (n + 1) ≤ OMA.S_oeis_a154421.lucas n := by
+    Nat.fib (n + 1) ≤ lucas n := by
   induction n using Nat.twoStepInduction with
-  | zero => norm_num [OMA.S_oeis_a154421.lucas]
-  | one => norm_num [OMA.S_oeis_a154421.lucas]
+  | zero => norm_num [lucas]
+  | one => norm_num [lucas]
   | more n ih0 ih1 =>
     have hf : Nat.fib (n + 2 + 1) = Nat.fib (n + 1) + Nat.fib (n + 1 + 1) := by
       simpa [Nat.add_assoc] using (Nat.fib_add_two (n := n + 1))
-    rw [hf, OMA.S_oeis_a154421.lucas]
+    rw [hf, lucas]
     omega
 
 lemma h11_lucas_index_bound (t : ℕ)
-    (h : OMA.S_oeis_a154421.lucas (3 * t) ≤ 36930553345551) : t < 22 := by
+    (h : lucas (3 * t) ≤ 36930553345551) : t < 22 := by
   by_contra ht
   have hidx : 67 ≤ 3 * t + 1 := by omega
   have hmono := Nat.fib_mono hidx
@@ -21,17 +23,17 @@ lemma h11_lucas_index_bound (t : ℕ)
   omega
 
 lemma h11_lucas_succ_eq_fib (n : ℕ) :
-    OMA.S_oeis_a154421.lucas (n + 1) = Nat.fib n + Nat.fib (n + 2) := by
+    lucas (n + 1) = Nat.fib n + Nat.fib (n + 2) := by
   induction n using Nat.twoStepInduction with
-  | zero => norm_num [OMA.S_oeis_a154421.lucas]
-  | one => norm_num [OMA.S_oeis_a154421.lucas]
+  | zero => norm_num [lucas]
+  | one => norm_num [lucas]
   | more n ih0 ih1 =>
-    rw [show n + 2 + 1 = (n + 1) + 2 by omega, OMA.S_oeis_a154421.lucas, ih1, ih0]
+    rw [show n + 2 + 1 = (n + 1) + 2 by omega, lucas, ih1, ih0]
     simp only [Nat.fib_add_two]
     omega
 
 lemma h11_lucas_eq_fib (n : ℕ) :
-    OMA.S_oeis_a154421.lucas n =
+    lucas n =
       if n = 0 then 2 else Nat.fib (n - 1) + Nat.fib (n + 1) := by
   cases n with
   | zero => rfl
@@ -90,7 +92,7 @@ theorem h11_certificate : ∀ (s : Fin 66) (t : Fin 22),
   decide +kernel
 
 theorem h11_residual_not_prime (s t : ℕ) (hs : 0 < s) (hsb : s < 67) (ht : t < 22) :
-    ¬ Nat.Prime (36930553345551 - Nat.fib s - OMA.S_oeis_a154421.lucas (3 * t)) := by
+    ¬ Nat.Prime (36930553345551 - Nat.fib s - lucas (3 * t)) := by
   have h := h11_certificate ⟨s - 1, by omega⟩ ⟨t, ht⟩
   have hidx : s - 1 + 1 = s := by omega
   simp only [hidx] at h
@@ -106,8 +108,8 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a154421.main) := by
   intro h
   obtain ⟨p, s, t, hp, _, hs, heq⟩ := h 36930553345551 (by norm_num)
   have hsle : Nat.fib s ≤ 36930553345551 := by omega
-  have htle : OMA.S_oeis_a154421.lucas (3 * t) ≤ 36930553345551 := by omega
+  have htle : lucas (3 * t) ≤ 36930553345551 := by omega
   have hsb := OMA.fib_index_bound_154421 s hsle
   have htb := h11_lucas_index_bound t htle
-  have hpval : p = 36930553345551 - Nat.fib s - OMA.S_oeis_a154421.lucas (3 * t) := by omega
+  have hpval : p = 36930553345551 - Nat.fib s - lucas (3 * t) := by omega
   exact h11_residual_not_prime s t hs hsb htb (hpval ▸ hp)

@@ -1,169 +1,151 @@
 import OMAStatements.S_oeis_a087547
-import Mathlib
 
-namespace OMA.P087547
+/-!
+The integral and the factorial sum satisfy the same first-order recurrence.
+The integral uses the derivative of x / (1+x²)^(n+1). The factorial sum
+uses telescoping in the summation index. The conjecture is due to Peter Bala
+and was proved by Sela Fried and Toufik Mansour.
+-/
 
-open OMA.S_oeis_a087547
+namespace BalaIntegral
+open OMA.S_oeis_a087547 Finset MeasureTheory
 
-/-- The integrals I k = ∫_0^1 dx / (1 + x^2)^k. -/
-noncomputable def I (k : ℕ) : ℝ := ∫ x : ℝ in (0 : ℝ)..1, 1 / (1 + x ^ 2) ^ k
+private noncomputable def integrand (n : ℕ) (x : ℝ) : ℝ := 1 / (1+x^2)^(n+1)
 
-lemma cont (k : ℕ) : Continuous (fun x : ℝ => 1 / (1 + x ^ 2) ^ k) := by
-  refine continuous_const.div (by fun_prop) (fun x => ?_)
-  positivity
+private noncomputable def J (n : ℕ) : ℝ := ∫ x : ℝ in (0 : ℝ)..1, integrand n x
 
-lemma I_one : I 1 = Real.pi / 4 := by
-  unfold I
-  simp only [pow_one]
-  rw [integral_one_div_one_add_sq, Real.arctan_one, Real.arctan_zero, sub_zero]
+private theorem int_rec (n : ℕ) :
+    (2*(n : ℝ)+2)*J (n+1) - (2*n+1)*J n = 1/(2:ℝ)^(n+1) := by
+  let f (x : ℝ) := x / (1+x^2)^(n+1)
+  let g (x : ℝ) := (2*(n : ℝ)+2) * integrand (n+1) x - (2*n+1)*integrand n x
+  have hp (x : ℝ) : 0 < 1+x^2 := by positivity
+  have hderiv (x : ℝ) : HasDerivAt f (g x) x := by
+    have hb : HasDerivAt (fun y : ℝ => 1+y^2) (2*x) x := by
+      simpa using (hasDerivAt_id x).pow 2 |>.const_add (1:ℝ)
+    have hh := (hasDerivAt_id x).div (hb.pow (n+1)) (pow_ne_zero _ (hp x).ne')
+    have hval : g x =
+        (1 * (1+x^2)^(n+1) - x * ((n+1 : ℕ) * (1+x^2)^n * (2*x))) /
+          ((1+x^2)^(n+1))^2 := by
+      dsimp [g, integrand]
+      push_cast
+      simp only [pow_succ]
+      have hd : (1+x^2)^n ≠ 0 := pow_ne_zero _ (hp x).ne'
+      field_simp
+      ring
+    have hfun : (id / (fun y : ℝ => 1+y^2)^(n+1)) = f := rfl
+    rw [hfun] at hh
+    simp only [id_eq, one_mul, Nat.add_sub_cancel] at hh
+    rw [hval, one_mul]
+    exact hh
+  have hc (j : ℕ) : Continuous (integrand j) :=
+    continuous_const.div ((continuous_const.add (continuous_id.pow 2)).pow _) (fun x => pow_ne_zero _ (hp x).ne')
+  have hgc : Continuous g :=
+    ((hc (n+1)).const_mul _).sub ((hc n).const_mul _)
+  have hI := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hderiv x)
+    (hgc.intervalIntegrable (μ := volume) (0:ℝ) 1)
+  change (∫ x : ℝ in (0 : ℝ)..1,
+    (2*(n : ℝ)+2)*integrand (n+1) x - (2*n+1)*integrand n x) = f 1 - f 0 at hI
+  rw [intervalIntegral.integral_sub
+    (((hc (n+1)).const_mul _).intervalIntegrable _ _)
+    (((hc n).const_mul _).intervalIntegrable _ _),
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at hI
+  norm_num [J,f] at hI ⊢
+  exact hI
 
-/-- Reduction formula. -/
-lemma I_succ (k : ℕ) : 2 * ((k : ℝ) + 1) * I (k + 2) = (2 * (k : ℝ) + 1) * I (k + 1) + 1 / 2 ^ (k + 1) := by
-  have hd : ∀ x ∈ Set.uIcc (0 : ℝ) 1, HasDerivAt (fun x : ℝ => x / (1 + x ^ 2) ^ (k + 1))
-      (2 * ((k : ℝ) + 1) * (1 / (1 + x ^ 2) ^ (k + 2)) - (2 * (k : ℝ) + 1) * (1 / (1 + x ^ 2) ^ (k + 1))) x := by
-    intro x _
-    have hpos : (0 : ℝ) < 1 + x ^ 2 := by positivity
-    have h1 : HasDerivAt (fun x : ℝ => (1 + x ^ 2) ^ (k + 1))
-        (((k + 1 : ℕ) : ℝ) * (1 + x ^ 2) ^ k * (2 * x)) x := by
-      have h0 : HasDerivAt (fun x : ℝ => 1 + x ^ 2) (2 * x) x := by
-        have := ((hasDerivAt_id x).pow 2).const_add 1
-        simpa using this
-      have := h0.fun_pow (k + 1)
-      simpa using this
-    have h2 := (hasDerivAt_id' x).fun_div h1 (by positivity)
-    refine h2.congr_deriv ?_
-    push_cast
-    field_simp
-    ring
-  have hint : IntervalIntegrable (fun x : ℝ => 2 * ((k : ℝ) + 1) * (1 / (1 + x ^ 2) ^ (k + 2))
-      - (2 * (k : ℝ) + 1) * (1 / (1 + x ^ 2) ^ (k + 1))) MeasureTheory.volume 0 1 :=
-    ((continuous_const.mul (cont (k + 2))).sub (continuous_const.mul (cont (k + 1)))).intervalIntegrable _ _
-  have i2 : IntervalIntegrable (fun x : ℝ => 2 * ((k : ℝ) + 1) * (1 / (1 + x ^ 2) ^ (k + 2)))
-      MeasureTheory.volume 0 1 := (continuous_const.mul (cont (k + 2))).intervalIntegrable _ _
-  have i1 : IntervalIntegrable (fun x : ℝ => (2 * (k : ℝ) + 1) * (1 / (1 + x ^ 2) ^ (k + 1)))
-      MeasureTheory.volume 0 1 := (continuous_const.mul (cont (k + 1))).intervalIntegrable _ _
-  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hint
-  rw [intervalIntegral.integral_sub i2 i1,
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at h
-  unfold I
-  have e1 : (1 : ℝ) / (1 + 1 ^ 2) ^ (k + 1) - 0 / (1 + 0 ^ 2) ^ (k + 1) = 1 / 2 ^ (k + 1) := by norm_num
-  rw [e1] at h
-  linarith
-
-lemma a_eq (n : ℕ) : a n = (n.factorial : ℝ) * 2 ^ (n + 1) * I (n + 1)
-    - Real.pi * ((2 * n).factorial : ℝ) / (2 ^ (n + 1) * n.factorial) := rfl
-
-lemma a_zero : a 0 = 0 := by
-  rw [a_eq, I_one]
-  norm_num
+private theorem a_zero' : a 0 = 0 := by
+  norm_num [a, integral_one_div_one_add_sq, Real.arctan_one]
   ring
 
-lemma a_succ (n : ℕ) : a (n + 1) = (n.factorial : ℝ) + (2 * (n : ℝ) + 1) * a n := by
-  have hI := I_succ n
-  have hP : (2 : ℝ) ^ (n + 1) ≠ 0 := by positivity
-  have hF : (n.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
-  have hn : (2 * ((n : ℝ) + 1)) ≠ 0 := by positivity
-  have hI' : I (n + 2) = ((2 * (n : ℝ) + 1) * I (n + 1) + 1 / 2 ^ (n + 1)) / (2 * ((n : ℝ) + 1)) := by
-    rw [eq_div_iff hn]
-    linarith
-  rw [a_eq, a_eq, show n + 1 + 1 = n + 2 from rfl, hI']
-  have e1 : ((n + 1).factorial : ℝ) = ((n : ℝ) + 1) * n.factorial := by
-    rw [Nat.factorial_succ]
-    push_cast
+private theorem a_rec (n : ℕ) :
+    a (n+1) = (2*(n:ℝ)+1)*a n + n.factorial := by
+  change ((n+1).factorial : ℝ) * 2^(n+1+1) * J (n+1) -
+    Real.pi * ((2*(n+1)).factorial : ℝ) / (2^(n+1+1) * (n+1).factorial) =
+    (2*(n:ℝ)+1)*((n.factorial : ℝ)*2^(n+1)*J n -
+      Real.pi * ((2*n).factorial : ℝ) / (2^(n+1)*n.factorial)) + n.factorial
+  have hf : (n.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
+  have hd : (2:ℝ)^n ≠ 0 := by positivity
+  have hn : (n:ℝ)+1 ≠ 0 := by positivity
+  have h := int_rec n
+  have hmul := congrArg (fun r : ℝ => (n.factorial : ℝ)*2^(n+1)*r) h
+  have he : 2*(n+1) = (2*n+1)+1 := by omega
+  rw [he, Nat.factorial_succ (2*n+1), Nat.factorial_succ (2*n), Nat.factorial_succ n]
+  push_cast
+  simp only [pow_succ] at hmul ⊢
+  have hbase : (n.factorial : ℝ) * ((2:ℝ)^n*2) *
+      (1 / ((2:ℝ)^n*2)) = n.factorial := by field_simp
+  rw [hbase] at hmul
+  have hcorrect :
+      Real.pi * (((2*(n:ℝ)+1)+1)*((2*(n:ℝ)+1)*((2*n).factorial : ℝ))) /
+        (((2:ℝ)^n*2*2)*((n+1 : ℝ)*n.factorial)) =
+      (2*(n:ℝ)+1) * (Real.pi * ((2*n).factorial : ℝ) /
+        (((2:ℝ)^n*2)*n.factorial)) := by
+    field_simp
     ring
-  have e2 : ((2 * (n + 1)).factorial : ℝ) = (2 * (n : ℝ) + 2) * (2 * (n : ℝ) + 1) * (2 * n).factorial := by
-    rw [show 2 * (n + 1) = 2 * n + 1 + 1 from by ring, Nat.factorial_succ, Nat.factorial_succ]
-    push_cast
-    ring
-  rw [e1, e2, pow_succ 2 (n + 1)]
+  rw [hcorrect]
+  linear_combination hmul
+
+end BalaIntegral
+
+
+namespace BalaIntegral
+open Finset
+
+private noncomputable def W (n k : ℕ) : ℝ :=
+  2^k * k.factorial * (n+k+1).factorial / (2*k+1).factorial
+
+private theorem W_next (n k : ℕ) : W (n+1) k = ((n:ℝ)+k+2)*W n k := by
+  have h : n+1+k+1 = (n+k+1)+1 := by omega
+  rw [W,W,h,Nat.factorial_succ]
+  push_cast
+  ring
+
+private theorem W_shift (n k : ℕ) :
+    (2*(k:ℝ)+3)*W n (k+1) = ((n:ℝ)+k+2)*W n k := by
+  have h : n+(k+1)+1 = (n+k+1)+1 := by omega
+  have h' : 2*(k+1)+1 = ((2*k+1)+1)+1 := by omega
+  have hf : ((2*k+1).factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero _
+  have hk : (k:ℝ)+1 ≠ 0 := by positivity
+  have hk' : 2*(k:ℝ)+3 ≠ 0 := by positivity
+  rw [W,W,h,h',Nat.factorial_succ (n+k+1),Nat.factorial_succ k,
+    Nat.factorial_succ ((2*k+1)+1),Nat.factorial_succ (2*k+1),pow_succ]
+  push_cast
   field_simp
   ring
 
-/-- The auxiliary telescoping terms. -/
-noncomputable def U (n i : ℕ) : ℝ := (2 : ℝ) ^ i * i.factorial * (n + 1 + i).factorial / (2 * i).factorial
+private noncomputable def V (n k : ℕ) : ℝ := (2*(k:ℝ)+1)*W n k
 
-noncomputable def S (n : ℕ) : ℝ :=
-  ∑ i ∈ Finset.range (n + 1), (2 : ℝ) ^ i * i.factorial * (n + i + 1).factorial / (2 * i + 1).factorial
+private noncomputable def S (n : ℕ) : ℝ := ∑ k ∈ range (n+1), W n k
 
-lemma term (n i : ℕ) :
-    (2 : ℝ) ^ i * i.factorial * (n + 1 + i + 1).factorial / (2 * i + 1).factorial
-      - (2 * (n : ℝ) + 3) * ((2 : ℝ) ^ i * i.factorial * (n + i + 1).factorial / (2 * i + 1).factorial)
-    = U n i - U n (i + 1) := by
-  unfold U
-  have f1 : ((n + 1 + i + 1).factorial : ℝ) = ((n : ℝ) + i + 2) * (n + i + 1).factorial := by
-    rw [show n + 1 + i + 1 = (n + i + 1) + 1 from by ring, Nat.factorial_succ]
+private theorem S_rec (n : ℕ) : S (n+1) = (2*(n:ℝ)+3)*S n + (n+1).factorial := by
+  have H (k : ℕ) : W (n+1) k = (2*(n:ℝ)+3)*W n k -
+      (V n (k+1)-V n k) := by
+    unfold V
+    push_cast
+    rw [show 2*((k:ℝ)+1)+1 = 2*(k:ℝ)+3 by ring,W_shift,W_next]
+    ring
+  have hbd : W (n+1) (n+1) = V n (n+1) := by
+    rw [W_next,V]
     push_cast
     ring
-  have f2 : ((2 * i + 1).factorial : ℝ) = (2 * (i : ℝ) + 1) * (2 * i).factorial := by
-    rw [Nat.factorial_succ]
-    push_cast
-    ring
-  have f3 : ((2 * (i + 1)).factorial : ℝ) = (2 * (i : ℝ) + 2) * (2 * (i : ℝ) + 1) * (2 * i).factorial := by
-    rw [show 2 * (i + 1) = 2 * i + 1 + 1 from by ring, Nat.factorial_succ, Nat.factorial_succ]
-    push_cast
-    ring
-  have f4 : ((i + 1).factorial : ℝ) = ((i : ℝ) + 1) * i.factorial := by
-    rw [Nat.factorial_succ]
-    push_cast
-    ring
-  have f5 : ((n + 1 + (i + 1)).factorial : ℝ) = ((n : ℝ) + i + 2) * (n + i + 1).factorial := by
-    rw [show n + 1 + (i + 1) = (n + i + 1) + 1 from by ring, Nat.factorial_succ]
-    push_cast
-    ring
-  have f6 : ((n + 1 + i).factorial : ℝ) = ((n + i + 1).factorial : ℝ) := by
-    rw [show n + 1 + i = n + i + 1 from by ring]
-  rw [f1, f2, f3, f4, f5, f6, pow_succ]
-  have g1 : ((2 * i).factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero _
-  have g2 : (2 * (i : ℝ) + 1) ≠ 0 := by positivity
-  have g3 : (2 * (i : ℝ) + 2) ≠ 0 := by positivity
-  field_simp
+  have h0 : V n 0 = (n+1).factorial := by simp [V,W]
+  unfold S
+  rw [sum_range_succ, hbd]
+  have hsum : (∑ k ∈ range (n+1), W (n+1) k) =
+      ∑ k ∈ range (n+1), ((2*(n:ℝ)+3)*W n k - (V n (k+1)-V n k)) :=
+    sum_congr rfl (fun k _ => H k)
+  rw [hsum, sum_sub_distrib, ← mul_sum, sum_range_sub (V n), h0]
   ring
 
-lemma S_zero : S 0 = 1 := by
-  unfold S
-  simp
+end BalaIntegral
 
-lemma S_succ (n : ℕ) : S (n + 1) = ((n + 1).factorial : ℝ) + (2 * (n : ℝ) + 3) * S n := by
-  have hsum : ∑ i ∈ Finset.range (n + 1), (U n i - U n (i + 1)) = U n 0 - U n (n + 1) :=
-    Finset.sum_range_sub' _ _
-  have hU0 : U n 0 = ((n + 1).factorial : ℝ) := by
-    unfold U
-    simp
-  have hUn : U n (n + 1) = (2 : ℝ) ^ (n + 1) * (n + 1).factorial := by
-    unfold U
-    have g : ((2 * (n + 1)).factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero _
-    rw [show n + 1 + (n + 1) = 2 * (n + 1) from by ring]
-    field_simp
-  have hlast : (2 : ℝ) ^ (n + 1) * (n + 1).factorial * (n + 1 + (n + 1) + 1).factorial
-      / (2 * (n + 1) + 1).factorial = (2 : ℝ) ^ (n + 1) * (n + 1).factorial := by
-    have g : ((2 * (n + 1) + 1).factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero _
-    rw [show n + 1 + (n + 1) + 1 = 2 * (n + 1) + 1 from by ring]
-    field_simp
-  unfold S
-  rw [Finset.sum_range_succ, hlast]
-  have hterm : ∑ i ∈ Finset.range (n + 1),
-        (2 : ℝ) ^ i * i.factorial * (n + 1 + i + 1).factorial / (2 * i + 1).factorial
-      = (2 * (n : ℝ) + 3) * ∑ i ∈ Finset.range (n + 1),
-        (2 : ℝ) ^ i * i.factorial * (n + i + 1).factorial / (2 * i + 1).factorial
-        + (U n 0 - U n (n + 1)) := by
-    rw [← hsum, Finset.mul_sum, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl (fun i _ => ?_)
-    linarith [term n i]
-  rw [hterm, hU0, hUn]
-  ring
-
-theorem main' : type_of% @OMA.S_oeis_a087547.main := by
-  intro n
-  change a (n + 1) = S n
-  induction n with
-  | zero =>
-    rw [a_succ, a_zero, S_zero]
-    norm_num
-  | succ n ih =>
-    rw [a_succ, ih, S_succ]
-    push_cast
-    ring
-
-end OMA.P087547
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a087547.main := OMA.P087547.main'
+open OMA.S_oeis_a087547 BalaIntegral in
+theorem OMA.solution : type_of% @OMA.S_oeis_a087547.main := by
+  have h : ∀ n : ℕ, a (n+1) = S n := by
+    intro n
+    induction n with
+    | zero => rw [a_rec 0, a_zero']; norm_num [S,W]
+    | succ n ih =>
+      rw [a_rec (n+1), S_rec, ih]
+      push_cast
+      ring
+  exact h

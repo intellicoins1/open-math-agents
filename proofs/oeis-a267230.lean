@@ -257,45 +257,12 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) 
   ext n
   obtain ⟨b, hb⟩ : ∃ b : ℕ → ℚ, ∀ k, b k = (a k : ℚ) := ⟨fun k => (a k : ℚ), fun _ => rfl⟩
   have hc : ∀ k, coeff k A = if k = 0 then (0 : ℚ) else b k := fun k => by rw [hA, coeff_mk, hb]
-  simp only [map_add, map_sub, map_neg, coeff_C_mul, coeff_mul_X_pow', coeff_C, hc]
-  have v1 : b 1 = 7 := by rw [hb]; exact_mod_cast rec1
-  have v2 : b 2 = 49 := by rw [hb, closedQ 2 (by norm_num)]; norm_num
-  have v3 : b 3 = 315 := by rw [hb, closedQ 3 (by norm_num)]; norm_num
-  have v4 : b 4 = 1981 := by rw [hb, closedQ 4 (by norm_num)]; norm_num
-  have v5 : b 5 = 12327 := by rw [hb, closedQ 5 (by norm_num)]; norm_num
-  have v6 : b 6 = 76237 := by rw [hb, closedQ 6 (by norm_num)]; norm_num
-  have v7 : b 7 = 469623 := by rw [hb, closedQ 7 (by norm_num)]; norm_num
-  have v8 : b 8 = 2884909 := by rw [hb, closedQ 8 (by norm_num)]; norm_num
+  have v : ∀ k, 1 < k → b k = _ := fun k hk => (hb k).trans (closedQ k hk)
+  simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow', coeff_C, hc]
   rcases Nat.lt_or_ge n 9 with hn | hn
-  · interval_cases n <;> norm_num [v1, v2, v3, v4, v5, v6, v7, v8]
+  · interval_cases n <;> norm_num [v, show b 1 = 7 by rw [hb]; exact_mod_cast rec1]
   · obtain ⟨j, rfl⟩ : ∃ j, n = j + 9 := ⟨n - 9, by omega⟩
-    simp only [show j + 9 - 1 = j + 8 by omega,
-      show j + 9 - 2 = j + 7 by omega,
-      show j + 9 - 3 = j + 6 by omega,
-      show j + 9 - 4 = j + 5 by omega,
-      show j + 9 - 5 = j + 4 by omega,
-      show j + 9 - 6 = j + 3 by omega,
-      show j + 9 - 7 = j + 2 by omega,
-      show j + 9 - 8 = j + 1 by omega,
-      show 1 ≤ j + 9 by omega,
-      show 2 ≤ j + 9 by omega,
-      show 3 ≤ j + 9 by omega,
-      show 4 ≤ j + 9 by omega,
-      show 5 ≤ j + 9 by omega,
-      show 6 ≤ j + 9 by omega,
-      show 7 ≤ j + 9 by omega,
-      show 8 ≤ j + 9 by omega,
-      show ¬ j + 9 = 0 by omega,
-      show ¬ j + 8 = 0 by omega,
-      show ¬ j + 7 = 0 by omega,
-      show ¬ j + 6 = 0 by omega,
-      show ¬ j + 5 = 0 by omega,
-      show ¬ j + 4 = 0 by omega,
-      show ¬ j + 3 = 0 by omega,
-      show ¬ j + 2 = 0 by omega,
-      show ¬ j + 1 = 0 by omega,
-      if_true, if_false, hb]
-    rw [closedQ (j + 9) (by omega), closedQ (j + 8) (by omega), closedQ (j + 7) (by omega), closedQ (j + 6) (by omega), closedQ (j + 5) (by omega), closedQ (j + 4) (by omega), closedQ (j + 3) (by omega), closedQ (j + 2) (by omega)]
+    simp (disch := omega) only [Nat.reduceSubDiff, if_pos, if_neg, v]
     push_cast
     ring
 

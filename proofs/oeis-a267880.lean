@@ -51,10 +51,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267880.main := by
     ext n
     simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow', coeff_X_pow, coeff_one, coeff_X,
       coeff_mk]
-    rcases n with _ | _ | _ | _ | _ | n
-    · norm_num [show a 0 = 1 by decide]
-    · norm_num [show a 0 = 1 by decide, show a 1 = 2 by decide]
-    · norm_num [show a 0 = 1 by decide, show a 1 = 2 by decide, show a 2 = 5 by decide]
-    · norm_num [show a 1 = 2 by decide, show a 2 = 5 by decide, show a 3 = 10 by decide]
-    · norm_num [show a 2 = 5 by decide, show a 3 = 10 by decide, show a 4 = 21 by decide]
-    · simp [R n]
+    rcases n with _ | _ | _ | _ | _ | n <;> try decide +kernel
+    simp [R n]

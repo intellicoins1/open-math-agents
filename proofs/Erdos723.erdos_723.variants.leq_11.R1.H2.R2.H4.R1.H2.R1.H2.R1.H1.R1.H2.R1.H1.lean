@@ -382,7 +382,6 @@ private lemma candidate_length (n : Nat) : (candidates n).length = (12 : Nat).ch
 private def chunkChecked (n j : Nat) : Bool :=
   (((candidates n).drop (16*j)).take 16).all (fun P => decide (certified P))
 
-set_option maxRecDepth 15000 in
 private lemma forbidden_exact : ∀ i : Fin 6,
     (forbiddenFamily i).image supportMask = (forbiddenMasks[i.val]!).toFinset := by decide +kernel
 
@@ -402,88 +401,46 @@ private lemma all_of_chunks {α : Type} (xs : List α) (good : α → Bool) (n :
   exact List.all_eq_true.mp (check (i / 16) block) _ (List.mem_iff_getElem?.mpr ⟨_, there⟩)
 
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 200000000 in
 private lemma chunk_9_0 : chunkChecked 9 0 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 200000000 in
 private lemma chunk_9_1 : chunkChecked 9 1 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 200000000 in
 private lemma chunk_9_2 : chunkChecked 9 2 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 200000000 in
 private lemma chunk_9_3 : chunkChecked 9 3 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 200000000 in
 private lemma chunk_9_4 : chunkChecked 9 4 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 200000000 in
 private lemma chunk_9_5 : chunkChecked 9 5 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 200000000 in
 private lemma chunk_9_6 : chunkChecked 9 6 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 200000000 in
 private lemma chunk_9_7 : chunkChecked 9 7 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 200000000 in
 private lemma chunk_9_8 : chunkChecked 9 8 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 200000000 in
 private lemma chunk_9_9 : chunkChecked 9 9 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 200000000 in
 private lemma chunk_9_10 : chunkChecked 9 10 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 200000000 in
 private lemma chunk_9_11 : chunkChecked 9 11 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 200000000 in
 private lemma chunk_9_12 : chunkChecked 9 12 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 200000000 in
 private lemma chunk_9_13 : chunkChecked 9 13 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 200000000 in
 private lemma chunk_10_0 : chunkChecked 10 0 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 200000000 in
 private lemma chunk_10_1 : chunkChecked 10 1 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 200000000 in
 private lemma chunk_10_2 : chunkChecked 10 2 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 200000000 in
 private lemma chunk_10_3 : chunkChecked 10 3 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 200000000 in
 private lemma chunk_10_4 : chunkChecked 10 4 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 200000000 in
 private lemma chunk_11_0 : chunkChecked 11 0 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 200000000 in
 private lemma chunk_12_0 : chunkChecked 12 0 = true := by decide +kernel
 
 private lemma all_9 : (candidates 9).all (fun P => decide (certified P)) = true := by
@@ -539,183 +496,111 @@ private lemma all_12 : (candidates 12).all (fun P => decide (certified P)) = tru
   interval_cases j
   · exact chunk_12_0
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 20000000 in
 private lemma rows_0 : ∀ a : Fin 6,
     (univ.filter fun p => a ∈ concrete 0 p).card = 5 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
 private lemma overlap_0 : ∀ p q : Fin 19, p ≠ q →
     (concrete 0 p ∩ concrete 0 q).card ≤ 1 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 20000000 in
 private lemma rows_1 : ∀ a : Fin 6,
     (univ.filter fun p => a ∈ concrete 1 p).card = 5 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
 private lemma overlap_1 : ∀ p q : Fin 19, p ≠ q →
     (concrete 1 p ∩ concrete 1 q).card ≤ 1 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 20000000 in
 private lemma rows_2 : ∀ a : Fin 6,
     (univ.filter fun p => a ∈ concrete 2 p).card = 5 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
 private lemma overlap_2 : ∀ p q : Fin 19, p ≠ q →
     (concrete 2 p ∩ concrete 2 q).card ≤ 1 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 20000000 in
 private lemma rows_3 : ∀ a : Fin 6,
     (univ.filter fun p => a ∈ concrete 3 p).card = 5 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
 private lemma overlap_3 : ∀ p q : Fin 19, p ≠ q →
     (concrete 3 p ∩ concrete 3 q).card ≤ 1 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 20000000 in
 private lemma rows_4 : ∀ a : Fin 6,
     (univ.filter fun p => a ∈ concrete 4 p).card = 5 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
 private lemma overlap_4 : ∀ p q : Fin 19, p ≠ q →
     (concrete 4 p ∩ concrete 4 q).card ≤ 1 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 20000000 in
 private lemma rows_5 : ∀ a : Fin 6,
     (univ.filter fun p => a ∈ concrete 5 p).card = 5 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
 private lemma overlap_5 : ∀ p q : Fin 19, p ≠ q →
     (concrete 5 p ∩ concrete 5 q).card ≤ 1 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 20000000 in
 private lemma rows_6 : ∀ a : Fin 6,
     (univ.filter fun p => a ∈ concrete 6 p).card = 5 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
 private lemma overlap_6 : ∀ p q : Fin 19, p ≠ q →
     (concrete 6 p ∩ concrete 6 q).card ≤ 1 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 20000000 in
 private lemma rows_7 : ∀ a : Fin 6,
     (univ.filter fun p => a ∈ concrete 7 p).card = 5 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
 private lemma overlap_7 : ∀ p q : Fin 19, p ≠ q →
     (concrete 7 p ∩ concrete 7 q).card ≤ 1 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 20000000 in
 private lemma rows_8 : ∀ a : Fin 6,
     (univ.filter fun p => a ∈ concrete 8 p).card = 5 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
 private lemma overlap_8 : ∀ p q : Fin 19, p ≠ q →
     (concrete 8 p ∩ concrete 8 q).card ≤ 1 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 20000000 in
 private lemma rows_9 : ∀ a : Fin 6,
     (univ.filter fun p => a ∈ concrete 9 p).card = 5 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
 private lemma overlap_9 : ∀ p q : Fin 19, p ≠ q →
     (concrete 9 p ∩ concrete 9 q).card ≤ 1 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 20000000 in
 private lemma rows_10 : ∀ a : Fin 6,
     (univ.filter fun p => a ∈ concrete 10 p).card = 5 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
 private lemma overlap_10 : ∀ p q : Fin 19, p ≠ q →
     (concrete 10 p ∩ concrete 10 q).card ≤ 1 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 20000000 in
 private lemma rows_11 : ∀ a : Fin 6,
     (univ.filter fun p => a ∈ concrete 11 p).card = 5 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
 private lemma overlap_11 : ∀ p q : Fin 19, p ≠ q →
     (concrete 11 p ∩ concrete 11 q).card ≤ 1 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 20000000 in
 private lemma rows_12 : ∀ a : Fin 6,
     (univ.filter fun p => a ∈ concrete 12 p).card = 5 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
 private lemma overlap_12 : ∀ p q : Fin 19, p ≠ q →
     (concrete 12 p ∩ concrete 12 q).card ≤ 1 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 20000000 in
 private lemma rows_13 : ∀ a : Fin 6,
     (univ.filter fun p => a ∈ concrete 13 p).card = 5 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
 private lemma overlap_13 : ∀ p q : Fin 19, p ≠ q →
     (concrete 13 p ∩ concrete 13 q).card ≤ 1 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 20000000 in
 private lemma rows_14 : ∀ a : Fin 6,
     (univ.filter fun p => a ∈ concrete 14 p).card = 5 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
 private lemma overlap_14 : ∀ p q : Fin 19, p ≠ q →
     (concrete 14 p ∩ concrete 14 q).card ≤ 1 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 20000000 in
 private lemma rows_15 : ∀ a : Fin 6,
     (univ.filter fun p => a ∈ concrete 15 p).card = 5 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
 private lemma overlap_15 : ∀ p q : Fin 19, p ≠ q →
     (concrete 15 p ∩ concrete 15 q).card ≤ 1 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 20000000 in
 private lemma rows_16 : ∀ a : Fin 6,
     (univ.filter fun p => a ∈ concrete 16 p).card = 5 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
 private lemma overlap_16 : ∀ p q : Fin 19, p ≠ q →
     (concrete 16 p ∩ concrete 16 q).card ≤ 1 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 20000000 in
 private lemma rows_17 : ∀ a : Fin 6,
     (univ.filter fun p => a ∈ concrete 17 p).card = 5 := by decide +kernel
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
 private lemma overlap_17 : ∀ p q : Fin 19, p ≠ q →
     (concrete 17 p ∩ concrete 17 q).card ≤ 1 := by decide +kernel
 
@@ -771,7 +656,6 @@ private lemma certified_choice (P : Family) (n : Nat)
     · exact all_12
   exact of_decide_eq_true (List.all_eq_true.mp all P (mem_candidates P n fits))
 
-set_option maxRecDepth 15000 in
 theorem OMA.solution : OMA.R_Erdos723_erdos_723_variants_leq_11_R1_H2_R2_H4_R1_H2_R1_H2_R1_H1_R1_H2_R1.H1 := by
   classical
   intro C overlap rows atMost

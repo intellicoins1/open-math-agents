@@ -220,125 +220,86 @@ end OMA.CubicCertificate284759
 namespace OMA.CubicRows284759
 open Finset OMA.CubicCertificate284759
 
-set_option maxRecDepth 8192 in
 private theorem r59_0_0 : tree 3481 0 0 59=0 := by decide +kernel
 
 theorem row59 : (∑i∈range 59,(i:ZMod (59^2))^409407428)=0 := finish r59_0_0
 
-set_option maxRecDepth 8192 in
 private theorem r1559_0_0 : tree 2430481 0 0 389=1089229 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem r1559_0_389 : tree 2430481 0 389 390=1794150 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem r1559_1_0 : tree 2430481 1 0 779=452898 := by rw [tree,r1559_0_0,r1559_0_389]
 
-set_option maxRecDepth 8192 in
 private theorem r1559_0_779 : tree 2430481 0 779 390=940282 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem r1559_0_1169 : tree 2430481 0 1169 390=1037301 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem r1559_1_779 : tree 2430481 1 779 780=1977583 := by rw [tree,r1559_0_779,r1559_0_1169]
 
-set_option maxRecDepth 8192 in
 private theorem r1559_2_0 : tree 2430481 2 0 1559=0 := by rw [tree,r1559_1_0,r1559_1_779]
 
 theorem row1559 : (∑i∈range 1559,(i:ZMod (1559^2))^409407428)=0 := finish r1559_2_0
 
-set_option maxRecDepth 8192 in
 private theorem r4451_0_0 : tree 19811401 0 0 278=13569437 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem r4451_0_278 : tree 19811401 0 278 278=8576304 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem r4451_1_0 : tree 19811401 1 0 556=2334340 := by rw [tree,r4451_0_0,r4451_0_278]
 
-set_option maxRecDepth 8192 in
 private theorem r4451_0_556 : tree 19811401 0 556 278=1501239 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem r4451_0_834 : tree 19811401 0 834 278=8091446 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem r4451_1_556 : tree 19811401 1 556 556=9592685 := by rw [tree,r4451_0_556,r4451_0_834]
 
-set_option maxRecDepth 8192 in
 private theorem r4451_2_0 : tree 19811401 2 0 1112=11927025 := by rw [tree,r4451_1_0,r4451_1_556]
 
-set_option maxRecDepth 8192 in
 private theorem r4451_0_1112 : tree 19811401 0 1112 278=16427160 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem r4451_0_1390 : tree 19811401 0 1390 278=1979117 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem r4451_1_1112 : tree 19811401 1 1112 556=18406277 := by rw [tree,r4451_0_1112,r4451_0_1390]
 
-set_option maxRecDepth 8192 in
 private theorem r4451_0_1668 : tree 19811401 0 1668 278=11573378 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem r4451_0_1946 : tree 19811401 0 1946 279=7204327 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem r4451_1_1668 : tree 19811401 1 1668 557=18777705 := by rw [tree,r4451_0_1668,r4451_0_1946]
 
-set_option maxRecDepth 8192 in
 private theorem r4451_2_1112 : tree 19811401 2 1112 1113=17372581 := by rw [tree,r4451_1_1112,r4451_1_1668]
 
-set_option maxRecDepth 8192 in
 private theorem r4451_3_0 : tree 19811401 3 0 2225=9488205 := by rw [tree,r4451_2_0,r4451_2_1112]
 
-set_option maxRecDepth 8192 in
 private theorem r4451_0_2225 : tree 19811401 0 2225 278=14813253 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem r4451_0_2503 : tree 19811401 0 2503 278=1184437 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem r4451_1_2225 : tree 19811401 1 2225 556=15997690 := by rw [tree,r4451_0_2225,r4451_0_2503]
 
-set_option maxRecDepth 8192 in
 private theorem r4451_0_2781 : tree 19811401 0 2781 278=11590021 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem r4451_0_3059 : tree 19811401 0 3059 279=8721160 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem r4451_1_2781 : tree 19811401 1 2781 557=499780 := by rw [tree,r4451_0_2781,r4451_0_3059]
 
-set_option maxRecDepth 8192 in
 private theorem r4451_2_2225 : tree 19811401 2 2225 1113=16497470 := by rw [tree,r4451_1_2225,r4451_1_2781]
 
-set_option maxRecDepth 8192 in
 private theorem r4451_0_3338 : tree 19811401 0 3338 278=19636521 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem r4451_0_3616 : tree 19811401 0 3616 278=18643185 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem r4451_1_3338 : tree 19811401 1 3338 556=18468305 := by rw [tree,r4451_0_3338,r4451_0_3616]
 
-set_option maxRecDepth 8192 in
 private theorem r4451_0_3894 : tree 19811401 0 3894 278=14008953 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem r4451_0_4172 : tree 19811401 0 4172 279=971270 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem r4451_1_3894 : tree 19811401 1 3894 557=14980223 := by rw [tree,r4451_0_3894,r4451_0_4172]
 
-set_option maxRecDepth 8192 in
 private theorem r4451_2_3338 : tree 19811401 2 3338 1113=13637127 := by rw [tree,r4451_1_3338,r4451_1_3894]
 
-set_option maxRecDepth 8192 in
 private theorem r4451_3_2225 : tree 19811401 3 2225 2226=10323196 := by rw [tree,r4451_2_2225,r4451_2_3338]
 
-set_option maxRecDepth 8192 in
 private theorem r4451_4_0 : tree 19811401 4 0 4451=0 := by rw [tree,r4451_3_0,r4451_3_2225]
 
 theorem row4451 : (∑i∈range 4451,(i:ZMod (4451^2))^409407428)=0 := finish r4451_4_0

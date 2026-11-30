@@ -1042,60 +1042,6 @@ theorem gf_main (a : ℕ → ℕ) (e n₁ K₁ : ℕ) (P : List ℤ)
 
 end GF
 
-/-! ## Arrays read column by column -/
-
-section Transpose
-variable (nb : ℕ → ℕ → ℕ → ℕ → Prop) [∀ a b c d, Decidable (nb a b c d)]
-
-def nbT (t s t' s' : ℕ) : Prop := nb s t s' t'
-
-instance (t s t' s' : ℕ) : Decidable (nbT nb t s t' s') := by unfold nbT; infer_instance
-
-def sortedT (dL : Bool) {n : ℕ} (A : Fin w → Fin n → Fin (m + 1)) : Prop :=
-  Monotone (fun i => List.ofFn (A i)) ∧ ordB dL (fun j => List.ofFn (fun i => A i j))
-
-instance (dL : Bool) {n : ℕ} (A : Fin w → Fin n → Fin (m + 1)) : Decidable (sortedT dL A) := by
-  unfold sortedT ordB; split <;> infer_instance
-
-def minT {n : ℕ} (A : Fin w → Fin n → Fin (m + 1)) : Fin w → Fin n → Fin (m + 1) := fun i j =>
-  ((univ : Finset (Fin w × Fin n)).filter (fun p => nb i j p.1 p.2)).inf (fun p => A p.1 p.2)
-
-variable (w m) in
-def ACT (dL : Bool) (n : ℕ) : ℕ :=
-  ((univ.filter (fun A : Fin w → Fin n → Fin (m + 1) => sortedT dL A)).image (minT nb)).card
-
-def tau {n : ℕ} (A : Fin w → Fin n → Fin (m + 1)) : Fin n → Ltr w m := fun t s => A s t
-
-theorem tau_inj {n : ℕ} : Function.Injective (tau (w := w) (m := m) (n := n)) := by
-  intro A B h; funext s t; exact congrFun (congrFun h t) s
-
-theorem Fmin_tau {n : ℕ} (A : Fin w → Fin n → Fin (m + 1)) :
-    Fmin (nbT nb) (tau A) = tau (minT nb A) := by
-  funext t s
-  simp only [Fmin, tau, minT, nbT]
-  apply le_antisymm
-  · apply Finset.le_inf; rintro ⟨i, j⟩ hp
-    exact Finset.inf_le (b := (j, i)) (Finset.mem_filter.2 ⟨Finset.mem_univ _, (Finset.mem_filter.1 hp).2⟩)
-  · apply Finset.le_inf; rintro ⟨j, i⟩ hp
-    exact Finset.inf_le (b := (i, j)) (Finset.mem_filter.2 ⟨Finset.mem_univ _, (Finset.mem_filter.1 hp).2⟩)
-
-theorem ACT_eq (dL : Bool) (n : ℕ) : ACT w m nb dL n = AC w m (nbT nb) dL true n := by
-  unfold ACT AC
-  rw [← Finset.card_image_of_injective _ tau_inj, Finset.image_image]
-  have h1 : (tau ∘ minT nb : (Fin w → Fin n → Fin (m + 1)) → Fin n → Ltr w m) =
-      Fmin (nbT nb) ∘ tau := by funext A; exact (Fmin_tau nb A).symm
-  rw [h1, ← Finset.image_image]
-  congr 2
-  ext W
-  simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
-  constructor
-  · rintro ⟨A, ⟨h1, h2⟩, rfl⟩
-    exact ⟨h2, h1⟩
-  · rintro ⟨h1, h2⟩
-    exact ⟨fun s t => W t s, ⟨h2, h1⟩, rfl⟩
-
-end Transpose
-
 end MinNbLib
 
 
@@ -1137,23 +1083,10 @@ theorem hV : checkV 2 3 nxT 29 vecT = true := by decide +kernel
 
 theorem hU : checkU stT 29 vecT 9 6 = true := by decide +kernel
 
-theorem v0 : a 0 = 1 := by rw [a_eq, AC_vals hnb hT vecT hV 0 (by decide)]; decide +kernel
-theorem v1 : a 1 = 4 := by rw [a_eq, AC_vals hnb hT vecT hV 1 (by decide)]; decide +kernel
-theorem v2 : a 2 = 4 := by rw [a_eq, AC_vals hnb hT vecT hV 2 (by decide)]; decide +kernel
-theorem v3 : a 3 = 13 := by rw [a_eq, AC_vals hnb hT vecT hV 3 (by decide)]; decide +kernel
-theorem v4 : a 4 = 26 := by rw [a_eq, AC_vals hnb hT vecT hV 4 (by decide)]; decide +kernel
-theorem v5 : a 5 = 57 := by rw [a_eq, AC_vals hnb hT vecT hV 5 (by decide)]; decide +kernel
-theorem v6 : a 6 = 116 := by rw [a_eq, AC_vals hnb hT vecT hV 6 (by decide)]; decide +kernel
-theorem v7 : a 7 = 231 := by rw [a_eq, AC_vals hnb hT vecT hV 7 (by decide)]; decide +kernel
-theorem v8 : a 8 = 450 := by rw [a_eq, AC_vals hnb hT vecT hV 8 (by decide)]; decide +kernel
-theorem v9 : a 9 = 859 := by rw [a_eq, AC_vals hnb hT vecT hV 9 (by decide)]; decide +kernel
-theorem v10 : a 10 = 1604 := by rw [a_eq, AC_vals hnb hT vecT hV 10 (by decide)]; decide +kernel
-theorem v11 : a 11 = 2928 := by rw [a_eq, AC_vals hnb hT vecT hV 11 (by decide)]; decide +kernel
-theorem v12 : a 12 = 5228 := by rw [a_eq, AC_vals hnb hT vecT hV 12 (by decide)]; decide +kernel
-theorem v13 : a 13 = 9139 := by rw [a_eq, AC_vals hnb hT vecT hV 13 (by decide)]; decide +kernel
-theorem v14 : a 14 = 15653 := by rw [a_eq, AC_vals hnb hT vecT hV 14 (by decide)]; decide +kernel
-theorem v15 : a 15 = 26282 := by rw [a_eq, AC_vals hnb hT vecT hV 15 (by decide)]; decide +kernel
-theorem v16 : a 16 = 43275 := by rw [a_eq, AC_vals hnb hT vecT hV 16 (by decide)]; decide +kernel
+theorem hv : ∀ k < 15, a k = [1, 4, 4, 13, 26, 57, 116, 231, 450, 859, 1604, 2928, 5228, 9139, 15653].getD k 0 := by
+  intro k hk
+  rw [a_eq, AC_vals hnb hT vecT hV k (by simp [vecT]; omega)]
+  interval_cases k <;> decide +kernel
 
 theorem hrec (n : ℕ) (hn : 6 ≤ n) :
     ∑ i ∈ range (9 + 1), (-1) ^ i * ((9 : ℕ).choose i : ℤ) * (a (n + 9 - i) : ℤ) = 0 := by
@@ -1163,7 +1096,7 @@ theorem hrec (n : ℕ) (hn : 6 ≤ n) :
 theorem hsmall : ∀ k < 15, (∑ i ∈ range (9 + 1), if i ≤ k then (-1) ^ i * ((9 : ℕ).choose i : ℤ) *
     (if k - i = 0 then 0 else (a (k - i) : ℤ)) else 0) = ([0, 4, -32, 121, -283, 459, -553, 525, -411, 271, -149, 71, -29, 8, -1] : List ℤ).getD k 0 := by
   intro k hk
-  interval_cases k <;> norm_num [Finset.sum_range_succ, Nat.choose, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14]
+  interval_cases k <;> norm_num [Finset.sum_range_succ, Nat.choose, hv]
 
 theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * (1 - X) ^ 9 =
     X * (4 - 32 * X + 121 * X ^ 2 - 283 * X ^ 3 + 459 * X ^ 4 - 553 * X ^ 5 + 525 * X ^ 6 - 411 * X ^ 7 + 271 * X ^ 8 - 149 * X ^ 9 + 71 * X ^ 10 - 29 * X ^ 11 + 8 * X ^ 12 - X ^ 13) := by

@@ -1,473 +1,423 @@
 import OMAStatements.S_oeis_a185376
 
-namespace OMA.S_oeis_a185376_Proof
+-- Problem: A185376, binary necklaces of length 2n admitting a palindromic cut.
+-- Credit: @coleman415
+--
+-- Proof idea. A palindromic word of length L is determined by its first half, so there are
+-- 2^n of them for L = 2n. Two palindromic words are rotations of each other by k only if 2k is
+-- a period, so a rotation class holds one palindromic word when the least period d is odd and
+-- two when d is even. With n = 2^v * m, m odd, d is odd iff m is a period, and there are
+-- 2^((m+1)/2) such words. Hence 2 * (number of classes) = 2^n + 2^((m+1)/2).
+
+namespace OMA.A185376Proof
 
 open OMA.S_oeis_a185376
 
-private def mkN {L : ℕ} (w : PalWord L) : Necklace L :=
-  Quotient.mk (rotation L) w
+/-- `k` is a period of `f`. -/
+def IsPer (f : ℤ → Bool) (k : ℤ) : Prop := ∀ i, f (i + k) = f i
 
-private lemma emod_neg_sub_one (L : ℕ) (hL : 0 < L) (x : ℤ) :
-    ((-1 - x) % (L : ℤ)) = (L : ℤ) - 1 - (x % (L : ℤ)) := by
-  have hLpos : (0 : ℤ) < (L : ℤ) := by omega
-  have hmod_ge : 0 ≤ x % (L : ℤ) := Int.emod_nonneg x (ne_of_gt hLpos)
-  have hmod_lt : x % (L : ℤ) < (L : ℤ) := Int.emod_lt_of_pos x hLpos
-  have hdiv : x = (L : ℤ) * (x / (L : ℤ)) + x % (L : ℤ) := (Int.mul_ediv_add_emod x (L : ℤ)).symm
-  have hrew : -1 - x = (L : ℤ) * (-(x / (L : ℤ)) - 1) + ((L : ℤ) - 1 - x % (L : ℤ)) := by
-    linarith
-  rw [hrew, Int.mul_add_emod_self_left, Int.emod_eq_of_lt (by omega) (by omega)]
+lemma isPer_zero (f : ℤ → Bool) : IsPer f 0 := fun i => by rw [add_zero]
 
-private lemma periodic_int_mul {f : ℤ → Bool} {c : ℤ} (hf : Function.Periodic f c) (k x : ℤ) :
-    f (x + k * c) = f x := by
-  have h := hf.int_mul k x
-  simpa using h
+lemma IsPer.add {f : ℤ → Bool} {a b : ℤ} (ha : IsPer f a) (hb : IsPer f b) : IsPer f (a + b) :=
+  fun i => by rw [← add_assoc, hb, ha]
 
-private lemma pal_eq_of_eq_on_range {L M : ℕ} (hL : 0 < L)
-    {f g : ℤ → Bool}
-    (hfP : Function.Periodic f (L : ℤ)) (hfR : ∀ i, f (-1 - i) = f i)
-    (hgP : Function.Periodic g (L : ℤ)) (hgR : ∀ i, g (-1 - i) = g i)
-    (hM : L ≤ 2 * M)
-    (heq : ∀ k : ℕ, k < M → f (k : ℤ) = g (k : ℤ)) :
-    f = g := by
-  funext x
-  have hLpos : (0 : ℤ) < (L : ℤ) := by omega
-  have hper_mod : ∀ (h : ℤ → Bool), Function.Periodic h (L : ℤ) → ∀ y : ℤ, h y = h (y % (L : ℤ)) := by
-    intro h hP y
-    have hdiv : y = y % (L : ℤ) + (y / (L : ℤ)) * (L : ℤ) := by
-      have := Int.mul_ediv_add_emod y (L : ℤ)
-      linarith
-    conv_lhs => rw [hdiv]
-    exact periodic_int_mul hP (y / (L : ℤ)) (y % (L : ℤ))
-  rw [hper_mod f hfP x, hper_mod g hgP x]
-  set r : ℕ := (x % (L : ℤ)).toNat
-  have hr_eq : (r : ℤ) = x % (L : ℤ) :=
-    Int.toNat_of_nonneg (Int.emod_nonneg x (ne_of_gt hLpos))
-  have hr_lt : r < L := by
-    have hlt := Int.emod_lt_of_pos x hLpos
-    omega
-  rw [← hr_eq]
-  by_cases hrm : r < M
-  · exact heq r hrm
-  · have hcomp_lt : L - 1 - r < M := by omega
-    have hf1 : f (r : ℤ) = f ((L - 1 - r : ℕ) : ℤ) := by
-      have h1 : f ((L - 1 - r : ℕ) : ℤ) = f (-1 - (r : ℤ) + (L : ℤ)) := by
-        congr 1; omega
-      rw [h1, hfP (-1 - (r : ℤ)), hfR (r : ℤ)]
-    have hg1 : g (r : ℤ) = g ((L - 1 - r : ℕ) : ℤ) := by
-      have h1 : g ((L - 1 - r : ℕ) : ℤ) = g (-1 - (r : ℤ) + (L : ℤ)) := by
-        congr 1; omega
-      rw [h1, hgP (-1 - (r : ℤ)), hgR (r : ℤ)]
-    rw [hf1, hg1]
-    exact heq (L - 1 - r) hcomp_lt
+lemma IsPer.neg {f : ℤ → Bool} {a : ℤ} (ha : IsPer f a) : IsPer f (-a) := fun i => by
+  have h := ha (i + -a)
+  rw [neg_add_cancel_right] at h
+  exact h.symm
 
-private def mkEvenPal (n : ℕ) (hn : 0 < n) (g : Fin n → Bool) (x : ℤ) : Bool :=
-  let r := (x % ((2 * n : ℕ) : ℤ)).toNat
-  g ⟨min r (2 * n - 1 - r), by
-    have hlt : x % ((2 * n : ℕ) : ℤ) < ((2 * n : ℕ) : ℤ) := Int.emod_lt_of_pos x (by omega)
-    have hge : 0 ≤ x % ((2 * n : ℕ) : ℤ) := Int.emod_nonneg x (by omega)
-    omega⟩
+lemma IsPer.mul_int {f : ℤ → Bool} {a : ℤ} (ha : IsPer f a) (t : ℤ) : IsPer f (t * a) := by
+  refine Int.induction_on t ?_ ?_ ?_
+  · rw [zero_mul]
+    exact isPer_zero f
+  · intro i hi
+    rw [add_mul, one_mul]
+    exact hi.add ha
+  · intro i hi
+    rw [sub_mul, one_mul, sub_eq_add_neg]
+    exact hi.add ha.neg
 
-private lemma mkEvenPal_per (n : ℕ) (hn : 0 < n) (g : Fin n → Bool) :
-    Function.Periodic (mkEvenPal n hn g) ((2 * n : ℕ) : ℤ) := fun x => by
-  unfold mkEvenPal
-  have hmod : (x + ((2 * n : ℕ) : ℤ)) % ((2 * n : ℕ) : ℤ) = x % ((2 * n : ℕ) : ℤ) :=
-    Int.add_emod_right x ((2 * n : ℕ) : ℤ)
-  simp only [hmod]
-
-private lemma mkEvenPal_refl (n : ℕ) (hn : 0 < n) (g : Fin n → Bool) (x : ℤ) :
-    mkEvenPal n hn g (-1 - x) = mkEvenPal n hn g x := by
-  unfold mkEvenPal
-  have hneg := emod_neg_sub_one (2 * n) (by omega) x
-  have hge : 0 ≤ x % ((2 * n : ℕ) : ℤ) := Int.emod_nonneg x (by omega)
-  have hlt : x % ((2 * n : ℕ) : ℤ) < ((2 * n : ℕ) : ℤ) := Int.emod_lt_of_pos x (by omega)
-  have hr_neg : ((-1 - x) % ((2 * n : ℕ) : ℤ)).toNat =
-      2 * n - 1 - (x % ((2 * n : ℕ) : ℤ)).toNat := by
-    rw [hneg]; omega
-  dsimp only
-  congr 1
-  apply Fin.ext
-  dsimp only
-  rw [hr_neg]
-  omega
-
-private def palWordEvenEquiv (n : ℕ) (hn : 0 < n) : PalWord (2 * n) ≃ (Fin n → Bool) where
-  toFun w i := w.1 (i.1 : ℤ)
-  invFun g := ⟨mkEvenPal n hn g, mkEvenPal_per n hn g, mkEvenPal_refl n hn g⟩
-  left_inv w := by
-    apply Subtype.ext
-    dsimp only
-    refine pal_eq_of_eq_on_range (L := 2 * n) (M := n) (by omega)
-      (mkEvenPal_per n hn _) (mkEvenPal_refl n hn _) w.2.1 w.2.2 (by omega) ?_
-    intro k hk
-    unfold mkEvenPal
-    dsimp only
-    have hmod : ((k : ℤ) % ((2 * n : ℕ) : ℤ)).toNat = k := by
-      rw [Int.emod_eq_of_lt (by omega) (by omega)]
-      exact Int.toNat_natCast k
-    exact congrArg (fun t : ℕ => w.1 (t : ℤ)) (by rw [hmod]; omega)
-  right_inv g := by
-    funext i
-    unfold mkEvenPal
-    dsimp only
-    have hi := i.2
-    have hmod : ((i.1 : ℤ) % ((2 * n : ℕ) : ℤ)).toNat = i.1 := by
-      rw [Int.emod_eq_of_lt (by omega) (by omega)]
-      exact Int.toNat_natCast i.1
-    congr 1
-    apply Fin.ext
-    dsimp only
-    rw [hmod]
-    omega
-
-private def mkOddPal (m q : ℕ) (hm : m = 2 * q + 1) (g : Fin (q + 1) → Bool) (x : ℤ) : Bool :=
-  let r := (x % (m : ℤ)).toNat
-  g ⟨min r (2 * q - r), by
-    have hlt : x % (m : ℤ) < (m : ℤ) := Int.emod_lt_of_pos x (by omega)
-    have hge : 0 ≤ x % (m : ℤ) := Int.emod_nonneg x (by omega)
-    omega⟩
-
-private lemma mkOddPal_per (m q : ℕ) (hm : m = 2 * q + 1) (g : Fin (q + 1) → Bool) :
-    Function.Periodic (mkOddPal m q hm g) (m : ℤ) := fun x => by
-  unfold mkOddPal
-  have hmod : (x + (m : ℤ)) % (m : ℤ) = x % (m : ℤ) := Int.add_emod_right x (m : ℤ)
-  simp only [hmod]
-
-private lemma mkOddPal_refl (m q : ℕ) (hm : m = 2 * q + 1) (g : Fin (q + 1) → Bool) (x : ℤ) :
-    mkOddPal m q hm g (-1 - x) = mkOddPal m q hm g x := by
-  unfold mkOddPal
-  have hneg := emod_neg_sub_one m (by omega) x
-  have hge : 0 ≤ x % (m : ℤ) := Int.emod_nonneg x (by omega)
-  have hlt : x % (m : ℤ) < (m : ℤ) := Int.emod_lt_of_pos x (by omega)
-  have hr_neg : ((-1 - x) % (m : ℤ)).toNat = 2 * q - (x % (m : ℤ)).toNat := by
-    rw [hneg]; omega
-  dsimp only
-  congr 1
-  apply Fin.ext
-  dsimp only
-  rw [hr_neg]
-  omega
-
-private def palWordOddEquiv (n m q : ℕ) (hm : m = 2 * q + 1) (hdvd : m ∣ 2 * n) :
-    {w : PalWord (2 * n) // Function.Periodic w.1 (m : ℤ)} ≃ (Fin (q + 1) → Bool) where
-  toFun w i := w.1.1 (i.1 : ℤ)
-  invFun g :=
-    have hfP2n : Function.Periodic (mkOddPal m q hm g) ((2 * n : ℕ) : ℤ) := by
-      rcases hdvd with ⟨c, hc⟩
-      intro x
-      have h1 : x + ((2 * n : ℕ) : ℤ) = x + (c : ℤ) * (m : ℤ) := by
-        rw [hc]; push_cast; ring
-      rw [h1]
-      exact periodic_int_mul (mkOddPal_per m q hm g) (c : ℤ) x
-    ⟨⟨mkOddPal m q hm g, hfP2n, mkOddPal_refl m q hm g⟩, mkOddPal_per m q hm g⟩
-  left_inv w := by
-    apply Subtype.ext
-    apply Subtype.ext
-    dsimp only
-    refine pal_eq_of_eq_on_range (L := m) (M := q + 1) (by omega)
-      (mkOddPal_per m q hm _) (mkOddPal_refl m q hm _) w.2 w.1.2.2 (by omega) ?_
-    intro k hk
-    unfold mkOddPal
-    dsimp only
-    have hmod : ((k : ℤ) % (m : ℤ)).toNat = k := by
-      rw [Int.emod_eq_of_lt (by omega) (by omega)]
-      exact Int.toNat_natCast k
-    exact congrArg (fun t : ℕ => w.1.1 (t : ℤ)) (by rw [hmod]; omega)
-  right_inv g := by
-    funext i
-    unfold mkOddPal
-    dsimp only
-    have hi := i.2
-    have hmod : ((i.1 : ℤ) % (m : ℤ)).toNat = i.1 := by
-      rw [Int.emod_eq_of_lt (by omega) (by omega)]
-      exact Int.toNat_natCast i.1
-    congr 1
-    apply Fin.ext
-    dsimp only
-    rw [hmod]
-    omega
-
-private lemma minimal_period_exists {L : ℕ} (hL : 0 < L) (f : ℤ → Bool)
-    (hf : Function.Periodic f (L : ℤ)) :
-    ∃ d : ℕ, 0 < d ∧ ∀ p : ℤ, Function.Periodic f p ↔ (d : ℤ) ∣ p := by
-  classical
-  have hex : ∃ d : ℕ, 0 < d ∧ Function.Periodic f (d : ℤ) := ⟨L, hL, hf⟩
-  let d := Nat.find hex
-  have hd_spec : 0 < d ∧ Function.Periodic f (d : ℤ) := Nat.find_spec hex
-  refine ⟨d, hd_spec.1, fun p => ?_⟩
-  constructor
-  · intro hp
-    have hdpos : (0 : ℤ) < (d : ℤ) := by omega
-    have hrem_per : Function.Periodic f (p % (d : ℤ)) := by
-      intro x
-      have h1 : x + p % (d : ℤ) = (x + p) + (-(p / (d : ℤ))) * (d : ℤ) := by
-        have := Int.mul_ediv_add_emod p (d : ℤ)
-        linarith
-      rw [h1, periodic_int_mul hd_spec.2 (-(p / (d : ℤ))) (x + p), hp x]
-    have hge : 0 ≤ p % (d : ℤ) := Int.emod_nonneg p (ne_of_gt hdpos)
-    have hlt : p % (d : ℤ) < (d : ℤ) := Int.emod_lt_of_pos p hdpos
-    set r := (p % (d : ℤ)).toNat
-    have hr_eq : (r : ℤ) = p % (d : ℤ) := Int.toNat_of_nonneg hge
-    have hr_lt : r < d := by omega
-    have hr0 : r = 0 := by
-      by_contra hne
-      have hpos : 0 < r := by omega
-      have hmin := Nat.find_min hex hr_lt
-      exact hmin ⟨hpos, by rwa [hr_eq]⟩
-    have hmod0 : p % (d : ℤ) = 0 := by omega
-    exact Int.dvd_of_emod_eq_zero hmod0
-  · rintro ⟨k, rfl⟩
-    intro x
-    have h := periodic_int_mul hd_spec.2 k x
-    simpa [mul_comm] using h
-
-private lemma shift_pal_iff {L : ℕ} (w : PalWord L) (k : ℤ) :
-    (∀ i, w.1 (-1 - i + k) = w.1 (i + k)) ↔ Function.Periodic w.1 (2 * k) := by
-  constructor
-  · intro h j
-    have h1 := h (j + k)
-    have h2 : -1 - (j + k) + k = -1 - j := by omega
-    have h3 : j + k + k = j + 2 * k := by omega
-    rw [h2, h3, w.2.2 j] at h1
-    exact h1.symm
-  · intro h i
-    have h1 : -1 - i + k = -1 - (i - k) := by omega
-    rw [h1, w.2.2 (i - k)]
-    have h2 : i + k = (i - k) + 2 * k := by omega
-    rw [h2, h (i - k)]
-
-private lemma main_proved : ∀ n : ℕ, 0 < n →
-    Nat.card (Necklace (2 * n)) =
-      2 ^ (n - 1) + 2 ^ ((n - 2 ^ (n.factorization 2)) / 2 ^ (n.factorization 2 + 1)) := by
-  classical
-  intro n hn
-  let v : ℕ := n.factorization 2
-  have h2dvd : 2 ^ v ∣ n := Nat.ordProj_dvd n 2
-  let m : ℕ := n / 2 ^ v
-  have hnm : n = 2 ^ v * m := (Nat.mul_div_cancel' h2dvd).symm
-  have hm_pos : 0 < m := Nat.pos_of_ne_zero fun hm0 => by
-    rw [hm0, mul_zero] at hnm
-    omega
-  have hm_odd : ¬ (2 ∣ m) := by
-    intro h2m
-    have h2succ : 2 ^ (v + 1) ∣ n := by
-      rcases h2m with ⟨t, ht⟩
-      refine ⟨t, ?_⟩
-      rw [hnm, ht, pow_succ]
-      ring
-    have hle : v + 1 ≤ n.factorization 2 :=
-      (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two (by omega)).1 h2succ
-    dsimp only [v] at hle
-    omega
-  let q : ℕ := m / 2
-  have hmq : m = 2 * q + 1 := by
-    have hmod : m % 2 = 1 := by
-      by_contra h
-      exact hm_odd (Nat.dvd_of_mod_eq_zero (by omega))
-    dsimp only [q]
-    omega
-  have hexp : (n - 2 ^ v) / 2 ^ (v + 1) = q := by
-    have h1 : n - 2 ^ v = 2 ^ (v + 1) * q := by
-      rw [hnm, hmq, pow_succ]
-      have : 2 ^ v * (2 * q + 1) = 2 ^ v * 2 * q + 2 ^ v := by ring
-      omega
-    rw [h1, Nat.mul_div_cancel_left q (pow_pos (by norm_num) (v + 1))]
-  rw [hexp]
-  let : Fintype (PalWord (2 * n)) := Fintype.ofEquiv (Fin n → Bool) (palWordEvenEquiv n hn).symm
-  let : Fintype (Necklace (2 * n)) := Quotient.fintype (S_oeis_a185376.rotation (2 * n))
-  have hcardN : Nat.card (Necklace (2 * n)) = Fintype.card (Necklace (2 * n)) :=
-    Nat.card_eq_fintype_card
-  rw [hcardN]
-  have hcardPal : Fintype.card (PalWord (2 * n)) = 2 ^ n := by
-    rw [Fintype.card_congr (palWordEvenEquiv n hn)]
-    simp
-  have hm_dvd_2n : m ∣ 2 * n := ⟨2 * 2 ^ v, by rw [hnm]; ring⟩
-  have hcardOdd :
-      (Finset.univ.filter fun w : PalWord (2 * n) => Function.Periodic w.1 (m : ℤ)).card =
-      2 ^ (q + 1) := by
-    rw [← Fintype.card_subtype]
-    rw [Fintype.card_congr (palWordOddEquiv n m q hmq hm_dvd_2n)]
-    simp
-  have hclass_card : ∀ w : PalWord (2 * n),
-      (Finset.univ.filter fun u : PalWord (2 * n) => mkN u = mkN w).card =
-      if Function.Periodic w.1 (m : ℤ) then 1 else 2 := by
-    intro w
-    obtain ⟨d, hd_pos, hd_iff⟩ := minimal_period_exists (by omega) w.1 w.2.1
-    have hd_dvd_2n : d ∣ 2 * n := by
-      have := (hd_iff ((2 * n : ℕ) : ℤ)).1 w.2.1
-      exact Int.ofNat_dvd.1 this
-    have hper_m_iff : Function.Periodic w.1 (m : ℤ) ↔ ¬ (2 ∣ d) := by
-      constructor
-      · intro hpm h2d
-        have hdm : d ∣ m := Int.ofNat_dvd.1 ((hd_iff (m : ℤ)).1 hpm)
-        exact hm_odd (dvd_trans h2d hdm)
-      · intro hd_odd
-        have hcop : Nat.Coprime d (2 ^ (v + 1)) := by
-          refine Nat.Coprime.pow_right (v + 1) ?_
-          exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hd_odd |>.symm
-        have hd_dvd_prod : d ∣ 2 ^ (v + 1) * m := by
-          have : 2 * n = 2 ^ (v + 1) * m := by rw [hnm, pow_succ]; ring
-          rwa [← this]
-        have hdm : d ∣ m := hcop.dvd_of_dvd_mul_left hd_dvd_prod
-        exact (hd_iff (m : ℤ)).2 (Int.ofNat_dvd.2 hdm)
-    by_cases hpm : Function.Periodic w.1 (m : ℤ)
-    · simp only [hpm, ↓reduceIte]
-      have hd_odd : ¬ (2 ∣ d) := hper_m_iff.1 hpm
-      have hset : (Finset.univ.filter fun u : PalWord (2 * n) => mkN u = mkN w) = {w} := by
-        ext u
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-        constructor
-        · intro hq
-          have hrel : (S_oeis_a185376.rotation (2 * n)).r w u := Quotient.exact hq.symm
-          obtain ⟨k, hk⟩ := hrel
-          have huR : ∀ i, w.1 (-1 - i + k) = w.1 (i + k) := fun i => by
-            rw [← hk (-1 - i), ← hk i, u.2.2 i]
-          have h2k : Function.Periodic w.1 (2 * k) := (shift_pal_iff w k).1 huR
-          have hd_dvd_2k : (d : ℤ) ∣ 2 * k := (hd_iff (2 * k)).1 h2k
-          have hcop : IsCoprime (d : ℤ) 2 := by
-            have hc : Nat.Coprime d 2 := ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hd_odd).symm
-            exact Nat.isCoprime_iff_coprime.2 hc
-          have hd_dvd_k : (d : ℤ) ∣ k := hcop.dvd_of_dvd_mul_left (by simpa [mul_comm] using hd_dvd_2k)
-          have hpk : Function.Periodic w.1 k := (hd_iff k).2 hd_dvd_k
-          apply Subtype.ext
-          funext i
-          rw [hk i, hpk i]
-        · intro hu
-          subst hu
-          rfl
-      rw [hset, Finset.card_singleton]
-    · simp only [hpm, ↓reduceIte]
-      have h2d : 2 ∣ d := by
-        by_contra hnd
-        exact hpm (hper_m_iff.2 hnd)
-      rcases h2d with ⟨e, he⟩
-      have he_pos : 0 < e := by omega
-      have he_not_per : ¬ Function.Periodic w.1 (e : ℤ) := by
-        intro hpe
-        have hde : d ∣ e := Int.ofNat_dvd.1 ((hd_iff (e : ℤ)).1 hpe)
-        have hle : d ≤ e := Nat.le_of_dvd he_pos hde
-        omega
-      let w' : PalWord (2 * n) :=
-        ⟨fun i => w.1 (i + (e : ℤ)),
-          ⟨fun i => by
-              have h := w.2.1 (i + (e : ℤ))
-              simpa [add_assoc, add_comm, add_left_comm] using h,
-            fun i => by
-              have h2e : Function.Periodic w.1 (2 * (e : ℤ)) := by
-                have hde : (d : ℤ) ∣ 2 * (e : ℤ) := ⟨1, by rw [he]; push_cast; ring⟩
-                exact (hd_iff (2 * (e : ℤ))).2 hde
-              exact (shift_pal_iff w (e : ℤ)).2 h2e i⟩⟩
-      have hw'_ne : w' ≠ w := by
-        intro heq
-        apply he_not_per
-        intro i
-        exact congrFun (congrArg Subtype.val heq) i
-      have hset : (Finset.univ.filter fun u : PalWord (2 * n) => mkN u = mkN w) = {w, w'} := by
-        ext u
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-          Finset.mem_singleton]
-        constructor
-        · intro hq
-          have hrel : (S_oeis_a185376.rotation (2 * n)).r w u := Quotient.exact hq.symm
-          obtain ⟨k, hk⟩ := hrel
-          have huR : ∀ i, w.1 (-1 - i + k) = w.1 (i + k) := fun i => by
-            rw [← hk (-1 - i), ← hk i, u.2.2 i]
-          have h2k : Function.Periodic w.1 (2 * k) := (shift_pal_iff w k).1 huR
-          have hd_dvd_2k : (d : ℤ) ∣ 2 * k := (hd_iff (2 * k)).1 h2k
-          have he_dvd_k : (e : ℤ) ∣ k := by
-            rcases hd_dvd_2k with ⟨t, ht⟩
-            refine ⟨t, ?_⟩
-            have hde : (d : ℤ) = 2 * (e : ℤ) := by rw [he]; push_cast; ring
-            rw [hde] at ht
-            linarith
-          rcases he_dvd_k with ⟨t, rfl⟩
-          rcases Int.even_or_odd t with ⟨s, rfl⟩ | ⟨s, rfl⟩
-          · left
-            apply Subtype.ext
-            funext i
-            have hd_dvd : (d : ℤ) ∣ (e : ℤ) * (s + s) := ⟨s, by rw [he]; push_cast; ring⟩
-            have hpk := (hd_iff ((e : ℤ) * (s + s))).2 hd_dvd
-            rw [hk i, hpk i]
-          · right
-            apply Subtype.ext
-            funext i
-            have hd_dvd : (d : ℤ) ∣ (e : ℤ) * (2 * s) := ⟨s, by rw [he]; push_cast; ring⟩
-            have hpk := (hd_iff ((e : ℤ) * (2 * s))).2 hd_dvd
-            dsimp only [w']
-            rw [hk i]
-            have hrew : i + (e : ℤ) * (2 * s + 1) = (i + (e : ℤ)) + (e : ℤ) * (2 * s) := by ring
-            rw [hrew, hpk (i + (e : ℤ))]
-        · rintro (rfl | rfl)
-          · rfl
-          · symm
-            exact Quotient.sound ⟨(e : ℤ), fun _ => rfl⟩
-      rw [hset, Finset.card_pair hw'_ne.symm]
-  have hpart : Fintype.card (PalWord (2 * n)) =
-      ∑ c : Necklace (2 * n),
-        (Finset.univ.filter fun u : PalWord (2 * n) => mkN u = c).card := by
-    rw [← Finset.card_univ]
-    exact Finset.card_eq_sum_card_fiberwise (fun _ _ => Finset.mem_univ _)
-  have hodd_bij :
-      (Finset.univ.filter fun w : PalWord (2 * n) => Function.Periodic w.1 (m : ℤ)).card =
-      (Finset.univ.filter fun c : Necklace (2 * n) =>
-        (Finset.univ.filter fun u : PalWord (2 * n) => mkN u = c).card = 1).card := by
-    refine Finset.card_bij (fun w _ => mkN w)
-      (fun w hw => by
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw ⊢
-        rw [hclass_card w, if_pos hw])
-      (fun w1 hw1 w2 hw2 h => by
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw1 hw2
-        have hc1 := hclass_card w1
-        rw [if_pos hw1] at hc1
-        have hmem1 : w1 ∈ Finset.univ.filter fun u : PalWord (2 * n) => mkN u = mkN w1 := by simp
-        have hmem2 : w2 ∈ Finset.univ.filter fun u : PalWord (2 * n) => mkN u = mkN w1 := by
-          simp [h.symm]
-        rw [Finset.card_eq_one] at hc1
-        rcases hc1 with ⟨a, ha⟩
-        rw [ha, Finset.mem_singleton] at hmem1 hmem2
-        exact hmem1.trans hmem2.symm)
-      (fun c hc => by
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hc
-        obtain ⟨w, rfl⟩ := Quotient.exists_rep c
-        refine ⟨w, ?_, rfl⟩
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        have hcw := hclass_card w
-        change (Finset.univ.filter fun u : PalWord (2 * n) => mkN u = mkN w).card = 1 at hc
-        rw [hc] at hcw
-        by_contra hnot
-        rw [if_neg hnot] at hcw
-        omega)
-  have hsum_eq :
-      (∑ c : Necklace (2 * n),
-        (Finset.univ.filter fun u : PalWord (2 * n) => mkN u = c).card) +
-      (Finset.univ.filter fun c : Necklace (2 * n) =>
-        (Finset.univ.filter fun u : PalWord (2 * n) => mkN u = c).card = 1).card =
-      2 * Fintype.card (Necklace (2 * n)) := by
-    have h2 : (Finset.univ.filter fun c : Necklace (2 * n) =>
-        (Finset.univ.filter fun u : PalWord (2 * n) => mkN u = c).card = 1).card =
-        ∑ c : Necklace (2 * n),
-          if (Finset.univ.filter fun u : PalWord (2 * n) => mkN u = c).card = 1 then 1 else 0 := by
-      rw [Finset.card_filter]
-    rw [h2, ← Finset.sum_add_distrib]
-    have hall2 : ∀ c : Necklace (2 * n),
-        (Finset.univ.filter fun u : PalWord (2 * n) => mkN u = c).card +
-        (if (Finset.univ.filter fun u : PalWord (2 * n) => mkN u = c).card = 1 then 1 else 0) = 2 := by
-      intro c
-      obtain ⟨w, rfl⟩ := Quotient.exists_rep c
-      change (Finset.univ.filter fun u : PalWord (2 * n) => mkN u = mkN w).card +
-        (if (Finset.univ.filter fun u : PalWord (2 * n) => mkN u = mkN w).card = 1 then 1 else 0) = 2
-      rw [hclass_card w]
-      split_ifs <;> omega
-    rw [Finset.sum_congr rfl fun c _ => hall2 c, Finset.sum_const, Finset.card_univ, smul_eq_mul]
+lemma val_emod {f : ℤ → Bool} {P : ℕ} (h : IsPer f P) (i : ℤ) : f (i % (P : ℤ)) = f i := by
+  have e : i % (P : ℤ) = i + (-(i / P)) * P := by
+    rw [Int.emod_def]
     ring
-  have htwo_pow : 2 ^ n = 2 * 2 ^ (n - 1) := by
-    cases n with
-    | zero => omega
-    | succ k => simp [pow_succ, mul_comm]
-  have htwo_q : 2 ^ (q + 1) = 2 * 2 ^ q := by
-    rw [pow_succ, mul_comm]
+  rw [e]
+  exact h.mul_int _ i
+
+/-- The periods of `f` are the multiples of a least positive period. -/
+lemma exists_minPer (f : ℤ → Bool) (L : ℕ) (hL : 0 < L) (hf : IsPer f L) :
+    ∃ d : ℕ, 0 < d ∧ IsPer f d ∧ ∀ k : ℤ, IsPer f k ↔ (d : ℤ) ∣ k := by
+  classical
+  have hex : ∃ d : ℕ, 0 < d ∧ IsPer f d := ⟨L, hL, hf⟩
+  have hd0 : 0 < Nat.find hex := (Nat.find_spec hex).1
+  have hdp : IsPer f (Nat.find hex : ℕ) := (Nat.find_spec hex).2
+  refine ⟨Nat.find hex, hd0, hdp, fun k => ⟨fun hk => ?_, fun hk => ?_⟩⟩
+  · obtain ⟨r, hr, h0, hlt, hrd⟩ : ∃ r : ℤ, IsPer f r ∧ 0 ≤ r ∧ r < (Nat.find hex : ℕ) ∧
+        (r = 0 → ((Nat.find hex : ℕ) : ℤ) ∣ k) := by
+      refine ⟨k % ((Nat.find hex : ℕ) : ℤ), ?_, ?_, ?_, ?_⟩
+      · have e : k % ((Nat.find hex : ℕ) : ℤ) = k + (-(k / (Nat.find hex : ℕ))) * (Nat.find hex : ℕ) := by
+          rw [Int.emod_def]
+          ring
+        rw [e]
+        exact hk.add (hdp.mul_int _)
+      · exact Int.emod_nonneg _ (by exact_mod_cast hd0.ne')
+      · exact Int.emod_lt_of_pos _ (by exact_mod_cast hd0)
+      · exact fun h => Int.dvd_of_emod_eq_zero h
+    by_contra hnd
+    have hne : r ≠ 0 := fun h => hnd (hrd h)
+    have hmin : Nat.find hex ≤ r.toNat :=
+      Nat.find_min' hex ⟨by omega, by rw [Int.toNat_of_nonneg h0]; exact hr⟩
+    omega
+  · obtain ⟨t, rfl⟩ := hk
+    rw [mul_comm]
+    exact hdp.mul_int t
+
+/-- Fold a residue modulo `P` into the first half. -/
+def fold (P : ℕ) (i : ℤ) : ℕ :=
+  if (i % (P : ℤ)).toNat < (P + 1) / 2 then (i % (P : ℤ)).toNat
+  else P - 1 - (i % (P : ℤ)).toNat
+
+lemma fold_lt (P : ℕ) (hP : 0 < P) (i : ℤ) : fold P i < (P + 1) / 2 := by
+  have h0 : 0 ≤ i % (P : ℤ) := Int.emod_nonneg _ (by exact_mod_cast hP.ne')
+  have hlt : i % (P : ℤ) < P := Int.emod_lt_of_pos _ (by exact_mod_cast hP)
+  unfold fold
+  generalize i % (P : ℤ) = r at *
+  split_ifs with h <;> omega
+
+lemma fold_add (P : ℕ) (i : ℤ) : fold P (i + P) = fold P i := by
+  unfold fold
+  have e : i + (P : ℤ) = i + (P : ℤ) * 1 := by ring
+  rw [e, Int.add_mul_emod_self_left]
+
+lemma fold_neg (P : ℕ) (hP : 0 < P) (i : ℤ) : fold P (-1 - i) = fold P i := by
+  have h0 : 0 ≤ i % (P : ℤ) := Int.emod_nonneg _ (by exact_mod_cast hP.ne')
+  have hlt : i % (P : ℤ) < P := Int.emod_lt_of_pos _ (by exact_mod_cast hP)
+  have key : (-1 - i) % (P : ℤ) = P - 1 - i % (P : ℤ) := by
+    have e : -1 - i = (P - 1 - i % (P : ℤ)) + (P : ℤ) * (-(i / P) - 1) := by
+      have h := Int.emod_def i P
+      linear_combination h
+    rw [e, Int.add_mul_emod_self_left]
+    exact Int.emod_eq_of_lt (by linarith) (by linarith)
+  unfold fold
+  rw [key]
+  generalize i % (P : ℤ) = r at *
+  split_ifs <;> omega
+
+/-- Palindromic words of period `P` are determined by their first half. -/
+noncomputable def palEquiv (P : ℕ) (hP : 0 < P) : PalWord P ≃ (Fin ((P + 1) / 2) → Bool) where
+  toFun w := fun a => w.val (a.val : ℤ)
+  invFun g := ⟨fun i => g ⟨fold P i, fold_lt P hP i⟩,
+    fun i => congrArg g (Fin.ext (fold_add P i)),
+    fun i => congrArg g (Fin.ext (fold_neg P hP i))⟩
+  left_inv w := by
+    apply Subtype.ext
+    funext i
+    show w.val ((fold P i : ℕ) : ℤ) = w.val i
+    have hper : IsPer w.val P := w.property.1
+    have hpal := w.property.2
+    have h0 : 0 ≤ i % (P : ℤ) := Int.emod_nonneg _ (by exact_mod_cast hP.ne')
+    have hlt : i % (P : ℤ) < P := Int.emod_lt_of_pos _ (by exact_mod_cast hP)
+    have hi : w.val (i % (P : ℤ)) = w.val i := val_emod hper i
+    rw [← hi]
+    unfold fold
+    generalize i % (P : ℤ) = r at *
+    split_ifs with h
+    · rw [Int.toNat_of_nonneg h0]
+    · have e : ((P - 1 - r.toNat : ℕ) : ℤ) = (-1 - r) + P := by omega
+      rw [e, hper, hpal]
+  right_inv g := by
+    funext a
+    have ha := a.isLt
+    have hfold : fold P ((a.val : ℕ) : ℤ) = a.val := by
+      unfold fold
+      have e : ((a.val : ℕ) : ℤ) % (P : ℤ) = a.val := Int.emod_eq_of_lt (by omega) (by omega)
+      rw [e]
+      split_ifs <;> omega
+    exact congrArg g (Fin.ext hfold)
+
+lemma card_palWord (P : ℕ) (hP : 0 < P) : Nat.card (PalWord P) = 2 ^ ((P + 1) / 2) := by
+  rw [Nat.card_congr (palEquiv P hP), Nat.card_eq_fintype_card]
+  simp
+
+
+/-- Counting the classes of an equivalence relation whose classes have one or two elements. -/
+lemma count_classes {α : Type} [Fintype α] (s : Setoid α) (S : Set α)
+    (h1 : ∀ a ∈ S, ∀ b, s.r b a → b = a)
+    (h2 : ∀ a, a ∉ S → ∃ a', a' ≠ a ∧ s.r a' a ∧ ∀ b, s.r b a → b = a ∨ b = a') :
+    2 * Nat.card (Quotient s) = Nat.card α + Nat.card S := by
+  classical
+  haveI : Fintype (Quotient s) := Fintype.ofFinite _
+  have hfib : ∀ q : Quotient s,
+      (Finset.univ.filter (fun a : α => Quotient.mk s a = q)).card +
+      (Finset.univ.filter (fun a : α => a ∈ S ∧ Quotient.mk s a = q)).card = 2 := by
+    intro q
+    obtain ⟨a, rfl⟩ := Quotient.exists_rep q
+    · by_cases ha : a ∈ S
+      · have e1 : Finset.univ.filter (fun b : α => Quotient.mk s b = Quotient.mk s a) = {a} := by
+          ext b
+          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+          exact ⟨fun h => h1 a ha b (Quotient.exact h), fun h => by rw [h]⟩
+        have e2 : Finset.univ.filter
+            (fun b : α => b ∈ S ∧ Quotient.mk s b = Quotient.mk s a) = {a} := by
+          ext b
+          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+          exact ⟨fun h => h1 a ha b (Quotient.exact h.2), fun h => by rw [h]; exact ⟨ha, rfl⟩⟩
+        rw [e1, e2, Finset.card_singleton]
+      · obtain ⟨a', hne, hr, hall⟩ := h2 a ha
+        have e1 : Finset.univ.filter (fun b : α => Quotient.mk s b = Quotient.mk s a)
+            = {a, a'} := by
+          ext b
+          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
+            Finset.mem_singleton]
+          constructor
+          · exact fun h => hall b (Quotient.exact h)
+          · rintro (h | h)
+            · rw [h]
+            · rw [h]
+              exact Quotient.sound hr
+        have e2 : (Finset.univ.filter
+            (fun b : α => b ∈ S ∧ Quotient.mk s b = Quotient.mk s a)).card = 0 := by
+          rw [Finset.card_eq_zero]
+          ext b
+          simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+          constructor
+          · rintro ⟨hb, h⟩
+            exfalso
+            have e := h1 b hb a (Quotient.exact h.symm)
+            rw [e] at ha
+            exact ha hb
+          · intro h
+            exact absurd h (by simp)
+        rw [e1, e2, Finset.card_pair (Ne.symm hne)]
+  have hα : Fintype.card α =
+      ∑ q : Quotient s, (Finset.univ.filter (fun a : α => Quotient.mk s a = q)).card := by
+    rw [← Finset.card_univ]
+    exact Finset.card_eq_sum_card_fiberwise (f := fun a : α => Quotient.mk s a)
+      (s := Finset.univ) (t := Finset.univ) (fun a _ => Finset.mem_univ _)
+  have hS : Fintype.card S =
+      ∑ q : Quotient s,
+        (Finset.univ.filter (fun a : α => a ∈ S ∧ Quotient.mk s a = q)).card := by
+    have e0 : Fintype.card S = (Finset.univ.filter (fun a : α => a ∈ S)).card :=
+      Fintype.card_subtype (fun a : α => a ∈ S)
+    have e1 := Finset.card_eq_sum_card_fiberwise (f := fun a : α => Quotient.mk s a)
+      (s := Finset.univ.filter (fun a : α => a ∈ S)) (t := Finset.univ)
+      (fun a _ => Finset.mem_univ _)
+    rw [e0, e1]
+    refine Finset.sum_congr rfl (fun q _ => ?_)
+    rw [Finset.filter_filter]
+  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, hα, hS,
+    ← Finset.sum_add_distrib]
+  calc 2 * Fintype.card (Quotient s) = ∑ _q : Quotient s, 2 := by
+        rw [Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_comm]
+    _ = _ := Finset.sum_congr rfl (fun q _ => (hfib q).symm)
+
+/-- Shifting a palindromic word by `k` gives a palindromic word iff `2 * k` is a period. -/
+lemma shift_pal_iff (w : ℤ → Bool) (hpal : ∀ i, w (-1 - i) = w i) (k : ℤ) :
+    (∀ i, w (-1 - i + k) = w (i + k)) ↔ IsPer w (2 * k) := by
+  constructor
+  · intro h i
+    have h1 := h (i + k)
+    have e1 : -1 - (i + k) + k = -1 - i := by ring
+    have e2 : i + k + k = i + 2 * k := by ring
+    rw [e1, e2, hpal] at h1
+    exact h1.symm
+  · intro hp i
+    calc w (-1 - i + k) = w (-1 - (i - k)) := by
+          congr 1
+          ring
+      _ = w (i - k) := hpal _
+      _ = w (i - k + 2 * k) := (hp (i - k)).symm
+      _ = w (i + k) := by
+          congr 1
+          ring
+
+/-- A word related to `w` is a shift of `w` by some `k` with `2 * k` a period of `w`. -/
+lemma rel_period {L : ℕ} (w v : PalWord L) (h : (rotation L).r v w) :
+    ∃ k : ℤ, IsPer w.val (2 * k) ∧ ∀ i, v.val i = w.val (i + k) := by
+  obtain ⟨k0, hk0⟩ := h
+  have hv : ∀ i, v.val i = w.val (i + -k0) := by
+    intro i
+    rw [hk0 (i + -k0), neg_add_cancel_right]
+  refine ⟨-k0, (shift_pal_iff w.val w.property.2 (-k0)).mp ?_, hv⟩
+  intro i
+  rw [← hv, ← hv]
+  exact v.property.2 i
+
+/-- A shift of `w` is related to `w`. -/
+lemma rel_of_shift {L : ℕ} (w v : PalWord L) (k : ℤ) (h : ∀ i, v.val i = w.val (i + k)) :
+    (rotation L).r v w := by
+  refine ⟨-k, fun i => ?_⟩
+  rw [h (i + -k), neg_add_cancel_right]
+
+/-- If `w` has an odd period `m`, the only palindromic rotation of `w` is `w`. -/
+lemma class_single {L : ℕ} (hL : 0 < L) (w v : PalWord L) (m : ℕ) (hm : Odd m)
+    (hw : IsPer w.val m) (h : (rotation L).r v w) : v = w := by
+  obtain ⟨d, hd0, hdp, hd⟩ := exists_minPer w.val L hL w.property.1
+  obtain ⟨k, hk2, hk⟩ := rel_period w v h
+  have hdm : (d : ℤ) ∣ (m : ℤ) := (hd m).mp hw
+  have hd2k : (d : ℤ) ∣ 2 * k := (hd (2 * k)).mp hk2
+  obtain ⟨c, hc⟩ := hm
+  have hdk : (d : ℤ) ∣ k := by
+    have e : k = (m : ℤ) * k - c * (2 * k) := by
+      rw [hc]
+      push_cast
+      ring
+    rw [e]
+    exact dvd_sub (Dvd.dvd.mul_right hdm k) (Dvd.dvd.mul_left hd2k c)
+  have hpk : IsPer w.val k := (hd k).mpr hdk
+  apply Subtype.ext
+  funext i
+  rw [hk i, hpk i]
+
+/-- If `w` has no odd period `m` (where `L = 2 ^ (v + 1) * m`), exactly one other palindromic
+word is a rotation of `w`. -/
+lemma class_pair {L : ℕ} (hL : 0 < L) (w : PalWord L) (m v : ℕ) (hLm : L = 2 ^ (v + 1) * m)
+    (hw : ¬ IsPer w.val m) :
+    ∃ w' : PalWord L, w' ≠ w ∧ (rotation L).r w' w ∧
+      ∀ u : PalWord L, (rotation L).r u w → u = w ∨ u = w' := by
+  obtain ⟨d, hd0, hdp, hd⟩ := exists_minPer w.val L hL w.property.1
+  have hdL : d ∣ L := by
+    have h := (hd L).mp w.property.1
+    exact_mod_cast h
+  -- the least period is even
+  have hev : ∃ e : ℕ, d = 2 * e := by
+    by_contra hne
+    have hnd : ¬ 2 ∣ d := fun h => hne (by obtain ⟨e, he⟩ := h; exact ⟨e, he⟩)
+    have hc : Nat.Coprime (2 ^ (v + 1)) d :=
+      Nat.Coprime.pow_left (v + 1) ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hnd)
+    have hdm : d ∣ m := by
+      rw [hLm] at hdL
+      exact Nat.Coprime.dvd_of_dvd_mul_left hc.symm hdL
+    apply hw
+    rw [hd]
+    exact_mod_cast hdm
+  obtain ⟨e, he⟩ := hev
+  have he0 : 0 < e := by omega
+  have hde : IsPer w.val (2 * (e : ℤ)) := by
+    have h := hdp
+    rw [he] at h
+    push_cast at h
+    exact h
+  -- the other word: shift by `e`
+  have hper' : Function.Periodic (fun i => w.val (i + e)) (L : ℤ) := by
+    intro i
+    show w.val (i + L + e) = w.val (i + e)
+    have e1 : i + (L : ℤ) + e = i + e + L := by ring
+    rw [e1]
+    exact w.property.1 (i + e)
+  have hpal' : ∀ i, (fun i => w.val (i + e)) (-1 - i) = (fun i => w.val (i + e)) i :=
+    (shift_pal_iff w.val w.property.2 e).mpr hde
+  refine ⟨⟨fun i => w.val (i + e), hper', hpal'⟩, ?_, ?_, ?_⟩
+  · intro heq
+    have hpe : IsPer w.val e := by
+      intro i
+      have h := congrArg (fun x : PalWord L => x.val i) heq
+      exact h
+    have hdvd : (d : ℤ) ∣ (e : ℤ) := (hd e).mp hpe
+    have hdvd' : d ∣ e := by exact_mod_cast hdvd
+    have := Nat.le_of_dvd he0 hdvd'
+    omega
+  · exact rel_of_shift w _ e (fun i => rfl)
+  · intro u hu
+    obtain ⟨k, hk2, hk⟩ := rel_period w u hu
+    have hd2k : (d : ℤ) ∣ 2 * k := (hd (2 * k)).mp hk2
+    obtain ⟨t, ht⟩ : ∃ t : ℤ, k = e * t := by
+      obtain ⟨t, ht⟩ := hd2k
+      refine ⟨t, ?_⟩
+      rw [he] at ht
+      push_cast at ht
+      linarith
+    rcases Int.even_or_odd t with ⟨r, hr⟩ | ⟨r, hr⟩
+    · left
+      have hpk : IsPer w.val k := by
+        rw [hd]
+        refine ⟨r, ?_⟩
+        rw [ht, hr, he]
+        push_cast
+        ring
+      apply Subtype.ext
+      funext i
+      rw [hk i, hpk i]
+    · right
+      have hpk : IsPer w.val ((r : ℤ) * (d : ℤ)) := hdp.mul_int r
+      apply Subtype.ext
+      funext i
+      show u.val i = w.val (i + e)
+      have e1 : i + k = i + e + r * d := by
+        rw [ht, hr, he]
+        push_cast
+        ring
+      rw [hk i, e1, hpk (i + e)]
+
+/-- Palindromic words of length `L` with period `m` are the palindromic words of length `m`,
+when `m` divides `L`. -/
+noncomputable def perEquiv (L m t : ℕ) (hL : L = t * m) :
+    {w : PalWord L // IsPer w.val m} ≃ PalWord m where
+  toFun w := ⟨w.val.val, w.property, w.val.property.2⟩
+  invFun u := ⟨⟨u.val, by
+      have h : IsPer u.val ((t : ℤ) * (m : ℤ)) := IsPer.mul_int u.property.1 t
+      intro i
+      rw [hL]
+      push_cast
+      exact h i, u.property.2⟩, u.property.1⟩
+  left_inv w := Subtype.ext (Subtype.ext rfl)
+  right_inv u := Subtype.ext rfl
+
+end OMA.A185376Proof
+
+open OMA.S_oeis_a185376 OMA.A185376Proof in
+theorem OMA.solution : type_of% @OMA.S_oeis_a185376.main := by
+  intro n hn
+  classical
+  have hn0 : n ≠ 0 := by omega
+  obtain ⟨v, hv⟩ : ∃ v, v = n.factorization 2 := ⟨_, rfl⟩
+  rw [← hv]
+  have hdvd : 2 ^ v ∣ n := by
+    rw [hv]
+    exact (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hn0).mpr le_rfl
+  have hndvd : ¬ 2 ^ (v + 1) ∣ n := by
+    rw [hv]
+    intro h
+    have h' := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hn0).mp h
+    omega
+  obtain ⟨m, hm⟩ := hdvd
+  have hmodd : Odd m := by
+    rcases Nat.even_or_odd m with ⟨c, hc⟩ | h
+    · exfalso
+      apply hndvd
+      refine ⟨c, ?_⟩
+      rw [hm, hc, pow_succ]
+      ring
+    · exact h
+  obtain ⟨c, hc⟩ := hmodd
+  have hm0 : 0 < m := by omega
+  have hL : 0 < 2 * n := by omega
+  have hLm : 2 * n = 2 ^ (v + 1) * m := by
+    rw [hm, pow_succ]
+    ring
+  haveI : Fintype (PalWord (2 * n)) := Fintype.ofEquiv _ (palEquiv (2 * n) hL).symm
+  have hcount := count_classes (rotation (2 * n)) {w : PalWord (2 * n) | IsPer w.val m}
+    (fun a ha b hb => class_single hL a b m ⟨c, hc⟩ ha hb)
+    (fun a ha => class_pair hL a m v hLm ha)
+  have hW : Nat.card (PalWord (2 * n)) = 2 ^ n := by
+    rw [card_palWord (2 * n) hL]
+    congr 1
+    omega
+  have hS : Nat.card {w : PalWord (2 * n) | IsPer w.val m} = 2 ^ ((m + 1) / 2) := by
+    rw [← card_palWord m hm0]
+    exact Nat.card_congr (perEquiv (2 * n) m (2 ^ (v + 1)) hLm)
+  rw [hW, hS] at hcount
+  have hexp : (n - 2 ^ v) / 2 ^ (v + 1) = (m - 1) / 2 := by
+    have e : 2 ^ v * m - 2 ^ v = 2 ^ v * (m - 1) := by
+      rw [mul_tsub, mul_one]
+    rw [hm, e, pow_succ, Nat.mul_div_mul_left _ _ (by positivity)]
+  have h1 : (m + 1) / 2 = c + 1 := by omega
+  have h2 : (m - 1) / 2 = c := by omega
+  have h3 : 2 ^ n = 2 * 2 ^ (n - 1) := by
+    rw [← pow_succ']
+    congr 1
+    omega
+  rw [h1, h3, pow_succ] at hcount
+  rw [hexp, h2]
+  show Nat.card (Quotient (rotation (2 * n))) = 2 ^ (n - 1) + 2 ^ c
   omega
-
-end OMA.S_oeis_a185376_Proof
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a185376.main :=
-  OMA.S_oeis_a185376_Proof.main_proved

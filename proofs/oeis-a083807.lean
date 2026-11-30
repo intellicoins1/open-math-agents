@@ -23,8 +23,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a083807.main := by
   refine ⟨(2 + 20 * 10 ^ k) ^ 2, ⟨⟨⟨2 + 20 * 10 ^ k, 2, by omega, by decide, rfl⟩, ?_⟩, ?_⟩, ?_⟩
   · intro d hd
     rw [OMA.S_oeis_a083807.squareDigits] at hd
-    simp only [List.mem_cons, List.mem_append, List.mem_replicate] at hd
-    simp only [Finset.mem_insert, Finset.mem_singleton]
+    simp at hd ⊢
     tauto
   · rintro ⟨j, m, hj, _, heq⟩
     obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj.ne'

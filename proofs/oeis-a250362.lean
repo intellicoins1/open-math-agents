@@ -1,9 +1,5 @@
 import OMAStatements.S_oeis_a250362
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+import Mathlib
 
 /-! Closed form, generating function, and recurrence for Barker's conjectures in A250362. -/
 

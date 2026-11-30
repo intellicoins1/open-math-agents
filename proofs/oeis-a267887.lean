@@ -42,7 +42,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267887.main := by
   have P : ∀ n, 3 < n → (a n : ℤ) = 101 * a (n - 1) - 100 * a (n - 2) := fun n hn => by
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
     have h1 : a (m + 4) = 100 * a (m + 3) + 11 := a_step (m + 1)
-    have h2 : a (m + 3) = 100 * a (m + 2) + 11 := a_step m
+    have h2 := a_step m
     show (a (m + 4) : ℤ) = 101 * a (m + 3) - 100 * a (m + 2)
     omega
   refine ⟨P, ?_⟩
@@ -53,5 +53,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267887.main := by
   ext n
   simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow', coeff_C, coeff_one, coeff_mk]
   rcases Nat.lt_or_ge n 4 with h | h
-  · interval_cases n <;> norm_num [show a 0 = 1 by decide, show a 1 = 10 by decide, show a 2 = 11111 by decide, show a 3 = 1111111 by decide]
+  · interval_cases n <;> decide +kernel
   · split_ifs <;> first | omega | linarith [P n (by omega)]

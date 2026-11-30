@@ -63,18 +63,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a350878.main := by
         have hsub : insert q ((Finset.range (x / 2 + 1)).filter Nat.Prime) ⊆
             (Finset.range (x + 1)).filter Nat.Prime := by
           intro y hy
-          rw [Finset.mem_insert] at hy
-          rw [Finset.mem_filter, Finset.mem_range]
-          rcases hy with hy | hy
-          · rw [hy]
-            exact ⟨by omega, hq⟩
-          · rw [Finset.mem_filter, Finset.mem_range] at hy
-            exact ⟨by omega, hy.2⟩
-        have hsum : q + ∑ y ∈ (Finset.range (x / 2 + 1)).filter Nat.Prime, y ≤
-            ∑ y ∈ (Finset.range (x + 1)).filter Nat.Prime, y := by
-          have h := Finset.sum_le_sum_of_subset (f := fun y => y) hsub
-          rw [Finset.sum_insert hnot] at h
-          exact h
+          simp only [Finset.mem_insert, Finset.mem_filter, Finset.mem_range] at hy ⊢
+          rcases hy with rfl | ⟨a, b⟩ <;> exact ⟨by omega, by assumption⟩
+        have h := Finset.sum_le_sum_of_subset (f := fun y => y) hsub
+        rw [Finset.sum_insert hnot] at h
         omega
   intro m hm
   by_cases h6 : m ≤ 5
@@ -91,32 +83,17 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a350878.main := by
         have hP := Pge (m - 1) (by omega)
         have hrange : m - 1 + 1 = m := by omega
         rw [hrange] at hP
-        have hfe : (Finset.range m).filter Nat.Prime =
-            (Finset.range m).filter (fun q => q.Prime ∧ 1 * q < m ∧ ¬ 1 * q ∣ m) := by
-          apply Finset.filter_congr
-          intro r hr
-          rw [Finset.mem_range] at hr
-          constructor
-          · intro hrp
-            refine ⟨hrp, by omega, ?_⟩
-            intro hd
-            rw [one_mul] at hd
-            have hre : r = m := (Nat.prime_dvd_prime_iff_eq hrp hpr).mp hd
-            omega
-          · intro h
-            exact h.1
-        have hin : ∑ r ∈ (Finset.range m).filter Nat.Prime, r =
-            ∑ r ∈ (Finset.range m).filter (fun q => q.Prime ∧ 1 * q < m ∧ ¬ 1 * q ∣ m),
-              1 * r := by
-          rw [← hfe]
-          apply Finset.sum_congr rfl
-          intro r _
-          exact (one_mul r).symm
         have hle : ∑ r ∈ (Finset.range m).filter (fun q => q.Prime ∧ 1 * q < m ∧ ¬ 1 * q ∣ m),
-            1 * r ≤ sumDP m := by
-          have h1mem : 1 ∈ m.divisors := Nat.mem_divisors.mpr ⟨one_dvd m, by omega⟩
-          exact Finset.single_le_sum (f := fun d => ∑ p ∈ (Finset.range m).filter
-            (fun p => p.Prime ∧ d * p < m ∧ ¬ d * p ∣ m), d * p) (fun _ _ => Nat.zero_le _) h1mem
+            1 * r ≤ sumDP m := Finset.single_le_sum (f := fun d => ∑ p ∈ (Finset.range m).filter
+            (fun p => p.Prime ∧ d * p < m ∧ ¬ d * p ∣ m), d * p) (fun _ _ => Nat.zero_le _)
+            (Nat.mem_divisors.mpr ⟨one_dvd m, by omega⟩ : 1 ∈ m.divisors)
+        have hin : ∑ r ∈ (Finset.range m).filter Nat.Prime, r =
+            ∑ r ∈ (Finset.range m).filter (fun q => q.Prime ∧ 1 * q < m ∧ ¬ 1 * q ∣ m), 1 * r := by
+          refine Finset.sum_congr (Finset.filter_congr fun r hr => ?_) fun _ _ => by simp
+          rw [Finset.mem_range] at hr
+          exact ⟨fun h => ⟨h, by omega, fun d => by
+            have := (Nat.prime_dvd_prime_iff_eq h hpr).mp (by simpa using d)
+            omega⟩, fun h => h.1⟩
         omega
       · have hqm : q < m := by
           rcases Nat.lt_or_ge q m with h | h

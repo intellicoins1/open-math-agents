@@ -148,13 +148,8 @@ end R06A221466
 open OMA.S_oeis_a221466 R06A221466 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a221466.main := by
   refine ⟨fun n hn => ?_, ?_⟩
-  · obtain ⟨k, rfl⟩ : ∃ k, n = k + 8 := ⟨n - 8, by omega⟩
-    rw [show k + 8 - 1 = k + 7 by omega, show k + 8 - 2 = k + 6 by omega,
-      show k + 8 - 3 = k + 5 by omega, show k + 8 - 4 = k + 4 by omega,
-      show k + 8 - 5 = k + 3 by omega, show k + 8 - 6 = k + 2 by omega,
-      show k + 8 - 7 = k + 1 by omega,
-      a_z (k + 8), a_z (k + 7), a_z (k + 6), a_z (k + 5), a_z (k + 4), a_z (k + 3),
-      a_z (k + 2), a_z (k + 1)]
+  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 8 ≤ n)
+    simp (disch := omega) only [a_z (k + 8), a_z (k + 7), a_z (k + 6), a_z (k + 5), a_z (k + 4), a_z (k + 3), a_z (k + 2), a_z (k + 1), Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
     push_cast
     ring
   · obtain ⟨A, hA⟩ : ∃ A : PowerSeries ℚ, A = PowerSeries.mk (fun n => (a n : ℚ)) :=
@@ -195,19 +190,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a221466.main := by
       PowerSeries.coeff_X_pow]
     rcases Nat.lt_or_ge m 8 with hm | hm
     · interval_cases m <;> norm_num [cA]
-    · obtain ⟨j, rfl⟩ : ∃ j, m = j + 8 := ⟨m - 8, by omega⟩
-      rw [if_pos (show 1 ≤ j + 8 by omega), if_pos (show 2 ≤ j + 8 by omega),
-        if_pos (show 3 ≤ j + 8 by omega), if_pos (show 4 ≤ j + 8 by omega),
-        if_pos (show 5 ≤ j + 8 by omega), if_pos (show 6 ≤ j + 8 by omega),
-        if_pos (show 7 ≤ j + 8 by omega),
-        if_neg (show ¬ (j + 8 = 1) by omega), if_neg (show ¬ (j + 8 = 2) by omega),
-        if_neg (show ¬ (j + 8 = 3) by omega), if_neg (show ¬ (j + 8 = 4) by omega),
-        if_neg (show ¬ (j + 8 = 5) by omega),
-        show j + 8 - 1 = j + 7 by omega, show j + 8 - 2 = j + 6 by omega,
-        show j + 8 - 3 = j + 5 by omega, show j + 8 - 4 = j + 4 by omega,
-        show j + 8 - 5 = j + 3 by omega, show j + 8 - 6 = j + 2 by omega,
-        show j + 8 - 7 = j + 1 by omega,
-        cA (j + 8), cA (j + 7), cA (j + 6), cA (j + 5), cA (j + 4), cA (j + 3), cA (j + 2),
-        cA (j + 1)]
+    · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 8 ≤ m)
+      simp (disch := omega) only [if_pos, if_neg, cA (j + 8), cA (j + 7), cA (j + 6), cA (j + 5), cA (j + 4), cA (j + 3), cA (j + 2), cA (j + 1), Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
       push_cast
       ring

@@ -69,107 +69,51 @@ lemma not_term (k : ℕ) (h : ∀ w, 1 ≤ w → w < k → rowOK k w = true) :
   simp only [cnd, hr, icb_spec z k 0 k (Nat.zero_le _) hzk (by omega)] at this
   simp [hs'] at this
 
+lemma okOf {k lo hi : ℕ} (h1 : ∀ w, lo ≤ w → w < hi → rowOK k w = true)
+    (h2 : ∀ w, hi ≤ w → w < k → rowOK k w = true) :
+    ∀ w, lo ≤ w → w < k → rowOK k w = true := by
+  intro w a b
+  rcases Nat.lt_or_ge w hi with e | e
+  · exact h1 w a e
+  · exact h2 w e b
+
 lemma ok0 : ∀ w, 1 ≤ w → w < 0 → rowOK 0 w = true := by
   intro w h1 h2; omega
 
 lemma ok1 : ∀ w, 1 ≤ w → w < 1 → rowOK 1 w = true := by
   intro w h1 h2; omega
 
-lemma c2_1 : ∀ w, 1 ≤ w → w < 2 → rowOK 2 w = true := by decide +kernel
+lemma ok2 : ∀ w, 1 ≤ w → w < 2 → rowOK 2 w = true := by decide +kernel
 
-lemma ok2 : ∀ w, 1 ≤ w → w < 2 → rowOK 2 w = true := by
-  intro w h1 h2
-  exact c2_1 w (by omega) h2
+lemma ok3 : ∀ w, 1 ≤ w → w < 3 → rowOK 3 w = true := by decide +kernel
 
-lemma c3_1 : ∀ w, 1 ≤ w → w < 3 → rowOK 3 w = true := by decide +kernel
+lemma ok4 : ∀ w, 1 ≤ w → w < 4 → rowOK 4 w = true := by decide +kernel
 
-lemma ok3 : ∀ w, 1 ≤ w → w < 3 → rowOK 3 w = true := by
-  intro w h1 h2
-  exact c3_1 w (by omega) h2
+lemma ok5 : ∀ w, 1 ≤ w → w < 5 → rowOK 5 w = true := by decide +kernel
 
-lemma c4_1 : ∀ w, 1 ≤ w → w < 4 → rowOK 4 w = true := by decide +kernel
+lemma ok6 : ∀ w, 1 ≤ w → w < 6 → rowOK 6 w = true := by decide +kernel
 
-lemma ok4 : ∀ w, 1 ≤ w → w < 4 → rowOK 4 w = true := by
-  intro w h1 h2
-  exact c4_1 w (by omega) h2
+lemma ok8 : ∀ w, 1 ≤ w → w < 8 → rowOK 8 w = true := by decide +kernel
 
-lemma c5_1 : ∀ w, 1 ≤ w → w < 5 → rowOK 5 w = true := by decide +kernel
+lemma ok9 : ∀ w, 1 ≤ w → w < 9 → rowOK 9 w = true := by decide +kernel
 
-lemma ok5 : ∀ w, 1 ≤ w → w < 5 → rowOK 5 w = true := by
-  intro w h1 h2
-  exact c5_1 w (by omega) h2
+lemma ok10 : ∀ w, 1 ≤ w → w < 10 → rowOK 10 w = true := by decide +kernel
 
-lemma c6_1 : ∀ w, 1 ≤ w → w < 6 → rowOK 6 w = true := by decide +kernel
+lemma ok11 : ∀ w, 1 ≤ w → w < 11 → rowOK 11 w = true := by decide +kernel
 
-lemma ok6 : ∀ w, 1 ≤ w → w < 6 → rowOK 6 w = true := by
-  intro w h1 h2
-  exact c6_1 w (by omega) h2
+lemma ok15 : ∀ w, 1 ≤ w → w < 15 → rowOK 15 w = true := by decide +kernel
 
-lemma c8_1 : ∀ w, 1 ≤ w → w < 8 → rowOK 8 w = true := by decide +kernel
+lemma ok16 : ∀ w, 1 ≤ w → w < 16 → rowOK 16 w = true := by decide +kernel
 
-lemma ok8 : ∀ w, 1 ≤ w → w < 8 → rowOK 8 w = true := by
-  intro w h1 h2
-  exact c8_1 w (by omega) h2
+lemma ok17 : ∀ w, 1 ≤ w → w < 17 → rowOK 17 w = true := by decide +kernel
 
-lemma c9_1 : ∀ w, 1 ≤ w → w < 9 → rowOK 9 w = true := by decide +kernel
+lemma ok19 : ∀ w, 1 ≤ w → w < 19 → rowOK 19 w = true := by decide +kernel
 
-lemma ok9 : ∀ w, 1 ≤ w → w < 9 → rowOK 9 w = true := by
-  intro w h1 h2
-  exact c9_1 w (by omega) h2
+lemma ok22 : ∀ w, 1 ≤ w → w < 22 → rowOK 22 w = true := by decide +kernel
 
-lemma c10_1 : ∀ w, 1 ≤ w → w < 10 → rowOK 10 w = true := by decide +kernel
+lemma ok27 : ∀ w, 1 ≤ w → w < 27 → rowOK 27 w = true := by decide +kernel
 
-lemma ok10 : ∀ w, 1 ≤ w → w < 10 → rowOK 10 w = true := by
-  intro w h1 h2
-  exact c10_1 w (by omega) h2
-
-lemma c11_1 : ∀ w, 1 ≤ w → w < 11 → rowOK 11 w = true := by decide +kernel
-
-lemma ok11 : ∀ w, 1 ≤ w → w < 11 → rowOK 11 w = true := by
-  intro w h1 h2
-  exact c11_1 w (by omega) h2
-
-lemma c15_1 : ∀ w, 1 ≤ w → w < 15 → rowOK 15 w = true := by decide +kernel
-
-lemma ok15 : ∀ w, 1 ≤ w → w < 15 → rowOK 15 w = true := by
-  intro w h1 h2
-  exact c15_1 w (by omega) h2
-
-lemma c16_1 : ∀ w, 1 ≤ w → w < 16 → rowOK 16 w = true := by decide +kernel
-
-lemma ok16 : ∀ w, 1 ≤ w → w < 16 → rowOK 16 w = true := by
-  intro w h1 h2
-  exact c16_1 w (by omega) h2
-
-lemma c17_1 : ∀ w, 1 ≤ w → w < 17 → rowOK 17 w = true := by decide +kernel
-
-lemma ok17 : ∀ w, 1 ≤ w → w < 17 → rowOK 17 w = true := by
-  intro w h1 h2
-  exact c17_1 w (by omega) h2
-
-lemma c19_1 : ∀ w, 1 ≤ w → w < 19 → rowOK 19 w = true := by decide +kernel
-
-lemma ok19 : ∀ w, 1 ≤ w → w < 19 → rowOK 19 w = true := by
-  intro w h1 h2
-  exact c19_1 w (by omega) h2
-
-lemma c22_1 : ∀ w, 1 ≤ w → w < 22 → rowOK 22 w = true := by decide +kernel
-
-lemma ok22 : ∀ w, 1 ≤ w → w < 22 → rowOK 22 w = true := by
-  intro w h1 h2
-  exact c22_1 w (by omega) h2
-
-lemma c27_1 : ∀ w, 1 ≤ w → w < 27 → rowOK 27 w = true := by decide +kernel
-
-lemma ok27 : ∀ w, 1 ≤ w → w < 27 → rowOK 27 w = true := by
-  intro w h1 h2
-  exact c27_1 w (by omega) h2
-
-lemma c29_1 : ∀ w, 1 ≤ w → w < 29 → rowOK 29 w = true := by decide +kernel
-
-lemma ok29 : ∀ w, 1 ≤ w → w < 29 → rowOK 29 w = true := by
-  intro w h1 h2
-  exact c29_1 w (by omega) h2
+lemma ok29 : ∀ w, 1 ≤ w → w < 29 → rowOK 29 w = true := by decide +kernel
 
 lemma c47_1 : ∀ w, 1 ≤ w → w < 7 → rowOK 47 w = true := by decide +kernel
 
@@ -177,13 +121,8 @@ lemma c47_7 : ∀ w, 7 ≤ w → w < 15 → rowOK 47 w = true := by decide +kern
 
 lemma c47_15 : ∀ w, 15 ≤ w → w < 47 → rowOK 47 w = true := by decide +kernel
 
-lemma ok47 : ∀ w, 1 ≤ w → w < 47 → rowOK 47 w = true := by
-  intro w h1 h2
-  by_cases h7 : w < 7
-  · exact c47_1 w (by omega) h7
-  by_cases h15 : w < 15
-  · exact c47_7 w (by omega) h15
-  exact c47_15 w (by omega) h2
+lemma ok47 : ∀ w, 1 ≤ w → w < 47 → rowOK 47 w = true :=
+  okOf c47_1 (okOf c47_7 c47_15)
 
 lemma c58_1 : ∀ w, 1 ≤ w → w < 4 → rowOK 58 w = true := by decide +kernel
 
@@ -197,19 +136,8 @@ lemma c58_19 : ∀ w, 19 ≤ w → w < 28 → rowOK 58 w = true := by decide +ke
 
 lemma c58_28 : ∀ w, 28 ≤ w → w < 58 → rowOK 58 w = true := by decide +kernel
 
-lemma ok58 : ∀ w, 1 ≤ w → w < 58 → rowOK 58 w = true := by
-  intro w h1 h2
-  by_cases h4 : w < 4
-  · exact c58_1 w (by omega) h4
-  by_cases h8 : w < 8
-  · exact c58_4 w (by omega) h8
-  by_cases h13 : w < 13
-  · exact c58_8 w (by omega) h13
-  by_cases h19 : w < 19
-  · exact c58_13 w (by omega) h19
-  by_cases h28 : w < 28
-  · exact c58_19 w (by omega) h28
-  exact c58_28 w (by omega) h2
+lemma ok58 : ∀ w, 1 ≤ w → w < 58 → rowOK 58 w = true :=
+  okOf c58_1 (okOf c58_4 (okOf c58_8 (okOf c58_13 (okOf c58_19 c58_28))))
 
 lemma c61_1 : ∀ w, 1 ≤ w → w < 4 → rowOK 61 w = true := by decide +kernel
 
@@ -225,21 +153,8 @@ lemma c61_22 : ∀ w, 22 ≤ w → w < 31 → rowOK 61 w = true := by decide +ke
 
 lemma c61_31 : ∀ w, 31 ≤ w → w < 61 → rowOK 61 w = true := by decide +kernel
 
-lemma ok61 : ∀ w, 1 ≤ w → w < 61 → rowOK 61 w = true := by
-  intro w h1 h2
-  by_cases h4 : w < 4
-  · exact c61_1 w (by omega) h4
-  by_cases h7 : w < 7
-  · exact c61_4 w (by omega) h7
-  by_cases h11 : w < 11
-  · exact c61_7 w (by omega) h11
-  by_cases h16 : w < 16
-  · exact c61_11 w (by omega) h16
-  by_cases h22 : w < 22
-  · exact c61_16 w (by omega) h22
-  by_cases h31 : w < 31
-  · exact c61_22 w (by omega) h31
-  exact c61_31 w (by omega) h2
+lemma ok61 : ∀ w, 1 ≤ w → w < 61 → rowOK 61 w = true :=
+  okOf c61_1 (okOf c61_4 (okOf c61_7 (okOf c61_11 (okOf c61_16 (okOf c61_22 c61_31)))))
 
 lemma c71_1 : ∀ w, 1 ≤ w → w < 3 → rowOK 71 w = true := by decide +kernel
 
@@ -265,31 +180,9 @@ lemma c71_33 : ∀ w, 33 ≤ w → w < 43 → rowOK 71 w = true := by decide +ke
 
 lemma c71_43 : ∀ w, 43 ≤ w → w < 71 → rowOK 71 w = true := by decide +kernel
 
-lemma ok71 : ∀ w, 1 ≤ w → w < 71 → rowOK 71 w = true := by
-  intro w h1 h2
-  by_cases h3 : w < 3
-  · exact c71_1 w (by omega) h3
-  by_cases h5 : w < 5
-  · exact c71_3 w (by omega) h5
-  by_cases h7 : w < 7
-  · exact c71_5 w (by omega) h7
-  by_cases h9 : w < 9
-  · exact c71_7 w (by omega) h9
-  by_cases h12 : w < 12
-  · exact c71_9 w (by omega) h12
-  by_cases h15 : w < 15
-  · exact c71_12 w (by omega) h15
-  by_cases h18 : w < 18
-  · exact c71_15 w (by omega) h18
-  by_cases h22 : w < 22
-  · exact c71_18 w (by omega) h22
-  by_cases h27 : w < 27
-  · exact c71_22 w (by omega) h27
-  by_cases h33 : w < 33
-  · exact c71_27 w (by omega) h33
-  by_cases h43 : w < 43
-  · exact c71_33 w (by omega) h43
-  exact c71_43 w (by omega) h2
+lemma ok71 : ∀ w, 1 ≤ w → w < 71 → rowOK 71 w = true :=
+  okOf c71_1 (okOf c71_3 (okOf c71_5 (okOf c71_7 (okOf c71_9 (okOf c71_12
+    (okOf c71_15 (okOf c71_18 (okOf c71_22 (okOf c71_27 (okOf c71_33 c71_43))))))))))
 
 theorem OMA.solution : OMA.R_oeis_a274334_R1.H3 := by
   intro k hk

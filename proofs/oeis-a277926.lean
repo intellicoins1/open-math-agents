@@ -121,17 +121,8 @@ private theorem generating_function :
   rw [hleft, hright]
   ext n
   by_cases hn : 5 < n
-  · have h₂ : 2 ≤ n := by omega
-    have h₄ : 4 ≤ n := by omega
-    have hn₀ : n ≠ 0 := by omega
-    have hn₁ : n ≠ 1 := by omega
-    have hn₂ : n ≠ 2 := by omega
-    have hn₃ : n ≠ 3 := by omega
-    have hn₄ : n ≠ 4 := by omega
-    have hn₅ : n ≠ 5 := by omega
-    simp only [map_add, map_sub, coeff_C_mul, coeff_X_pow_mul', if_pos h₂, if_pos h₄,
-      coeff_X, coeff_one, coeff_X_pow, if_neg hn₀, if_neg hn₁, if_neg hn₂, if_neg hn₃,
-      if_neg hn₄, if_neg hn₅, mul_zero, add_zero, sub_zero, A, coeff_mk]
+  · simp (disch := omega) only [map_add, map_sub, coeff_C_mul, coeff_X_pow_mul', if_pos, if_neg,
+      coeff_X, coeff_one, coeff_X_pow, mul_zero, add_zero, sub_zero, A, coeff_mk]
     linarith [recurrence_rat n hn]
   · have a₀ : a 0 = 1 := by decide
     have a₁ : a 1 = 10 := by decide

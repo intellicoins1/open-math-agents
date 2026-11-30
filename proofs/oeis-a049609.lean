@@ -1,59 +1,44 @@
 import OMAStatements.S_oeis_a049609
 import Mathlib
 
+open OMA.S_oeis_a049609
+
 namespace OMA.S_oeis_a049609
 
 /- Ratio lemmas for creative-telescoping term proofs (paste inside the helper namespace; needs `import Mathlib`).
    All in ℚ.  Atoms: x = C(N,k).  Typical use: express every binomial of the sum as (rational function)*x, then field_simp; ring. -/
 lemma ch_succ (N k : ℕ) (hk : k ≤ N + 1) :   -- C(N,k)*(N+1) = C(N+1,k)*(N+1-k)
     (Nat.choose N k : ℚ) * ((N : ℚ) + 1) = Nat.choose (N + 1) k * (((N : ℚ) + 1) - k) := by
-  have h := Nat.choose_mul_succ_eq N k
-  have h' : ((Nat.choose N k * (N + 1) : ℕ) : ℚ) = ((Nat.choose (N + 1) k * (N + 1 - k) : ℕ) : ℚ) := by rw [h]
-  rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_sub hk] at h'
-  push_cast at h'
-  exact h'
+  simpa [Nat.cast_add, Nat.cast_mul, Nat.cast_sub hk] using
+    congrArg (fun m : ℕ => (m : ℚ)) (Nat.choose_mul_succ_eq N k)
 
 lemma ch_up (N k : ℕ) :                      -- C(N+1,k+1)*(k+1) = (N+1)*C(N,k)
     ((Nat.choose (N + 1) (k + 1) : ℚ)) * ((k : ℚ) + 1) = ((N : ℚ) + 1) * Nat.choose N k := by
-  have h := Nat.add_one_mul_choose_eq N k
-  have h' : (((N + 1) * Nat.choose N k : ℕ) : ℚ) = ((Nat.choose (N + 1) (k + 1) * (k + 1) : ℕ) : ℚ) := by rw [h]
-  push_cast at h'
-  linarith
+  exact_mod_cast (Nat.add_one_mul_choose_eq N k).symm
 
 lemma ch_right (N k : ℕ) (hk : k ≤ N) :      -- C(N,k+1)*(k+1) = (N-k)*C(N,k)
     (Nat.choose N (k + 1) : ℚ) * ((k : ℚ) + 1) = ((N : ℚ) - k) * (Nat.choose N k : ℚ) := by
-  have h := Nat.choose_succ_right_eq N k
-  have h' : ((Nat.choose N (k + 1) * (k + 1) : ℕ) : ℚ) = ((Nat.choose N k * (N - k) : ℕ) : ℚ) := by rw [h]
-  rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_sub hk] at h'
-  push_cast at h'
-  linarith
+  simpa [Nat.cast_add, Nat.cast_mul, Nat.cast_sub hk, mul_comm] using
+    congrArg (fun m : ℕ => (m : ℚ)) (Nat.choose_succ_right_eq N k)
 
 /-- C(N,k) = C(N+1,k)*(N+1-k)/(N+1), for all k (both sides vanish for k > N+1). -/
 lemma ch_down (N k : ℕ) :
     (Nat.choose N k : ℚ) = (Nat.choose (N + 1) k : ℚ) * (((N : ℚ) + 1) - k) / ((N : ℚ) + 1) := by
   rw [eq_div_iff (by positivity)]
-  rcases Nat.lt_or_ge (N + 1) k with h | h
-  · rw [Nat.choose_eq_zero_of_lt (by omega), Nat.choose_eq_zero_of_lt (by omega)]; simp
-  · have := ch_succ N k h
-    linarith
+  by_cases h : k ≤ N + 1
+  · exact ch_succ N k h
+  · simp [Nat.choose_eq_zero_of_lt (show N < k by omega),
+      Nat.choose_eq_zero_of_lt (show N + 1 < k by omega)]
 
 /-- C(N,k+1) = (N-k)*C(N,k)/(k+1), for all k. -/
 lemma ch_next (N k : ℕ) :
     (Nat.choose N (k + 1) : ℚ) = ((N : ℚ) - k) * (Nat.choose N k : ℚ) / ((k : ℚ) + 1) := by
   rw [eq_div_iff (by positivity)]
-  rcases Nat.lt_or_ge N k with h | h
-  · rw [Nat.choose_eq_zero_of_lt (by omega), Nat.choose_eq_zero_of_lt (by omega)]; simp
+  by_cases h : k ≤ N
   · exact ch_right N k h
+  · simp [Nat.choose_eq_zero_of_lt (show N < k by omega),
+      Nat.choose_eq_zero_of_lt (show N < k + 1 by omega)]
 
-/-- C(N+1,k) = C(N,k)*(N+1)/(N+1-k) for k ≤ N. -/
-lemma ch_upN (N k : ℕ) (hk : k ≤ N) :
-    (Nat.choose (N + 1) k : ℚ) = (Nat.choose N k : ℚ) * ((N : ℚ) + 1) / (((N : ℚ) + 1) - k) := by
-  have : ((N : ℚ) + 1) - k ≠ 0 := by
-    have : (k : ℚ) ≤ N := by exact_mod_cast hk
-    linarith
-  rw [eq_div_iff this]
-  have := ch_succ N k (by omega)
-  linarith
 
 /-- support extension: sum over range N of a term that vanishes for k > n equals the sum over range (n+1). -/
 lemma sum_ext {f : ℕ → ℚ} (n N : ℕ) (hN : n + 1 ≤ N) (hf : ∀ k, n < k → f k = 0) :
@@ -143,17 +128,17 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a049609.main := by
   · intro n hn
     rcases Nat.lt_or_ge n 4 with h | h
     · obtain rfl : n = 3 := by omega
-      norm_num [OMA.S_oeis_a049609.a, OMA.S_oeis_a049609.T, Finset.sum_range_succ, Nat.choose]
+      norm_num [a, T, Finset.sum_range_succ, Nat.choose]
     · obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
-      have h0 := OMA.S_oeis_a049609.rec_S m
-      have h1 := OMA.S_oeis_a049609.rec_S (m + 1)
+      have h0 := rec_S m
+      have h1 := rec_S (m + 1)
       simp only [Nat.add_assoc, Nat.reduceAdd] at h1
       push_cast at h1
       rw [show m + 4 - 1 = m + 3 from rfl, show m + 4 - 2 = m + 2 from rfl, show m + 4 - 3 = m + 1 from rfl]
-      have e3 : (OMA.S_oeis_a049609.a (m + 4) : ℚ) = OMA.S_oeis_a049609.Sq (m + 3) := OMA.S_oeis_a049609.a_cast (m + 3)
-      have e2 : (OMA.S_oeis_a049609.a (m + 3) : ℚ) = OMA.S_oeis_a049609.Sq (m + 2) := OMA.S_oeis_a049609.a_cast (m + 2)
-      have e1 : (OMA.S_oeis_a049609.a (m + 2) : ℚ) = OMA.S_oeis_a049609.Sq (m + 1) := OMA.S_oeis_a049609.a_cast (m + 1)
-      have e0 : (OMA.S_oeis_a049609.a (m + 1) : ℚ) = OMA.S_oeis_a049609.Sq m := OMA.S_oeis_a049609.a_cast m
+      have e3 : (a (m + 4) : ℚ) = Sq (m + 3) := a_cast (m + 3)
+      have e2 : (a (m + 3) : ℚ) = Sq (m + 2) := a_cast (m + 2)
+      have e1 : (a (m + 2) : ℚ) = Sq (m + 1) := a_cast (m + 1)
+      have e0 : (a (m + 1) : ℚ) = Sq m := a_cast m
       have hm : ((m : ℚ) + 4) ≠ 0 := by positivity
       apply Int.cast_injective (α := ℚ)
       push_cast
@@ -163,16 +148,16 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a049609.main := by
   · intro n hn
     rcases Nat.lt_or_ge n 3 with h | h
     · obtain rfl : n = 2 := by omega
-      norm_num [OMA.S_oeis_a049609.a, OMA.S_oeis_a049609.T, Finset.sum_range_succ, Nat.choose]
+      norm_num [a, T, Finset.sum_range_succ, Nat.choose]
     · obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
-      have h := OMA.S_oeis_a049609.rec_S m
+      have h := rec_S m
       rw [show m + 3 - 1 = m + 1 + 1 from rfl, show m + 3 - 2 = m + 1 from rfl]
-      have c0 := OMA.S_oeis_a049609.a_cast (m + 2)
-      have c1 := OMA.S_oeis_a049609.a_cast (m + 1)
-      have c2 := OMA.S_oeis_a049609.a_cast m
-      have : ((((m + 3 : ℕ) : ℤ) * (((m + 3 : ℕ) : ℤ) + 3) * (((m + 3 : ℕ) : ℤ) - 1) * OMA.S_oeis_a049609.a (m + 3)
-          - (2 * ((m + 3 : ℕ) : ℤ) + 1) * (3 * ((m + 3 : ℕ) : ℤ) ^ 2 + 3 * ((m + 3 : ℕ) : ℤ) - 4) * OMA.S_oeis_a049609.a (m + 1 + 1)
-          + (((m + 3 : ℕ) : ℤ) - 2) * (((m + 3 : ℕ) : ℤ) + 2) * (((m + 3 : ℕ) : ℤ) + 1) * OMA.S_oeis_a049609.a (m + 1) : ℤ) : ℚ) = 0 := by
+      have c0 := a_cast (m + 2)
+      have c1 := a_cast (m + 1)
+      have c2 := a_cast m
+      have : ((((m + 3 : ℕ) : ℤ) * (((m + 3 : ℕ) : ℤ) + 3) * (((m + 3 : ℕ) : ℤ) - 1) * a (m + 3)
+          - (2 * ((m + 3 : ℕ) : ℤ) + 1) * (3 * ((m + 3 : ℕ) : ℤ) ^ 2 + 3 * ((m + 3 : ℕ) : ℤ) - 4) * a (m + 1 + 1)
+          + (((m + 3 : ℕ) : ℤ) - 2) * (((m + 3 : ℕ) : ℤ) + 2) * (((m + 3 : ℕ) : ℤ) + 1) * a (m + 1) : ℤ) : ℚ) = 0 := by
         push_cast
         rw [show m + 3 = m + 2 + 1 from rfl] at c0 ⊢
         rw [c0, c1, c2]

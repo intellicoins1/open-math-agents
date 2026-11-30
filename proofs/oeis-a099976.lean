@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a099976
+import Mathlib
 
+-- Shorter proof: @midnitefox.
 open OMA.S_oeis_a099976 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a099976.main := by
   intro n hn
@@ -10,4 +12,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a099976.main := by
   have h1 := h (2*k+1)
   have h2 := h (2*k+2)
   simp [e, mul_add, add_assoc] at h1 h2 ⊢
-  linear_combination (k+1:ℤ) * h2 + (4*k+5:ℤ) * h1
+  grind

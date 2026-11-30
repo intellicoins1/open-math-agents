@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a208460
 
+open OMA.S_oeis_a208460
+
 theorem OMA.solution : type_of% @OMA.S_oeis_a208460.main := by
   intro n k hn hk1 hk2
   have hsort : (Nat.divisors n).sort = (Nat.properDivisors n).sort ++ [n] := by
@@ -31,11 +33,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a208460.main := by
         omega
   have hlen : k - 1 < ((Nat.properDivisors n).sort).length := by
     rw [Finset.length_sort]; omega
-  have heq : OMA.S_oeis_a208460.kthDivisor n k = OMA.S_oeis_a208460.kthProperDivisor n k := by
-    unfold OMA.S_oeis_a208460.kthDivisor OMA.S_oeis_a208460.kthProperDivisor
+  have heq : kthDivisor n k = kthProperDivisor n k := by
+    unfold kthDivisor kthProperDivisor
     rw [hsort, List.getD_append _ _ _ _ hlen]
-  have hmem : OMA.S_oeis_a208460.kthProperDivisor n k ∈ Nat.properDivisors n := by
-    unfold OMA.S_oeis_a208460.kthProperDivisor
+  have hmem : kthProperDivisor n k ∈ Nat.properDivisors n := by
+    unfold kthProperDivisor
     rw [List.getD_eq_getElem _ _ hlen, ← Finset.mem_sort (r := fun a b : ℕ => a ≤ b)]
     exact List.getElem_mem hlen
   rw [Nat.mem_properDivisors] at hmem

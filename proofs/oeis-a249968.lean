@@ -1,9 +1,6 @@
 import OMAStatements.S_oeis_a249968
 
-namespace OMA.S_oeis_a249968
-
-
-
+open OMA.S_oeis_a249968
 lemma sq_mod_100 : ∀ x : ℕ, x < 100 → (x * x) % 100 = 25 → x % 10 = 5 := by decide
 
 lemma common_residues : ∀ a : ℕ, a < 100 → ∀ b : ℕ, b < 100 →
@@ -17,7 +14,7 @@ example : InA249968 16 ∧ InA249968 14130 ∧ ¬ InA249968 1 ∧ ¬ InA249968 2
   decide +kernel
 
 /-- Wu's conjecture: for every term n, n^2 has at least three digits and ends in 00 or 56. -/
-theorem conjecture : ∀ n : ℕ, InA249968 n → 100 ≤ n ^ 2 ∧ (n ^ 2 % 100 = 0 ∨ n ^ 2 % 100 = 56) := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a249968.main := by
   rintro n ⟨hn, r, hr⟩
   unfold wrap at hr
   set D := (Nat.digits 10 (n ^ 2)).length with hD
@@ -78,7 +75,3 @@ theorem conjecture : ∀ n : ℕ, InA249968 n → 100 ≤ n ^ 2 ∧ (n ^ 2 % 100
       have hn9 : n ≤ 9 := by nlinarith
       interval_cases n <;> omega
 
-end OMA.S_oeis_a249968
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a249968.main :=
-  OMA.S_oeis_a249968.conjecture

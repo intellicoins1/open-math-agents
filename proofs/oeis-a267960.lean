@@ -1,7 +1,6 @@
 import OMAStatements.S_oeis_a267960
 
-namespace OMA.S_oeis_a267960
-
+open OMA.S_oeis_a267960
 open PowerSeries
 
 
@@ -201,13 +200,7 @@ theorem closed_odd (n : ℕ) (h1 : 1 ≤ n) (ho : Odd n) :
   linear_combination hq / 7776
 
 /-- Barker's three conjectures. -/
-theorem conjecture :
-    gf = X * (3 - 9 * X - 3 * X ^ 2 + 24 * X ^ 3 - 3 * X ^ 4 - 17 * X ^ 5) *
-      ((1 + X) ^ 2 * (1 - 2 * X) ^ 4)⁻¹ ∧
-    (∀ n : ℕ, 1 ≤ n → Even n →
-      (a n : ℚ) = (96 * n + 2 ^ n * (9 * n * (n * (n + 44) + 445) + 7622) + 640) / 7776) ∧
-    (∀ n : ℕ, 1 ≤ n → Odd n →
-      (a n : ℚ) = (2 ^ n * (9 * n * (n * (n + 44) + 445) + 7622) - 32 * (3 * n + 20)) / 7776) :=
+theorem OMA.solution : type_of% @OMA.S_oeis_a267960.main :=
   ⟨gf_eq, closed_even, closed_odd⟩
 
 /-- Controls: a(1..14), the entry's data. -/
@@ -219,7 +212,3 @@ example : a 1 = 3 ∧ a 2 = 9 ∧ a 3 = 24 ∧ a 4 = 63 ∧ a 5 = 159 ∧ a 6 = 
 /-- Control by direct enumeration of the 81 columns of length 4. -/
 example : a 4 = 63 := by decide
 
-end OMA.S_oeis_a267960
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a267960.main :=
-  OMA.S_oeis_a267960.conjecture

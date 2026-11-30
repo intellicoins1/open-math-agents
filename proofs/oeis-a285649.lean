@@ -31,66 +31,40 @@ theorem s1 (x y : ℤ) : state 73 1 x y = if N1 x y then false else true := by
   rw [step, s0, s0, s0, s0, s0]
   by_cases hf : x ≤ -4 ∨ 4 ≤ x ∨ y ≤ -4 ∨ 4 ≤ y
   · have g0 : ¬ N0 x y := by unfold N0; omega
-    have g1 : ¬ N0 (x - 1) y := by unfold N0; omega
-    have g2 : ¬ N0 (x + 1) y := by unfold N0; omega
-    have g3 : ¬ N0 x (y - 1) := by unfold N0; omega
-    have g4 : ¬ N0 x (y + 1) := by unfold N0; omega
-    have g5 : ¬ N1 x y := by unfold N1; omega
+    obtain ⟨g1, g2, g3, g4, g5⟩ : ¬ N0 (x - 1) y ∧ ¬ N0 (x + 1) y ∧ ¬ N0 x (y - 1) ∧ ¬ N0 x (y + 1) ∧ ¬ N1 x y := by unfold N0 N1; omega
     simp only [g0, g1, g2, g3, g4, g5, if_false]
     decide
-  · have hx1 : -3 ≤ x := by omega
-    have hx2 : x ≤ 3 := by omega
-    have hy1 : -3 ≤ y := by omega
-    have hy2 : y ≤ 3 := by omega
+  · obtain ⟨hx1, hx2, hy1, hy2⟩ : -3 ≤ x ∧ x ≤ 3 ∧ -3 ≤ y ∧ y ≤ 3 := by omega
     interval_cases x <;> interval_cases y <;> decide
 
 theorem s2 (x y : ℤ) : state 73 2 x y = if N1 x y then true else false := by
   rw [step, s1, s1, s1, s1, s1]
   by_cases hf : x ≤ -4 ∨ 4 ≤ x ∨ y ≤ -4 ∨ 4 ≤ y
   · have g0 : ¬ N1 x y := by unfold N1; omega
-    have g1 : ¬ N1 (x - 1) y := by unfold N1; omega
-    have g2 : ¬ N1 (x + 1) y := by unfold N1; omega
-    have g3 : ¬ N1 x (y - 1) := by unfold N1; omega
-    have g4 : ¬ N1 x (y + 1) := by unfold N1; omega
+    obtain ⟨g1, g2, g3, g4⟩ : ¬ N1 (x - 1) y ∧ ¬ N1 (x + 1) y ∧ ¬ N1 x (y - 1) ∧ ¬ N1 x (y + 1) := by unfold N1; omega
     simp only [g0, g1, g2, g3, g4, if_false]
     decide
-  · have hx1 : -3 ≤ x := by omega
-    have hx2 : x ≤ 3 := by omega
-    have hy1 : -3 ≤ y := by omega
-    have hy2 : y ≤ 3 := by omega
+  · obtain ⟨hx1, hx2, hy1, hy2⟩ : -3 ≤ x ∧ x ≤ 3 ∧ -3 ≤ y ∧ y ≤ 3 := by omega
     interval_cases x <;> interval_cases y <;> decide
 
 theorem s3 (x y : ℤ) : state 73 3 x y = if N3 x y then false else true := by
   rw [step, s2, s2, s2, s2, s2]
   by_cases hf : x ≤ -4 ∨ 4 ≤ x ∨ y ≤ -4 ∨ 4 ≤ y
   · have g0 : ¬ N1 x y := by unfold N1; omega
-    have g1 : ¬ N1 (x - 1) y := by unfold N1; omega
-    have g2 : ¬ N1 (x + 1) y := by unfold N1; omega
-    have g3 : ¬ N1 x (y - 1) := by unfold N1; omega
-    have g4 : ¬ N1 x (y + 1) := by unfold N1; omega
-    have g5 : ¬ N3 x y := by unfold N3; omega
+    obtain ⟨g1, g2, g3, g4, g5⟩ : ¬ N1 (x - 1) y ∧ ¬ N1 (x + 1) y ∧ ¬ N1 x (y - 1) ∧ ¬ N1 x (y + 1) ∧ ¬ N3 x y := by unfold N1 N3; omega
     simp only [g0, g1, g2, g3, g4, g5, if_false]
     decide
-  · have hx1 : -3 ≤ x := by omega
-    have hx2 : x ≤ 3 := by omega
-    have hy1 : -3 ≤ y := by omega
-    have hy2 : y ≤ 3 := by omega
+  · obtain ⟨hx1, hx2, hy1, hy2⟩ : -3 ≤ x ∧ x ≤ 3 ∧ -3 ≤ y ∧ y ≤ 3 := by omega
     interval_cases x <;> interval_cases y <;> decide
 
 theorem s4 (x y : ℤ) : state 73 4 x y = false := by
   rw [step, s3, s3, s3, s3, s3]
   by_cases hf : x ≤ -4 ∨ 4 ≤ x ∨ y ≤ -4 ∨ 4 ≤ y
   · have g0 : ¬ N3 x y := by unfold N3; omega
-    have g1 : ¬ N3 (x - 1) y := by unfold N3; omega
-    have g2 : ¬ N3 (x + 1) y := by unfold N3; omega
-    have g3 : ¬ N3 x (y - 1) := by unfold N3; omega
-    have g4 : ¬ N3 x (y + 1) := by unfold N3; omega
+    obtain ⟨g1, g2, g3, g4⟩ : ¬ N3 (x - 1) y ∧ ¬ N3 (x + 1) y ∧ ¬ N3 x (y - 1) ∧ ¬ N3 x (y + 1) := by unfold N3; omega
     simp only [g0, g1, g2, g3, g4, if_false]
     decide
-  · have hx1 : -3 ≤ x := by omega
-    have hx2 : x ≤ 3 := by omega
-    have hy1 : -3 ≤ y := by omega
-    have hy2 : y ≤ 3 := by omega
+  · obtain ⟨hx1, hx2, hy1, hy2⟩ : -3 ≤ x ∧ x ≤ 3 ∧ -3 ≤ y ∧ y ≤ 3 := by omega
     interval_cases x <;> interval_cases y <;> decide
 
 theorem sk (k : ℕ) : (∀ x y, state 73 (4 + 2 * k) x y = false) ∧

@@ -76,10 +76,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a171849.main := by
   intro T G hT hG n hn
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 10 := ⟨n - 10, by omega⟩
   have hr := OMA.A171849Proof.rec_G T G hT hG k
-  simp only [show k + 10 - 1 = k + 9 by omega, show k + 10 - 2 = k + 8 by omega,
-    show k + 10 - 3 = k + 7 by omega, show k + 10 - 4 = k + 6 by omega,
-    show k + 10 - 5 = k + 5 by omega, show k + 10 - 6 = k + 4 by omega,
-    show k + 10 - 7 = k + 3 by omega, show k + 10 - 8 = k + 2 by omega,
-    show k + 10 - 9 = k + 1 by omega, show k + 10 - 10 = k by omega]
+  simp only [Nat.reduceSubDiff]
   push_cast
   linear_combination hr

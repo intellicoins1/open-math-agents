@@ -3,134 +3,101 @@ import Mathlib
 
 open MeasureTheory ProbabilityTheory Polynomial
 
-namespace OMA.A143412
+namespace OMA.S_oeis_a143412
 
-lemma int_poly (p : ℝ[X]) : Integrable (fun x : ℝ => p.eval x) (gaussianReal 0 1) := by
-  simp_rw [Polynomial.eval_eq_sum_range]
-  refine integrable_finsetSum _ fun i _ => Integrable.const_mul ?_ _
-  have h := (memLp_id_gaussianReal (μ := 0) (v := 1) (i : NNReal))
-  have h2 : Integrable (fun x : ℝ => ‖id x‖ ^ i) (gaussianReal 0 1) :=
-    MemLp.integrable_norm_pow' (by exact_mod_cast h)
-  refine h2.mono' (by fun_prop) (ae_of_all _ fun x => ?_)
-  simp
+lemma integ (p : ℝ[X]) : Integrable (fun x : ℝ => p.eval x * Real.exp (-x ^ 2 / 2)) := by
+  induction p using Polynomial.induction_on' with
+  | add p q hp hq =>
+    refine (hp.add hq).congr (Filter.Eventually.of_forall fun x => ?_)
+    simp [add_mul]
+  | monomial n c =>
+    have h := integrable_rpow_mul_exp_neg_mul_sq (b := 1 / 2) (by norm_num) (s := n)
+      (by have : (0 : ℝ) ≤ n := Nat.cast_nonneg n; linarith)
+    refine (h.const_mul c).congr (Filter.Eventually.of_forall fun x => ?_)
+    simp only [Polynomial.eval_monomial, Real.rpow_natCast]
+    rw [show -(1 / 2 : ℝ) * x ^ 2 = -x ^ 2 / 2 by ring]
+    ring
 
-lemma int_pdf (q : ℝ[X]) : Integrable (fun x : ℝ => gaussianPDFReal 0 1 x * q.eval x) := by
-  have h := int_poly q
-  rw [gaussianReal_of_var_ne_zero _ one_ne_zero, integrable_withDensity_iff_integrable_smul'
-    (measurable_gaussianPDF 0 1) (ae_of_all _ fun _ => gaussianPDF_lt_top)] at h
-  refine h.congr (ae_of_all _ fun x => ?_)
-  simp [gaussianPDF, ENNReal.toReal_ofReal (gaussianPDFReal_nonneg 0 1 x)]
+lemma stein (p : ℝ[X]) :
+    ∫ x : ℝ, (X * p).eval x * Real.exp (-x ^ 2 / 2)
+      = ∫ x : ℝ, (derivative p).eval x * Real.exp (-x ^ 2 / 2) := by
+  have hv : ∀ x : ℝ, HasDerivAt (fun x : ℝ => Real.exp (-x ^ 2 / 2))
+      (-x * Real.exp (-x ^ 2 / 2)) x := by
+    intro x
+    have h1 : HasDerivAt (fun x : ℝ => -x ^ 2 / 2) (-x) x := by
+      have := ((hasDerivAt_pow 2 x).neg).div_const 2
+      have e : -((2 : ℕ) * x ^ (2 - 1)) / 2 = -x := by norm_num; ring
+      rw [e] at this
+      exact this
+    have := h1.exp
+    convert this using 1
+    ring
+  have h := integral_mul_deriv_eq_deriv_mul_of_integrable
+    (u := fun x : ℝ => p.eval x) (v := fun x : ℝ => Real.exp (-x ^ 2 / 2))
+    (u' := fun x : ℝ => (derivative p).eval x) (v' := fun x : ℝ => -x * Real.exp (-x ^ 2 / 2))
+    (fun x _ => p.hasDerivAt x) (fun x _ => hv x)
+    ((integ (X * p)).neg.congr (Filter.Eventually.of_forall fun x => by
+      simp only [Pi.neg_apply, Pi.mul_apply, eval_mul, eval_X]; ring))
+    (integ (derivative p)) (integ p)
+  have e : ∀ x : ℝ, (X * p).eval x * Real.exp (-x ^ 2 / 2)
+      = -(p.eval x * (-x * Real.exp (-x ^ 2 / 2))) := by
+    intro x; simp only [eval_mul, eval_X]; ring
+  simp only [e, integral_neg, h, neg_neg]
 
-lemma pdf_deriv (x : ℝ) :
-    HasDerivAt (gaussianPDFReal 0 1) (-x * gaussianPDFReal 0 1 x) x := by
-  rw [gaussianPDFReal_def]
-  have h : HasDerivAt (fun y : ℝ => (√(2 * Real.pi))⁻¹ * Real.exp (-y ^ 2 / 2))
-      ((√(2 * Real.pi))⁻¹ * (Real.exp (-x ^ 2 / 2) * (-x))) x := by
-    have h' := ((((hasDerivAt_id' x).pow 2).neg.div_const 2).exp).const_mul (√(2 * Real.pi))⁻¹
-    convert h' using 1
-    · rfl
-    · rfl
-    · funext y; simp
-    · show _ = (√(2 * Real.pi))⁻¹ * (Real.exp (-x ^ 2 / 2) * (-(((2 : ℕ) : ℝ) * x ^ (2 - 1) * 1) / 2))
-      simp only [Nat.reduceSub, pow_one, Nat.cast_ofNat]
-      ring
-  convert h using 1
-  · funext y; simp
-  · simp; ring
+lemma conv (p : ℝ[X]) :
+    ∫ x : ℝ, p.eval x ∂(gaussianReal 0 1)
+      = (√(2 * Real.pi))⁻¹ * ∫ x : ℝ, p.eval x * Real.exp (-x ^ 2 / 2) := by
+  rw [integral_gaussianReal_eq_integral_smul (by norm_num), ← integral_const_mul]
+  congr 1
+  ext x
+  simp [gaussianPDFReal]
+  ring
 
-lemma stein (p : ℝ[X]) : ∫ x, x * p.eval x ∂gaussianReal 0 1 =
-    ∫ x, (derivative p).eval x ∂gaussianReal 0 1 := by
-  rw [integral_gaussianReal_eq_integral_smul one_ne_zero,
-    integral_gaussianReal_eq_integral_smul one_ne_zero]
-  have key : ∫ x : ℝ, (-x * gaussianPDFReal 0 1 x * p.eval x +
-      gaussianPDFReal 0 1 x * (derivative p).eval x) = 0 := by
-    refine integral_eq_zero_of_hasDerivAt_of_integrable
-      (f := fun x => gaussianPDFReal 0 1 x * p.eval x) (fun x => ?_) ?_ (int_pdf p)
-    · exact (pdf_deriv x).mul (p.hasDerivAt x)
-    · have h1 := (int_pdf (X * p)).neg
-      refine (h1.add (int_pdf (derivative p))).congr (ae_of_all _ fun x => ?_)
-      simp; ring
-  have h1 := int_pdf (X * p)
-  have h2 := int_pdf (derivative p)
-  have e : ∫ x : ℝ, (-x * gaussianPDFReal 0 1 x * p.eval x +
-      gaussianPDFReal 0 1 x * (derivative p).eval x) =
-      -(∫ x : ℝ, gaussianPDFReal 0 1 x * (X * p).eval x) +
-        ∫ x : ℝ, gaussianPDFReal 0 1 x * (derivative p).eval x := by
-    have t := integral_add h1.neg h2
-    simp only [Pi.neg_apply, integral_neg] at t
-    rw [← t]
-    congr 1; ext x; simp; ring
-  rw [e] at key
-  simp only [smul_eq_mul, eval_mul, eval_X] at key ⊢
-  linarith
+lemma polyId (m : ℤ) :
+    Chebyshev.U ℝ (m + 2) = X * (C 4 * Chebyshev.T ℝ (m + 1)) + Chebyshev.U ℝ (m - 2) := by
+  have h1 := Chebyshev.U_add_two ℝ m
+  have h2 := Chebyshev.U_sub_two ℝ m
+  have h3 := Chebyshev.T_eq_U_sub_X_mul_U ℝ (m + 1)
+  rw [add_sub_cancel_right] at h3
+  have h4 := Chebyshev.U_sub_one ℝ m
+  have h5 : (C 4 : ℝ[X]) = 4 := rfl
+  rw [h5]
+  linear_combination h1 - h2 - 4 * X * h3 - 2 * X * h4
 
-noncomputable def I (m : ℤ) : ℝ := ∫ x, (Chebyshev.U ℝ m).eval x ∂gaussianReal 0 1
-noncomputable def D (m : ℤ) : ℝ := ∫ x, (derivative (Chebyshev.U ℝ m)).eval x ∂gaussianReal 0 1
+lemma recE (m : ℤ) :
+    ∫ x : ℝ, (Chebyshev.U ℝ (m + 2)).eval x ∂(gaussianReal 0 1)
+      = 4 * (m + 1) * ∫ x : ℝ, (Chebyshev.U ℝ m).eval x ∂(gaussianReal 0 1)
+        + ∫ x : ℝ, (Chebyshev.U ℝ (m - 2)).eval x ∂(gaussianReal 0 1) := by
+  rw [conv, conv, conv, polyId]
+  simp only [eval_add]
+  simp only [add_mul]
+  rw [integral_add (integ _) (integ _), stein]
+  have e : ∀ x : ℝ, (derivative (C 4 * Chebyshev.T ℝ (m + 1))).eval x * Real.exp (-x ^ 2 / 2)
+      = 4 * (m + 1) * ((Chebyshev.U ℝ m).eval x * Real.exp (-x ^ 2 / 2)) := by
+    intro x
+    simp [Chebyshev.T_derivative_eq_U]
+    ring
+  simp only [e, integral_const_mul]
+  ring
 
-lemma int_eq {p q : ℝ[X]} (h : p = q) : ∫ x, p.eval x ∂gaussianReal 0 1 =
-    ∫ x, q.eval x ∂gaussianReal 0 1 := by rw [h]
+end OMA.S_oeis_a143412
 
-lemma r1 (m : ℤ) : I (m + 1) = 2 * D m - I (m - 1) := by
-  have h := int_eq (Chebyshev.U_add_one ℝ m)
-  have e : ∫ x, (2 * X * Chebyshev.U ℝ m - Chebyshev.U ℝ (m - 1)).eval x ∂gaussianReal 0 1 =
-      2 * (∫ x, x * (Chebyshev.U ℝ m).eval x ∂gaussianReal 0 1) - I (m - 1) := by
-    rw [I, ← integral_const_mul, ← integral_sub ((int_poly (X * Chebyshev.U ℝ m)).const_mul 2
-      |>.congr (ae_of_all _ fun x => by simp)) (int_poly _)]
-    congr 1; ext x; simp; ring
-  rw [e, stein] at h
-  exact h
-
-lemma r2 (m : ℤ) : D (m + 2) - D m = 2 * (m + 2) * I (m + 1) := by
-  have hp : derivative (Chebyshev.U ℝ (m + 2)) =
-      derivative (Chebyshev.U ℝ m) + (2 * ((m : ℝ[X]) + 2)) * Chebyshev.U ℝ (m + 1) := by
-    have h := congrArg derivative (Chebyshev.U_eq_two_mul_T_add_U ℝ m)
-    rw [h]
-    simp only [derivative_add, derivative_mul, derivative_ofNat, Chebyshev.T_derivative_eq_U,
-      zero_mul, zero_add]
-    rw [show m + 2 - 1 = m + 1 by ring]
-    push_cast; ring
-  have h := int_eq hp
-  have e : ∫ x, (derivative (Chebyshev.U ℝ m) +
-      (2 * ((m : ℝ[X]) + 2)) * Chebyshev.U ℝ (m + 1)).eval x ∂gaussianReal 0 1 =
-      D m + 2 * (m + 2) * I (m + 1) := by
-    rw [I, D, ← integral_const_mul, ← integral_add (int_poly _) ((int_poly _).const_mul _)]
-    congr 1; ext x; simp
-  rw [e] at h
-  rw [D, h]; ring
-
-lemma r3 (m : ℤ) : I (m + 4) = 4 * (m + 3) * I (m + 2) + I m := by
-  have a1 := r1 (m + 3)
-  have a2 := r1 (m + 1)
-  have a3 := r2 (m + 1)
-  rw [show m + 3 + 1 = m + 4 by ring, show m + 3 - 1 = m + 2 by ring] at a1
-  rw [show m + 1 + 1 = m + 2 by ring, show m + 1 - 1 = m by ring] at a2
-  rw [show m + 1 + 1 = m + 2 by ring, show m + 1 + 2 = m + 3 by ring] at a3
-  push_cast at a3
-  linarith
-
-lemma main_aux (n : ℕ) : I (2 * (n : ℤ)) = (OMA.S_oeis_a143412.a n : ℝ) ∧
-    I (2 * ((n + 1 : ℕ) : ℤ)) = (OMA.S_oeis_a143412.a (n + 1) : ℝ) := by
-  induction n with
-  | zero =>
-    refine ⟨?_, ?_⟩
-    · simp [I, OMA.S_oeis_a143412.a]
-    · have h := r3 (-2)
-      have h0 : I 0 = 1 := by simp [I]
-      have hm : I (-2) = -1 := by simp [I]
-      norm_num at h
-      rw [h0, hm] at h
-      simp [OMA.S_oeis_a143412.a]
-      linarith
-  | succ k ih =>
-    refine ⟨ih.2, ?_⟩
-    have h := r3 (2 * (k : ℤ))
-    rw [show 2 * (((k + 1 + 1 : ℕ)) : ℤ) = 2 * (k : ℤ) + 4 by push_cast; ring, h,
-      show 2 * (k : ℤ) + 2 = 2 * ((k + 1 : ℕ) : ℤ) by push_cast; ring, ih.1, ih.2]
-    simp only [OMA.S_oeis_a143412.a]
-    push_cast; ring
-
-end OMA.A143412
-
+open OMA.S_oeis_a143412 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a143412.main := by
   intro n
-  exact (OMA.A143412.main_aux n).1
+  induction n using Nat.twoStepInduction with
+  | zero => simp [a]
+  | one =>
+    have h := recE 0
+    simp at h
+    simp [a]
+    rw [h]
+    norm_num
+  | more n h0 h1 =>
+    have h := recE (2 * (n : ℤ) + 2)
+    rw [show 2 * ((n + 2 : ℕ) : ℤ) = 2 * (n : ℤ) + 2 + 2 by push_cast; ring, h,
+      show 2 * (n : ℤ) + 2 - 2 = 2 * (n : ℤ) by ring,
+      show 2 * (n : ℤ) + 2 = 2 * ((n + 1 : ℕ) : ℤ) by push_cast; ring, h0, h1]
+    simp only [a]
+    push_cast
+    ring

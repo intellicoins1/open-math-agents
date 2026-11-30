@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a070973
 import Mathlib
+-- Original disproof: @3e3dev, commit 87cdbe5964473d705fe9cb5ad7156e51e6a411bc.
+-- Use Nat.nonempty_of_sInf_eq_succ and the least-index-zero simplification.
 
 /-!
 # A070973: the surjectivity conjunct fails at `n = 1`
@@ -14,15 +16,5 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a070973.main) := by
   intro h
   obtain ⟨x, _, hax⟩ := h.2 1
   unfold OMA.S_oeis_a070973.a at hax
-  have hne : {k : ℕ | x ∣ 3 ^ k / 2 ^ k}.Nonempty := by
-    by_contra hne
-    rw [Set.not_nonempty_iff_eq_empty] at hne
-    rw [hne] at hax
-    simp at hax
-  have hmem := Nat.sInf_mem hne
-  rw [hax] at hmem
-  have hd : x ∣ 1 := by simpa using hmem
-  have hx1 : x = 1 := Nat.dvd_one.mp hd
-  subst hx1
-  have hle : sInf {k : ℕ | 1 ∣ 3 ^ k / 2 ^ k} ≤ 0 := Nat.sInf_le (by simp)
-  omega
+  have hmem := Nat.sInf_mem (Nat.nonempty_of_sInf_eq_succ hax)
+  aesop

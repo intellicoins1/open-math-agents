@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a339210
 
+open OMA.S_oeis_a339210
+
 /-!
 Proof of the OEIS A339210 conjecture: for every prime `p > 5`, `a(p) = 2`.
 
@@ -23,19 +25,19 @@ namespace A339210Proof
 
 open Finset
 
-private lemma pent_inj {j₁ j₂ : ℤ} (h : j₁ * (3 * j₁ - 1) = j₂ * (3 * j₂ - 1)) : j₁ = j₂ := by
+lemma pent_inj {j₁ j₂ : ℤ} (h : j₁ * (3 * j₁ - 1) = j₂ * (3 * j₂ - 1)) : j₁ = j₂ := by
   have hfac : (j₁ - j₂) * (3 * (j₁ + j₂) - 1) = 0 := by linarith
   rcases mul_eq_zero.mp hfac with h1 | h2
   · omega
   · omega
 
-private lemma pent_abs_le {m : ℕ} {j : ℤ} (h : j * (3 * j - 1) = 2 * (m : ℤ)) :
+lemma pent_abs_le {m : ℕ} {j : ℤ} (h : j * (3 * j - 1) = 2 * (m : ℤ)) :
     -(m : ℤ) ≤ j ∧ j ≤ (m : ℤ) := by
   constructor <;> nlinarith
 
-private lemma pentCoeff_eq_of_eq {m : ℕ} {j₀ : ℤ} (h : j₀ * (3 * j₀ - 1) = 2 * (m : ℤ)) :
-    OMA.S_oeis_a339210.pentCoeff m = (-1 : ℤ) ^ j₀.natAbs := by
-  unfold OMA.S_oeis_a339210.pentCoeff
+lemma pentCoeff_eq_of_eq {m : ℕ} {j₀ : ℤ} (h : j₀ * (3 * j₀ - 1) = 2 * (m : ℤ)) :
+    pentCoeff m = (-1 : ℤ) ^ j₀.natAbs := by
+  unfold pentCoeff
   have hmem : j₀ ∈ Finset.Icc (-(m : ℤ)) (m : ℤ) := Finset.mem_Icc.mpr (pent_abs_le h)
   rw [Finset.sum_eq_single j₀]
   · simp [h]
@@ -43,18 +45,17 @@ private lemma pentCoeff_eq_of_eq {m : ℕ} {j₀ : ℤ} (h : j₀ * (3 * j₀ - 
     rw [if_neg]
     intro hj
     exact hne (pent_inj (hj.trans h.symm))
-  · intro hnot
-    exact (hnot hmem).elim
+  · grind
 
-private lemma pentCoeff_eq_zero_of_forall {m : ℕ}
+lemma pentCoeff_eq_zero_of_forall {m : ℕ}
     (h : ∀ j : ℤ, j * (3 * j - 1) ≠ 2 * (m : ℤ)) :
-    OMA.S_oeis_a339210.pentCoeff m = 0 := by
-  unfold OMA.S_oeis_a339210.pentCoeff
+    pentCoeff m = 0 := by
+  unfold pentCoeff
   apply Finset.sum_eq_zero
   intro j _
   rw [if_neg (h j)]
 
-private lemma prime_pent_cases {p k : ℕ} (hp : p.Prime) (hp5 : 5 < p)
+lemma prime_pent_cases {p k : ℕ} (hp : p.Prime) (hp5 : 5 < p)
     (hk : k ≤ (p + 1) / 2) {j : ℤ} (hj : j * (3 * j - 1) = 2 * ((p * k : ℕ) : ℤ)) :
     (k = 0 ∧ j = 0) ∨
     (p % 3 = 2 ∧ 3 * j - 1 = (p : ℤ) ∧ 6 * k = p + 1) ∨
@@ -69,17 +70,7 @@ private lemma prime_pent_cases {p k : ℕ} (hp : p.Prime) (hp5 : 5 < p)
   rcases hpZ.dvd_or_dvd hdvd with hdiv_j | hdiv_3j
   · obtain ⟨q, hq⟩ := hdiv_j
     rcases eq_or_ne q 0 with rfl | hq0
-    · left
-      have hj0 : j = 0 := by simp [hq]
-      subst hj0
-      simp only [zero_mul] at hj
-      have hk0 : k = 0 := by
-        have : (p : ℤ) * (k : ℤ) = 0 := by push_cast at hj; linarith
-        have hpk0 : p * k = 0 := by exact_mod_cast this
-        rcases mul_eq_zero.mp hpk0 with h | h
-        · omega
-        · exact h
-      exact ⟨hk0, rfl⟩
+    · aesop
     · exfalso
       have hpZ5 : (5 : ℤ) < (p : ℤ) := by exact_mod_cast hp5
       have hq1 : 1 ≤ q ∨ q ≤ -1 := by omega
@@ -87,50 +78,32 @@ private lemma prime_pent_cases {p k : ℕ} (hp : p.Prime) (hp5 : 5 < p)
       rw [hq] at hle_j
       rcases hq1 with hqpos | hqneg
       · have h1 : (p : ℤ) ≤ (p : ℤ) * q := by nlinarith
-        have h2 : (p : ℤ) * (3 * (p : ℤ) - 1) ≤ ((p : ℤ) * q) * (3 * ((p : ℤ) * q) - 1) := by
-          have ha : (0 : ℤ) ≤ (p : ℤ) * q - (p : ℤ) := by linarith
-          have hb : (0 : ℤ) ≤ 3 * ((p : ℤ) * q + (p : ℤ)) - 1 := by linarith
-          nlinarith [mul_nonneg ha hb]
+        have h2 : (p : ℤ) * (3 * (p : ℤ) - 1) ≤ ((p : ℤ) * q) * (3 * ((p : ℤ) * q) - 1) := by nlinarith
         nlinarith
       · have h1 : (p : ℤ) ≤ (p : ℤ) * (-q) := by nlinarith
         have hrew : ((p : ℤ) * q) * (3 * ((p : ℤ) * q) - 1) =
             ((p : ℤ) * (-q)) * (3 * ((p : ℤ) * (-q)) + 1) := by ring
         rw [hrew] at hle_j
-        have h2 : (p : ℤ) * (3 * (p : ℤ) + 1) ≤ ((p : ℤ) * (-q)) * (3 * ((p : ℤ) * (-q)) + 1) := by
-          have ha : (0 : ℤ) ≤ (p : ℤ) * (-q) - (p : ℤ) := by linarith
-          have hb : (0 : ℤ) ≤ 3 * ((p : ℤ) * (-q) + (p : ℤ)) + 1 := by linarith
-          nlinarith [mul_nonneg ha hb]
+        have h2 : (p : ℤ) * (3 * (p : ℤ) + 1) ≤ ((p : ℤ) * (-q)) * (3 * ((p : ℤ) * (-q)) + 1) := by nlinarith
         nlinarith
   · obtain ⟨q, hq⟩ := hdiv_3j
     have hq_bound : q = 1 ∨ q = -1 := by
       by_contra! hnot
       have hpZ5 : (5 : ℤ) < (p : ℤ) := by exact_mod_cast hp5
-      have hq0 : q ≠ 0 := by
-        intro h0
-        rw [h0, mul_zero] at hq
-        omega
+      have hq0 : q ≠ 0 := by grind
       have hqge2 : 2 ≤ q ∨ q ≤ -2 := by omega
       have h3j : 3 * j = (p : ℤ) * q + 1 := by linarith
-      have hmul : 3 * (j * (3 * j - 1)) = (p : ℤ) * q * ((p : ℤ) * q + 1) := by
-        have h1 : 3 * (j * (3 * j - 1)) = (3 * j) * (3 * j - 1) := by ring
-        rw [h1, hq, h3j]; ring
-      have hle : (p : ℤ) * q * ((p : ℤ) * q + 1) ≤ 3 * ((p : ℤ) * ((p : ℤ) + 1)) := by
-        linarith
+      have hmul : 3 * (j * (3 * j - 1)) = (p : ℤ) * q * ((p : ℤ) * q + 1) := by grind
+      have hle : (p : ℤ) * q * ((p : ℤ) * q + 1) ≤ 3 * ((p : ℤ) * ((p : ℤ) + 1)) := by omega
       rcases hqge2 with h2 | hm2
       · have h1 : 2 * (p : ℤ) ≤ (p : ℤ) * q := by nlinarith
-        have h2' : (2 * (p : ℤ)) * (2 * (p : ℤ) + 1) ≤ ((p : ℤ) * q) * ((p : ℤ) * q + 1) := by
-          have ha : (0 : ℤ) ≤ (p : ℤ) * q - 2 * (p : ℤ) := by linarith
-          have hb : (0 : ℤ) ≤ (p : ℤ) * q + 2 * (p : ℤ) + 1 := by linarith
-          nlinarith [mul_nonneg ha hb]
+        have h2' : (2 * (p : ℤ)) * (2 * (p : ℤ) + 1) ≤ ((p : ℤ) * q) * ((p : ℤ) * q + 1) := by nlinarith
         nlinarith
       · have h1 : 2 * (p : ℤ) ≤ (p : ℤ) * (-q) := by nlinarith
         have hrew : (p : ℤ) * q * ((p : ℤ) * q + 1) =
             ((p : ℤ) * (-q)) * ((p : ℤ) * (-q) - 1) := by ring
         rw [hrew] at hle
-        have h2' : (2 * (p : ℤ)) * (2 * (p : ℤ) - 1) ≤ ((p : ℤ) * (-q)) * ((p : ℤ) * (-q) - 1) := by
-          have ha : (0 : ℤ) ≤ (p : ℤ) * (-q) - 2 * (p : ℤ) := by linarith
-          have hb : (0 : ℤ) ≤ (p : ℤ) * (-q) + 2 * (p : ℤ) - 1 := by linarith
-          nlinarith [mul_nonneg ha hb]
+        have h2' : (2 * (p : ℤ)) * (2 * (p : ℤ) - 1) ≤ ((p : ℤ) * (-q)) * ((p : ℤ) * (-q) - 1) := by nlinarith
         nlinarith
     rcases hq_bound with rfl | rfl
     · right; left
@@ -156,16 +129,14 @@ private lemma prime_pent_cases {p k : ℕ} (hp : p.Prime) (hp5 : 5 < p)
         · omega
       exact ⟨hmod, h3j, h6k⟩
 
-private lemma neg_one_pow_even_natAbs {j : ℤ} (h : 2 ∣ j) : (-1 : ℤ) ^ j.natAbs = 1 := by
+lemma neg_one_pow_even_natAbs {j : ℤ} (h : 2 ∣ j) : (-1 : ℤ) ^ j.natAbs = 1 := by
   obtain ⟨m, rfl⟩ := h
-  have hev : Even (2 * m).natAbs := by
-    rw [Int.natAbs_mul]
-    exact even_two_mul m.natAbs
+  have hev : Even (2 * m).natAbs := by simp
   exact hev.neg_one_pow
 
-theorem solve : ∀ p : ℕ, p.Prime → 5 < p → OMA.S_oeis_a339210.a p = 2 := by
+theorem solve : ∀ p : ℕ, p.Prime → 5 < p → a p = 2 := by
   intro p hp hp5
-  unfold OMA.S_oeis_a339210.a
+  unfold a
   have hp_odd : p % 2 = 1 := by
     have h2 : p ≠ 2 := by omega
     rcases hp.eq_two_or_odd with rfl | hodd
@@ -182,10 +153,8 @@ theorem solve : ∀ p : ℕ, p.Prime → 5 < p → OMA.S_oeis_a339210.a p = 2 :=
     let j₁ : ℤ := (1 - (p : ℤ)) / 3
     have hk₁_eq : 6 * k₁ = p - 1 := by omega
     have hk₁_pos : 0 < k₁ := by omega
-    have hk₁_mem : k₁ ∈ Finset.range ((p + 1) / 2 + 1) := by
-      rw [Finset.mem_range]; omega
-    have h0_mem : 0 ∈ Finset.range ((p + 1) / 2 + 1) := by
-      rw [Finset.mem_range]; omega
+    have hk₁_mem : k₁ ∈ Finset.range ((p + 1) / 2 + 1) := by grind
+    have h0_mem : 0 ∈ Finset.range ((p + 1) / 2 + 1) := by simp
     have hj₁_eq : 3 * j₁ = 1 - (p : ℤ) := by omega
     have hj₁_pent : j₁ * (3 * j₁ - 1) = 2 * ((p * k₁ : ℕ) : ℤ) := by
       push_cast
@@ -195,9 +164,9 @@ theorem solve : ∀ p : ℕ, p.Prime → 5 < p → OMA.S_oeis_a339210.a p = 2 :=
       have hk₁Z : 6 * (k₁ : ℤ) = (p : ℤ) - 1 := by omega
       omega⟩
     have hsum_split :
-        ∑ k ∈ Finset.range ((p + 1) / 2 + 1), OMA.S_oeis_a339210.pentCoeff (p * k) =
-        OMA.S_oeis_a339210.pentCoeff (p * 0) + OMA.S_oeis_a339210.pentCoeff (p * k₁) := by
-      rw [← Finset.sum_pair (f := fun k => OMA.S_oeis_a339210.pentCoeff (p * k)) (show (0 : ℕ) ≠ k₁ by omega)]
+        ∑ k ∈ Finset.range ((p + 1) / 2 + 1), pentCoeff (p * k) =
+        pentCoeff (p * 0) + pentCoeff (p * k₁) := by
+      rw [← Finset.sum_pair (f := fun k => pentCoeff (p * k)) (show (0 : ℕ) ≠ k₁ by omega)]
       symm
       apply Finset.sum_subset
       · intro x hx
@@ -216,10 +185,10 @@ theorem solve : ∀ p : ℕ, p.Prime → 5 < p → OMA.S_oeis_a339210.a p = 2 :=
         · omega
         · exact hnot.2 (by omega)
     rw [hsum_split]
-    have h0_val : OMA.S_oeis_a339210.pentCoeff (p * 0) = 1 := by
+    have h0_val : pentCoeff (p * 0) = 1 := by
       rw [pentCoeff_eq_of_eq (j₀ := 0) (by simp)]
       simp
-    have hk₁_val : OMA.S_oeis_a339210.pentCoeff (p * k₁) = 1 := by
+    have hk₁_val : pentCoeff (p * k₁) = 1 := by
       rw [pentCoeff_eq_of_eq hj₁_pent]
       exact neg_one_pow_even_natAbs hj₁_even
     rw [h0_val, hk₁_val]
@@ -241,9 +210,9 @@ theorem solve : ∀ p : ℕ, p.Prime → 5 < p → OMA.S_oeis_a339210.a p = 2 :=
       have hk₁Z : 6 * (k₁ : ℤ) = (p : ℤ) + 1 := by exact_mod_cast hk₁_eq
       omega⟩
     have hsum_split :
-        ∑ k ∈ Finset.range ((p + 1) / 2 + 1), OMA.S_oeis_a339210.pentCoeff (p * k) =
-        OMA.S_oeis_a339210.pentCoeff (p * 0) + OMA.S_oeis_a339210.pentCoeff (p * k₁) := by
-      rw [← Finset.sum_pair (f := fun k => OMA.S_oeis_a339210.pentCoeff (p * k)) (show (0 : ℕ) ≠ k₁ by omega)]
+        ∑ k ∈ Finset.range ((p + 1) / 2 + 1), pentCoeff (p * k) =
+        pentCoeff (p * 0) + pentCoeff (p * k₁) := by
+      rw [← Finset.sum_pair (f := fun k => pentCoeff (p * k)) (show (0 : ℕ) ≠ k₁ by omega)]
       symm
       apply Finset.sum_subset
       · intro x hx
@@ -262,10 +231,10 @@ theorem solve : ∀ p : ℕ, p.Prime → 5 < p → OMA.S_oeis_a339210.a p = 2 :=
         · exact hnot.2 (by omega)
         · omega
     rw [hsum_split]
-    have h0_val : OMA.S_oeis_a339210.pentCoeff (p * 0) = 1 := by
+    have h0_val : pentCoeff (p * 0) = 1 := by
       rw [pentCoeff_eq_of_eq (j₀ := 0) (by simp)]
       simp
-    have hk₁_val : OMA.S_oeis_a339210.pentCoeff (p * k₁) = 1 := by
+    have hk₁_val : pentCoeff (p * k₁) = 1 := by
       rw [pentCoeff_eq_of_eq hj₁_pent]
       exact neg_one_pow_even_natAbs hj₁_even
     rw [h0_val, hk₁_val]

@@ -6,5 +6,4 @@ import OMAStatements.S_mo_509920
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_509920.main) := by
   intro h
   obtain ⟨g, _⟩ := h 0 ∅ (by simp) (by simp)
-  have h0 : (Nat.zeckendorf 0).length = 0 := by simp
-  exact (Fin.cast h0 (g 0)).elim0
+  simpa using (g 0).isLt

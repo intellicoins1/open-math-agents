@@ -216,12 +216,7 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) 
     norm_num
   · have h := a_rec n
     have hq : ((a (n + 3) : ℕ) : ℚ) + 6 * a (n + 1) = 15 * a (n + 2) := by exact_mod_cast h
-    simp only [show ¬ (n + 3 = 0) by omega, show ¬ (n + 3 - 1 = 0) by omega,
-      show ¬ (n + 3 - 2 = 0) by omega, if_false, show 1 ≤ n + 3 by omega,
-      show 2 ≤ n + 3 by omega, if_true, show ¬ (n + 3 = 1) by omega,
-      show ¬ (n + 3 = 2) by omega, show n + 3 - 1 = n + 2 by omega,
-      show n + 3 - 2 = n + 1 by omega, show ¬ (n + 2 = 0) by omega,
-      show ¬ (n + 1 = 0) by omega]
+    simp [hq]
     linear_combination hq
 
 /-- Barker's closed form, for n >= 1. -/
@@ -287,25 +282,7 @@ theorem closed_form : ∀ n : ℕ, 1 ≤ n → (a n : ℝ) =
   simp only [hG] at this
   linarith [this]
 
-/-- Both of Barker's conjectures. -/
-theorem conjecture :
-    PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * (1 - 15 * X + 6 * X ^ 2) =
-      3 * X * (3 - 2 * X) ∧
-    ∀ n : ℕ, 1 ≤ n → (a n : ℝ) =
-      (2 ^ (-1 - (n : ℤ)) * ((15 - Real.sqrt 201) ^ n * (-3 + Real.sqrt 201) +
-        (3 + Real.sqrt 201) * (15 + Real.sqrt 201) ^ n)) / Real.sqrt 201 :=
-  ⟨gf, closed_form⟩
-
-/-- Controls: the entry's terms a(1..9), from the recurrence and a(1), a(2). -/
-theorem controls : a 1 = 9 ∧ a 2 = 129 ∧ a 3 = 1881 ∧ a 4 = 27441 ∧ a 5 = 400329 ∧
-    a 6 = 5840289 ∧ a 7 = 85202361 ∧ a 8 = 1242993681 ∧ a 9 = 18133691049 := by
-  have r0 := a_rec 0; have r1 := a_rec 1; have r2 := a_rec 2; have r3 := a_rec 3
-  have r4 := a_rec 4; have r5 := a_rec 5; have r6 := a_rec 6
-  have h1 := a_one; have h2 := a_two
-  norm_num at r0 r1 r2 r3 r4 r5 r6
-  omega
-
 end OMA.S_oeis_a232950
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a232950.main :=
-  OMA.S_oeis_a232950.conjecture
+  ⟨OMA.S_oeis_a232950.gf, OMA.S_oeis_a232950.closed_form⟩

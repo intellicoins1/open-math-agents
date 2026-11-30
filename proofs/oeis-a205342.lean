@@ -95,7 +95,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a205342.main := by
     rcases Nat.eq_zero_or_pos n with h0 | hpos
     · subst h0
       simp [hsum 0, hlow0 0]
-    · obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+    · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 1 ≤ n)
       rw [hsum (k + 1), show 2 * (k + 1) + 1 = k + 1 + 1 + (k + 1) by ring,
         Finset.sum_range_add, Finset.sum_range_succ']
       have h1 : ∑ y ∈ Finset.range (k + 1), cnt (k + 1) (y + 1) * cnt (k + 1) (y + 1) =
@@ -139,9 +139,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a205342.main := by
     norm_num at h
     omega
   refine ⟨fun n hn => ?_, ?_⟩
-  · obtain ⟨k, rfl⟩ : ∃ k, n = k + 5 := ⟨n - 5, by omega⟩
-    rw [show k + 5 - 1 = k + 4 by omega, show k + 5 - 2 = k + 3 by omega,
-      show k + 5 - 3 = k + 2 by omega, show k + 5 - 4 = k + 1 by omega]
+  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 5 ≤ n)
+    simp (disch := omega) only [Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
     have h1 := hcfz (k + 1)
     have h2 := hcfz (k + 2)
     have h3 := hcfz (k + 3)
@@ -158,8 +157,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a205342.main := by
           - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4 *
             (PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 3)
           + PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 4 := by
-      rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4,
-        map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 6]
+      simp only [map_ofNat]
       ring
     have e2 : (PowerSeries.X * (2 + 3 * PowerSeries.X + 3 * PowerSeries.X ^ 2) :
         PowerSeries ℚ) =
@@ -172,13 +170,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a205342.main := by
       PowerSeries.coeff_mk, PowerSeries.coeff_X_pow]
     rcases Nat.lt_or_ge m 4 with hm | hm
     · interval_cases m <;> norm_num [a0, a1, a2, a3]
-    · obtain ⟨j, rfl⟩ : ∃ j, m = j + 4 := ⟨m - 4, by omega⟩
-      rw [if_pos (show 1 ≤ j + 4 by omega), if_pos (show 2 ≤ j + 4 by omega),
-        if_pos (show 3 ≤ j + 4 by omega), if_pos (show 4 ≤ j + 4 by omega),
-        if_neg (show ¬ (j + 4 = 1) by omega), if_neg (show ¬ (j + 4 = 2) by omega),
-        if_neg (show ¬ (j + 4 = 3) by omega),
-        show j + 4 - 1 = j + 3 by omega, show j + 4 - 2 = j + 2 by omega,
-        show j + 4 - 3 = j + 1 by omega, show j + 4 - 4 = j by omega]
+    · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 4 ≤ m)
+      simp (disch := omega) only [if_pos, if_neg, Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
       have h0 := hcfq j
       have h1 := hcfq (j + 1)
       have h2 := hcfq (j + 2)

@@ -1,8 +1,5 @@
 import OMAStatements.S_oeis_a113768
-import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-import Mathlib.Tactic
+import Mathlib
 
 open Filter Topology Finset OMA.S_oeis_a113768
 

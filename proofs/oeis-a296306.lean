@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a296306
 import Mathlib
 
+open OMA.S_oeis_a296306
+
 /-!
 # A296306: the three conjectures
 
@@ -18,12 +20,12 @@ namespace PA296306
 open Finset Nat ArithmeticFunction
 
 theorem core (k e m : ℕ) (hm : Odd m) :
-    OMA.S_oeis_a296306.oddSum k (2 ^ e * m) = sigma k m ∧
+    oddSum k (2 ^ e * m) = sigma k m ∧
       sigma k (2 ^ e * m) = sigma k (2 ^ e) * sigma k m := by
   have hm0 : m ≠ 0 := hm.pos.ne'
   have hcop : Nat.Coprime (2 ^ e) m := Nat.Coprime.pow_left e (Nat.coprime_two_left.mpr hm)
   refine ⟨?_, isMultiplicative_sigma.map_mul_of_coprime hcop⟩
-  unfold OMA.S_oeis_a296306.oddSum
+  unfold oddSum
   rw [sigma_apply]
   congr 1
   ext d
@@ -36,17 +38,17 @@ theorem core (k e m : ℕ) (hm : Odd m) :
   · rintro ⟨hd, -⟩
     exact ⟨⟨Dvd.dvd.mul_left hd _, by positivity⟩, Odd.of_dvd_nat hm hd⟩
 
-theorem sigma2_pow (e : ℕ) : sigma 2 (2 ^ e) = OMA.S_oeis_a296306.geometric (e + 1) := by
+theorem sigma2_pow (e : ℕ) : sigma 2 (2 ^ e) = geometric (e + 1) := by
   rw [sigma_apply_prime_pow Nat.prime_two]
-  unfold OMA.S_oeis_a296306.geometric
+  unfold geometric
   simp_rw [pow_mul']
   exact Nat.geomSum_eq (by norm_num) (e + 1)
 
 theorem a_core (e m : ℕ) (hm : Odd m) :
-    OMA.S_oeis_a296306.a (2 ^ e * m) = OMA.S_oeis_a296306.geometric (e + 1) := by
+    a (2 ^ e * m) = geometric (e + 1) := by
   obtain ⟨h1, h2⟩ := core 2 e m hm
   have hm0 : m ≠ 0 := hm.pos.ne'
-  unfold OMA.S_oeis_a296306.a
+  unfold a
   rw [h1, h2, Nat.mul_div_cancel _ ((sigma_pos_iff).mpr (Nat.pos_of_ne_zero hm0)), sigma2_pow]
 
 end PA296306

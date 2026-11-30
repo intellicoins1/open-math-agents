@@ -1,8 +1,5 @@
 import OMAStatements.S_mo_341688
-import Mathlib.Data.Fintype.Pigeonhole
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Tactic.Linarith
+import Mathlib
 
 /-! # Five four-cycles distinguish graph decompositions from square tilings
 Research and Lean verification by @LDJAI with OpenAI Codex. -/

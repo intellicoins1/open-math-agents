@@ -3,6 +3,8 @@ import Mathlib.Data.ZMod.Basic
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic
 
+-- Original Lean proof by @Volkopat.
+
 namespace OMA.P_oeis_a131978
 
 open OMA.S_oeis_a131978
@@ -80,20 +82,10 @@ private theorem prove_main : type_of% @OMA.S_oeis_a131978.main := by
   have hr_lt : r < A131685 n := Nat.mod_lt _ hm_pos
   have hr_mem : r ∈ S := by
     refine ⟨hr_pos, fun i => ?_⟩
-    have hdiv_eq : A131685 n * (A049614 n / A131685 n) + r = A049614 n :=
-      Nat.div_add_mod (A049614 n) (A131685 n)
-    have hA : Nat.factorial n ∣ A049614 n * polyProd n i := hmem.2 i
-    have hm : Nat.factorial n ∣ A131685 n * polyProd n i := hm_mem.2 i
-    have hq : Nat.factorial n ∣ A131685 n * (A049614 n / A131685 n) * polyProd n i := by
-      have : A131685 n * (A049614 n / A131685 n) * polyProd n i =
-          (A049614 n / A131685 n) * (A131685 n * polyProd n i) := by ring
-      rw [this]
-      exact dvd_mul_of_dvd_right hm _
-    have hsum : A131685 n * (A049614 n / A131685 n) * polyProd n i + r * polyProd n i =
-        A049614 n * polyProd n i := by
-      rw [← add_mul, hdiv_eq]
-    rw [← hsum] at hA
-    exact (Nat.dvd_add_right hq).mp hA
+    change Nat.factorial n ∣ (A049614 n % A131685 n) * polyProd n i
+    rw [← Nat.mul_mod_mul_right]
+    exact Nat.dvd_of_mod_eq_zero
+      ((Nat.mod_mod_of_dvd _ (hm_mem.2 i)).trans (Nat.mod_eq_zero_of_dvd (hmem.2 i)))
   have hle : A131685 n ≤ r := Nat.sInf_le hr_mem
   omega
 

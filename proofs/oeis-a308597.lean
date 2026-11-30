@@ -48,73 +48,50 @@ lemma allPrime_mem : ∀ (l : List ℕ), allPrime l → ∀ q ∈ l, q.Prime := 
     · exact h.1
     · exact ih h.2 q hq
 
-set_option maxRecDepth 100000 in
 lemma pr0 : Nat.Prime 3 := by norm_num
 
-set_option maxRecDepth 100000 in
 lemma pr1 : Nat.Prime 7 := by norm_num
 
-set_option maxRecDepth 100000 in
 lemma pr2 : Nat.Prime 11 := by norm_num
 
-set_option maxRecDepth 100000 in
 lemma pr3 : Nat.Prime 19 := by norm_num
 
-set_option maxRecDepth 100000 in
 lemma pr4 : Nat.Prime 23 := by norm_num
 
-set_option maxRecDepth 100000 in
 lemma pr5 : Nat.Prime 31 := by norm_num
 
-set_option maxRecDepth 100000 in
 lemma pr6 : Nat.Prime 43 := by norm_num
 
-set_option maxRecDepth 100000 in
 lemma pr7 : Nat.Prime 47 := by norm_num
 
-set_option maxRecDepth 100000 in
 lemma pr8 : Nat.Prime 67 := by norm_num
 
-set_option maxRecDepth 100000 in
 lemma pr9 : Nat.Prime 79 := by norm_num
 
-set_option maxRecDepth 100000 in
 lemma pr10 : Nat.Prime 107 := by norm_num
 
-set_option maxRecDepth 100000 in
 lemma pr11 : Nat.Prime 211 := by norm_num
 
-set_option maxRecDepth 100000 in
 lemma pr12 : Nat.Prime 251 := by norm_num
 
-set_option maxRecDepth 100000 in
 lemma pr13 : Nat.Prime 311 := by norm_num
 
-set_option maxRecDepth 100000 in
 lemma pr14 : Nat.Prime 419 := by norm_num
 
-set_option maxRecDepth 100000 in
 lemma pr15 : Nat.Prime 619 := by norm_num
 
-set_option maxRecDepth 100000 in
 lemma pr16 : Nat.Prime 743 := by norm_num
 
-set_option maxRecDepth 100000 in
 lemma pr17 : Nat.Prime 1091 := by norm_num
 
-set_option maxRecDepth 100000 in
 lemma pr18 : Nat.Prime 1231 := by norm_num
 
-set_option maxRecDepth 100000 in
 lemma pr19 : Nat.Prime 1303 := by norm_num
 
-set_option maxRecDepth 100000 in
 lemma pr20 : Nat.Prime 8779 := by norm_num
 
-set_option maxRecDepth 100000 in
 lemma pr21 : Nat.Prime 16879 := by norm_num
 
-set_option maxRecDepth 10000 in
 lemma plist_all : allPrime plist := ⟨pr0, pr1, pr2, pr3, pr4, pr5, pr6, pr7, pr8, pr9, pr10, pr11, pr12, pr13, pr14, pr15, pr16, pr17, pr18, pr19, pr20, pr21, trivial⟩
 
 lemma plist_prime : ∀ q ∈ plist, q.Prime := allPrime_mem plist plist_all

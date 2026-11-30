@@ -9,8 +9,6 @@ import Mathlib
 -- of C(N,k), k C(N,k), (-1)^k C(N,k) and k (-1)^k C(N,k), which are 2^N, N 2^(N-1), 0 and
 -- -N [N = 1] for N >= 1. This gives A098156(n+1) in closed form, and the identity follows.
 
-namespace OMA.P_oeis_a001792
-
 open OMA.S_oeis_a001792
 
 theorem w4 (k : ℕ) : 4 * (interleaved k : ℤ) = 3 * k + 2 + (-1) ^ k * (2 - k) := by
@@ -65,7 +63,7 @@ theorem b4 (M : ℕ) : 4 * (a098156 (M + 1) : ℤ) = 3 * ((M : ℤ) + 1) * 2 ^ M
   rw [s1, s2, s3, S4 M]
   ring
 
-theorem main' : ∀ n : ℕ, preceding n + a098156 (n + 1) = 2 * a n := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a001792.main := by
   intro n
   have hb := b4 n
   suffices h : (preceding n : ℤ) + (a098156 (n + 1) : ℤ) = 2 * (a n : ℤ) by exact_mod_cast h
@@ -82,6 +80,3 @@ theorem main' : ∀ n : ℕ, preceding n + a098156 (n + 1) = 2 * a n := by
     rw [mul_add, hb]
     ring
 
-end OMA.P_oeis_a001792
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a001792.main := OMA.P_oeis_a001792.main'

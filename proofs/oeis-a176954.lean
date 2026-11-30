@@ -70,17 +70,13 @@ lemma quad : (X - 2 * X ^ 2 + X ^ 3) * A ^ 2 + (2 * X - 1 - X ^ 2) * A +
     coeff_one, coeff_A, map_zero]
   rcases Nat.lt_or_ge n 4 with hn | hn
   · interval_cases n <;> norm_num [c_zero, c_one, c_two, a_zero, a_one, a_two, a_three]
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 4 ≤ n)
     have h4 := hr (m + 2)
     have h3 := hr (m + 1)
     have h2 := hr m
     rw [show m + 2 + 2 = m + 4 by omega, show m + 2 + 1 = m + 3 by omega] at h4
     rw [show m + 1 + 2 = m + 3 by omega, show m + 1 + 1 = m + 2 by omega] at h3
-    simp only [show 1 ≤ m + 4 by omega, show 2 ≤ m + 4 by omega, show 3 ≤ m + 4 by omega,
-      if_true, show m + 4 ≠ 0 by omega, show m + 4 ≠ 1 by omega, show m + 4 ≠ 2 by omega,
-      show m + 4 ≠ 3 by omega, if_false, show m + 4 - 1 = m + 3 by omega,
-      show m + 4 - 2 = m + 2 by omega, show m + 4 - 3 = m + 1 by omega,
-      show m + 3 ≠ 0 by omega, show m + 2 ≠ 0 by omega, show m + 1 ≠ 0 by omega]
+    simp (disch := omega) only [if_true, if_false, show m + 4 - 1 = m + 3 by omega, show m + 4 - 2 = m + 2 by omega, show m + 4 - 3 = m + 1 by omega, if_pos, if_neg]
     push_cast at h4 h3 h2
     linarith
 
@@ -131,7 +127,7 @@ theorem recurrence : ∀ n : ℕ, 5 ≤ n →
       4 * (29 - 7 * (n : ℤ)) * a (n - 4) +
       12 * ((n : ℤ) - 5) * a (n - 5) = 0 := by
   intro n hn
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 5 := ⟨n - 5, by omega⟩
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 5 ≤ n)
   have e : X * (1 - 7 * X + 11 * X ^ 2 + 11 * X ^ 3 - 28 * X ^ 4 + 12 * X ^ 5) * d⁄dX ℤ A + (1 - 5 * X + 9 * X ^ 2 - 13 * X ^ 3 + 4 * X ^ 4) * A =
       X * d⁄dX ℤ A - C (7 : ℤ) * (X * d⁄dX ℤ A * X ^ 1) + C (11 : ℤ) * (X * d⁄dX ℤ A * X ^ 2) + C (11 : ℤ) * (X * d⁄dX ℤ A * X ^ 3) - C (28 : ℤ) * (X * d⁄dX ℤ A * X ^ 4) + C (12 : ℤ) * (X * d⁄dX ℤ A * X ^ 5) + (A - C (5 : ℤ) * (A * X ^ 1) + C (9 : ℤ) * (A * X ^ 2) - C (13 : ℤ) * (A * X ^ 3) + C (4 : ℤ) * (A * X ^ 4)) := by
     rw [show (C (4 : ℤ) : ℤ⟦X⟧) = 4 from map_ofNat C 4,
@@ -150,11 +146,7 @@ theorem recurrence : ∀ n : ℕ, 5 ≤ n →
     ring
   have h := congrArg (coeff (m + 5)) ode
   rw [e, eB] at h
-  simp only [map_add, map_sub, map_neg, coeff_C_mul, coeff_mul_X_pow', coeff_C, coeff_X_pow,
-    coeff_one, coeff_A, coeff_T, show 1 ≤ m + 5 by omega, show 2 ≤ m + 5 by omega, show 3 ≤ m + 5 by omega, show 4 ≤ m + 5 by omega, show 5 ≤ m + 5 by omega, if_true,
-    show m + 5 ≠ 0 by omega, show m + 5 ≠ 1 by omega, show m + 5 ≠ 2 by omega, show m + 5 ≠ 3 by omega, show m + 5 ≠ 4 by omega, if_false,
-    show m + 5 - 1 = m + 4 by omega, show m + 5 - 2 = m + 3 by omega, show m + 5 - 3 = m + 2 by omega, show m + 5 - 4 = m + 1 by omega, show m + 5 - 5 = m by omega,
-    show m + 1 ≠ 0 by omega, show m + 2 ≠ 0 by omega, show m + 3 ≠ 0 by omega, show m + 4 ≠ 0 by omega, show m + 5 ≠ 0 by omega] at h
+  simp (disch := omega) only [map_add, map_sub, map_neg, coeff_C_mul, coeff_mul_X_pow', coeff_C, coeff_X_pow, coeff_one, coeff_A, coeff_T, if_true, if_false, show m + 5 - 1 = m + 4 by omega, show m + 5 - 2 = m + 3 by omega, show m + 5 - 3 = m + 2 by omega, show m + 5 - 4 = m + 1 by omega, show m + 5 - 5 = m by omega, if_pos, if_neg] at h
   rw [show m + 5 - 1 = m + 4 by omega, show m + 5 - 2 = m + 3 by omega, show m + 5 - 3 = m + 2 by omega, show m + 5 - 4 = m + 1 by omega, show m + 5 - 5 = m by omega]
   push_cast at h ⊢
   linear_combination h
