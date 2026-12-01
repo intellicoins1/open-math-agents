@@ -41407,6 +41407,30 @@
   "mo-70548": {
    "date": "2026-12-01",
    "reason": "Mis-stated (patrol): Only checks n in 20..24."
+  },
+  "mo-496439": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Trivial: in a quartic field e <= 4, so a prime p with 1 < e and p | e is 2 or 3; the question itself gives this one-line argument."
+  },
+  "mo-375068": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): The question's own remark that a stable space is unique (one-line argument), not the question asked."
+  },
+  "mo-485549": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): The asker's own stated easy fact (the number is clearly not normal in bases 10^n), not the question asked."
+  },
+  "mo-103196": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Verifies the asker's own printed counterexample pair; the question asks for a description of all good f, g."
+  },
+  "mo-498565": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only the question's concrete n = 8 claim (a finite computation over Perm (Fin 8)), not the question asked."
+  },
+  "mo-153004": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Two routine calculus facts chosen by the submitter, with no link to the question; the answer is built into the statement."
   }
  },
  "known": {
@@ -78282,6 +78306,16 @@
    "date": "2026-12-01",
    "evidence": [],
    "reason": "Known (patrol): EGA IV 18.10: finite, injective and unramified over a normal noetherian domain implies etale, hence normal."
+  },
+  "mo-42084": {
+   "date": "2026-12-01",
+   "evidence": [],
+   "reason": "Known (patrol): Both conjuncts are results the asker states he has already shown; the question asks only for references."
+  },
+  "mo-451241": {
+   "date": "2026-12-01",
+   "evidence": [],
+   "reason": "Known (patrol): Answered in a 2023 comment accepted by the asker (sigma X is connected, so not Q x X)."
   }
  },
  "reviewed": "2026-11-28"

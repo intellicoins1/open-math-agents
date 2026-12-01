@@ -14,7 +14,7 @@ on:
       early_shard:
         description: "Try provisional shard 0 checks while the census runs"
         type: boolean
-        default: false
+        default: true
   push:
     branches: [main]
     paths: [".github/workflows/batch-check.yml"]
@@ -120,7 +120,7 @@ jobs:
           name: bcensus
           path: /mnt/oma/census
       - uses: actions/download-artifact@v4
-        if: matrix.shard == 0 && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.early_shard))
+        if: matrix.shard == 0 && (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.early_shard)))
         continue-on-error: true
         with:
           name: shard-0-provisional
@@ -1169,10 +1169,11 @@ jobs:
           retention-days: 7
   early:
     # One optional runner. Only the ordinary shard can publish bv-0, and it
-    # never waits for this job. Workflow changes get a canary on their push.
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.early_shard)
+    # never waits for this job.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.early_shard))
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    continue-on-error: true
     strategy:
       matrix:
         shard: [0]
