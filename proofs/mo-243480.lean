@@ -13,6 +13,7 @@ theorem endpoint_bound {η : ℝ} (hη : 0 < η) (b : Bool) (bs : List Bool) :
   have hstep : endpt η (b :: bs) - d = (1 + η) * endpt η bs := by
     change (1 + η) * endpt η bs + d - d = _
     exact add_sub_cancel_right _ _
+  -- Apply the triangle inequality to remove the last increment.
   have h := abs_sub (endpt η (b :: bs)) d
   rwa [hstep, abs_mul, abs_of_pos (by positivity : 0 < 1 + η), hd] at h
 
